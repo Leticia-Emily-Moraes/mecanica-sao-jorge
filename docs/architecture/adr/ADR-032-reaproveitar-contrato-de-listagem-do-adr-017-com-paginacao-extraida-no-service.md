@@ -11,8 +11,9 @@ informed: [REGENTE, BUSSOLA, ESPRESSO, CRIVO, VIGIA, ORLA, PERGAMINHO]
 Histórico de status:
 
 * 2026-11-23: proposto (F05a, etapa do CARTOGRAFO), ramo `docs/f05a-adr-paginacao-e-nome-servico`.
+* 2026-11-25: revisado, ainda proposto (F05a, CARTOGRAFO, ramo `docs/f05a-cartografo-adr041-codigo-erro`), depois da revisão humana de 24/11. Mudanças: o PRD gravado entra nos vínculos; a próxima página fica explicitamente derivada; `ativo` passa a prometer só `true` e `false`; o 400 e os demais erros passam a citar o `codigo` do ADR-041; a Confirmação ganha as páginas intermediária e última e as lacunas DV3 do ADR-040. Nenhum valor de página mudou.
 
-Vínculos: F05a (`GET /api/v1/servicos`, US-SRV-01 a US-SRV-06) e F17 (`GET /api/v1/pecas`, US-PEC-01 a US-PEC-03), consumidas pela F36. PRD da F05a: `docs/product/F05a-servicos-listar.md` (ainda não gravado; a BUSSOLA parou por falta da ferramenta Write). Complementa o [ADR-017](ADR-017-padronizar-listagem-com-busca-e-paginacao.md) sem mudar nada dele: o contrato de página, o escape e os erros continuam lá. Complementa também o ADR-001 (pacotes por camada), o ADR-007 (DTO) e o ADR-011 (handler global). A coluna `servicos.nome`, que a busca exige, é decidida no [ADR-033](ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md).
+Vínculos: F05a (`GET /api/v1/servicos`, US-SRV-01 a US-SRV-06) e F17 (`GET /api/v1/pecas`, US-PEC-01 a US-PEC-03, agora na F17 pelo registro de redistribuição), consumidas pela F36. PRD da F05a: `docs/product/F05a-servicos-listar.md`, gravado pela BUSSOLA no commit 45d0a14 do ramo `docs/f05a-prd-servicos-listar`; critérios 7 a 29 redistribuídos em `docs/product/F05a-criterios-redistribuidos.md` (ca896f4). Complementa o [ADR-017](ADR-017-padronizar-listagem-com-busca-e-paginacao.md) sem mudar nada dele: o contrato de página, o escape e os erros continuam lá. O contrato de página transversal, com os casos de teste P1 a P11, está no ADR-040 (ramo `docs/f17-adr040-contrato-paginacao`), que repete estes valores. O código de erro estável está no [ADR-041](ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md). Complementa também o ADR-001 (pacotes por camada), o ADR-007 (DTO) e o ADR-011 (handler global). A coluna `servicos.nome`, que a busca exige, é decidida no [ADR-033](ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md).
 
 ## Contexto e problema
 
@@ -63,7 +64,7 @@ Autenticado por JWT, fora de `PUBLIC_PATHS`.
 | `size` | inteiro | 20 | igual ao ADR-017, `@Min(1) @Max(100)` | 400 |
 | `ativo` | booleano | ausente | ausente lista ativos e inativos; `true` só ativos; `false` só inativos | 400 pelo handler de `MethodArgumentTypeMismatchException` já existente, com mensagem `Parametro invalido: ativo` |
 
-* Conversão de `ativo`: vale o conversor padrão do Spring. Pelo que conheço dele, também aceita `1`, `0`, `yes`, `no`, `on` e `off` e trata valor vazio como ausente. Isso é suposição, não verificada nesta etapa, e fica a confirmar num teste do controller. Se o teste mostrar outro comportamento, vale o do teste, e este ADR é corrigido antes do aceite.
+* Conversão de `ativo`: o contrato publicado é só `true` e `false` (PRD da F05a, premissa 6 e D4), mais o valor não booleano respondendo 400. A conversão é a padrão do Spring, e nenhum código próprio é escrito para ela. Pelo que conheço do conversor, ele também aceita `1`, `0`, `yes`, `no`, `on` e `off` e trata valor vazio como ausente. Isso **não é contrato**: o app usa só `true` e `false`, a documentação springdoc tipa o parâmetro como `boolean`, e o teste do controller registra o que acontece com `1` sem transformar o resultado em promessa. Restringir esses valores a 400 exigiria conversor próprio, cujo custo não se paga para um filtro booleano interno.
 * Consulta no `ServicoRepository`, em JPQL com parâmetros nomeados. É uma consulta só para todos os casos, para que a regra de filtro fique num lugar e a guarda O3 conte com o mesmo filtro:
 
 ```sql
@@ -88,7 +89,8 @@ where (:texto is null or s.nome like :texto escape '!')
 }
 ```
 
-* Erros: 400, 401, 404, 405 e 500 exatamente como no ADR-017 e no ADR-011, sem handler novo. O 405 em `/api/v1/servicos` (`POST`) vale só até a F11 entrar.
+* Próxima página: não há campo no corpo. O cliente deriva `temProxima = pagina + 1 < totalPaginas`. Na última página, `pagina + 1 == totalPaginas`. Com a base vazia, `totalPaginas` é 0 e não há próxima. Além do fim, `pagina >= totalPaginas` traz `itens` vazio. Um campo explícito (`temProxima`) mudaria o `PaginaResponse` de todas as listagens, que a F35 já consome, e exigiria ADR novo (PRD da F05a, D1).
+* Erros: 400, 401, 404, 405 e 500 exatamente como no ADR-017 e no ADR-011, sem handler novo. O 405 em `/api/v1/servicos` (`POST`) vale só até a F11 entrar. Depois do aceite do ADR-041, os mesmos erros saem com `codigo`: `PARAMETRO_INVALIDO` (400 de `q`, `page`, `size` e `ativo`), `NAO_AUTENTICADO` (401), `RECURSO_NAO_ENCONTRADO` (404 de rota), `METODO_NAO_PERMITIDO` (405) e `ERRO_INTERNO` (500).
 * Log: uma linha INFO no service, `servicos.listar qLen={} ativo={} page={} size={} total={} usuarioId={}`. O termo nunca vai para o log; `usuarioId` é o `sub` do JWT, como na F03a.
 
 ### Regras para a F17 (`GET /api/v1/pecas`)
@@ -146,7 +148,7 @@ Dado pessoal: o catálogo de serviços não tem dado pessoal. O único identific
 
 ### Risco residual
 
-* A conversão de `ativo` aceitar `1`, `yes` e `on` é suposição até o teste do controller rodar.
+* A conversão de `ativo` aceitar `1`, `yes` e `on` é suposição até o teste do controller rodar. Como não é contrato, um resultado diferente não muda a decisão, só este parágrafo.
 * A F17 pode criar a segunda cláusula `like` (`codigo`) sem `ESCAPE`. Mitigação: o `grep` da Confirmação e um caso de teste por cláusula, como no ADR-017.
 * A colisão de `ç` com `c` no índice único de `pecas.codigo` depois do `CONVERT` fica para a F17 decidir.
 * Se a F06 ou a F31 precisarem de ordenação escolhida pelo usuário, a assinatura de `Paginacao` continua servindo (a ordem é parâmetro), mas o contrato de `sort` não está decidido aqui.
@@ -158,6 +160,7 @@ Dado pessoal: o catálogo de serviços não tem dado pessoal. O único identific
 * `grep -rn " like " apps/api/src/main/java/br/com/mecanicasaojorge/api/repository` e `grep -rn "escape '!'"` no mesmo caminho dão o mesmo número de linhas.
 * Testes da F03a (`ClienteServiceTest`, `ClienteListagemIT`, `ClienteControllerTest`) passam sem alteração depois do commit de refatoração.
 * Teste de integração da F05a com Testcontainers (`mysql:8.4`, migrations do zero) cobre US-SRV-01 a US-SRV-06, mais `ativo=abc` (400), `q=%` literal, `q` com acento e caixa diferentes do gravado, `page=2147483647&size=100` (200 vazio com total real) e `size=101` (400).
+* Com 45 serviços (cenários 03 a 03c do PRD), o mesmo IT afirma: na página 0, 20 itens com `totalPaginas` 3 (próxima existe); na página intermediária 1, 20 itens sem repetir a página 0; na última página 2, 5 itens com `pagina + 1 == totalPaginas` (sem próxima). Também cobre as lacunas DV3 do ADR-040: `page=abc`, `page=2147483648` e `q` com 101 espaços, todos 400.
 * O CRIVO confere a tabela de parâmetros deste ADR contra as anotações springdoc do `ServicoController`.
 
 ## Prós e contras das opções
