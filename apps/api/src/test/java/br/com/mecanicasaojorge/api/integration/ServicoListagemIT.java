@@ -157,6 +157,43 @@ class ServicoListagemIT {
         .andExpect(jsonPath("$.itens[0].nome").value("Servico 21"));
   }
 
+  /** ADR-032: proxima pagina existe quando pagina + 1 < totalPaginas (sem campo proprio). */
+  @Test
+  void shouldExposeDataToDeriveNextPageWhenNavigatingFirstMiddleAndLastPage() throws Exception {
+    for (int i = 1; i <= 45; i++) {
+      inserir("Servico %02d".formatted(i), true);
+    }
+    int[][] esperado = {{0, 20}, {1, 20}, {2, 5}};
+
+    for (int[] caso : esperado) {
+      String json =
+          mockMvc
+              .perform(get(URL).param("page", String.valueOf(caso[0])).with(jwt()))
+              .andExpect(status().isOk())
+              .andReturn()
+              .getResponse()
+              .getContentAsString();
+      int pagina = JsonPath.read(json, "$.pagina");
+      int totalPaginas = JsonPath.read(json, "$.totalPaginas");
+      assertThat(JsonPath.<List<?>>read(json, "$.itens")).hasSize(caso[1]);
+      assertThat((int) JsonPath.read(json, "$.totalItens")).isEqualTo(45);
+      assertThat(totalPaginas).isEqualTo(3);
+      assertThat(pagina + 1 < totalPaginas).isEqualTo(caso[0] < 2);
+    }
+  }
+
+  @Test
+  void shouldReturnBadRequestWhenPageIsNotIntegerOrOverflowsOrTermIsOnlySpacesOver100()
+      throws Exception {
+    String[][] casos = {{"page", "abc"}, {"page", "2147483648"}, {"q", " ".repeat(101)}};
+    for (String[] par : casos) {
+      mockMvc
+          .perform(get(URL).param(par[0], par[1]).with(jwt()))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.mensagem").value("Parametro invalido: " + par[0]));
+    }
+  }
+
   @Test
   void shouldReturnEmptyItemsWithRealTotalWhenPageIsBeyondTheEnd() throws Exception {
     for (int i = 1; i <= 25; i++) {
