@@ -334,6 +334,13 @@ o valor enviado. Quem consome a rota (F36) deve tratar esse 400.
 0 falhas. Comando: `apps/api/mvnw -f apps/api/pom.xml -B clean verify -Dtest=PecaServiceTest -Dsurefire.failIfNoSpecifiedTests=false -Dit.test=PecaListagemIT`.
 Suíte completa, lint e typecheck não foram rodados.
 
+**Testes (CRIVO, 2026-11-26):** o CRIVO acrescentou 5 testes ao `PecaListagemIT`
+(token com `alg: none`, assinatura adulterada, sem `Bearer`, token válido real
+com 200, `size=100`, alerta recalculado sem escrita e `!` como texto): agora são 21.
+Em clone limpo, `clean verify` da API: 133 testes unitários e 80 de integração,
+0 falhas, `BUILD SUCCESS`. O 500 por falha real do banco (US-CAT-17c) foi
+verificado à mão com o MySQL parado e religado.
+
 ### Corrigido (F02 — AppSec/LGPD, achados do VIGIA)
 
 - Enumeração de usuário por diferença de tempo (timing attack):
