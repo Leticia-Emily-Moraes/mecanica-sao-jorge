@@ -33,8 +33,12 @@ describe('dados fictícios do doc da F26', () => {
     assert.deepEqual(validos, []);
   });
 
-  it('should flag the old valid CPF when the checker is wired correctly', () => {
-    assert.equal(cpfValido('123.456.789-09'), true);
+  it('should accept a CPF with valid verifier digits and reject the frame CPF when the checker is wired correctly', () => {
+    // O CPF válido é calculado em memória: nenhum CPF com dígitos válidos fica escrito no repositório.
+    const base = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const d10 = digitoVerificador(base, 9);
+    const d11 = digitoVerificador([...base, d10], 10);
+    assert.equal(cpfValido([...base, d10, d11].join('')), true);
     assert.equal(cpfValido('123.456.789-00'), false);
   });
 
