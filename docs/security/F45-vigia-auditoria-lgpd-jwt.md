@@ -270,3 +270,74 @@ Os 18 arquivos restantes seguem a ressalva da 6.4: 13 de teste do app e da API, 
 * Não alterei código de produto nem testes do app ou da API. O limite de 5 correções pequenas já foi usado.
 * Não rodei a suíte do app nem `mvn verify`: nada de produto mudou nesta etapa.
 * Errata do primeiro item desta lista: são 18 capturas do app, 8 versionadas e 10 não rastreadas. Abri 4: a E1 e a D1, versionadas, e a E-leitura-erro e a D2-carregando, não rastreadas. Ficaram sem conferência 6 versionadas e 8 não rastreadas.
+
+## 11. Rodada 3 (2026-11-26): critério 6 depois da revisão humana de 26/11
+
+Base: branch `docs/f45-revisao-sprint-02-rodada-2` em `15a087f`. `git diff --stat 00f3236 HEAD -- apps` lista só `ClienteDetalheIT.java`, `VeiculoIT.java` e `jest.config.js`, então nenhum código de produto mudou desde a sondagem da seção 3. Nesta rodada não mudei código de produto nem código de teste.
+
+### 11.1 A política existe e é anterior à sprint
+
+* `docs/security/politica-dados-pessoais-cliente.md` foi criada no `2488c75` (2026-11-14). O primeiro código de Clientes, o `ClienteController.java`, chegou no `012d589` (2026-11-17). Conferi as duas datas com `git log --diff-filter=A`. Logo, a política foi definida antes de a feature começar.
+* As regras técnicas da política (seções 6 e 7: o que nunca vai para log, contrato da máscara e configuração) estão **vigentes**.
+* Base legal, prazos de retenção (R1, R2, R4) e descarte seguem como **proposta do VIGIA**, sem aprovação da controladora (P1). Por isso não redigi política nova. Fica registrado como **bloqueio** (LG-02, Alta): nenhum cliente real pode ser cadastrado antes da decisão de P1 a P4 (2026-12-04) e de P9 (2026-12-02).
+
+### 11.2 O código segue a regra de descarte?
+
+| Regra da política | O que o código tem | Situação |
+|---|---|---|
+| Descarte por anonimização, não por exclusão (seção 4) | Não existe endpoint `DELETE`, nem `deleteById`, nem rotina de anonimização em `apps/api/src/main` (busquei com Grep por `@DeleteMapping`, `anonimiz`, `ANON` e `delete(`). O schema já aceita o resultado da anonimização: as colunas são `NULL` (V5), o índice único deixa passar o anonimizado (V6) e o `CHECK` da placa aceita `ANON<id>` (V7) | O código não contraria a política: nada é apagado e nada é gravado fora dela. **Ainda assim, o descarte não é executável** (P2). Hoje o dado do cliente fica guardado sem prazo na prática |
+| Coleta mínima: CPF só com nota fiscal (2.2) | A API exige CPF de todo cliente (LG-07, ARQ-19) | **Diverge** até a decisão da P9 |
+
+### 11.3 Mascaramento: log, resposta de erro e fixture
+
+**Log da API (por leitura).** Encontrei 18 chamadas `LOG.*` em `apps/api/src/main/java`. Elas levam só ids, `qLen`, `page`, `size`, `total` e `campo`. A placa passa sempre por `MascaraDadoPessoal.placa(...)` (`VeiculoService.java:68,75,106,114,139`), e o `GlobalExceptionHandler.java:236` registra só a classe da exceção e o path. Não há `System.out` nem `printStackTrace`. O `application.yml:44-46` desliga o `SqlExceptionHelper`, que levaria o valor duplicado do MySQL para o log.
+
+**Log do app.** Grep por `console.(log|warn|error|info|debug)` em `apps/mobile`, fora de `node_modules`, deu 0 resultados.
+
+**Resposta de erro (por leitura).** As exceções de domínio (`CpfJaCadastradoException`, `EmailJaCadastradoException`, `PlacaJaCadastradaException`, `ClienteNaoEncontradoException`) são construídas sem argumento, então a mensagem é fixa. O `errosDeCampo` (`GlobalExceptionHandler.java:100-102`) usa só o nome do campo e a chave, nunca `getRejectedValue`. A prova por HTTP é a da seção 3.3 (2026-11-25), sobre o mesmo código.
+
+**Testes executados.**
+
+    apps/api/mvnw -B -q -f apps/api/pom.xml test -Dtest=MascaraDadoPessoalTest,MascaraPlacaTest,GlobalExceptionHandlerTest -Dsurefire.failIfNoSpecifiedTests=false
+    GlobalExceptionHandlerTest  Tests run: 9,  Failures: 0, Errors: 0, Skipped: 0
+    MascaraDadoPessoalTest      Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+    MascaraPlacaTest            Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+
+As 2 linhas `ERROR` da saída vêm de casos provocados de propósito (`RuntimeException` em `/api/v1/exemplo` e `MissingPathVariableException` em `/api/v1/clientes/7`). Elas trazem só a classe e o path.
+
+**CPF com dígito válido.** A varredura mascarada (script no scratchpad, fora do repositório; mesmo método da seção 4) passou por 767 arquivos de `git ls-files -co --exclude-standard apps docs`:
+
+    total validos: 43 cpfs distintos: 7 arquivos: 18
+
+O resultado é igual ao da 10.3, e os arquivos são os mesmos da ressalva da 6.4. No `docs/product/F45-pr-rascunho-corpo.md` a varredura deu `total validos: 0`, e um Grep por email e por celular no mesmo arquivo também não achou nada. **O rascunho do PR foi reconferido em 2026-11-26.** Quem abrir o PR deve repetir a conferência se o corpo mudar.
+
+**Capturas (PNG, conferidas a olho, porque a varredura não lê imagem).** Abri a `app-L1`, a `app-D1`, a `app-E1`, a `app-M1`, a `app-V2`, a `figma-f26-L1`, a `figma-f26-D1`, a `figma-f26-E1` e a `figma-f26-X2`.
+
+* A `app-E1` continua mostrando o CPF inteiro e de dígito válido `529.***.***-25`. O VG-10 está mantido.
+* A `figma-f26-E1` mostra `123.456.789-00`, que tem dígito inválido. Não é achado.
+* A `app-D1` e a `figma-f26-D1` mostram o CPF mascarado.
+* Emails `@exemplo.invalid` e `@example.com`, nomes marcados "Fictícia" e telefones `(11) 90000-000N`.
+* Não abri as capturas de vazio, carregando e erro, nem as 13 de `pares/`, que são composições destas.
+
+**Email nas fixtures.** Os clientes das fixtures usam `example.com`, `example.org` ou `exemplo.invalid`, que são domínios reservados (RFC 2606 e RFC 6761). Há exceções no escopo de Clientes: `AparoUnicode.java:6` (`ana@x.com`, comentário em código de produto), `AparoUnicodeTest.java:12` (`a@b.com`) e `use-client-form.test.tsx:63` (`b@c.com`). Os três são domínios registráveis e reais. Isso vira o achado VG-13.
+
+**Telefone nas fixtures.** O padrão `11 9XXXX-XXXX` aparece 67 vezes em 29 arquivos de `apps`. São 45 ocorrências em 15 arquivos de `apps/api/src/test` (VG-11) e 22 em 14 arquivos de `apps/mobile/src` (`*.test.*`), que o VG-11 não cobria. O VG-11 passa a valer também para o app.
+
+### 11.4 Achados novos ou ampliados
+
+| ID | Sev. | OWASP / LGPD | Achado e evidência | Impacto concreto | Correção específica | Tamanho | Dono | Destino e prazo |
+|---|---|---|---|---|---|---|---|---|
+| VG-11 (ampliado) | Baixa | LGPD art. 6º, III | Celular com DDD 11 também nos testes do app: 22 ocorrências em 14 arquivos de `apps/mobile/src` (11.3) | Igual ao VG-11 da 10.4: com o link `wa.me` do backlog, uma demo pode abrir conversa com um número real | Trocar por DDD 20, que não existe (`20900000001`), e formatar como `(20) 90000-0001`. Nos testes de formatação, manter o formato e trocar só o DDD | Não pequeno (29 arquivos) | ESPRESSO (API), ORLA (app) | F-API-6 e F-APP-8, 2026-12-04 |
+| VG-13 | Baixa | LGPD art. 6º, III | Email de domínio registrável nas fixtures e num comentário de produto do escopo de Clientes: `x.com`, `b.com`, `c.com` (11.3) | Baixíssimo: nenhum teste envia email. É o mesmo tipo de risco do VG-11, porque o número ou endereço de exemplo pode pertencer a alguém | Trocar por `@example.com` nos três pontos (`AparoUnicode.java:6`, `AparoUnicodeTest.java:12`, `use-client-form.test.tsx:63`). Os casos de login da Sprint 01 (`oficina.com`, `a@a.com`, `exemplo-ficticio.com.br`) ficam para a mesma troca, fora da F45 | Seria pequeno, mas o limite de 5 correções já foi usado | ESPRESSO, ORLA | F-API-6 e F-APP-8, 2026-12-04 |
+
+### 11.5 Situação do critério 6 para o CRIVO
+
+| Parte do critério | Situação |
+|---|---|
+| Finalidade e base legal registradas | Registradas na política (seção 2) e no `lgpd-registro-dados-pessoais.md`, **como proposta** (P1) |
+| Prazo de retenção registrado | Registrado como proposta (seção 3.1). O descarte não é executável (P2) |
+| Log sem CPF, telefone ou email | Atendido: leitura nesta rodada, 35 testes executados e o log real da seção 3.4 |
+| Resposta de erro sem dado pessoal | Atendido: leitura nesta rodada e prova HTTP da seção 3.3 |
+| Fixture sem CPF, telefone ou email reais | **Não atendido; fica com ressalva.** São 43 CPFs de dígito válido em 18 arquivos, a captura E1 (VG-10), os telefones de DDD 11 (VG-11) e os emails de domínio registrável (VG-13). Donos na 6.4 e na 11.4, prazo 2026-12-04 |
+
+O VIGIA recomenda fechar o critério 6 como **Com ressalva**, nunca como Aprovado, e marcar a tarefa 6 como feita só com essa ressalva. Duas decisões são da pessoa e o VIGIA não pode tomá-las: P9 até 2026-12-02 e P1 a P4 até 2026-12-04.
