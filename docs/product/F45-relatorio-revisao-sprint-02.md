@@ -88,7 +88,7 @@ Nenhuma como Aprovada, nenhuma como Reprovada. "Execução" diz quem rodou depoi
 | F03c / F09 Clientes criar | Com ressalva | 10 cobertos, 3 lacunas (IDs sem registro); CPF repetido responde 409 e o card dizia 201 (ADR-020 `proposto`); CPF obrigatório na API contra "opcional" no app (LG-07, P9) | idem + 52 chamadas HTTP, ESPRESSO |
 | F03d / F10 Clientes editar | Com ressalva | 10 cobertos, 1 parcial; deadlock real do MySQL não provado (LAC-07) | idem |
 | F04 Veículos | Com ressalva | 37 cobertos, 7 parciais (LAC-08); formato de erro diferente do de Clientes (ESP-03) | idem |
-| F26 Protótipo | Com ressalva | Aguardando aprovação; N-02 e N-07 sem decisão; 13 critérios só pelo relato do ESQUADRO | nenhum rodado por TORRE |
+| F26 Protótipo | **Não verificada** | Painel diz Concluída, mas não há registro da aprovação no Figma (F45-registro-do-po-e-cards-de-correcao.md, seção 2); N-02 e N-07 sem decisão; 13 critérios só pelo relato do ESQUADRO | nenhum rodado por TORRE |
 | F35 Front mobile | Com ressalva | 20 cobertos contra API simulada, 5 parciais, 2 lacunas, 3 manuais; histórico de OS vazio até a F06; sem aparelho | seção 3 |
 
 F03c, F03d e F04 saem de "Não verificada" só porque o ESPRESSO rodou Maven e HTTP depois do merge. A decisão de
@@ -139,7 +139,7 @@ Por isso só interpreto a contagem de **válidas**.
 - divergência nova, **LG-09 (Baixa)**: um CPF com dígito errado é recusado pelo app e aceito pela API. Mexe em contrato; decisão do PO junto com P9.
 
 **Captura com dado sensível (novo, Baixa).** `docs/design/f45-capturas/app-E1-editar-cliente-preenchido-ios-402x874.png`
-mostra o CPF `529.982.247-25` completo no campo de edição (e `maria@exemplo.invalid`, `(11) 90000-0001`).
+mostra o CPF `[CPF fictício com dígito válido, valor omitido]` completo no campo de edição (e `maria@exemplo.invalid`, `(11) 90000-0001`).
 É dado fictício, mas com dígito válido. Os outros dados nas capturas que abri (L1, E1) são fictícios
 (`...Fictícia`, `exemplo.invalid`, `90000-xxxx`). Eu abri 2 das 9 imagens; as outras 7 **não conferi**.
 A rodada 1 do CARTOGRAFO propôs um ADR-041 com CPF "sempre mascarado na tela", retirado na rodada 2
@@ -270,3 +270,13 @@ Capturas: 9 PNG, maior 208 KB, pasta de 1,4 MB. O limite de tamanho das capturas
 1. Estado vazio do histórico de OS até a F06: esperado, registrado como "parcialmente coberto". Quem confirma é a pessoa.
 2. Decisões pendentes: seção 9.
 3. Quem decide "pequeno" em caso de dúvida: sem resposta registrada. Proposta: o PO decide e quem executa recomenda.
+
+## 14. Rodada 3 (BUSSOLA, 2026-11-25)
+
+Registro do PO, decisões D-PO-1 a D-PO-9, pendências H-1 a H-9 e o texto dos cards de correção estão em
+`docs/product/F45-registro-do-po-e-cards-de-correcao.md`. Efeitos neste relatório:
+- F26 reclassificada para **Não verificada** (seção 4). F35 registrada como Concluída (PR #36, via #34), com ciência da pessoa pendente.
+- Datas das decisões D-B a D-G da seção 9 confirmadas pelo PO. D-8 segue aberto: os PRDs de F03a, F03c e F03d não estão no repo.
+- Novo card F-APP-11 (busca de espaçamento fora dos tokens). Total de cards: 21.
+- CPF com dígito válido removido dos documentos da F45; resto em ressalva com dono e data (F-APP-8, F-API-6, F-DOC-2, 2026-12-04).
+- **Não feito nesta rodada:** clone novo com `npm ci` e `f35-real-api` única, vermelho e verde de N-06, LG-04, N-09 e LG-03, leitor de tela, capturas 360x740, busca de espaçamento. Dependem de execução (ORLA, CRIVO) ou de aparelho.

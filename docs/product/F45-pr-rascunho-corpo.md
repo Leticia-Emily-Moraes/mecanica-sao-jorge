@@ -17,7 +17,7 @@ Só documentação e 9 capturas PNG. **Nenhum código de `apps/` mudou** (`git d
 ## Por quê
 
 Fechar a Sprint 02 com evidência executada **depois** do merge de F03c, F04, F03d e F35, e separar o que foi
-corrigido (5 achados pequenos, já na `main`) do que vira feature de correção (18 cartões no relatório, seção 10).
+corrigido (5 achados pequenos, já na `main`) do que vira feature de correção (21 cartões, texto em F45-registro-do-po-e-cards-de-correcao.md).
 
 ## Como verificar
 
@@ -34,5 +34,5 @@ corrigido (5 achados pequenos, já na `main`) do que vira feature de correção 
 - **Não verificado por ninguém:** VoiceOver, TalkBack, teclado externo, anel de foco real, contraste no app renderizado, capturas 360×740.
 - **Não verificado por TORRE:** `mvn clean verify`, a bateria HTTP e o `f35-real-api` (são evidência do ESPRESSO e da ORLA).
 - **A revisão não fecha sozinha:** a política de dados do cliente é **proposta** (P1); faltam registro de aceite (D-E, ADR-020, P16) e decisão sobre o trailer `Co-Authored-By` do `03e7646`, que já está na `main`.
-- Captura `app-E1-...` mostra o CPF fictício `529.982.247-25` inteiro (dígito válido). Abri só 2 das 9 imagens.
-- Nenhum card foi aberto no painel; os 18 textos estão no relatório, seção 10.
+- Captura `app-E1-...` mostra o CPF fictício `[CPF fictício com dígito válido, valor omitido]` inteiro, antes da troca nos documentos; a imagem segue com ele até F-APP-8. Abri só 2 das 9 imagens.
+- Nenhum card foi aberto no painel; os 21 textos estão em F45-registro-do-po-e-cards-de-correcao.md.

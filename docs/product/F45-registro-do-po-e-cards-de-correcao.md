@@ -1,0 +1,235 @@
+# F45: registro do PO, decisões e cards de correção (rodada 3)
+
+Data: 2026-11-25. Autor: BUSSOLA (PO). Branch `docs/f45-revisao-sprint-02-rodada-2`.
+Complementa `F45-relatorio-revisao-sprint-02.md` e `F45-relatorio-crivo-final.md`. Não os substitui.
+
+Separo **verificado** (li o arquivo ou rodei o comando nesta etapa), **informado** (veio no texto da operação, sem eu ver o painel)
+e **proposta** (depende de pessoa). Não vejo o painel, não tenho ferramenta do Figma e não rodei Maven, Jest nem leitor de tela nesta etapa.
+
+## 1. Como cada ponto da revisão humana foi tratado
+
+| Critério | Pedido | O que fiz | Estado |
+|---|---|---|---|
+| 1 | Nenhuma Aprovada; F26 não verificada | Linha da F26 reclassificada para **Não verificada** no relatório (seção 4). Nenhuma linha é Aprovada | Resolvido. Reabre quando a pessoa registrar a aprovação (seção 2) |
+| 3 | Clone novo, `npm ci`, `f35-real-api` numa invocação | **Não feito.** Exige rodar suíte, API e MySQL. Fica com ORLA e CRIVO. As 3 invocações da ORLA seguem como limitação (LAC-01) | Aberto: ORLA, CRIVO |
+| 4 | Colar o texto dos cards F03a, F03c, F03d, F35; indicar L-02 a L-08 | **Não feito e não posso fazer.** `git log --all --name-only -- 'docs/product/*'` não lista PRD de F03a, F03c, F03d nem F35. Não tenho o texto e não vou reconstruí-lo de memória. L-02 a L-08: não achei esses IDs em documento algum | Aberto: pessoa (H-5) |
+| 6 | Trocar CPFs válidos ou ressalva com dono e data; P1 como proposta | Troquei o CPF da captura E1 por "[CPF fictício com dígito válido, valor omitido]" nos 4 documentos da F45 que o citavam. Na política, os 2 exemplos com dígito válido viraram `123.456.789-00` (inválido) (mesma máscara de saída). **Ressalva com dono e data** para fixtures, comentário de `cpf-format.ts` e a imagem E1: F-APP-8 e F-API-6, 2026-12-04. P1 é proposta (`politica-dados-pessoais-cliente.md`, linha 12). P1 a P4 até 2026-12-04, P9 até 2026-12-02 | Parcial. Restam CPFs válidos em `F26-prototipo-clientes-veiculos.md` (linhas 58 e 559, que discutem o valor) e em `docs/design/f26-frames/dados-ficticios.test.mjs:37` (teste do validador): entram em F-DOC-2 e F-APP-8 |
+| 7 | VoiceOver ou TalkBack e teclado externo nas 7 telas; contraste no app; prazo 2026-12-09 | **Não feito.** Exige aparelho. Prazo registrado no F-APP-4 e em H-9 | Aberto |
+| 8 | Capturar carregando e erro; lacuna de design | Capturas **não feitas** (app rodando). **Lacuna de design registrada** (D-PO-4) | Parcial |
+| 9 | Capturas 360x740; PO decide N-02, N-07, PA-04, PA-05, PA-06 até 2026-11-28 | Capturas **não feitas** (aparelho). Decisão: H-3. Não decido design sem ver o Figma (D-PO-6) | Aberto: pessoa |
+| 10 | Busca de espaçamento fora dos tokens | **Não feito**: é busca em código, da ORLA. Aceite no card F-APP-11 | Aberto: ORLA |
+| 12 | Colar PRDs de F03a, F03c, F03d; confirmar D-8 | Mesmo bloqueio do critério 4. Confirmei as datas de D-B a D-G (D-PO-7). **D-8 segue não confirmado** | Aberto: pessoa |
+| 14 | PO registra o estado da F35 por escrito | Registro na seção 2. Falta a ciência da pessoa | Registrado, aguarda ciência |
+| 15 | Destino de `.f45-clone/` e `.qa-wt/`; `03e7646` | Recomendação e prazo em D-PO-8 e D-PO-9. **Não apaguei nem ocultei nada**: `git status` segue com 2 itens não rastreados | Aberto: pessoa |
+| 16 | Vermelho e verde de N-06, LG-04, N-09, LG-03 | **Não feito.** Exige reverter cada correção e rodar o Jest. Fica com ORLA, CRIVO confere. Só N-05 tem prova reproduzida | Aberto: ORLA, CRIVO |
+
+## 2. Registro do PO sobre F35 e F26
+
+| Item | Informado | Verificado por mim | Registro |
+|---|---|---|---|
+| F35, código | Panorama da operação (25/11): F35 **Concluída**; F03, F04, F08, F09, F10, F26, F33, F40 também | `git merge-base --is-ancestor feat/f35-front-clientes-veiculos origin/main` deu 0. `00f3236` é o merge do PR #34, que traz o PR #36 (`1d16c3a`) | **F35 Concluída. Referência: PR #36, na `main` pelo PR #34 (`00f3236`).** Sem ressalva por ordem de merge |
+| F35, histórico de OS | Depende da F06 (Pronta) | Captura `app-V2-detalhe-veiculo-historico-vazio-ios-402x874.png` | **Ressalva explícita:** estado vazio aceito como esperado; critério "parcialmente coberto" até a F06a sair |
+| F26, status | Panorama: **Concluída** | Não vi frame algum; o CRIVO já registrou que não há ferramenta do Figma | Status de painel não é aprovação de design. Na revisão a F26 fica **Não verificada** até haver registro da aprovação |
+
+Ciência da pessoa (preencher): F35 Concluída em ___ / F26 aprovada no Figma em ___ por ___ (link ou nome do frame).
+
+Com a F35 registrada, a revisão não fica retida por ela. Continua retida pelos itens H-1 a H-4 da seção 4.
+
+## 3. Decisões do PO
+
+| ID | Decisão | Motivo | Quem confirma |
+|---|---|---|---|
+| D-PO-1 | Dúvida 3 do card: **o PO decide** se um achado é pequeno; quem executa classifica e recomenda. Em empate, vale "não pequeno" | Evita correção que escorrega para contrato ou schema | Registrado |
+| D-PO-2 | Limite de 5 correções pequenas **mantido** (premissa 5). Já usado (N-05, N-06, LG-04, N-09, LG-03). Excedente vira card | Mudar o limite depois de usá-lo contraria a premissa 5 | Registrado |
+| D-PO-3 | Dúvida 1: histórico de OS vazio é **esperado** até a F06a; critério "parcialmente coberto" | F06a é Pronta, sem entrega | Registrado |
+| D-PO-4 | Estados sem frame na F26 (preenchido em criar, vazio em editar) são **lacuna de design**, não divergência de código | Não há referência para comparar | ESQUADRO desenha, até 2026-12-04 |
+| D-PO-5 | **P9, recomendação do PO: CPF opcional**, como o parecer do VIGIA. Mínimo de dado (LGPD art. 6, III): quem só pede orçamento não precisa informar CPF. O app já trata como opcional, a API não. Se a pessoa decidir obrigatório, precisa escrever o fundamento fiscal | Política, linhas 66 e 699. É contrato, não é achado pequeno | **Pessoa, até 2026-12-02.** Sem decisão, F-API-4 e F-APP-7 não começam |
+| D-PO-6 | N-02, N-07, PA-04, PA-05, PA-06 são decisão de design. O ESQUADRO apresenta opções com captura e a pessoa escolhe. Não decido sem ver o Figma | Sem acesso ao Figma | **Pessoa, até 2026-11-28** |
+| D-PO-7 | Decisões abertas dos PRDs: **confirmo as datas** do relatório, seção 9: D-C, D-E, D-F e D-G até 2026-11-30; D-B até 2026-12-04. Donos como no relatório | Eram "proposta de TORRE" | Registrado. D-8 segue aberto: sem os PRDs não dá para afirmar que não há outras decisões |
+| D-PO-8 | `03e7646` e as 52 mensagens com `Co-Authored-By` na `main`: **recomendo aceitar como ressalva escrita**. Corrigir exige force-push na `main` publicada e muda hashes que PRs e clones referenciam. Nenhum commit novo da F45 tem o trailer | Custo alto, ganho cosmético | **Pessoa, até 2026-11-30** |
+| D-PO-9 | `.f45-clone/` e `.qa-wt/`: **recomendo não versionar nenhum**. `.qa-wt` é worktree registrado (`git worktree list`): remoção é `git worktree remove`, não `rm`. Para limpar o `git status` sem apagar, usar `.git/info/exclude` (local e reversível). Antes de apagar `.f45-clone/`, confirmar que os `verify-*.log` e `jest-*.log` dele não são a única cópia da evidência | Evidência de teste não some sem aviso | **Pessoa, até 2026-11-27** |
+
+## 4. Pendências que dependem de pessoa
+
+| ID | Pendência | Dono | Prazo proposto |
+|---|---|---|---|
+| H-1 | Ciência do registro da seção 2 (F35 e F26) | pessoa | 2026-11-26 |
+| H-2 | Decidir D-PO-9 e D-PO-8 | pessoa | 2026-11-27 e 2026-11-30 |
+| H-3 | Decidir N-02, N-07, PA-04, PA-05, PA-06 e **registrar a aprovação da F26 no Figma** | pessoa, ESQUADRO | 2026-11-28 |
+| H-4 | Aceites escritos de D-E/P8, ADR-020 e P16 (o #22 foi mergeado sem registro) | pessoa | 2026-11-30 |
+| H-5 | Colar em `docs/product/` o texto dos cards F03a, F03c, F03d e F35 (nomes sugeridos: `F03a-clientes-listar.md`, `F03c-clientes-criar.md`, `F03d-clientes-editar.md`, `F35-front-clientes-veiculos.md`) e dizer onde estão L-02 a L-08 | pessoa | 2026-11-27 |
+| H-6 | Depois de H-5: BUSSOLA relê e confirma D-8; ORLA e CRIVO refazem a matriz de 146 linhas contra o texto | BUSSOLA | 1 dia útil após H-5 |
+| H-7 | Política de dados P1, P2, P3, P4 (P1 como **proposta** até lá). Bloqueia o primeiro cliente real | pessoa (P1, P3), ESPRESSO (P2), BUSSOLA (P4) | 2026-12-04 |
+| H-8 | P9 | pessoa | 2026-12-02 |
+| H-9 | Leitor de tela, teclado externo, capturas 360x740, contraste no app renderizado | pessoa com aparelho, CRIVO | 2026-12-09 |
+
+## 5. Cards de correção
+
+Nenhum foi aberto no painel (sem acesso). Texto pronto para colar. O achado de origem de cada um está no relatório, seção 10.
+Prioridade pelo valor para quem usa (balcão da oficina) e pelo risco. Cada card é INVEST: se passar de 3 dias, o dono quebra.
+
+### Prioridade alta
+
+**F-APP-2: alvo de 48 e anel de foco no "Limpar busca" e no "Fechar aviso" (A-01, A-02).** Dono ORLA. Prazo 2026-12-02.
+Como atendente, quero tocar nesses controles sem errar o alvo e ver onde está o foco, para usar a lista com o dedo ou com teclado.
+```gherkin
+Cenário: alvo mínimo
+  Dado a lista de clientes com texto na busca
+  Quando meço o controle "Limpar busca"
+  Então largura e altura são de pelo menos 48 dp
+Cenário: anel de foco por teclado
+  Dado o foco no "Fechar aviso" por teclado externo
+  Então o anel de foco aparece com contraste AA contra o fundo
+Cenário: borda
+  Dado o aviso fechado
+  Então o foco volta para o controle que o abriu
+```
+
+**F-APP-1: erro e rótulo obrigatório do campo conforme o Figma (N-01, N-03, N-04).** Dono ORLA com ESQUADRO. Prazo 2026-12-02.
+Como atendente, quero erro de campo com ícone e texto, e asterisco na cor do Figma, para entender o erro sem depender de cor.
+```gherkin
+Cenário: erro de campo
+  Dado o formulário de cliente com Nome em branco
+  Quando toco em Salvar
+  Então o campo mostra ícone de alerta e texto de erro
+  E o nome acessível do campo inclui o rótulo e a mensagem
+Cenário: asterisco
+  Dado um campo obrigatório
+  Então o asterisco usa o token de cor definido na F26
+```
+
+**F-APP-4: anúncio da faixa de erro e foco do diálogo de descarte (A-03, N-08).** Dono ORLA e CRIVO. Prazo 2026-12-09.
+**Só fecha com VoiceOver ou TalkBack em aparelho (H-9).** Como atendente com leitor de tela, quero ouvir o erro e ter o foco preso no diálogo, para não perder dado.
+```gherkin
+Cenário: erro anunciado
+  Dado o leitor de tela ligado e um envio com erro de validação
+  Então o leitor anuncia a faixa de erro sem o foco mudar
+Cenário: descartar alterações
+  Dado alterações não salvas e o diálogo de descarte aberto
+  Então o foco fica dentro do diálogo e volta ao botão de origem ao fechar
+Cenário: erro de rede
+  Dado a API indisponível ao salvar
+  Então o app anuncia a falha e oferece "Tentar novamente"
+```
+
+**F-DOC-2: consolidar a política de dados do cliente em uma revisão (LG-01).** Dono VIGIA. Prazo 2026-12-02.
+Como controladora dos dados, quero uma política única de finalidade, base legal, retenção e descarte, para decidir P1 a P4 sem ler 8 revisões.
+Fora: aprovar o texto jurídico (é da pessoa, H-7).
+```gherkin
+Cenário: leitura única
+  Dado o arquivo da política
+  Quando listo nome, CPF, telefone, e-mail e endereço do cliente
+  Então cada dado tem finalidade, base legal, prazo de retenção e forma de descarte em uma só tabela
+Cenário: exemplo seguro
+  Quando busco CPF no formato 000.000.000-00 em docs/product e docs/security
+  Então nenhum tem dígito verificador válido
+```
+
+### Prioridade média
+
+**F-APP-5: `f35-real-api` cria as próprias fixtures (LAC-01).** Dono ORLA. Prazo 2026-12-04.
+```gherkin
+Cenário: execução única
+  Dado um clone novo, npm ci, API e MySQL descartável no ar
+  Quando rodo f35-real-api uma vez
+  Então os 34 testes passam sem semente manual e as fixtures criadas são removidas no fim
+Cenário: sem API
+  Dado QA_F35_API ausente
+  Então a suíte é ignorada com mensagem que diz como ativá-la
+```
+
+**F-APP-10: estabilizar a suíte Jest intermitente (LAC-10).** Dono ORLA. Prazo 2026-12-04. A causa **não está provada**: o card começa por reproduzir.
+```gherkin
+Cenário: repetição
+  Dado a suíte completa
+  Quando rodo 10 vezes seguidas, uma delas com lint e typecheck em paralelo
+  Então as 10 passam
+Cenário: causa registrada
+  Então o card registra a causa provada, e não a hipótese de estouro de tempo
+```
+
+**F-APP-8 e F-API-6: gerador `cpfFicticio` e fixtures sem CPF de dígito válido (LG-05, LG-06).** Dono ORLA (app) e ESPRESSO (API). Prazo 2026-12-04.
+O app valida o dígito, então seus testes usam o gerador marcado como fictício. A API não valida o dígito, então seus testes usam valor inválido. Inclui regenerar a captura `app-E1` e o comentário de `cpf-format.ts:6`.
+```gherkin
+Cenário: varredura
+  Dado os arquivos versionados em apps e docs
+  Quando rodo a varredura de CPF com dígito válido
+  Então só o gerador cpfFicticio e o teste do validador aparecem, ambos marcados como fictícios
+Cenário: captura
+  Então a captura E1 não mostra CPF com dígito válido
+```
+
+**F-API-1 e F-API-2: OpenAPI de Veículos, OpenAPI do detalhe e cliente anonimizado.** Dono ESPRESSO. Prazo 2026-12-02.
+Os casos já adicionados em `ClienteDetalheIT` e `VeiculoIT` na rodada 2 não se repetem: o card cobre o que a matriz ainda lista como lacuna.
+```gherkin
+Cenário: OpenAPI
+  Dado a aplicação no ar
+  Quando leio /v3/api-docs
+  Então cada endpoint de Clientes e Veículos lista 200, 400, 401 e 404 quando aplicável, com o schema de erro
+Cenário: anonimizado
+  Dado um cliente anonimizado
+  Quando consulto o detalhe
+  Então a resposta não traz nome, CPF, telefone, e-mail nem endereço originais
+```
+
+**F-APP-3: título de seção, ícone de editar e texto do cartão sem OS conforme o Figma (PA-01, PA-02, PA-03).** Dono ORLA com ESQUADRO. Prazo 2026-12-04.
+```gherkin
+Cenário: paridade
+  Dado o frame aprovado e a tela rodando em 360x740
+  Quando comparo estrutura, texto, ícone e tokens
+  Então as três divergências deixam de existir e as capturas lado a lado ficam anexadas
+```
+
+**F-APP-7 e F-API-4: CPF opcional (LG-07, LG-09). Bloqueado por P9 (H-8).** Dono ESPRESSO e ORLA. Prazo 2026-12-04, depois da decisão.
+Como atendente, quero cadastrar quem só pediu orçamento sem CPF, para coletar o mínimo.
+```gherkin
+Cenário: sem CPF
+  Dado um cliente com nome e telefone, sem CPF
+  Quando envio POST /api/v1/clientes
+  Então a resposta é 201 e o CPF é gravado como NULL
+Cenário: vários sem CPF
+  Dado dois clientes sem CPF
+  Então os dois são aceitos, sem conflito de unicidade
+Cenário: CPF malformado
+  Quando envio CPF com 10 dígitos
+  Então a resposta é 400 no formato do ADR-011, sem ecoar o CPF
+Cenário: edição retira o CPF
+  Quando envio PUT com CPF vazio
+  Então o CPF passa a NULL
+```
+
+### Prioridade baixa
+
+| Card | Título | Dono | Prazo | Critério mínimo |
+|---|---|---|---|---|
+| F-APP-6 | nome acessível em carregamento, `Intl`, tokens do ícone de alerta, hooks e chaves sem uso (A-04, A-07, A-08, A-09, A-10) | ORLA | 2026-12-11 | Dado a tela carregando, Quando o leitor de tela foca o indicador, Então anuncia que está carregando. Dado data ou número, Então saem de `Intl`. Dado o dicionário i18n, Então toda chave tem uso |
+| F-APP-9 | alinhar chaves de erro de campo ao ADR-030 (A-05) | CARTOGRAFO, ORLA | 2026-12-04 | Dado o dicionário, Quando listo as chaves, Então todas seguem `area.componente.texto` |
+| F-APP-11 | busca de espaçamento fora dos tokens, com comando, saída e controle positivo (critério 10) | ORLA | 2026-12-02 | Dado o código de telas e componentes, Quando rodo a busca, Então a saída lista 0 valores fixos, e um arquivo plantado de propósito é detectado |
+| F-API-3 | tolerância do token vencido e coerção de nome (ESP-01, LG-08) | ESPRESSO | 2026-12-11 | Dado nome como número JSON, Então 400. Dado token vencido há segundos, Então vale a regra de tolerância documentada |
+| F-API-7 | ordenar a mensagem do 400 como `erros[]` | ESPRESSO | 2026-12-11 | Dado corpo inválido com 3 campos, Então `erros[]` vem em ordem estável |
+| F-DOC-1 | alinhar `arquitetura-backend.md` aos ADRs | PERGAMINHO | 2026-12-02 | Dado o documento e os ADRs, Então nenhuma rota ou pacote contradiz um ADR |
+
+### Fica para depois, de propósito
+
+- **F-API-5** (`erros[]` no 409 de cliente): só começa com ADR novo que substitua a regra 7 do ADR-023. Muda contrato e não afeta o balcão.
+- **F-API-8** (import-control do Checkstyle): proteção para o futuro, sem efeito para o usuário; ANCORA liga ao CI depois.
+- Histórico de OS no detalhe do veículo: espera a F06a.
+
+### Dado pessoal tocado
+
+Nome, CPF, telefone, e-mail e endereço do cliente. Finalidade, base legal e retenção estão em
+`docs/security/politica-dados-pessoais-cliente.md` e `docs/security/lgpd-registro-dados-pessoais.md`, **como proposta (P1)**,
+até a pessoa validar (H-7). Nenhum card coleta dado novo. F-APP-7 e F-API-4 reduzem a coleta.
+
+## 6. Premissas e dúvidas em aberto
+
+Premissas
+1. As datas valem a partir de 2026-11-25 e a pessoa pode trocá-las.
+2. Os cards seguem a numeração do relatório, seção 10. F-APP-11 é novo, criado pelo critério 10.
+3. O que não rodei (Maven, Jest, leitor de tela, capturas) segue como relato dos colegas ou como lacuna.
+
+Dúvidas em aberto
+1. A pessoa aceita D-PO-5 (CPF opcional)? Até 2026-12-02.
+2. A pessoa aceita D-PO-8 (ressalva do trailer)? Até 2026-11-30.
+3. Onde estão L-02 a L-08? Sem resposta, o relatório não cita esses IDs.
+4. A pessoa quer mudar o limite de 5 correções nas próximas revisões? Vale decidir antes da Sprint 03.
