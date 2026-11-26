@@ -9,6 +9,10 @@ const lerDoc = (relativo) =>
   readFileSync(fileURLToPath(new URL(relativo, import.meta.url)), 'utf8');
 
 const designDoc = lerDoc('../F26-prototipo-clientes-veiculos.md');
+// O PRD também carrega dados de exemplo (CPF, e-mail, telefone): entra só na varredura de dado fictício (VG-12).
+// Fica fora da varredura de identificadores de conta, porque o PRD cita "user_id" ao descrever a regra.
+const prdDoc = lerDoc('../../product/F26-prototipo-clientes-veiculos.md');
+const dadosDoc = `${designDoc}\n${prdDoc}`;
 const figmaDoc = lerDoc('../figma.md');
 const secaoFigma = figmaDoc.slice(figmaDoc.indexOf('### F26'));
 
@@ -27,7 +31,7 @@ function cpfValido(texto) {
 
 describe('dados fictícios do doc da F26', () => {
   it('should reject every CPF written in the design doc when checking verifier digits', () => {
-    const cpfs = designDoc.match(/\d{3}\.\d{3}\.\d{3}-\d{2}/g) ?? [];
+    const cpfs = dadosDoc.match(/\d{3}\.\d{3}\.\d{3}-\d{2}/g) ?? [];
     assert.ok(cpfs.length >= 3, 'esperava ao menos 3 CPFs de exemplo no doc');
     const validos = cpfs.filter(cpfValido);
     assert.deepEqual(validos, []);
@@ -43,14 +47,14 @@ describe('dados fictícios do doc da F26', () => {
   });
 
   it('should end every e-mail with @example.com when the doc lists e-mails', () => {
-    const emails = designDoc.match(/[\w.-]+@[\w.-]+\.[a-z]+/gi) ?? [];
+    const emails = dadosDoc.match(/[\w.-]+@[\w.-]+\.[a-z]+/gi) ?? [];
     assert.ok(emails.length > 0);
     const fora = emails.filter((e) => !e.endsWith('@example.com'));
     assert.deepEqual(fora, []);
   });
 
   it('should follow the (11) 90000-000N pattern when the doc lists phones', () => {
-    const telefones = designDoc.match(/\(\d{2}\) \d{5}-\d{4}/g) ?? [];
+    const telefones = dadosDoc.match(/\(\d{2}\) \d{5}-\d{4}/g) ?? [];
     assert.ok(telefones.length > 0);
     const fora = telefones.filter((t) => !/^\(11\) 90000-000\d$/.test(t));
     assert.deepEqual(fora, []);
