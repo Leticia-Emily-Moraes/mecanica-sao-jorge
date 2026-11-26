@@ -352,7 +352,7 @@ Usar o `id` interno (`clienteId`, `veiculoId`, `usuarioId`). Quando o dado em si
 | Dado | Máscara | Exemplo com valor fictício |
 |---|---|---|
 | Telefone | Só os 4 últimos dígitos | `11987654321` vira `*******4321` |
-| CPF | Só os 3 dígitos do meio (posições 5 a 7 dos 11) | `123.456.789-09` vira `***.*56.7**-**` |
+| CPF | Só os 3 dígitos do meio (posições 5 a 7 dos 11) | `123.456.789-00` vira `***.*56.7**-**` |
 | Email | Nunca, nem mascarado | usar `clienteId` |
 | Nome | Nunca, nem mascarado | usar `clienteId` |
 | Placa | Só os 3 últimos caracteres da placa normalizada, pelo contrato da 6.2.2 (revisão 5; antes era "nunca, nem mascarada"). O `veiculoId` continua sendo o identificador da linha | `ABC1D23` vira `****D23` |
@@ -383,7 +383,7 @@ Tabela que o teste unitário cobre linha a linha (todos os valores são fictíci
 | telefone | `551198765432` (12 dígitos) | `***` |
 | telefone | 11 dígitos arábico-índicos (U+0661 etc.) | `***` |
 | cpf | `12345678909` | `***.*56.7**-**` |
-| cpf | `123.456.789-09` | `***.*56.7**-**` |
+| cpf | `123.456.789-00` | `***.*56.7**-**` |
 | cpf | `null` | `***.***.***-**` |
 | cpf | `1234567890` (10 dígitos) | `***.***.***-**` |
 | cpf | `abc` | `***.***.***-**` |

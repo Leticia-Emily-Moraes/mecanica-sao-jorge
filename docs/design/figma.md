@@ -789,7 +789,7 @@ Sessão Figma `86f0a3f5-bb26-4238-8a5a-2d3522946e42`, arquivo `FPdB8RymAnN81pbKf
 
 - **Lido:** `get_metadata` de D6 `135:937` (362 × 742, x 60, y 8900). A resposta não informa a página-pai, então a correção de registro N-07 (página `20:2131`) vale pela leitura de 2026-11-20 e não foi reconfirmada.
 - **Não consegui:** `get_comments` foi negado por permissão, então não verifiquei se a F26 foi aprovada no Figma (continua "aguardando aprovação"). Também não fiz captura em 360 × 740, leitor de tela, teclado externo nem medição de contraste no app renderizado: sem `adb`, `idb`, AVD ou aparelho.
-- **Capturas versionadas:** as 8 do app em `docs/design/f45-capturas/` foram abertas e não têm dado pessoal real; a E1 mostra o CPF fictício completo `529.982.247-25`, que tem dígito válido (recomendação de trocar por valor inválido).
+- **Capturas versionadas:** as 8 do app em `docs/design/f45-capturas/` foram abertas e não têm dado pessoal real; a E1 mostra o CPF fictício completo `[CPF fictício com dígito válido, valor omitido]`, que tem dígito válido (recomendação de trocar por valor inválido).
 - **Frames novos:** nenhum. As lacunas (criar preenchido, editar vazio, P-12, P-13) estão descritas na seção 6 da especificação e só devem ser desenhadas depois da aprovação da F26.
 - **Resultado:** `docs/design/F45-especificacao-design-correcoes-rodada-2.md` (FC-A a FC-E, roteiro de leitor de tela, protocolo 360 × 740, decisões pedidas ao PO).
 
