@@ -109,3 +109,120 @@ então **nenhum item abaixo é corrigido nesta feature** (US-REV-02-17 e 18).
   executou HTTP e Maven em `00f3236`.
 - Não auditei o código do app contra os ADR-029 a 031 linha a linha. Usei só os trechos de serviço citados acima.
 - Não abri cards no painel, porque não tenho acesso.
+
+---
+
+## 8. Rodada 3 (CARTOGRAFO, 2026-11-25)
+
+Pedido do REGENTE: conferir de novo o código de Clientes e Veículos contra os ADRs e as restrições do briefing, com arquivo
+e linha, e responder as duas perguntas da BUSSOLA (D-PO-5 e F-API-5). **Nenhum ADR novo.** Nenhum código de produto alterado.
+
+### 8.1 Base medida
+
+- `origin/main` continua em `00f3236` (`git fetch` e `git rev-parse --short origin/main`).
+- `git diff --stat origin/main HEAD -- apps` nesta branch mostra só testes (`ClienteDetalheIT.java`, `VeiculoIT.java`) e
+  `apps/mobile/jest.config.js` (`testTimeout`). O código de produto medido é o da `main`.
+- Todas as linhas citadas nas seções 2 a 4 foram relidas nesta rodada e continuam valendo.
+
+### 8.2 Checagens refeitas (com Grep, nesta rodada)
+
+| # | Regra | Busca | Resultado | Controle positivo |
+|---|---|---|---|---|
+| K1 | Pacote por camada: controller não importa `entity`, `repository` nem `mapper` (ADR-001, ADR-007) | `.api.(entity, repository, mapper).` em `controller/` | 0 | `.api.repository.` acha 3 arquivos em `service/` (`AuthService`, `ClienteService`, `VeiculoService`) |
+| K1b | Controller sem regra | `if`, `for`, `while`, `switch` em `controller/` | 0 | não se aplica |
+| K2 | DTO sem entidade (ADR-007) | `.api.entity.` em `dto/` | 2, os mesmos da rodada 2: `UsuarioResumo.java:3` (enum `Perfil`) e `VeiculoRequest.java:3` (`PlacaVeiculo`) | não se aplica |
+| K4 | Enum como STRING (ADR-006) | `ORDINAL`, `@Enumerated`, `@JdbcTypeCode` em `apps/api/src` | `ORDINAL`: 0. 5 `@Enumerated(EnumType.STRING)` (`Financeiro:34`, `MovimentacaoEstoque:42`, `OrdemServico:49`, `Pagamento:42`, `Usuario:41`). `Cliente` e `Veiculo` não têm enum | os 5 achados são o controle positivo |
+| K5 | springdoc, sem Springfox (ADR-002) | `springfox` e `springdoc` (sem caixa) em `apps/api` | Springfox: só no texto de `README.md:59`. springdoc 2.8.5 (`pom.xml:24`, `:90-92`) | idem |
+| K8 | Entidade não sai (ADR-007) | leitura dos 8 métodos públicos dos dois controllers | todos devolvem `ResponseEntity` de `*Response` ou `PaginaResponse` | não se aplica |
+| K9 | Schema opcional contra DTO obrigatório | `telefone`, `ano`, `cpf` nas migrations | `V2__criar_schema_oficina.sql:27` `telefone NULL`; `:38` `ano NULL`; `V4__...:5` `cpf NULL` | não se aplica |
+
+### 8.3 Desvios novos
+
+Nenhum é achado pequeno. Cada um muda contrato, depende de decisão de produto ou cai no excedente do limite de 5, que já foi usado.
+
+| ID | Sev. | Regra | Onde | Desvio | Tamanho | Dono | Destino |
+|---|---|---|---|---|---|---|---|
+| ARQ-17 | Média | ADR-021 (tabela, linha 53); card F09 contra F26 D5 | API: `ClienteRequest.java:31`. App: `strings.ts` (rótulo "Telefone (opcional)") e `use-client-form.ts:59-62` (vazio não é erro) | A API exige telefone; Figma, rótulo e validação local do app o tratam como opcional. O D5 do F26 diz "falta confirmar com a F09" e nunca fechou. É o F-1 do `f35-real-api` (lado telefone), citado em LAC-18 sem destino. F-API-4 e F-APP-7 cobrem só o CPF | não pequeno (contrato ou Figma) | pessoa decide; ESPRESSO ou ORLA executam | card novo F-API-9 / F-APP-12 |
+| ARQ-18 | Média | ADR-024, regra 5; ADR-028 | API: `VeiculoRequest.java:42` (`@NotNull`). App: `strings.ts:197` "Ano (opcional)" | A API exige o ano; o Figma e o app dizem opcional. A API responde 400 com a chave `veiculo.form.ano.obrigatorio`, e o app mostra só o texto genérico (`f35-real-api.test.tsx:524-528`). É o F-2, também em LAC-18 sem destino | não pequeno | pessoa decide; ESPRESSO ou ORLA executam | mesmo card F-API-9 / F-APP-12 |
+| ARQ-19 | Média | ADR-018 F4; ADR-020, linhas 69 e 87 (Confirmação); ADR-021, linha 52; ADR-030, linha 184 | `ClienteRequest.java:25` (`@NotBlank` no `cpf`) | O `@NotBlank` entrou sem a P9 decidida. O ADR-021 condiciona essa anotação à P9 ("só se a P9 decidir obrigatório"). Por isso a Confirmação do ADR-020 ("dois POST sem CPF: 201 e 201") não tem teste e hoje não pode passar. O app trata o CPF como opcional, contra o ADR-030:184 | não pequeno (P9) | pessoa (P9, H-8) | F-API-4 e F-APP-7, já abertos. Ver 8.4 |
+| ARQ-20 | Baixa | ADR-002; Q1 da QA da F10 | `ClienteController.java:218` | Exemplo do PUT com DDD `(00)`. O POST usa `(20)` (`:104`). Achado em 19/11 e ainda na `main` | pequeno (doc), excedente | ESPRESSO | F-API-1 (ampliar) |
+| ARQ-21 | Baixa | ADR-021, linha 43; ADR-018, regra 6 | `ClienteController.java:171` | A descrição do GET diz "Única rota que devolve o CPF inteiro". O 201 do POST (`:159-164`) e o 200 do PUT (`:261-266`) devolvem o mesmo `ClienteDetalheResponse`, com o CPF inteiro. O comportamento segue o ADR. O texto do OpenAPI está errado e engana quem revisa LGPD | pequeno (doc), excedente | ESPRESSO | F-API-1 (ampliar) |
+| ARQ-22 | Baixa | ADR-027, regra 2 | `VeiculoController.java:86-88` e `:197-200` | O 409 de veículo também pode sair como `Conflito de gravacao simultanea, tente novamente` (handler global, `GlobalExceptionHandler.java:76-80`). A descrição só cita a placa. O PUT de cliente documenta os dois casos (`ClienteController.java:240-242`) | pequeno (doc), excedente | ESPRESSO | F-API-1 (ampliar) |
+
+Conferido nesta rodada e conforme, sem ação:
+- O `VeiculoService` não captura `PessimisticLockingFailureException`. Está certo: o ADR-027, regra 3, prevê essa
+  captura com log só em `ClienteService.atualizar` (`ClienteService.java:140-143`), e o handler global cobre veículos.
+- `Cliente` e `Veiculo` usam `@Getter`, `@Setter` e `@Builder`, sem `@Data` nem `@ToString` (`Cliente.java:17-23`,
+  `Veiculo.java:19-25`). Os dois `*Request` sobrescrevem `toString` (`ClienteRequest.java:62-65`,
+  `VeiculoRequest.java:69-72`).
+- O app valida o dígito do CPF (`use-client-form.ts:67`), e a API confere só os 11 dígitos. Validação local mais
+  estrita que a da API não quebra o contrato.
+
+### 8.4 Respostas às perguntas da BUSSOLA
+
+**D-PO-5 (CPF opcional): não precisa de ADR novo.**
+- O ADR-021, regra 7, já trata a P9 como uma anotação: tirar o `@NotBlank` de `ClienteRequest.java:25` e manter o
+  `@Pattern`. Formato, normalização e mapper não mudam.
+- O ADR-018 (F4) e o ADR-020 (linha 69) já assumem o CPF opcional. A V4 tem `cpf NULL`, e a V6 aceita vários `NULL`
+  no índice. Não precisa de migration.
+- O ADR-011 não muda. O 400 mantém o formato; só deixa de existir a mensagem `cpf e obrigatorio`.
+- O contrato fica mais permissivo e não quebra o app: no OpenAPI, `cpf` sai de `required`.
+- Quando a pessoa decidir:
+  - registrar o resultado no histórico de status do ADR-021, que ainda está `Proposto`;
+  - corrigir a linha 184 do ADR-030 no aceite dele;
+  - se a decisão for "obrigatório", ajustar o F4 do ADR-018 e as linhas 69 e 87 do ADR-020 antes do aceite, com o
+    fundamento fiscal que a BUSSOLA pediu.
+- Nos dois casos a decisão é uma anotação que os ADRs já preveem, e nenhum ADR afetado foi aceito. Por isso ADR novo
+  não se justifica.
+
+**F-API-5 (409 de cliente com `erros[]`): continua precisando de ADR novo.** Mantenho a resposta 3 da seção 5.
+- O ADR-023 está `Proposto`, mas a regra 7 descreve o contrato que está na `main` e do qual o app depende
+  (`clients-service.ts:79-103` reconhece o 409 pelo texto). Editar a regra 7 apagaria o registro do que foi publicado.
+- O próprio ADR-023, na linha 82, manda revisitar "quando cliente migrar para chaves". Esse é o gatilho de um ADR que
+  substitui a regra 7.
+- O CARTOGRAFO escreve esse ADR quando o PO priorizar a F-API-5. Até lá, a F-API-5 não começa.
+
+**ARQ-17 e ARQ-18 (telefone e ano): decisão de produto, sem ADR novo.** Os dois caminhos custam pouco do lado da arquitetura.
+- **(a) O app segue a API.** Os rótulos viram "Telefone \*" e "Ano \*", a validação local muda e os frames do F26
+  mudam junto, porque a paridade exige. O contrato não muda.
+- **(b) A API segue o Figma.**
+  - Saem o `@NotBlank` do telefone e o `@NotNull` do ano.
+  - O schema já é `NULL` (V2, linhas 27 e 38), então não precisa de migration.
+  - O ADR-021 (tabela) e o ADR-024 (regra 5) são corrigidos antes do aceite.
+  - Mudam os Gherkin aprovados da F09 e da F04 que exigem esses campos.
+
+Recomendação:
+- Telefone: caminho (a), obrigatório. É o único canal para avisar orçamento e veículo pronto, e o backlog prevê o WhatsApp.
+- Ano: segue o PO. Não é dado pessoal e não tem efeito de arquitetura.
+- Quem decide é a pessoa, com o ESQUADRO para os frames. Prazo proposto: 2026-12-02, junto da P9, porque as três
+  decisões mexem no mesmo formulário.
+
+### 8.5 Card novo proposto (texto para a BUSSOLA registrar)
+
+**F-API-9 / F-APP-12: alinhar a obrigatoriedade de telefone e ano entre API, app e Figma (ARQ-17, ARQ-18; F-1 e F-2 da LAC-18).**
+- Dono: ESPRESSO e ORLA, com o ESQUADRO nos frames.
+- Bloqueado pela decisão da pessoa (8.4). Prazo: 2026-12-04, depois da decisão.
+- O CPF fica fora: é de F-API-4 e F-APP-7.
+
+```gherkin
+Cenário: rótulo e API dizem o mesmo sobre o telefone
+  Dado o formulário de novo cliente
+  Quando salvo sem telefone
+  Então ou o app barra antes de enviar, com o rótulo "Telefone *", ou a API responde 201
+  E o app nunca mostra "(opcional)" e recebe 400 "telefone e obrigatorio"
+
+Cenário: ano obrigatório anunciado no campo
+  Dado o formulário de novo veículo e a decisão de manter o ano obrigatório
+  Quando salvo sem ano
+  Então o campo Ano mostra o erro de ano obrigatório, e não só "Confira este campo."
+```
+
+**F-API-1 (ampliado de novo).** Além de ARQ-03, 04, 07, 08 e 11, entram ARQ-20, ARQ-21 e ARQ-22. Continuam sendo só
+anotações OpenAPI e javadoc em `ClienteController.java` e `VeiculoController.java`.
+
+### 8.6 O que não verifiquei nesta rodada
+
+- Não rodei Maven, Jest nem a API. Esta etapa é leitura e busca; as provas executadas são do ESPRESSO e da ORLA.
+- Não chamei `/v3/api-docs`. A ARQ-21 e a ARQ-22 vêm das anotações, não do JSON gerado.
+- Não li os PRDs de F03a, F03c e F03d, que não existem no repositório (H-5). Não sei se o card da F09 diz sobre o
+  telefone mais do que o resumo em `F35-recebido-da-F03c-criar-cliente.md:15`.
