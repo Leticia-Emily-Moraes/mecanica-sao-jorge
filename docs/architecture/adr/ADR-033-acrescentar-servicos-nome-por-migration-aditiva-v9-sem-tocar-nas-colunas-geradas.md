@@ -12,6 +12,7 @@ Histórico de status:
 
 * 2026-11-23: proposto (F05a, etapa do CARTOGRAFO), ramo `docs/f05a-adr-paginacao-e-nome-servico`. DDL provado em `mysql:8.4` (8.4.13) sobre V1 a V4 nesta data.
 * 2026-11-25: revisado, ainda proposto (F05a, CARTOGRAFO, ramo `docs/f05a-cartografo-adr041-codigo-erro`). A V9 foi reaplicada sobre V1 a V8 da `main`, e a evidência foi acrescentada. A regra de número virou ordem de merge, o `grep` defeituoso da Confirmação foi corrigido e a tabela das colunas que a listagem lê foi acrescentada. O DDL normativo não mudou.
+* 2026-11-26: revisado, ainda proposto (F05a, CARTOGRAFO, ramo `docs/f05a-cartografo-adr042-comparacao-nome`). O [ADR-042](ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md) acrescenta à V9 o `CHECK` `ck_servicos_nome_sem_espaco_nas_pontas`. O bloco normativo da V9 passa a ser o do ADR-042; o bloco abaixo fica como registro do que foi provado em 23/11 e 25/11.
 
 Vínculos: F05a (US-SRV-01 a US-SRV-04 dependem de `nome`), F11 e F12 (escrita de `nome`), linha `servicos` da matriz "Reconciliação do schema com o script de referência" em `docs/architecture/overview.md`. Aplica o ADR-003 (migration aditiva), o ADR-005 (subtotais como coluna gerada), o ADR-013 (Flyway como fonte do schema) e a regra de collation do [ADR-017](ADR-017-padronizar-listagem-com-busca-e-paginacao.md). Par do [ADR-032](ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md), que usa a coluna na busca. Responde à dúvida D6 da BUSSOLA (linha existente ao acrescentar `nome NOT NULL`).
 
@@ -64,6 +65,8 @@ O teste foi feito por cliente `mysql`, não por Flyway nem pela aplicação. A p
 Opção escolhida: "M2", porque é a única que atende F2 com linha pré-existente sem esconder o problema: a linha fica com um nome provisório que cita o próprio `id`, aparece na lista e pode ser corrigida pela F12. M1 falha em F2 (provado: grava `''` em silêncio). M3 passa em F2 no momento da migration, mas o `DEFAULT` fica para sempre e um `INSERT` manual sem `nome` volta a gravar "Sem nome" sem erro. M4 falha em F2 para qualquer gravação fora da API. M5 falha em F1 e quebraria a FK de `ordens_servico_servicos`.
 
 ### Migration normativa
+
+> Revisão de 2026-11-26: o texto normativo da V9 agora está no [ADR-042](ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md), seção "Migration normativa". A única diferença é a segunda `ADD CONSTRAINT` (`ck_servicos_nome_sem_espaco_nas_pontas`) e o cabeçalho. As regras desta seção (número, ordem de merge, texto provisório ASCII, o que fica fora) continuam valendo.
 
 Arquivo `apps/api/src/main/resources/db/migration/V9__adicionar_nome_em_servicos.sql`, escrito pelo ESPRESSO na F05a, com exatamente estas instruções, nesta ordem (a mesma ordem provada em 2026-11-23):
 
