@@ -321,6 +321,102 @@ class PecaListagemIT {
     }
   }
 
+  /** US-CAT-17b: alg none, assinatura adulterada, sem prefixo Bearer, esquema Basic e vazio. */
+  @Test
+  void shouldReturnUnauthorizedWhenAuthorizationHeaderIsForgedOrMalformed() throws Exception {
+    inserir("Filtro de óleo", "FO-100", 10, 5);
+    Instant agora = Instant.now();
+    String valido =
+        emitirToken("it-test-secret-nao-usar-em-producao-0123456789", agora.plusSeconds(600));
+    String[] partes = valido.split("\\.");
+    String algNone =
+        base64Url("{\"alg\":\"none\",\"typ\":\"JWT\"}")
+            + "."
+            + base64Url("{\"sub\":\"1\",\"exp\":" + agora.plusSeconds(600).getEpochSecond() + "}")
+            + ".";
+    String assinaturaAdulterada = partes[0] + "." + partes[1] + "." + "A".repeat(partes[2].length());
+
+    for (String cabecalho :
+        new String[] {
+          "Bearer " + algNone,
+          "Bearer " + assinaturaAdulterada,
+          valido,
+          "Basic " + valido,
+          "Bearer ",
+          "Bearer",
+          ""
+        }) {
+      String corpo =
+          mockMvc
+              .perform(get(URL).header("Authorization", cabecalho))
+              .andExpect(status().isUnauthorized())
+              .andExpect(jsonPath("$.status").value(401))
+              .andExpect(jsonPath("$.timestamp").exists())
+              .andExpect(jsonPath("$.erro").exists())
+              .andExpect(jsonPath("$.mensagem").value("Nao autenticado"))
+              .andExpect(jsonPath("$.path").value(URL))
+              .andExpect(jsonPath("$.itens").doesNotExist())
+              .andReturn()
+              .getResponse()
+              .getContentAsString();
+      assertThat(corpo).doesNotContain("Filtro", "FO-100", "Jwt", "Nimbus");
+    }
+  }
+
+  /** US-CAT-17b, contraprova: token real, emitido e assinado como o servidor faz, passa (200). */
+  @Test
+  void shouldReturnOkWhenTokenIsValidAndSignedWithServerKey() throws Exception {
+    inserir("Filtro de óleo", "FO-100", 10, 5);
+    String valido =
+        emitirToken(
+            "it-test-secret-nao-usar-em-producao-0123456789", Instant.now().plusSeconds(600));
+
+    mockMvc
+        .perform(get(URL).header("Authorization", "Bearer " + valido))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.itens[0].nome").value("Filtro de óleo"))
+        .andExpect(jsonPath("$.totalItens").value(1));
+  }
+
+  /** US-CAT-14c, limite superior: size=100 devolve ate 100 itens. */
+  @Test
+  void shouldReturn100ItemsWhenSizeIsTheMaximumAllowed() throws Exception {
+    for (int i = 1; i <= 101; i++) {
+      inserir("Peca %03d".formatted(i), "P-%03d".formatted(i), 10, 5);
+    }
+
+    mockMvc
+        .perform(get(URL).param("size", "100").with(jwt()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.itens.length()").value(100))
+        .andExpect(jsonPath("$.tamanho").value(100))
+        .andExpect(jsonPath("$.totalItens").value(101))
+        .andExpect(jsonPath("$.totalPaginas").value(2));
+  }
+
+  /** US-CAT-15/16, premissa 2: o alerta e calculado a cada requisicao, nunca persistido. */
+  @Test
+  void shouldRecomputeLowStockFlagOnEachRequestWhenQuantityChangesInTheDatabase() throws Exception {
+    inserir("Filtro de óleo", "FO-100", 6, 5);
+    listar("").andExpect(jsonPath("$.itens[0].estoqueBaixo").value(false));
+
+    jdbcTemplate.update("UPDATE pecas SET quantidade_estoque = 5 WHERE codigo = 'FO-100'");
+    listar("").andExpect(jsonPath("$.itens[0].estoqueBaixo").value(true));
+
+    jdbcTemplate.update("UPDATE pecas SET quantidade_estoque = 6 WHERE codigo = 'FO-100'");
+    listar("").andExpect(jsonPath("$.itens[0].estoqueBaixo").value(false));
+  }
+
+  /** US-CAT-14f: o caractere de escape do LIKE (!) tambem e texto literal. */
+  @Test
+  void shouldTreatEscapeCharacterAsLiteralTextWhenTermContainsExclamationMark() throws Exception {
+    inserir("Filtro de óleo", "FO-100", 10, 5);
+    inserir("Kit urgente!", "KIT-1", 10, 5);
+
+    nomes("!").containsExactly("Kit urgente!");
+    nomes("!%").isEmpty();
+  }
+
   /** US-CAT-17. */
   @Test
   void shouldReturnInternalErrorWithoutLeakingDataWhenDatabaseFails() throws Exception {
@@ -340,6 +436,12 @@ class PecaListagemIT {
             .getContentAsString();
 
     assertThat(corpo).doesNotContain("Communications", "select", "SQL", "at br.com");
+  }
+
+  private static String base64Url(String texto) {
+    return java.util.Base64.getUrlEncoder()
+        .withoutPadding()
+        .encodeToString(texto.getBytes(StandardCharsets.UTF_8));
   }
 
   private static String emitirToken(String segredo, Instant expiraEm) {
