@@ -43,7 +43,7 @@ Ambiente: macOS, JDK Temurin 21.0.10, Node v24.13.1, Docker Desktop (Testcontain
 | 9 | Varredura de CPF com dígito verificador válido em arquivos de texto rastreados (`cpfscan.mjs`, imprime só contagem e caminho) | **43 ocorrências em 18 arquivos**, igual ao reportado pelo VIGIA. 37 em testes (`use-client-form.test.tsx` 6, `f35-real-api.test.tsx` 5, `clients-service.test.ts` 5, entre outros), 1 comentário de produto (`cpf-format.ts:6`, exemplo de documentação), 5 em documentos e scripts (`F45-evidencia-app-orla-rodada-2.md` 2, ADR-020, `politica-dados-pessoais-cliente.md`, `f45-sondagem-api-put-404.sh`). `F45-pr-rascunho-corpo.md`: 0 |
 | 10 | Busca de espaçamento: `grep -rEn --include='*.ts' --include='*.tsx' "\b((padding\|margin)(Top\|...)?\|gap\|...\|zIndex)[[:space:]]*:[[:space:]]*-?[1-9][0-9]*..." apps/mobile/app apps/mobile/src \| grep -vE '\.test\.(ts\|tsx):\|/src/theme/tokens\.ts:'` (expressão completa em `F45-evidencia-app-orla-rodada-7.md`, seção 3) | **1 linha**: `close-button.styles.ts:17: zIndex: 1,` (ordem de empilhamento, não espaçamento). **Controle positivo:** plantei `zz-plantado.styles.ts` com `padding: 13, marginTop: 7, gap: 5, borderRadius: 6, width: 200` no clone e a busca o encontrou (linha 1); apaguei o arquivo. Limite: não pega número em template string nem estilo montado por função |
 | 11 | `gitleaks detect --source . --redact` (518 commits) | **1 achado antes da minha correção** (`jwt`, `docs/product/f45-sondagem-api.sh:22`, commit `8d7a8c0`), **falso positivo** (seção 4, CRIVO-04). Depois do commit `43414ce`: `no leaks found` |
-| 12 | `git log origin/main..HEAD` | 35 commits (34 antes do meu), **0 fora do padrão Conventional Commits**, 0 com `co-authored`. 47 PNGs de evidência em `docs/design/f45-capturas/`, o maior com 210 191 bytes. Nenhum jar, `.env` ou arquivo gerado no diff |
+| 12 | `git log origin/main..HEAD` | 35 commits na rodada 8 (43 na rodada 9, seção 11), **0 fora do padrão Conventional Commits**, 0 com `co-authored`. 47 PNGs de evidência em `docs/design/f45-capturas/`, o maior com 210 191 bytes. Nenhum jar, `.env` ou arquivo gerado no diff |
 | 13 | `git diff --stat 126d44d HEAD -- apps` | vazio: o código de `apps/` é o mesmo da rodada anterior. Por isso **não repeti** a suíte `f35-real-api` e a bateria HTTP (seções 3 e 4), que continuam valendo como VI da rodada anterior |
 
 Do que a rodada anterior executou e continua valendo, porque `apps/` não mudou: `f35-real-api` contra o jar da API com MySQL 8.4 descartável, **34 de 34 passaram, em 3 invocações** (1: banco vazio, 1 passou; 2: semente SQL de 3 clientes, 1 veículo e 1 OS, 32 passaram e 1 falhou por erro de semente; 3: só o teste de CPF duplicado na edição, 1 passou; mais 1 tentativa descartada, 27 passaram e 7 falharam por falta de fixture). Texto anterior dizia 2 invocações e omitia a 3ª; corrigido pela BUSSOLA em 26/11; log do contêiner com 0 ocorrência de CPF, telefone, e-mail, nome, placa, senha, `Bearer`, `eyJ`, `at ` e `Duplicate entry`; contraste em 12 regiões de 3 capturas (menor 4,93:1).
@@ -166,3 +166,33 @@ Itens sem dono definido: R4-02 (`sort` inválido devolve 200) entra no F-API-1 s
 | Política P1 a P4 (bloqueia o primeiro cliente real) | pessoa | 2026-12-04 |
 | Abrir os cards no painel (25 IDs distintos, lista no registro do PO, seção 7.2; antes dizia 23) | pessoa | 2026-11-30 |
 | VoiceOver ou TalkBack, teclado externo e capturas 360x740 em aparelho | pessoa com aparelho | 2026-12-09 |
+
+## 11. Rodada 9 (CRIVO, 2026-11-26): reexecução independente em clone novo do HEAD `cef87fc`
+
+Convenção igual à do início do documento. Tudo abaixo é **VI** desta rodada. Clone novo da branch `docs/f45-revisao-sprint-02-rodada-2` em área temporária fora do repositório, `git status` vazio, sem `node_modules` nem `target`. JDK Temurin 21.0.10, Node v24.13.1, Docker ativo.
+
+| # | Comando | Saída real |
+|---|---|---|
+| 1 | `apps/api/mvnw -B -f <clone>/apps/api/pom.xml clean verify` | surefire `Tests run: 250, Failures: 0, Errors: 0, Skipped: 0`; failsafe `Tests run: 168, Failures: 0, Errors: 0, Skipped: 0`; **418 testes**; `BUILD SUCCESS`; `Total time: 58.490 s`; saída do processo 0 |
+| 2 | `npm --prefix <clone>/apps/mobile ci` | terminou sem erro (o `npm audit` avisa de vulnerabilidades em dependências; **não analisei**) |
+| 3 | `npm --prefix <clone>/apps/mobile run lint` | `✖ 15 problems (0 errors, 15 warnings)`; 13 corrigíveis com `--fix` |
+| 4 | `... run typecheck` | `tsc --noEmit`, sem saída de erro |
+| 5 | `... run format:check` | `All matched files use Prettier code style!` |
+| 6 | `... test -- --silent` | `Test Suites: 1 skipped, 98 passed, 98 of 99 total`; `Tests: 34 skipped, 891 passed, 925 total`; `Time: 8.049 s` |
+| 7 | `gitleaks detect --source . --redact --no-banner` | `527 commits scanned`, `no leaks found` |
+| 8 | `git diff --name-only 00f3236 HEAD -- apps` | 3 arquivos: `ClienteDetalheIT.java`, `VeiculoIT.java`, `jest.config.js` (142 inserções, 1 remoção). **Nenhum código de produção** difere da `main` |
+
+Os números batem com os da rodada 8 (418 e 891/34) e com os do ESPRESSO e da ORLA nesta rodada. Nenhum teste que passava passou a falhar (critério 19, ver ressalva abaixo).
+
+Higiene (critério 15), conferida por mim:
+- `git log --oneline main..HEAD -- .f45-clone .qa-wt`: **0 commits**. `git ls-files .f45-clone .qa-wt`: **0 arquivos**. Os dois diretórios **nunca entraram em commit**; seguem como `??` no `git status`, e a árvore só fica limpa depois que a pessoa decidir o destino (seção 7).
+- Commits da branch contra a `main`: **43** (a seção 2 dizia 35, estava desatualizada). Fora do padrão Conventional Commits: **0**. Com `Co-Authored-By`: **0**. O `03e7646` (já na `main`) continua com `Co-Authored-By: Claude Opus 5.5`: decisão da pessoa (D-PO-8).
+- Binários no diff: **47 PNGs** de evidência, o maior com 210 191 bytes. Nenhum jar, `.env`, `.log`, `node_modules` ou `target` versionado.
+
+Ressalvas desta rodada:
+- O critério 19 compara com os relatórios anteriores. Esta branch não mudou código de produção desde a rodada 8, então "nenhum teste passou a falhar" vale por igualdade de contagem (418 e 891/34), não por diff de nomes de teste.
+- Não repeti o `f35-real-api`, a bateria HTTP nem o vermelho e verde das 5 correções: `apps/` e `apps/api/src/main` não mudaram desde que eu os executei na rodada 8.
+- Não executei leitor de tela, teclado externo, captura 360x740, nem abri nenhum card no painel. Continuam como na seção 8.
+- O campo "Ciência da pessoa" (`F45-registro-do-po-e-cards-de-correcao.md`, linha 34) segue **em branco**. A revisão **não fecha** sem ele.
+
+Estado dos 19 critérios nesta rodada: ver o relatório da entrega. Resumo: atendidos 2, 5 (VI da rodada anterior), 10, 16, 17, 18, 19; parciais 1, 3, 4, 6, 8, 9, 11, 12, 13, 14, 15 (`git status` ainda não está limpo); não atendido 7.
