@@ -279,4 +279,5 @@ Registro do PO, decisões D-PO-1 a D-PO-9, pendências H-1 a H-9 e o texto dos c
 - Datas das decisões D-B a D-G da seção 9 confirmadas pelo PO. D-8 segue aberto: os PRDs de F03a, F03c e F03d não estão no repo.
 - Novo card F-APP-11 (busca de espaçamento fora dos tokens). Total de cards: 21.
 - CPF com dígito válido removido dos documentos da F45; resto em ressalva com dono e data (F-APP-8, F-API-6, F-DOC-2, 2026-12-04).
-- **Não feito nesta rodada:** clone novo com `npm ci` e `f35-real-api` única, vermelho e verde de N-06, LG-04, N-09 e LG-03, leitor de tela, capturas 360x740, busca de espaçamento. Dependem de execução (ORLA, CRIVO) ou de aparelho.
+- **Atualização da ORLA (rodada 7, `docs/design/F45-evidencia-app-orla-rodada-7.md`):** clone novo da `main` com `npm ci`: lint 0 erros e 15 avisos, tipos sem erro, Prettier ok, Jest 891 passaram e 34 ignorados. Busca de espaçamento fora dos tokens feita, com controle positivo: 0 valor fixo (1 `zIndex`, observação). `f35-real-api` em execução única **não deu**: segue em 3 invocações (F-APP-5). Nenhuma correção nova (limite de 5 usado).
+- **Não feito nesta rodada (antes da rodada 7):** clone novo com `npm ci` e `f35-real-api` única, vermelho e verde de N-06, LG-04, N-09 e LG-03, leitor de tela, capturas 360x740, busca de espaçamento. Dependem de execução (ORLA, CRIVO) ou de aparelho.
