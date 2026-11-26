@@ -106,6 +106,13 @@ class ServicoListagemIT {
   }
 
   @Test
+  void shouldFindWhenTermHasNoBreakSpacesAtTheEdges() throws Exception {
+    inserir("Troca de Óleo", true);
+
+    nomes(" oleo ").containsExactly("Troca de Óleo");
+  }
+
+  @Test
   void shouldTreatWildcardsAndEscapeAsLiteralTextWhenTermHasSpecialCharacters() throws Exception {
     inserir("Desconto 100% peças", true);
     inserir("Alinhamento_3D", true);

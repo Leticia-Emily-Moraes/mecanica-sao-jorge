@@ -35,6 +35,20 @@ class TermoBuscaTest {
     assertThat(termo.padraoTelefone()).isNull();
   }
 
+  @ParameterizedTest
+  @ValueSource(chars = {0xA0, 0x2007, 0x202F})
+  void shouldTrimUnicodeSpacesAtTheEdgesWhenTermHasNoBreakSpace(char espaco) {
+    TermoBusca termo = TermoBusca.de(espaco + "oleo" + espaco);
+
+    assertThat(termo.padraoTexto()).isEqualTo("%oleo%");
+    assertThat(termo.tamanho()).isEqualTo(4);
+  }
+
+  @Test
+  void shouldHaveNoTermWhenInputIsOnlyNoBreakSpaces() {
+    assertThat(TermoBusca.de("" + ESPACO_NAO_SEPARAVEL + ESPACO_NAO_SEPARAVEL).semTermo()).isTrue();
+  }
+
   @Test
   void shouldEscapePercentAndUnderscoreAsLiteralsWhenTermHasWildcards() {
     assertThat(TermoBusca.de("%").padraoTexto()).isEqualTo("%!%%");

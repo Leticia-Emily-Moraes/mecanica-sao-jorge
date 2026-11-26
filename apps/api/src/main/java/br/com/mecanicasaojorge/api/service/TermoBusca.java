@@ -1,5 +1,6 @@
 package br.com.mecanicasaojorge.api.service;
 
+import br.com.mecanicasaojorge.api.dto.AparoUnicode;
 import java.text.Normalizer;
 
 /**
@@ -9,7 +10,7 @@ import java.text.Normalizer;
  *     null} quando nao ha termo
  * @param padraoTelefone padrao {@code like} so com digitos, ou {@code null} quando o termo nao e
  *     numerico (so digitos ASCII e simbolos de mascara, com ao menos um digito)
- * @param tamanho tamanho do termo depois de {@code strip} e NFC, antes do escape (campo {@code
+ * @param tamanho tamanho do termo depois de {@code AparoUnicode.aparar} e NFC, antes do escape (campo {@code
  *     qLen} do log)
  */
 record TermoBusca(String padraoTexto, String padraoTelefone, int tamanho) {
@@ -26,7 +27,7 @@ record TermoBusca(String padraoTexto, String padraoTelefone, int tamanho) {
     if (bruto == null) {
       return SEM_TERMO;
     }
-    String termo = Normalizer.normalize(bruto.strip(), Normalizer.Form.NFC);
+    String termo = Normalizer.normalize(AparoUnicode.aparar(bruto), Normalizer.Form.NFC);
     if (termo.isEmpty()) {
       return SEM_TERMO;
     }
