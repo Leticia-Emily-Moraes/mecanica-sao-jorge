@@ -291,3 +291,124 @@ Dono e prazo são **propostas do PO**, valem a partir do aceite da pessoa. Nenhu
 - **Rodada 2 sem HTTP sobre o jar.** Os testes novos usam MockMvc com o filtro de segurança real e MySQL real (Testcontainers), não o jar por HTTP; o critério 5 pede o jar e isso segue aberto.
 - **Aparelho, Figma, leitor de tela, teclado externo.** Não executados nesta etapa.
 - **Ordem de merge.** A matriz vale para a `main` `00f3236`. As observações da revisão humana sobre a ordem de merge de F03c, F04, F03d e F35 e sobre a F35 sem PR não foram verificadas por mim e não alteram as linhas acima.
+
+## 11. Caminhos dos testes e verificação de existência (BUSSOLA, rodada 4, 2026-11-25)
+
+Acréscimo às seções 3 a 10. Nenhuma linha anterior foi reescrita nem reclassificada: a seção 12 corrige pontos de rastreabilidade e diz quais.
+
+### 11.1 O que foi verificado, e o que não foi
+
+- **Verificado por mim (busca no código, sem executar teste):** os 109 nomes de método citados como `Classe#método` (seções 3 a 7) ou entre crases (seções 4 a 6) existem como declaração `void <nome>(` em `apps/api/src/test`. Resultado: 109 de 109 encontrados, 0 ausentes (31 de F03a e F03b, 30 de F03c e F03d, 48 de F04).
+- **Verificado por mim:** nenhum `@Disabled` em `apps/api/src/test`. No app, o único `describe.skip` condicional é o de `apps/mobile/src/qa/f35-real-api.test.tsx:147` (liga só com `QA_F35_API`).
+- **Não verificado nesta rodada:** que cada teste **passa**. Não rodei Maven nem Jest. Os PASS vêm do clone limpo do ESPRESSO (410 de 410, seção 2) e do Jest do CRIVO. Existir não é passar.
+- **Não verificado:** que o corpo de cada teste afirma o que o resumo da linha diz. Li só os nomes.
+
+### 11.2 Índice classe → caminho (a partir da raiz do repositório)
+
+Backend, prefixo `apps/api/src/test/java/br/com/mecanicasaojorge/api/`:
+
+| Nome na matriz | Caminho depois do prefixo |
+|---|---|
+| `ClienteListagemIT`, `ClienteDetalheIT`, `ClienteCriarIT`, `ClienteAtualizarIT`, `ClienteCollationLatin1IT`, `FlywayMigrationIT`, `VeiculoSegurancaIT` | `integration/<nome>.java` |
+| `VeiculoIT` (nas linhas de F04: `IT#`) | `integration/VeiculoIT.java` |
+| `ClienteControllerTest`, `ClienteCriarControllerTest`, `ClienteAtualizarControllerTest` | `controller/<nome>.java` |
+| `VeiculoControllerTest` (nas linhas de F04: `CT#`) | `controller/VeiculoControllerTest.java` |
+| `ClienteServiceTest`, `ClienteDetalheServiceTest`, `ClienteCriarServiceTest`, `ClienteAtualizarServiceTest`, `VeiculoServiceTest`, `TermoBuscaTest` | `service/<nome>.java` |
+| `VeiculoRequestTest` (nas linhas de F04: `RT#`) | `dto/VeiculoRequestTest.java` |
+| `AnoModeloValidatorTest`, `AparoUnicodeTest`, `ClienteListResponseTest`, `ClienteDetalheResponseTest` | `dto/<nome>.java` |
+| `GlobalExceptionHandlerTest` | `exception/GlobalExceptionHandlerTest.java` |
+| `MascaraPlacaTest`, `MascaraDadoPessoalTest` | `security/<nome>.java` |
+
+App, prefixo `apps/mobile/src/`:
+
+| Nome na matriz | Caminho depois do prefixo |
+|---|---|
+| `client-list-screen`, `client-detail-screen`, `client-create-screen`, `client-edit-screen` | `screens/<nome sem "-screen">/<nome>.test.tsx` (pastas `client-list`, `client-detail`, `client-create`, `client-edit`) |
+| `vehicle-create-screen`, `vehicle-detail-screen`, `vehicle-edit-screen` | `screens/<nome sem "-screen">/<nome>.test.tsx` (pastas `vehicle-create`, `vehicle-detail`, `vehicle-edit`) |
+| `client-form-fields`, `client-info-card`, `client-row`, `client-vehicles-section`, `vehicle-row` | `components/clientes/<nome>/<nome>.test.tsx` |
+| `vehicle-form-fields`, `vehicle-history-section`, `vehicle-info-card` | `components/veiculos/<nome>/<nome>.test.tsx` |
+| `confirm-dialog`, `inline-notice`, `vehicle-tile` | `components/ui/<nome>/<nome>.test.tsx` |
+| `cpf-mask`, `cpf-format`, `client-contact` | `formatters/<nome>.test.ts` |
+| `use-client-form`, `use-discard-changes-guard` | `hooks/use-client-form.test.tsx`, `hooks/use-discard-changes-guard.test.ts` |
+| `f35-real-api` | `qa/f35-real-api.test.tsx` |
+
+Fora de `apps/`: `docs/design/f26-frames/dados-ficticios.test.mjs` (F26) e `docs/design/F35-paridade-figma-app.md` (paridade da F35, citada nas linhas 14, 18, 23, 24 e 26 da seção 9).
+
+### 11.3 F03d: os métodos que as linhas 29, 31 e 33 não nomeavam
+
+As três linhas diziam "métodos de 401", "métodos de 409 de e-mail" e "métodos de concorrência", sem nome. Todos existem em `integration/ClienteAtualizarIT.java` (linha entre parênteses):
+
+| Linha | Métodos |
+|---|---|
+| 29 (401) | `shouldReturn401AndChangeNothingWhenTokenIsMissingOrInvalid` (385), `shouldReturn401AndChangeNothingWhenTokenIsExpiredWithCorrectKey` (406), `shouldReturn401AndChangeNothingWhenTokenIsSignedWithAnotherKey` (419), `shouldReturn401AndChangeNothingWhenTokenUsesAlgNone` (433); controle: `shouldReturn200WhenTokenFromSameHelperIsValidSoThe401TestsIsolateExpiryAndKey` (453) |
+| 31 (409 de e-mail) | `shouldReturn409NamingEmailWithoutValueNorOtherIdWhenEmailBelongsToAnother` (253), `shouldReturn409NamingEmailWhenEmailBelongsToAnotherAndHasUnicodeSpaceAtTheEdges` (278), `shouldReturn409AndChangeNothingWhenEmailOfAnotherHasZeroWidthSpace` (301); caracterização: `shouldStoreEmailWithoutUnicodeSpaceWhenSameEmailIsSentWithNbspAtTheEdges` (288), `shouldCharacterizeZeroWidthSpaceInNewEmailAsStoredWithTheInvisibleCharacter` (311) |
+| 33 (concorrência) | `shouldReturnOne200AndOne409WithoutAny500WhenTwoClientsEditToSameCpf` (334), `shouldReturnOne200AndOne409WithoutAny500WhenTwoClientsEditToSameEmail` (350), `shouldNeverReturn500WhenManyClientsEditToSameCpfAndEmailAtOnce` (366) |
+
+Pergunta ao ESPRESSO (não é achado): `shouldCharacterizeZeroWidthSpaceInNewEmailAsStoredWithTheInvisibleCharacter` fixa em teste que e-mail novo com espaço de largura zero é gravado com o caractere invisível. Se isso for defeito, o teste precisa mudar junto com o produto.
+
+### 11.4 F35: o título real do teste de tela, por critério
+
+A coluna "Teste (tela)" da seção 9 usa **rótulos em português** escritos na revisão; não são títulos de `it(...)`, que são em inglês. Abaixo, o título real com a linha do arquivo (achado por busca; teste não executado por mim). "real:" é o `f35-real-api.test.tsx`, ignorado sem `QA_F35_API`. Onde as duas colunas divergirem, vale esta tabela.
+
+| Crit | Título real e linha |
+|---|---|
+| 1 | `client-list-screen.test.tsx:71` "should list name and contact of each client without showing any CPF"; real `:311` |
+| 2 | `client-list-screen.test.tsx:175` "should send a single request for a burst of keystrokes"; real `:328` |
+| 3 | `client-list-screen.test.tsx:63`, `client-detail-screen.test.tsx:84`, `client-edit-screen.test.tsx:94`, `vehicle-create-screen.test.tsx:107`, `vehicle-detail-screen.test.tsx:71`, `vehicle-edit-screen.test.tsx:102`; real `:186` |
+| 4 | `client-list-screen.test.tsx:92` "should offer to register the first client when the list is empty"; real `:186` |
+| 5 | `client-list-screen.test.tsx:102`, `client-detail-screen.test.tsx:176`, `client-edit-screen.test.tsx:126`, `vehicle-create-screen.test.tsx:157`, `vehicle-detail-screen.test.tsx:160`, `vehicle-edit-screen.test.tsx:136`; real `:358` |
+| 6 | `client-detail-screen.test.tsx:92` "should show the client data with the CPF masked and the linked vehicles"; real `:369` |
+| 7 | `client-create-screen.test.tsx:133` "should create the client and replace the screen by the detail with the created notice"; real `:197` |
+| 8 | `use-client-form.test.tsx:69` "should reject an invalid CPF and accept a valid one"; real `:215` e `:228` |
+| 9 | `client-edit-screen.test.tsx:158` "should send the update and go back to the detail with the edited notice"; real `:471` |
+| 10 | `vehicle-create-screen.test.tsx:193` "should send the vehicle and go back to the client with the created notice"; real `:531` |
+| 11 | `vehicle-edit-screen.test.tsx:168` "should send the update and go back to the detail with the edited notice"; real `:620` |
+| 12 | `vehicle-detail-screen.test.tsx:93` "should list the service orders of the vehicle when the API returns them" (API simulada); real `:659` mostra que a API **não** preenche `historicoOs`. Continua Parcial |
+| 13 | `vehicle-detail-screen.test.tsx:79` "should show the plate as title, the data and the empty history by default"; real `:605` |
+| 14, 24, 26 | Nenhum teste com esse rótulo nos dois arquivos de tela e no `f35-real-api`. Continuam Manual (texto ausente) |
+| 15, 25 | Nenhum teste e nenhum texto no repo. Continuam Lacuna (sem registro) |
+| 16 | `describe('personal data in the log (criterion 16)')` em `client-create-screen.test.tsx:248`, `client-detail-screen.test.tsx:248`, `client-edit-screen.test.tsx:237`, `vehicle-create-screen.test.tsx:278`, `vehicle-edit-screen.test.tsx:262`; no detalhe do veículo, `it.each` de `log/info/warn/error/debug` em `vehicle-detail-screen.test.tsx:192`. **`client-list-screen.test.tsx` não tem teste de log** (ver LAC-13) |
+| 17 | `vehicle-create-screen.test.tsx:168` e `:214`, `vehicle-edit-screen.test.tsx:157` e `:188`; real `:549` e `:567` |
+| 18 | `client-create-screen.test.tsx:175`, `vehicle-create-screen.test.tsx:230`, `vehicle-edit-screen.test.tsx:215`; real `:278`, `:439`, `:585` |
+| 19 | `client-list-screen.test.tsx:113` "should show \"no result\" with a clear action, distinct from the empty state"; real `:346` |
+| 20 | `client-detail-screen.test.tsx:140` "should show \"no vehicle\" with the register action…"; real `:416` |
+| 21 | `client-detail-screen.test.tsx:189`, `client-edit-screen.test.tsx:116` e `:193`, `vehicle-detail-screen.test.tsx:137`, `vehicle-create-screen.test.tsx:127`, `vehicle-edit-screen.test.tsx:126` e `:204`; real `:427`, `:502`, `:639` |
+| 22 | `client-create-screen.test.tsx:161` "should show the duplicate CPF error under the field on a 409", `use-client-form.test.tsx:172`; real `:241` e `:487` |
+| 23 | `client-create-screen.test.tsx:192`, `client-detail-screen.test.tsx:214`, `client-edit-screen.test.tsx:204`, `vehicle-create-screen.test.tsx:245`, `vehicle-detail-screen.test.tsx:183`, `vehicle-edit-screen.test.tsx:229`; real `:296`, `:452`, `:458`, `:648`. **A lista não tem teste de 401 no Jest padrão** (`client-list-screen.test.tsx` declara `tratarSessaoExpirada` na linha 32 e não a afirma); só o real `:452` cobre a lista (ver LAC-14) |
+| 27 | `client-detail-screen.test.tsx:122` "should show \"Não informado\" for missing fields without breaking the screen"; `client-info-card.test.tsx`; real `:395` |
+| 28 | Rótulo real `f35-real-api.test.tsx:406` "Não informado quando o CPF gravado é nulo"; unitário `cpf-mask.test.ts`, `cpf-format.test.ts` |
+| 29 | `client-detail-screen.test.tsx:111` "should read the CPF field of the detail as \"CPF parcialmente oculto\" (criterion 29)". Leitor de tela real: Manual |
+| 30 | `client-detail-screen.test.tsx:92`; real `:369` (rótulo "crit 6, 29, 30") |
+
+## 12. Correções de rastreabilidade e cobertura (BUSSOLA, rodada 4)
+
+Corrigem **onde está o teste**. Não mudam texto de critério nem a classe de nenhuma linha: **os totais da seção 10.1 continuam valendo** (146 linhas: 105 Coberto, 18 Parcial, 7 Lacuna, 16 Manual).
+
+1. **F35, seção 9, coluna "Teste (tela)":** os rótulos em português não eram títulos de teste. Vale a seção 11.4.
+2. **F35, critérios 27 e 28:** a seção 9 chama o 28 de "Máscara de CPF". No `f35-real-api`, `[crit 27]` é "Não informado" para e-mail e endereço e `[crit 28]` é "Não informado" quando o CPF gravado é nulo. Sem o card não sei qual dos textos é o critério. A classe fica Coberto (os dois comportamentos têm teste), mas o resumo do 28 passa a ser **hipótese**, como as linhas 03, 04, 06 e 07 da F03a.
+3. **F35, critério 23:** a lista de clientes não tem teste de 401 no Jest padrão. A linha já era Parcial; este é um motivo a mais (LAC-14).
+4. **F35, critério 16:** coberto nas telas de criar, detalhe e editar de cliente e de criar, detalhe e editar de veículo. A lista de clientes não tem teste de log. Como o texto do critério não está no repo, não sei se ele exige a lista; a linha fica Coberto e a dúvida vai para LAC-13.
+5. **F35, critério 3:** os títulos de `vehicle-create-screen.test.tsx:107` e `vehicle-edit-screen.test.tsx:102` não dizem "accessible name" e eu não li o corpo. Fica Coberto até alguém conferir (LAC-15).
+
+### 12.1 O que "100% dos cenários" significa aqui
+
+Os 146 cenários das 7 features têm linha com teste ou com lacuna marcada: **rastreabilidade em 100%**. **Não é 100% de cenários cobertos por teste**: 105 Coberto, 18 Parcial e 23 sem teste automatizado (7 Lacuna e 16 Manual). Afirmar o contrário seria falso.
+
+Para F03a, F03c, F03d e F35 os cenários vêm de nome de teste e comentário, porque o texto dos cards não está no repo (seção 10.3 e H-5 do registro do PO). Sem o texto, **não é possível afirmar** que a matriz cobre os cenários aprovados dessas quatro. A matriz prova que cada comportamento descrito pelo nome tem teste; não prova que esse é o critério original.
+
+### 12.2 Lacunas novas desta rodada
+
+Dono e prazo são propostas do PO, valem após aceite da pessoa. Nenhuma está aberta no painel.
+
+| ID | Lacuna | Dono proposto | Destino proposto | Prazo proposto |
+|---|---|---|---|---|
+| LAC-13 | F35 crit. 16: `client-list-screen.test.tsx` sem teste de log sem dado pessoal. Não sei se o critério exige a lista | ORLA | confirmar com o texto do card (H-5); se exigir, teste novo, sem mudar produto | 2026-12-02 |
+| LAC-14 | F35 crit. 23: a lista de clientes sem teste de 401 no Jest padrão; só o `f35-real-api:452`, ignorado sem `QA_F35_API` | ORLA | teste novo em `client-list-screen.test.tsx` (o arquivo já declara `tratarSessaoExpirada`) | 2026-12-02 |
+| LAC-15 | F35 crit. 3: carregando dos formulários de veículo sem prova de nome acessível no título; corpo não lido | ORLA, ESQUADRO | ler o corpo dos dois testes; se faltar asserção, tratar na auditoria de acessibilidade (F-APP-4) | 2026-12-09 |
+
+### 12.3 O que continua aberto e que a matriz não resolve
+
+- **H-5:** texto dos cards F03a, F03c, F03d e F35 em `docs/product/`. Sem ele, o resumo das linhas marcadas "texto ausente" segue hipótese. Não tenho o painel e não vou reconstruir o texto de memória.
+- **LAC-05:** IDs sem registro (F03c 20.1, 20.2, 20.7; F03d 24 e 26; F35 15 e 25). Mantidos como Lacuna.
+- **F26:** 13 critérios Manual e 2 Lacuna dependem do Figma e da aprovação da pessoa (H-3). Nenhum teste automatizado os cobre.
+- **Execução:** a coluna Resultado herda os relatos do ESPRESSO e do CRIVO. Nesta rodada não rodei Maven nem Jest.
