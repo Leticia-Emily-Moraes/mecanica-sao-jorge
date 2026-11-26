@@ -226,3 +226,83 @@ anotações OpenAPI e javadoc em `ClienteController.java` e `VeiculoController.j
 - Não chamei `/v3/api-docs`. A ARQ-21 e a ARQ-22 vêm das anotações, não do JSON gerado.
 - Não li os PRDs de F03a, F03c e F03d, que não existem no repositório (H-5). Não sei se o card da F09 diz sobre o
   telefone mais do que o resumo em `F35-recebido-da-F03c-criar-cliente.md:15`.
+
+---
+
+## 9. Rodada 4 (CARTOGRAFO, 2026-11-26, rodada 9 do PO)
+
+Pedido do REGENTE: conferir o código de Clientes e Veículos contra os ADRs (pacotes por camada, nenhuma entidade
+exposta, regra de negócio só no service, enum como STRING, endpoints no springdoc) e registrar cada desvio com
+arquivo e linha, **sem refatorar**. **Nenhum ADR novo** e nenhum código de produto alterado nesta rodada.
+
+### 9.1 Base medida
+
+- `git rev-parse --short origin/main` deu `00f3236`, a mesma base das rodadas 2 e 3.
+- `git diff --stat 00f3236 HEAD -- apps` deu só `ClienteDetalheIT.java`, `VeiculoIT.java` e `apps/mobile/jest.config.js`.
+  O código de produto medido é o da `main`.
+- `git ls-files apps/api | grep -c DS_Store` deu `0`. Os `.DS_Store` de `apps/api/src/main/java/**` existem no disco,
+  mas não estão versionados.
+- Reli por inteiro: `ClienteController`, `VeiculoController`, `ClienteService`, `VeiculoService`, `TermoBusca`,
+  `ClienteMapper`, `VeiculoMapper`, `Cliente`, `Veiculo`, `PlacaVeiculo` e os 9 DTOs de Clientes e Veículos. As linhas
+  citadas nas seções 2 a 8 continuam valendo.
+
+### 9.2 Checagens refeitas nesta rodada (Grep)
+
+| # | Regra (ADR) | Busca | Resultado |
+|---|---|---|---|
+| K1 | Pacote por camada: `controller`, `dto` e `exception` não importam `entity`, `repository` nem `mapper` (ADR-001, ADR-007) | `import ...api.(entity, repository, mapper).` em `controller/`, `dto/` e `exception/` | 2, os mesmos de sempre: `UsuarioResumo.java:3` (enum `Perfil`) e `VeiculoRequest.java:3` (`PlacaVeiculo`, decidido no ADR-022, regra 1). Nenhum controller aparece |
+| K1b | Controller sem regra (ADR-001) | `if`, `for`, `while`, `switch` e ternário em `controller/` | 0 |
+| K3 | Entidade nunca sai (ADR-007) | leitura dos 8 métodos públicos | todos devolvem `ResponseEntity` de `*Response`, `PaginaResponse` ou `List<VeiculoListResponse>` (`ClienteController.java:73,159,193,261`; `VeiculoController.java:105,139,168,205`) |
+| K4 | Enum como STRING (ADR-006) | `ORDINAL`, `@Enumerated`, `@JdbcTypeCode` em `apps/api/src` | `ORDINAL`: 0. 5 `@Enumerated(EnumType.STRING)` (`Financeiro:34`, `MovimentacaoEstoque:42`, `OrdemServico:49`, `Pagamento:42`, `Usuario:41`). `Cliente` e `Veiculo` não têm enum. `HistoricoOsItem.status` é `String` com o `name()` do `StatusOS`, como decide o ADR-025, regra 2 |
+| K6 | Toda operação no springdoc (ADR-002, ADR-011) | contagem de `@*Mapping`, `@Operation(` e `responseCode = "500"` | `ClienteController`: 4, 4 e 4. `VeiculoController`: 4, 4 e **0** (ARQ-03, ainda aberto) |
+| K10 | Confirmação executável do springdoc (ADR-002) | `paths[` e `/v3/api-docs` em `apps/api/src/test` | 7 das 8 operações são afirmadas em teste. **`GET /api/v1/clientes` não é** (ARQ-23). `security` só é afirmado no GET de detalhe (`ClienteDetalheIT.java:328`) |
+| K11 | Exemplo do OpenAPI sem CPF real (política de dados, fixture) | CPF formatado em `apps/api/src/main` | 4 ocorrências, todas `123.456.789-00` ou `12345678900` (`ClienteController.java:103,217`; `ClienteRequest.java:24`; `ClienteDetalheResponse.java:15`). Dígito verificador conferido à mão: o válido seria `-09`, então o exemplo é inválido de propósito. Conforme |
+| K12 | Limites do DTO cabem na coluna (ADR-021, linha 65) | `@Size` de `ClienteRequest` contra `@Column` de `Cliente` | `nome` 120 em `VARCHAR(150)` e `email` 120 em `VARCHAR(190)`. Conforme |
+
+### 9.3 Desvios novos
+
+O limite de 5 correções pequenas da F45 já foi usado (seção 4), então nada abaixo é corrigido nesta feature
+(US-REV-02-17 e 18).
+
+| ID | Sev. | Regra | Onde | Desvio | Tamanho | Dono | Destino |
+|---|---|---|---|---|---|---|---|
+| ARQ-23 | Baixa | ADR-002 (Confirmação); ADR-017 | `apps/api/src/test/.../integration/ClienteListagemIT.java` (sem teste de `/v3/api-docs`); comparar `ClienteCriarIT.java:398-409` | A única operação de Clientes e Veículos sem teste que prove a publicação no springdoc é a listagem com busca. Hoje ela aparece só por leitura de anotação (`ClienteController.java:51-86`). O `security` (cadeado do Bearer) só é afirmado no detalhe | pequeno (só teste), excedente | ESPRESSO | F-API-2 (ampliar): afirmar `$.paths['/api/v1/clientes'].get`, as respostas 200, 400 e 401 e o `security` não vazio nas 8 operações |
+| ARQ-24 | Baixa | ADR-002 | `VeiculoResponse.java:8-9`; `VeiculoDetalheResponse.java:12-13`; `VeiculoListResponse.java:8`; `HistoricoOsItem.java:12` | `id` e `clienteId` sem `@Schema(example)`, enquanto os DTOs de Clientes trazem exemplo em todos os campos (`ClienteDetalheResponse.java:13`). Não muda contrato | pequeno (doc), excedente | ESPRESSO | F-API-1 (ampliar) |
+
+Estado dos desvios anteriores nesta rodada:
+- ARQ-03, 04, 07, 08, 11, 20, 21 e 22 seguem no código, sem mudança, com destino em F-API-1.
+- ARQ-09 segue com destino em F-API-2 e F-API-7.
+- ARQ-12 e ARQ-13 seguem como ressalva aceita.
+- ARQ-14 segue aberta: os ADRs 015 a 031 continuam `Proposto` no `overview.md`, linhas 47 a 63.
+- ARQ-15 segue aguardando a ressalva do PO.
+- ARQ-17, 18 e 19 seguem aguardando decisão da pessoa (P9 e card F-API-9 / F-APP-12).
+- ARQ-16: a `.qa-wt/` e agora também a `.f45-clone/` aparecem no `git status`. Não cabe a este papel apagá-las. O
+  destino é decisão da pessoa (critério 15 da revisão humana).
+
+### 9.4 Conforme nesta rodada (sem ação)
+
+- **Regra só no service.** A unicidade de CPF, email e placa é traduzida no ponto único de gravação
+  (`ClienteService.java:157-170`, `VeiculoService.java:187-196`). O dono do veículo vem do caminho
+  (`VeiculoService.java:58-60`). A checagem de existência do cliente fica em `VeiculoService.java:150`. Os controllers
+  só delegam e montam o `Location`.
+- **Normalização fora do service.** O mapper (`ClienteMapper.java:58-85`) e o construtor do DTO
+  (`ClienteRequest.java:48-56`, `VeiculoRequest.java:53-58`) normalizam formato. Isso foi decidido nos ADR-021, 022,
+  024 e 026. É formatação de entrada, não regra de negócio.
+- **Mass assignment.** `unmappedTargetPolicy = ERROR`, com `id`, `createdAt`, `cliente` e `quilometragem` ignorados
+  (`ClienteMapper.java:29-31, 44-46`; `VeiculoMapper.java:33-43`).
+- **`toString` sem dado pessoal.** Os 2 `*Request` e os 5 `*Response` de Clientes e Veículos sobrescrevem `toString`
+  e mostram só o id ou um texto fixo. As entidades não têm `@Data` nem `@ToString`.
+
+### 9.5 Respostas aos pontos da revisão humana que tocam este papel
+
+- **Critérios 4 e 12 (cards F03a, F03c, F03d e F35 e D-8).** Não há ADR a escrever. Sem o texto dos cards, a
+  conformidade acima prova o código contra os ADRs, não contra os Gherkin aprovados. Quando os cards forem colados em
+  `docs/product/`, reconfiro ARQ-17 a 19 contra o texto deles.
+- **Critério 15.** Este papel não cria nem apaga diretórios soltos. Nenhum commit desta rodada tem trailer de coautor.
+
+### 9.6 O que não verifiquei nesta rodada
+
+- Não rodei Maven nem a API, e não chamei `/v3/api-docs`. O resultado executado vigente é o da rodada 8 do CRIVO
+  (`docs/product/F45-relatorio-crivo-final.md`). `apps/` não mudou desde então.
+- O dígito verificador do K11 foi calculado à mão. O script Python inline foi bloqueado pela permissão da sessão.
+- Não auditei o app contra os ADR-029 a 031 linha a linha.
