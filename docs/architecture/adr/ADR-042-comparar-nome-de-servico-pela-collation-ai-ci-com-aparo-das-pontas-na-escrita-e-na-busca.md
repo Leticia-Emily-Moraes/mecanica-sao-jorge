@@ -12,7 +12,7 @@ Histórico de status:
 
 * 2026-11-26: proposto (F05a, etapa do CARTOGRAFO), ramo `docs/f05a-cartografo-adr042-comparacao-nome`, a partir de `docs/f05a-cartografo-adr041-codigo-erro` (a3c26af). Evidência em `mysql:8.4` (8.4.13) nesta data.
 
-Vínculos: F05a (`GET /api/v1/servicos`, busca e ordem por `nome`), F11 (criar serviço, grava `nome`; D4 decide se o nome é único) e F12 (editar serviço, grava `nome`). Complementa o [ADR-017](ADR-017-padronizar-listagem-com-busca-e-paginacao.md) (eixo 1, opção C2: collation fixada por migration) e o [ADR-033](ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md) (V9), que ganha uma instrução por causa desta decisão. Usa o aparo `dto.AparoUnicode`, criado na F03d (já na `main`). Não muda o [ADR-036](ADR-036-acrescentar-pecas-nome-por-v10-e-fixar-collation-ai-ci-em-toda-a-tabela.md) (`pecas`, F17). Responde à instrução do REGENTE de 2026-11-26.
+Vínculos: F05a (`GET /api/v1/servicos`, busca e ordem por `nome`), F11 (criar serviço, grava `nome`; D4 decide se o nome é único) e F12 (editar serviço, grava `nome`). Complementa o [ADR-017](ADR-017-padronizar-listagem-com-busca-e-paginacao.md) (eixo 1, opção C2: collation fixada por migration) e o [ADR-033](ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md) (V9), que ganha uma instrução por causa desta decisão. Usa o aparo `dto.AparoUnicode`, criado na F03d (já na `main`). Não muda o ADR-036 (`pecas`, F17), que está no ramo `docs/f17-adr-pecas-listar` e ainda não existe neste ramo. Responde à instrução do REGENTE de 2026-11-26.
 
 ## Contexto e problema
 
