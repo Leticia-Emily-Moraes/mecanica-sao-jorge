@@ -793,6 +793,15 @@ Sessão Figma `86f0a3f5-bb26-4238-8a5a-2d3522946e42`, arquivo `FPdB8RymAnN81pbKf
 - **Frames novos:** nenhum. As lacunas (criar preenchido, editar vazio, P-12, P-13) estão descritas na seção 6 da especificação e só devem ser desenhadas depois da aprovação da F26.
 - **Resultado:** `docs/design/F45-especificacao-design-correcoes-rodada-2.md` (FC-A a FC-E, roteiro de leitor de tela, protocolo 360 × 740, decisões pedidas ao PO).
 
+#### F45 rodada 6 · Paridade tela × estado e auditoria WCAG (2026-11-26, ESQUADRO, etapa 5 de 7)
+
+Sessão Figma `26c4517e-215b-4214-bc05-59efd5875dac`, arquivo `FPdB8RymAnN81pbKfizdzE`. **Somente leitura: nenhum nó foi criado, movido ou alterado.**
+
+- **Lido com `get_screenshot` (exportação para PNG):** L1 `106:2098`, L2 `106:2112`, L4 `109:2402`, L5 `109:2453`, D1 `106:2159`, D2 `109:2507`, D3 `109:2574`, V2 `109:3030`, V3 `109:2651`, V4 `109:2723`, C1 `106:2277`, E1 `106:2300`, N1 `106:2334`, M1 `106:2368`. Capturas em `docs/design/f45-capturas/figma-f26-*`. Os frames chegam com a camada de foco ligada.
+- **Pares Figma | app:** 13 em `docs/design/f45-capturas/pares/`. O par E1 não é versionado (CPF válido na captura do app, VG-10).
+- **Não consegui:** estados de leitura de editar cliente e editar veículo (não há frame F26 deles), `get_comments` (negado em rodada anterior; aprovação da F26 segue não verificada), leitor de tela e capturas em 360 × 740 (sem aparelho).
+- **Resultado:** `docs/design/F45-paridade-tabela-tela-estado-rodada-6.md` (tabela tela × estado, DIV-1 a DIV-9, contraste medido no app, lacunas e decisões pedidas).
+
 #### F45 rodada 2 · Conferência dos estados de erro, carregando e descarte (2026-11-25, ESQUADRO, etapa 4 de 6)
 
 Sessão Figma `da323728-dbb7-408b-860a-a43c4422b53c`, arquivo `FPdB8RymAnN81pbKfizdzE`. **Somente leitura: nenhum nó foi criado, movido ou alterado.**
