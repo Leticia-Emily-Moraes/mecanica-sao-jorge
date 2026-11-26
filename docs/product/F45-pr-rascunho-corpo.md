@@ -20,7 +20,7 @@ Documentação, 47 capturas PNG (a maior com 210 KB), testes de fixture e uma ex
 
 ## Por quê
 
-Fechar a Sprint 02 com evidência executada **depois** do merge de F03c, F04, F03d e F35, separando o que foi corrigido (5 achados pequenos, já na `main`) do que vira feature de correção (23 cards, texto no relatório final e em `F45-registro-do-po-e-cards-de-correcao.md`).
+Fechar a Sprint 02 com evidência executada **depois** do merge de F03c, F04, F03d e F35, separando o que foi corrigido (5 achados pequenos, já na `main`) do que vira feature de correção (25 IDs de card, contagem da rodada 9, texto no relatório final e em `F45-registro-do-po-e-cards-de-correcao.md`).
 
 ## Como verificar
 

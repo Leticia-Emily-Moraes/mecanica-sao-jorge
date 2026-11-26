@@ -164,5 +164,5 @@ Itens sem dono definido: R4-02 (`sort` inválido devolve 200) entra no F-API-1 s
 | P9 (CPF opcional ou obrigatório) e B4 | PO, VIGIA | 2026-12-02 |
 | Texto dos cards F03a, F03c, F03d e F35 em `docs/product` | pessoa | 2026-11-27 |
 | Política P1 a P4 (bloqueia o primeiro cliente real) | pessoa | 2026-12-04 |
-| Abrir os 23 cards no painel | pessoa | 2026-11-30 |
+| Abrir os cards no painel (25 IDs distintos, lista no registro do PO, seção 7.2; antes dizia 23) | pessoa | 2026-11-30 |
 | VoiceOver ou TalkBack, teclado externo e capturas 360x740 em aparelho | pessoa com aparelho | 2026-12-09 |

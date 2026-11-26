@@ -233,3 +233,58 @@ Dúvidas em aberto
 2. A pessoa aceita D-PO-8 (ressalva do trailer)? Até 2026-11-30.
 3. Onde estão L-02 a L-08? Sem resposta, o relatório não cita esses IDs.
 4. A pessoa quer mudar o limite de 5 correções nas próximas revisões? Vale decidir antes da Sprint 03.
+
+## 7. Rodada 9 (BUSSOLA, 2026-11-26)
+
+Autor: BUSSOLA (PO). Base: `8c2fd08`. Esta rodada não mudou código de produto. Separo **verificado hoje** (rodei o comando) do que **segue
+aberto**. Não tenho painel, Figma, aparelho nem `adb`/`idb` (`which` não achou os dois).
+
+### 7.1 Estado de cada ponto da revisão humana
+
+| Critério | Pedido | Estado hoje | O que fiz nesta rodada |
+|---|---|---|---|
+| 1 | Nenhuma Aprovada; F26 Não verificada até haver registro | **Mantido.** Nenhuma linha é Aprovada; F26 Não verificada | Nada a mudar. Reclassifico a F26 só quando houver o registro da pessoa (campo da seção 2) |
+| 3 | Padronizar o número de invocações do `f35-real-api` | **Resolvido.** São **3** (tabela da ORLA, rodada 2, seção 3: #1 banco vazio, #2 semente, #3 reexecução de 1 teste; #0 foi descartada) | Corrigi "2" para "3" no relatório do CRIVO (3 trechos) e no rascunho do PR. Commit `7ba425a`. Limitação mantida, destino F-APP-5. Repetir no clone novo: só se a pessoa pedir |
+| 4 | Colar F03a, F03c, F03d, F35; indicar L-02 a L-08; refazer "texto ausente"; fechar LAC-13 a LAC-15 | **Aberto, bloqueado por H-5.** Repeti `git log --all --name-only -- 'docs/product/*'`: só há PRD de F03b e F04, os 3 `F35-recebido-*` e os `F10-*`. Nenhum card de F03a, F03c, F03d ou F35 | Não reconstruí o texto. Os 3 `F35-recebido-*` são requisitos de tela sem Gherkin (autoria CARTOGRAFO) e **não substituem o card**. L-02 a L-08: ver 7.2. LAC-13 a LAC-15 seguem abertas |
+| 6 | Manter a ressalva dos 43 CPFs e da captura E1; reconferir o rascunho do PR | **Mantida.** Varredura de dígito verificador hoje: **43 CPFs válidos em 18 arquivos**, igual ao CRIVO; **0 no rascunho do PR**. Dono e data da ressalva: F-APP-8, F-API-6, F-DOC-2 e recaptura de E1 (VG-10), **2026-12-04** | Reconferi o rascunho do PR. Política segue **proposta**: P9 até 2026-12-02, P1 a P4 até 2026-12-04 |
+| 7 | Leitor de tela e teclado externo nas 7 telas; contraste no app | **Não feito.** Exige aparelho (H-9). Prazo F-APP-4: 2026-12-09 | Roteiro da pessoa em 7.3 |
+| 8 | Capturas 360x740; lacuna de design | **Parcial.** Existem capturas 402x874 de carregando e erro de leitura (L4, L5, D2, D3, V3, V4, leitura de editar). Faltam salvando, erros de campo e diálogos de descarte, e o tamanho 360x740. Lacuna de design D-PO-4 mantida | Nada novo sem aparelho |
+| 9 | Capturas 360x740; PO decide DIV-2 a DIV-5, DIV-9, N-02, N-07, PA-04 a PA-06; corrigir opacidade no F40 | **Opacidade resolvida.** Decisões de design seguem com a pessoa (H-3, 2026-11-28) | Corrigi `opacity.unavailable` de 0.6 para 0.5 em `docs/design/F40-componentes-base-especificacao.md:39`. Confirmei `tokens.ts:241` = 0.5 e o teste `tab-bar-item` (13 passam). Commit `ebfa1df`. As linhas 25 e 127 do mesmo arquivo citam 0.6 como o texto **original anterior** à revisão e ficam |
+| 12 | Colar os PRDs e confirmar que D-B, D-C, D-E, D-F, D-G são as únicas | **Aberto.** **D-8 segue não confirmado** | Mesmo bloqueio do critério 4 |
+| 14 | Preencher "Ciência da pessoa" na seção 2 | **Em branco** (seção 2, linha 34). Não preencho por ninguém | A revisão **não fecha** sem ele |
+| 15 | Destino de `.f45-clone/` e `.qa-wt/`; `03e7646`; exceção do gitleaks | **Aberto, decisão da pessoa.** Ver 7.2 | Não apaguei nem ocultei nada. Conferi a exceção do gitleaks |
+
+### 7.2 Fatos verificados hoje
+
+- **`git status --short`:** 2 itens (`?? .f45-clone/`, `?? .qa-wt/`). `git worktree list` registra `.qa-wt` em `00f3236` (detached).
+- **`.f45-clone/`:** 531 MB, clone em `00f3236`, `git status` do clone com 0 linhas, 15 arquivos `*.log` (`verify-*`, `jest-*`, `it-novos`). **Nada por commitar dentro dele.** Perder o diretório perde só esses logs, que não estão versionados.
+- **`.qa-wt/`:** 518 MB, `git status` com 0 linhas, contém `mvn-verify.log`. Também sem alteração própria.
+- **Recomendação (D-PO-9 mantida):** nenhum dos dois entra no git. Se a pessoa quer guardar os logs, copiar para fora do repositório antes. Depois, `git worktree remove .qa-wt` e remover `.f45-clone/`. A alternativa sem apagar é `.git/info/exclude` (local e reversível). **A pessoa decide; não executei.**
+- **Exceção do gitleaks (`43414ce`):** o regex cobre o JWT inteiro, com assinatura literal `assinatura-invalida`. O payload em base64 decodifica (`base64 -d`) para `{"sub":"1","exp":1000000000}` (ano 2001). Não libera outro token. `gitleaks detect --source . --redact`: **520 commits, no leaks found**.
+- **`03e7646`:** sem mudança. D-PO-8 (aceitar como ressalva escrita) aguarda a pessoa, 2026-11-30.
+- **L-02 a L-08:** só existem em `docs/design/F41-conferencia-paridade.md`, seção 4.2, e são **divergências da tela de Login** (subtítulo, placeholders, ícone de senha, tipografia, raio, faixa de erro, borda de erro). Sprint 01, fora do escopo da F45. **Não sei se são os IDs que a pessoa quis dizer.** Pergunta 3 abaixo.
+- **Cards:** contei IDs distintos nos documentos: F-API-1 a 10 (10), F-APP-1 a 11 e 15 (12), F-DOC-1 e 2 (2), F-CI-1 (1) = **25**. O registro diz 21, o CRIVO e o rascunho do PR dizem 23. F-API-9 (VG-01) e F-CI-1 (VG-12) estão citados sem texto Gherkin próprio; F-APP-12 a 14 não existem. **Use esta lista para abrir no painel.**
+
+### 7.3 O que a pessoa faz, em ordem de prazo
+
+| Quando | O que | Onde |
+|---|---|---|
+| 2026-11-26 | Preencher "Ciência da pessoa" (F35 Concluída, PR #36, com a ressalva do histórico de OS) | seção 2, linha 34 |
+| 2026-11-27 | Decidir `.f45-clone/` e `.qa-wt/` (7.2). Colar os 4 cards (F03a, F03c, F03d, F35) em `docs/product/` e dizer onde estão L-02 a L-08 | H-2, H-5 |
+| 2026-11-28 | Registrar a aprovação da F26 no Figma (frame e quem aprovou) e decidir N-02, N-07, PA-04 a PA-06, DIV-2 a DIV-5, DIV-9 | H-3, D-PO-6 |
+| 2026-11-30 | Aceitar ou recusar D-PO-8, os aceites de H-4, e abrir os cards no painel (lista de 7.2) | H-2, H-4, tarefa 14 |
+| 2026-12-02 | P9 (CPF opcional, recomendação D-PO-5) | H-8 |
+| 2026-12-04 | P1 a P4 (política de dados; bloqueia o primeiro cliente real) | H-7 |
+| 2026-12-09 | Leitor de tela e teclado externo nas 7 telas, em aparelho: anotar o que foi anunciado em cada controle, o erro de formulário e o anel de foco do cabeçalho (N-05); medir no app o contraste do ícone de erro, do spinner, da borda de campo e do foco; capturas 360x740 | H-9, F-APP-4 |
+
+### 7.4 Premissas e dúvidas desta rodada
+
+Premissas
+1. O número de invocações vale o da tabela primária da ORLA (3). Se a ORLA corrigir a tabela, o número muda junto.
+2. A lista de 25 IDs é contagem minha por busca de texto, não leitura do painel.
+
+Dúvidas em aberto
+1. A pessoa preenche a ciência da F35 hoje (2026-11-26)?
+2. O PO aceita apagar `.f45-clone/` e `.qa-wt/` depois de copiar os logs que quiser? Até 2026-11-27.
+3. L-02 a L-08 são os IDs da tela de Login do F41? Se não, onde estão?
+4. Os 4 cards existem em algum lugar (painel, e-mail) que eu não vejo? Se existirem, colar em `docs/product/`.

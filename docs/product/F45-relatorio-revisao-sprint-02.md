@@ -281,3 +281,12 @@ Registro do PO, decisões D-PO-1 a D-PO-9, pendências H-1 a H-9 e o texto dos c
 - CPF com dígito válido removido dos documentos da F45; resto em ressalva com dono e data (F-APP-8, F-API-6, F-DOC-2, 2026-12-04).
 - **Atualização da ORLA (rodada 7, `docs/design/F45-evidencia-app-orla-rodada-7.md`):** clone novo da `main` com `npm ci`: lint 0 erros e 15 avisos, tipos sem erro, Prettier ok, Jest 891 passaram e 34 ignorados. Busca de espaçamento fora dos tokens feita, com controle positivo: 0 valor fixo (1 `zIndex`, observação). `f35-real-api` em execução única **não deu**: segue em 3 invocações (F-APP-5). Nenhuma correção nova (limite de 5 usado).
 - **Não feito nesta rodada (antes da rodada 7):** clone novo com `npm ci` e `f35-real-api` única, vermelho e verde de N-06, LG-04, N-09 e LG-03, leitor de tela, capturas 360x740, busca de espaçamento. Dependem de execução (ORLA, CRIVO) ou de aparelho.
+
+## 15. Rodada 9 (BUSSOLA, 2026-11-26)
+
+Detalhe em `F45-registro-do-po-e-cards-de-correcao.md`, seção 7. Efeitos neste relatório:
+- `f35-real-api`: **3 invocações** (34 de 34), em todos os documentos. Limitação mantida, destino F-APP-5. As seções 2 e 3 deste relatório já diziam 3; o relatório do CRIVO e o rascunho do PR diziam 2 e foram corrigidos.
+- F26 segue **Não verificada**; nenhuma feature é Aprovada. A ciência da pessoa sobre a F35 (seção 2 do registro) segue em branco: **a revisão não fecha**.
+- F40: `opacity.unavailable` corrigido para 0.5 na especificação (era 0.6).
+- Cards de correção: 25 IDs distintos (o texto anterior dizia 21 e 23).
+- L-02 a L-08 só aparecem na conferência de Login da F41. D-8 e LAC-13 a LAC-15 seguem abertos até a pessoa colar os 4 cards.
