@@ -14,7 +14,7 @@ Convenção de evidência:
 | Critério | Pedido | O que fiz | Estado |
 |---|---|---|---|
 | 1 | Nenhuma Aprovada; reclassificar a F26 | Nenhuma linha é Aprovada (seção 3). F26 segue **Não verificada**: a aprovação no Figma e a decisão do PO continuam sem registro | Parcial: depende de pessoa (H-3) |
-| 3 | Clone novo, `npm ci`, `f35-real-api` numa invocação | Clone novo da branch, `npm ci`, lint, tipos, formato e suíte (seção 2, #2 a #6). **Uma invocação do `f35-real-api` não é possível**: o bloco "lista vazia" exige banco vazio, os demais exigem 3 clientes de apoio e o bloco do histórico exige OS inserida por SQL (não há endpoint de OS). Registro as 2 invocações como **limitação** (F-APP-5) | Parcial, limitação aceita pelo próprio pedido |
+| 3 | Clone novo, `npm ci`, `f35-real-api` numa invocação | Clone novo da branch, `npm ci`, lint, tipos, formato e suíte (seção 2, #2 a #6). **Uma invocação do `f35-real-api` não é possível**: o bloco "lista vazia" exige banco vazio, os demais exigem 3 clientes de apoio e o bloco do histórico exige OS inserida por SQL (não há endpoint de OS). Registro as 3 invocações (padronizado em 26/11 pela tabela da ORLA, rodada 2, seção 3) como **limitação** (F-APP-5) | Parcial, limitação aceita pelo próprio pedido |
 | 4 | Colar o texto dos cards F03a, F03c, F03d, F35; indicar L-02 a L-08 | **Não feito.** Conferi `docs/product/`: os cards desses quatro não estão no repo e eu não tenho o texto. Não vou reconstruí-lo de memória. L-02 a L-08 não aparecem em documento algum | Aberto: pessoa (H-5) |
 | 6 | Trocar CPFs válidos ou ressalva com dono e data; P1 como proposta | Reconto: **43 CPFs de dígito válido em 18 arquivos** (seção 2, #9). Troca de 18 arquivos de teste não é achado pequeno; ficam com **ressalva** (F-APP-8 e F-API-6, 2026-12-04). O rascunho do PR tem 0. P1 consta como proposta, com P1 a P4 até 2026-12-04 e P9 até 2026-12-02 (VIGIA, confirmado) | Parcial, ressalva com dono e data |
 | 7 | Percorrer as 7 telas com leitor de tela e teclado externo; contraste no app | **Não feito.** Esta máquina não tem aparelho, `idb` nem `adb`. Contraste: ESQUADRO mediu no app renderizado (RELATO, seção 5). Prazo F-APP-4: 2026-12-09 | **Não atendido** |
@@ -46,7 +46,7 @@ Ambiente: macOS, JDK Temurin 21.0.10, Node v24.13.1, Docker Desktop (Testcontain
 | 12 | `git log origin/main..HEAD` | 35 commits (34 antes do meu), **0 fora do padrão Conventional Commits**, 0 com `co-authored`. 47 PNGs de evidência em `docs/design/f45-capturas/`, o maior com 210 191 bytes. Nenhum jar, `.env` ou arquivo gerado no diff |
 | 13 | `git diff --stat 126d44d HEAD -- apps` | vazio: o código de `apps/` é o mesmo da rodada anterior. Por isso **não repeti** a suíte `f35-real-api` e a bateria HTTP (seções 3 e 4), que continuam valendo como VI da rodada anterior |
 
-Do que a rodada anterior executou e continua valendo, porque `apps/` não mudou: `f35-real-api` contra o jar da API com MySQL 8.4 descartável, **34 de 34 passaram, em 2 invocações** (invocação 1, banco vazio: 1 passou; invocação 2, com semente SQL de 3 clientes, 1 veículo e 1 OS: 33 passaram); log do contêiner com 0 ocorrência de CPF, telefone, e-mail, nome, placa, senha, `Bearer`, `eyJ`, `at ` e `Duplicate entry`; contraste em 12 regiões de 3 capturas (menor 4,93:1).
+Do que a rodada anterior executou e continua valendo, porque `apps/` não mudou: `f35-real-api` contra o jar da API com MySQL 8.4 descartável, **34 de 34 passaram, em 3 invocações** (1: banco vazio, 1 passou; 2: semente SQL de 3 clientes, 1 veículo e 1 OS, 32 passaram e 1 falhou por erro de semente; 3: só o teste de CPF duplicado na edição, 1 passou; mais 1 tentativa descartada, 27 passaram e 7 falharam por falta de fixture). Texto anterior dizia 2 invocações e omitia a 3ª; corrigido pela BUSSOLA em 26/11; log do contêiner com 0 ocorrência de CPF, telefone, e-mail, nome, placa, senha, `Bearer`, `eyJ`, `at ` e `Duplicate entry`; contraste em 12 regiões de 3 capturas (menor 4,93:1).
 
 ## 3. Status por feature (critério 1)
 
@@ -60,7 +60,7 @@ Nenhuma como **Aprovada**.
 | F03d / F10 Clientes editar | Com ressalva | VI: `ClienteAtualizarIT` (33) passa; PUT 404 e 409 vistos. Deadlock real do MySQL **não provado** (LAC-07) | #1 |
 | F04 Veículos | Com ressalva | VI: `VeiculoIT` e `VeiculoSegurancaIT` passam. Matriz: 43 cobertos, 1 parcial (C19a). 400 de veículo traz chaves, não texto (ESP-03, conforme ADR-023) | #1 |
 | F26 Protótipo | **Não verificada** | Sem ferramenta do Figma nesta sessão. RELATO do ESQUADRO: 13 pares Figma e app, 28 células tela por estado, só D2 e V3 sem divergência (DIV-1 a DIV-9). Aprovação da F26 e decisões N-02, N-07, PA-04, PA-05, PA-06 **sem registro** | nenhum meu |
-| F35 Front mobile | Com ressalva | VI: lint 0 erros, tipos ok, 891 testes passam, 5 correções com vermelho e verde. 34 contra a API real passam em 2 invocações. Sem leitor de tela, teclado externo nem captura 360x740. Histórico de OS vazio (F06a pendente) | #2 a #7, #10 |
+| F35 Front mobile | Com ressalva | VI: lint 0 erros, tipos ok, 891 testes passam, 5 correções com vermelho e verde. 34 contra a API real passam em 3 invocações. Sem leitor de tela, teclado externo nem captura 360x740. Histórico de OS vazio (F06a pendente) | #2 a #7, #10 |
 
 ## 4. Achados novos desta rodada
 

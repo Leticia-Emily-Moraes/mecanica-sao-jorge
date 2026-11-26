@@ -39,7 +39,7 @@ Fechar a Sprint 02 com evidência executada **depois** do merge de F03c, F04, F0
 - **Nenhuma feature está Aprovada.** F26 está **Não verificada** (sem registro de aprovação no Figma). F35 e as demais estão **Com ressalva**.
 - **A revisão não fecha sozinha:** falta a ciência da pessoa sobre a F35 (registrada como Concluída, PR #36, pela BUSSOLA), a aprovação da F26, o destino de `.f45-clone/` e `.qa-wt/` e a decisão sobre o trailer `Co-Authored-By` do `03e7646`, que já está na `main`.
 - **Não verificado por ninguém:** VoiceOver, TalkBack, teclado externo, capturas 360x740 (as existentes são 402x874). Prazo F-APP-4: 2026-12-09.
-- **`f35-real-api` passa em 2 invocações, não em uma:** a suíte não cria as próprias fixtures (F-APP-5).
+- **`f35-real-api` passa em 3 invocações, não em uma** (34 de 34; mais 1 tentativa descartada por erro de semente): a suíte não cria as próprias fixtures (F-APP-5). Fonte: `docs/design/F45-evidencia-app-orla-rodada-2.md`, seção 3.
 - **Texto dos cards F03a, F03c, F03d e F35 ausente do repo:** a matriz e o D-8 (decisões abertas) não provam cobertura total dos cenários aprovados.
 - **Política de dados do cliente é proposta** (P1 a P4 até 2026-12-04; P9 até 2026-12-02). Bloqueia cadastrar o primeiro cliente real.
 - **CPF de dígito válido:** 43 ocorrências em 18 arquivos (37 em testes). A captura `app-E1-...` ainda mostra um CPF inteiro (VG-10). Ressalva com dono e data (F-APP-8, F-API-6, 2026-12-04). Este corpo de PR não traz nenhum.
