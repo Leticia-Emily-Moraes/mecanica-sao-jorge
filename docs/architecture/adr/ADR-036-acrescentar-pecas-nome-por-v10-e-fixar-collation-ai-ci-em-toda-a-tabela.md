@@ -11,6 +11,7 @@ informed: [REGENTE, BUSSOLA, ESPRESSO, CRIVO, CORRENTE, PERGAMINHO]
 Histórico de status:
 
 * 2026-11-23: proposto (F17, etapa do CARTOGRAFO), ramo `docs/f17-adr-pecas-listar`. DDL provado em `mysql:8.4` (8.4.13) sobre V1 e V2 nesta data.
+* 2026-11-26: continua proposto. O bloco "Migration normativa" ganha uma instrução (`ck_pecas_nome_sem_espaco_nas_pontas`), e a regra de número passa a ser a do [ADR-044](ADR-044-repartir-as-mudancas-de-schema-de-pecas-por-feature-dona-e-confirmar-a-versao-flyway-no-rebase.md). O texto abaixo não foi reescrito: onde divergir, vale o ADR-044. O dono de `codigo`, dos numéricos e de `categoria`, `fabricante` e `unidade` também está na tabela de donos do ADR-044.
 
 Vínculos: F17 (busca por nome e código, critérios 1 e 7, tarefas 2 e 3, dúvidas 2 e 4), F14 e F15 (escrita de `nome` e `codigo`), linha `pecas` da matriz "Reconciliação do schema com o script de referência" em `docs/architecture/overview.md`. Aplica o ADR-003, o ADR-005 e o ADR-013, a regra de collation do [ADR-017](ADR-017-padronizar-listagem-com-busca-e-paginacao.md) e o padrão do [ADR-033](ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md). Responde ao ponto que o [ADR-032](ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md) deixou para a F17 (colisão de caixa e acento no índice `uq_pecas_codigo`). Usada pelo [ADR-034](ADR-034-listar-pecas-com-busca-em-nome-ou-codigo-sem-filtro-de-ativo-e-sem-custo.md).
 
