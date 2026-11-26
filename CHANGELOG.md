@@ -329,8 +329,8 @@ o valor enviado. Quem consome a rota (F36) deve tratar esse 400.
   controle de reposição".
 - Falta confirmar se 20 itens por página atende o volume real de peças.
 
-**Testes (resultado informado pelo ESPRESSO, não reexecutado pelo PERGAMINHO):**
-`PecaServiceTest` com 7 testes e `PecaListagemIT` com 15 (MySQL 8.4 real),
+**Testes (reexecutados pela BUSSOLA em 2026-11-26):**
+`PecaServiceTest` com 7 testes e `PecaListagemIT` com 16 (MySQL 8.4 real),
 0 falhas. Comando: `apps/api/mvnw -f apps/api/pom.xml -B clean verify -Dtest=PecaServiceTest -Dsurefire.failIfNoSpecifiedTests=false -Dit.test=PecaListagemIT`.
 Suíte completa, lint e typecheck não foram rodados.
 
