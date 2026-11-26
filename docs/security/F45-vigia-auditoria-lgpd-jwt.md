@@ -211,3 +211,62 @@ Juntas, elas bloqueiam o **primeiro cliente real em produção** (LG-02, Alta). 
 1. `apps/api/mvnw -B -q -f apps/api/pom.xml -DskipTests clean package` (JDK 21, Docker ligado).
 2. `python3 -I docs/security/f45_vigia_sondagem_jwt_lgpd.py "$(mktemp -d)"`. Esperado: código 0, as linhas das seções 3.1 a 3.6 e `limpeza: api encerrada, conteiner removido`.
 3. Depois da F-API-9, as linhas `iss de outro ambiente`, `sem iss`, `sub de usuario inexistente` e `usuario desativado` da 3.2 devem passar a 401. O script serve de teste de regressão manual até o IT existir.
+
+## 10. Fechamento da auditoria LGPD (rodada 2, 2026-11-26)
+
+Base: branch `docs/f45-revisao-sprint-02-rodada-2`, a partir de `2a3ff51` e da revisão 9 da política (`7b5ad18`). A sondagem de JWT da seção 3 **não** foi refeita. `git diff --stat 00f3236 HEAD -- apps/api/src/main apps/mobile/src apps/mobile/app` sai vazio: o código de produto é o mesmo que foi sondado em 2026-11-25.
+
+### 10.1 Ciclo do dado, campo a campo (reconfirmado)
+
+| Dado | Finalidade | Base legal (art. 7º) | Retenção | Registro | Situação |
+|---|---|---|---|---|---|
+| `clientes.nome` | Identificar o cliente na OS | V | R1 ou R2, segue o cliente | Registro LGPD, linha `clientes`; seção 2 | Registrado como **proposta** (P1) |
+| `clientes.telefone` | Contato sobre orçamento, valor e veículo pronto | V | R1 ou R2 | Idem | Proposta (P1) |
+| `clientes.email` | Idem | V | R1 ou R2 | Idem | Proposta (P1) |
+| `clientes.cpf` | Nota fiscal | II, só com nota | R4, segue o cliente | Linha `clientes.cpf` | Proposta (P1). A coleta diverge, porque a API exige CPF de todos (LG-07, P9 até 2026-12-02) |
+| `clientes.endereco` | Nota ou busca e entrega | II ou V | Segue o cliente | Linha `clientes.endereco` | Proposta (P1) |
+| `veiculos.placa` e dados do veículo | Identificar o veículo da OS | V | Igual ao dono | Linha `veiculos` | Proposta (P1) |
+
+Prazos conferidos na política (linhas 1000 a 1008 e 1019): P1 a P4 até **2026-12-04**, P9 até **2026-12-02** e P20 até 2026-12-04. Base legal e prazos continuam como **proposta do VIGIA**, sem aprovação da controladora (LG-02, Alta, bloqueia o primeiro cliente real).
+
+### 10.2 Log
+
+* API: 18 chamadas `LOG.info`/`LOG.error` em `apps/api/src/main/java` (`ClienteService.java:66,89,93,106,126,145,150`, `VeiculoService.java:63-174`, `GlobalExceptionHandler.java:236`). Elas levam só ids, `qLen`, `page`, `size`, `total`, o nome do campo em conflito e a placa via `MascaraDadoPessoal.placa`. Nenhuma leva nome, telefone, email, CPF ou endereço. Por leitura; a prova por execução é a seção 3.4.
+* App: `grep -rnE "console\." apps/mobile/src apps/mobile/app`, fora dos `*.test.*`, dá 0 linhas.
+
+### 10.3 Fixtures e documentos: CPF com dígito válido
+
+Varredura mascarada (script no scratchpad, fora do repo; mesmo método da seção 4) em `git ls-files -co --exclude-standard apps docs`:
+
+| Momento | Resultado |
+|---|---|
+| `f8e9dd0`, só nos 2 arquivos ajustados (`docs/product/F26-prototipo-clientes-veiculos.md:58,559` e `docs/design/f26-frames/dados-ficticios.test.mjs:37`) | **3 válidos** (`123.***.***-09`) |
+| Depois do `615d73e`, nos mesmos arquivos | **0** |
+| Repositório inteiro depois do `615d73e` | 43 ocorrências, 7 CPFs, **18 arquivos** (eram 46 em 20 na seção 4) |
+| `docs/product/F45-pr-rascunho-corpo.md` | 0 |
+
+Teste de fixture: `node --test docs/design/f26-frames/dados-ficticios.test.mjs` (Node v24.13.1) dá `tests 7`, `pass 7`, `fail 0`. O controle positivo do teste calcula em memória um CPF de dígito válido e confere que o verificador o aceita. Assim nenhum CPF válido fica escrito.
+
+Os 18 arquivos restantes seguem a ressalva da 6.4: 13 de teste do app e da API, `cpf-format.ts:6`, `ADR-020…md:143`, `politica…md:389` (espelha `MascaraDadoPessoalTest.java:42`) e os dois do VG-09.
+
+### 10.4 Achados novos
+
+| ID | Sev. | OWASP / LGPD | Achado e evidência | Impacto concreto | Correção específica | Dono | Destino e prazo |
+|---|---|---|---|---|---|---|---|
+| VG-10 | Baixa | LGPD art. 6º, III | A captura versionada `docs/design/f45-capturas/app-E1-editar-cliente-preenchido-ios-402x874.png` mostra no campo CPF um número inteiro de dígito válido (`529.***.***-25`), conferido abrindo a imagem. A D1 do mesmo cliente mostra o CPF mascarado. A varredura de texto não lê PNG | Um CPF que pode ser de pessoa real fica num artefato público do repositório, fora do alcance de qualquer varredura automática | Recapturar a E1 com CPF do gerador `cpfFicticio` ou de dígito inválido e substituir o arquivo. Não reescrever o histórico: proporcional a um número de gerador público | ORLA | F-APP-8, 2026-12-04 |
+| VG-11 | Baixa | LGPD art. 6º, III | O X5 da política (Informativo, sem card) continua aberto: 48 ocorrências de celular com DDD 11 em 15 arquivos de `apps/api/src/test` (`11987654321`, `11912345678`, `11988887777`, `11977776666`) | Esses números podem ser de alguém. A integração com WhatsApp do backlog (link `wa.me`) faria uma demo ou um teste com esses números abrir conversa com uma pessoa real. Eles também aparecem em log de CI | Trocar por DDD 20, que não existe (ex.: `20912345678`), nos mesmos 15 arquivos. É o mesmo PR que já troca os CPFs desses testes | ESPRESSO | F-API-6, 2026-12-04. O X5 sobe para Baixa, com card |
+| VG-12 | Baixa | Qualidade da prova | `dados-ficticios.test.mjs` só lê `docs/design/F26-prototipo-clientes-veiculos.md`. O CPF válido estava no PRD `docs/product/F26-prototipo-clientes-veiculos.md`, que nenhum teste cobre. A regressão hoje só é pega pela varredura manual | Se o CPF voltar ao PRD, nenhum teste falha | Na constante `designDoc` (linha 11), incluir também o PRD (`lerDoc("../../product/F26-prototipo-clientes-veiculos.md")`) no primeiro teste. A varredura do repositório inteiro entra como passo da F-CI-1 | ESQUADRO (teste), ANCORA (CI) | ESQUADRO na próxima rodada; F-CI-1 |
+
+### 10.5 Pareceres pedidos nesta rodada
+
+* **ARQ-24 (Baixa, confirmada).** `use-vehicle-form.ts:151` guarda o `ClienteDetalhe` inteiro (CPF e endereço) no estado React (`use-resource.ts:39`, só `useState`, sem cache nem disco), e usa só `nome` (`:279`). Correção: na F-APP-14, o fetcher do formulário reduz a resposta a `{ nome }` antes de chegar ao estado. Teste de hook: o estado não tem a chave `cpf`. Ressalva aceita pelo VIGIA: a resposta do `GET /clientes/{id}` continua levando CPF pela rede até a tela. A rota leva só o id (ADR-029 N2), e um endpoint novo só para o nome seria desproporcional.
+* **B4 e P9.** Os pareceres das seções 6.1 e 6.2 continuam valendo. A decisão é da pessoa, com a BUSSOLA, até 2026-12-02.
+* **ARQ-31.** `apps/mobile/app/zz-capture-login.tsx` não está rastreado nem ignorado (`git check-ignore` sai com 1). A credencial é fictícia (`@example.invalid`), não é segredo real. Se for commitado, o link profundo da rota faz login automático e segue o parâmetro `to` sem validar. Destino: o ESQUADRO apaga o arquivo antes de qualquer `git add`.
+* **`.f45-clone/` (531M) e `.qa-wt/` (518M, worktree git).** Nenhum dos dois está ignorado, e não há `.env` até 5 níveis (sem `node_modules`). Um `git add -A` versionaria cerca de 1 GB e um repositório aninhado. Recomendação: apagar. A alternativa é listar os dois em `.git/info/exclude`, que é local e não é versionado. A decisão é da pessoa.
+
+### 10.6 O que não fiz
+
+* Não abri as 18 capturas: só a E1, a D1, a E-erro e a D2-carregando. As outras 9 novas (não rastreadas) e as 7 versionadas restantes não foram conferidas.
+* Não alterei código de produto nem testes do app ou da API. O limite de 5 correções pequenas já foi usado.
+* Não rodei a suíte do app nem `mvn verify`: nada de produto mudou nesta etapa.
+* Errata do primeiro item desta lista: são 18 capturas do app, 8 versionadas e 10 não rastreadas. Abri 4: a E1 e a D1, versionadas, e a E-leitura-erro e a D2-carregando, não rastreadas. Ficaram sem conferência 6 versionadas e 8 não rastreadas.
