@@ -802,6 +802,14 @@ Sessão Figma `26c4517e-215b-4214-bc05-59efd5875dac`, arquivo `FPdB8RymAnN81pbKf
 - **Não consegui:** estados de leitura de editar cliente e editar veículo (não há frame F26 deles), `get_comments` (negado em rodada anterior; aprovação da F26 segue não verificada), leitor de tela e capturas em 360 × 740 (sem aparelho).
 - **Resultado:** `docs/design/F45-paridade-tabela-tela-estado-rodada-6.md` (tabela tela × estado, DIV-1 a DIV-9, contraste medido no app, lacunas e decisões pedidas).
 
+#### F45 rodada 7 · Lista de divergências para a ORLA (2026-11-26, ESQUADRO, etapa 5 de 7)
+
+Sessão Figma `fbf9dc0f-6a5c-4616-9287-55de82e03977`, arquivo `FPdB8RymAnN81pbKfizdzE`. **Somente leitura: nenhum nó foi criado, movido ou alterado.**
+
+- **Funcionou:** `whoami`, `get_metadata` de L5 `109:2453` (estrutura igual à da rodada 6; botões a y 433 e 493, longe da tab bar em y 679) e `get_variable_defs` de C1 `106:2277` (`color/red/47` = `#B5453D`, `color/grey/42` = `#6E6A66`, `color/border/default` = `#8c8780`).
+- **Não funcionou:** `get_comments` pediu permissão não concedida e não rodou. A aprovação da F26 segue **não verificada**.
+- **Resultado:** `docs/design/F45-lista-divergencias-para-orla-rodada-7.md` (contraste de ícone, spinner, borda e foco calculado sobre os tokens; divergências com frame, tela e token; anúncios esperados para o roteiro de aparelho). Sem captura nova, sem leitor de tela.
+
 #### F45 rodada 2 · Conferência dos estados de erro, carregando e descarte (2026-11-25, ESQUADRO, etapa 4 de 6)
 
 Sessão Figma `da323728-dbb7-408b-860a-a43c4422b53c`, arquivo `FPdB8RymAnN81pbKfizdzE`. **Somente leitura: nenhum nó foi criado, movido ou alterado.**
