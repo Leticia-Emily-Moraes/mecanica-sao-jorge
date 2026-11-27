@@ -1,5 +1,5 @@
 ---
-status: proposto
+status: aceito
 date: 2026-11-25
 decision-makers: [CARTOGRAFO (Arquiteto), pessoa dona do produto (aceite)]
 consulted: []
@@ -11,6 +11,7 @@ informed: [REGENTE, BUSSOLA, ESPRESSO, CRIVO, VIGIA, ORLA, PERGAMINHO]
 Histórico de status:
 
 * 2026-11-25: proposto (F05a, etapa do CARTOGRAFO, a pedido do comandante), ramo `docs/f05a-cartografo-adr041-codigo-erro`, empilhado sobre `docs/f05a-adr-paginacao-e-nome-servico`.
+* 2026-11-27: **aceito** pela pessoa dona do produto na revisão humana de 27/11 (20:13) da F05a, junto com os ADR-017, 032, 033, 041 e 042. Status gravado pelo CARTOGRAFO no ramo `docs/f05a-cartografo-adr047-lock-estoque`, sem mudar o texto da decisão. A partir daqui o ADR é imutável: mudança de decisão exige ADR novo que o substitua.
 
 Vínculos: F05a (`GET /api/v1/servicos`, US-SRV-03 a US-SRV-06, PRD `docs/product/F05a-servicos-listar.md`) e as fatias seguintes do Catálogo, F11, F12, F14, F15, F16 e F17 (registro `docs/product/F05a-criterios-redistribuidos.md`), consumidas pela F36. Complementa o [ADR-011](ADR-011-handler-global-de-erro-e-mapeamento-de-status.md) (formato e status) e o [ADR-023](ADR-023-reportar-erros-de-campo-com-campo-e-chave-i18n-so-na-validacao-de-veiculo.md) (erro de campo `{campo, chave}`) **sem mudar nenhum campo que eles definem**. Também complementa o [ADR-019](ADR-019-mapear-recurso-nao-encontrado-para-404-por-excecao-de-dominio.md) (404 por exceção de domínio), o [ADR-020](ADR-020-garantir-cpf-unico-por-indice-no-banco-com-409-no-service.md) (409 por `ConflitoException`) e o [ADR-027](ADR-027-responder-409-a-deadlock-na-gravacao-sem-nova-tentativa.md) (409 de gravação simultânea). O contrato de paginação que usa estes códigos no 400 está no [ADR-032](ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md) e no ADR-040 (ramo `docs/f17-adr040-contrato-paginacao`).
 

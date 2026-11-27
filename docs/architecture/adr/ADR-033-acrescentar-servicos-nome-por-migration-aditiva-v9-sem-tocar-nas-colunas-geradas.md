@@ -1,5 +1,5 @@
 ---
-status: proposto
+status: aceito
 date: 2026-11-23
 decision-makers: [CARTOGRAFO (Arquiteto), pessoa dona do produto (aceite)]
 consulted: []
@@ -13,6 +13,7 @@ Histórico de status:
 * 2026-11-23: proposto (F05a, etapa do CARTOGRAFO), ramo `docs/f05a-adr-paginacao-e-nome-servico`. DDL provado em `mysql:8.4` (8.4.13) sobre V1 a V4 nesta data.
 * 2026-11-25: revisado, ainda proposto (F05a, CARTOGRAFO, ramo `docs/f05a-cartografo-adr041-codigo-erro`). A V9 foi reaplicada sobre V1 a V8 da `main`, e a evidência foi acrescentada. A regra de número virou ordem de merge, o `grep` defeituoso da Confirmação foi corrigido e a tabela das colunas que a listagem lê foi acrescentada. O DDL normativo não mudou.
 * 2026-11-26: revisado, ainda proposto (F05a, CARTOGRAFO, ramo `docs/f05a-cartografo-adr042-comparacao-nome`). O [ADR-042](ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md) acrescenta à V9 o `CHECK` `ck_servicos_nome_sem_espaco_nas_pontas`. O bloco normativo da V9 passa a ser o do ADR-042; o bloco abaixo fica como registro do que foi provado em 23/11 e 25/11.
+* 2026-11-27: **aceito** pela pessoa dona do produto na revisão humana de 27/11 (20:13) da F05a, junto com os ADR-017, 032, 033, 041 e 042. Status gravado pelo CARTOGRAFO no ramo `docs/f05a-cartografo-adr047-lock-estoque`, sem mudar o texto da decisão. A partir daqui o ADR é imutável: mudança de decisão exige ADR novo que o substitua.
 
 Vínculos: F05a (US-SRV-01 a US-SRV-04 dependem de `nome`), F11 e F12 (escrita de `nome`), linha `servicos` da matriz "Reconciliação do schema com o script de referência" em `docs/architecture/overview.md`. Aplica o ADR-003 (migration aditiva), o ADR-005 (subtotais como coluna gerada), o ADR-013 (Flyway como fonte do schema) e a regra de collation do [ADR-017](ADR-017-padronizar-listagem-com-busca-e-paginacao.md). Par do [ADR-032](ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md), que usa a coluna na busca. Responde à dúvida D6 da BUSSOLA (linha existente ao acrescentar `nome NOT NULL`).
 
