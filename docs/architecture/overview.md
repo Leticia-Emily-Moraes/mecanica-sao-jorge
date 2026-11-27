@@ -55,6 +55,7 @@ evitar fluxo órfão) em [`diagrams/navegacao-wireframe-f24.md`](diagrams/navega
 | [ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md) | Acrescentar `servicos.nome` por migration aditiva V9 com preenchimento provisório, sem tocar nas colunas geradas da OS (F05a) | Proposto | 2026-11-23 |
 | [ADR-041](adr/ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md) | Acrescentar `codigo` estável ao corpo de erro do handler global, com catálogo fechado no enum `CodigoErro` (F05a e fatias do Catálogo) | Proposto | 2026-11-25 |
 | [ADR-042](adr/ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md) | Comparar nome de serviço pela collation `utf8mb4_0900_ai_ci`, com aparo das pontas na escrita e na busca e `CHECK` de pontas na V9 (F05a, F11, F12) | Proposto | 2026-11-26 |
+| [ADR-045](adr/ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md) | Reservar as versões Flyway do Catálogo por trilha, com `movimentacoes_estoque` criada pela F14 e o usuário guardado só por referência (F05a, F11, F14 a F17) | Proposto | 2026-11-27 |
 | [ADR-022](adr/ADR-022-normalizar-placa-no-dto-e-garantir-unicidade-pelo-indice-uk-veiculos-placa-da-v7.md) | Normalizar a placa no DTO e garantir unicidade pelo índice `uk_veiculos_placa` da V7 com 409 no ponto único de gravação (F04) | Proposto | 2026-11-19 |
 | [ADR-023](adr/ADR-023-reportar-erros-de-campo-com-campo-e-chave-i18n-so-na-validacao-de-veiculo.md) | Reportar erro de campo com campo e chave i18n, só no 400 de validação e no 409 de placa do veículo (F04) | Proposto | 2026-11-19 |
 | [ADR-024](adr/ADR-024-vincular-veiculo-ao-cliente-pela-rota-de-criacao-com-dono-imutavel-e-put-total.md) | Vincular o veículo ao cliente pela rota de criação, com dono imutável e edição por PUT total (F04) | Proposto | 2026-11-19 |
@@ -71,6 +72,8 @@ ADR-014 foi trazido de `docs/f39-wireframe-redesenho` (`18efb4e`) pela branch `d
 **Lacuna de numeração fechada (2026-11-19, F04).** O código e o `docs/api/veiculos.md` da F04 já citavam o ADR-022 (placa), o ADR-023 (`erros[]`), o ADR-024 (vínculo e PUT total) e o ADR-025 (`historicoOs`), sem arquivo em nenhuma branch (conferido por `git log --all` em 2026-11-18 e 2026-11-19). A branch `docs/f04-cartografo-adrs` materializa os quatro com os números que o código cita, e a decisão D3 do PRD F04 rev 2 entra como ADR-028, o próximo número livre (a F03d usa 026 e 027). Todos estão `Proposto`: a implementação dos ajustes N1 a N4 da F04 só começa com o aceite formal da pessoa dona do produto.
 
 Os ADR-029 a ADR-031 (F35) foram numerados depois de conferir os nomes de ADR no histórico de todos os ramos locais em 2026-11-19.
+
+Os ADR-045 e ADR-046 (F05a, 2026-11-27) foram numerados depois de conferir `git log --all` em todos os ramos: o maior número era 044. Os ADR-034 a ADR-040, ADR-043 e ADR-044 existem só nos ramos da F06a e da F17 e entram nesta tabela com eles. O ADR-045 cita o ADR-040, o ADR-043 e o ADR-044 pelo nome do ramo, e substitui uma linha da tabela de donos do ADR-044 (`movimentacoes_estoque` sai da F16 e vai para a F14).
 
 > Nota de materialização: a F00 referenciou ADR-004/006/010/011 em código mas
 > não gravou os arquivos (ver `README.md`). Esta entrega da F02 materializa todo
@@ -140,7 +143,7 @@ coluna a coluna por CARTOGRAFO em 2026-11-12, lendo os três arquivos SQL.
 | `ordens_servico` | `descricao_problema TEXT`, `diagnostico TEXT`, `data_abertura`, `data_previsao_entrega DATE`, `data_fechamento` | F18 / F19 / F20 |
 | `ordens_servico_servicos` | nenhuma | n/a |
 | `ordens_servico_pecas` | nenhuma | n/a |
-| `movimentacoes_estoque` | `quantidade INT NOT NULL`, `data_movimento` | F16 |
+| `movimentacoes_estoque` | `quantidade INT NOT NULL` (delta com sinal), `data_movimento TIMESTAMP NOT NULL`, `usuario_id` (FK sem `ON DELETE`, fora do script), `motivo NOT NULL` com `CHECK` ([ADR-045](adr/ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md), V12 provisória) | F14 (era F16 até 2026-11-27) |
 | `parcelas` | nenhuma (`numero` corresponde a `numero_parcela`) | n/a |
 | `pagamentos` | `data_pagamento` | F22 |
 | `financeiro` | `valor DECIMAL(10,2) NOT NULL`, `descricao VARCHAR(200)`, `forma_pagamento VARCHAR(30)`, `data_movimento` | F22 / F23 / F31 / F32 |
@@ -159,7 +162,7 @@ copiadas do script às cegas: `CASCADE` apaga histórico.
 | `pecas.codigo` | `NULL`, `UNIQUE` | `NOT NULL`, `UNIQUE` | F14 |
 | `ordens_servico.status` | `VARCHAR(30) DEFAULT 'ABERTA'` | `VARCHAR(20)`, sem default | F18 / F20 |
 | `ordens_servico_servicos.ordem_id`, `ordens_servico_pecas.ordem_id` | `ON DELETE CASCADE` | sem ação | F19 |
-| `movimentacoes_estoque.ordem_id` | `ON DELETE SET NULL` | sem ação | F16 |
+| `movimentacoes_estoque.ordem_id` | `ON DELETE SET NULL` | sem ação | Sprint 04 (F19): OS não é excluída, é `CANCELADA` (ADR-045) |
 | `parcelas.ordem_id` | `ON DELETE CASCADE` | sem ação | F21 |
 | `parcelas.numero`, `parcelas.total_parcelas` | `DEFAULT 1` | sem default | F21 |
 | `pagamentos.parcela_id` | `ON DELETE CASCADE` | sem ação | F22 |
@@ -210,6 +213,20 @@ vez quando a V4 entrar na `main`.
 banco. Se uma feature esquecer a coluna ou não fechar a linha, só a revisão de
 PR (CARTOGRAFO/CORRENTE) pega. O `FlywayMigrationIT` garante só o conjunto
 exato de tabelas.
+
+## Reserva de versões Flyway
+
+Regra do ADR-044 (ramo da F17), aplicada ao Catálogo pelo [ADR-045](adr/ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md). O número é provisório enquanto o ramo está aberto. O definitivo é o maior da `main` + 1, conferido no rebase. Nenhum ramo copia migration de outro. Toda feature que cria migration altera esta tabela no mesmo PR.
+
+| Versão (provisória) | Feature | Tabela | Conteúdo | Estado em 2026-11-27 |
+|---|---|---|---|---|
+| V9 | F05a | `servicos` | `nome` e collation (ADR-033, ADR-042) | escrita, fora da `main` |
+| V10 | F17 | `pecas` | `nome` e collation, num arquivo só (ADR-036) | escrita, fora da `main` |
+| V11 | F06a | `ordens_servico` | datas da OS (ADR-038) | escrita, fora da `main` |
+| V12 | F14 | `pecas`, `movimentacoes_estoque` | `CHECK`s de `pecas`, colunas de movimentação (ADR-045) | reservada |
+| V13 | F11 | `servicos` | `descricao` e `UNIQUE` em `nome`, se a D4 for sim | reservada, condicional |
+
+Ordem de merge proposta, **pendente de fechamento pela pessoa**: V9 → V10 → V11, depois V12 e V13.
 
 ## Contrato de API — Login (F02)
 
@@ -262,7 +279,7 @@ Revisão de 2026-11-25 (CARTOGRAFO, ramo `docs/f05a-cartografo-adr041-codigo-err
 
 * **Próxima página** não é campo: o cliente deriva `pagina + 1 < totalPaginas` (PRD da F05a, premissa 4; ADR-032). Campo explícito exigiria ADR novo sobre `PaginaResponse`, que a F35 já consome.
 * **Erro com código estável**: depois do aceite do [ADR-041](adr/ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md), todo corpo de erro ganha `codigo` de lista fechada (`CodigoErro`). A F05a emite só códigos genéricos: `PARAMETRO_INVALIDO`, `NAO_AUTENTICADO`, `METODO_NAO_PERMITIDO`, `RECURSO_NAO_ENCONTRADO` e `ERRO_INTERNO`. As fatias seguintes do Catálogo (F11, F12, F14 a F17) reusam o mesmo campo e acrescentam os códigos de domínio reservados no ADR-041.
-* **Migration**: a V9 só acrescenta `servicos.nome`. As demais colunas que a listagem lê (`id`, `valor_padrao_mao_obra`, `tempo_estimado_horas`, `ativo`) já existem desde a V2. `descricao` fica com a F11 ou a F12. Ordem de merge: V9 (F05a) antes da V10 (F17) e da V11 (F06a). A V9 só toca `servicos`: `pecas.nome` é da V10 (F17) e `movimentacoes_estoque.quantidade` é da F16 ([ADR-042](adr/ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md), regra 8). A tarefa 1 da F05a cobre só `servicos.nome`.
+* **Migration**: a V9 só acrescenta `servicos.nome`. As demais colunas que a listagem lê (`id`, `valor_padrao_mao_obra`, `tempo_estimado_horas`, `ativo`) já existem desde a V2. `descricao` fica com a F11 ou a F12. Ordem de merge: V9 (F05a) antes da V10 (F17) e da V11 (F06a). A V9 só toca `servicos`: `pecas.nome` é da V10 (F17) e `movimentacoes_estoque.quantidade` é da F14 desde 2026-11-27 (ADR-045; antes, F16 pela regra 8 do [ADR-042](adr/ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md)). A tarefa 1 da F05a cobre só `servicos.nome`.
 * **Comparação de `nome`** ([ADR-042](adr/ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md)): acento e caixa pela collation `utf8mb4_0900_ai_ci`, que é `NO PAD`; espaço nas pontas tirado na entrada com `AparoUnicode` (termo de busca no `TermoBusca`; `ServicoRequest` na F11 e na F12) e barrado no banco por `ck_servicos_nome_sem_espaco_nas_pontas` (só U+0020).
 
 Revisão de 2026-11-27 (CARTOGRAFO, ramo `docs/f05a-cartografo-adr045-046-catalogo`), depois da revisão humana de 26/11:
