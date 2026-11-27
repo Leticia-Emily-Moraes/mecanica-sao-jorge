@@ -4,10 +4,18 @@
 - Área: **Backend** (o card dizia Full-stack; a tela é da F36)
 - Sprint: Sprint 03: Catálogo e Estoque
 - Autora: BUSSOLA (Product Owner)
-- Data: 2026-11-26 (**revisão 3**, após a revisão humana de 26/11, 23:03)
+- Data: 2026-11-27 (**revisão 4**, após a revisão humana de 27/11, 20:13; a revisão 3 era de 2026-11-26)
 - Etapa da rota: **BUSSOLA (2/6)** → CARTOGRAFO → ESPRESSO → PERGAMINHO → CRIVO
 - Depende de: F00, F02. Bloqueia: F11, F12, F36 (e, por código, a F17, ver seção 9).
-- Estado: **escopo de um endpoint.** Decisões da revisão 3 fechadas (seção 11); restam dúvidas abertas (seção 6), cada uma com padrão adotado e dono.
+- Estado: **escopo de um endpoint.** Decisões das revisões 3 e 4 fechadas (seção 11); restam dúvidas abertas (seção 6), cada uma com padrão adotado e dono.
+
+> **O que mudou na revisão 4 (27/11).**
+> 1. **Corte do cartão registrado** (seção 14): a F05 fica só com `GET /api/v1/servicos` (US-SRV-01 a 06). POST, PUT, peças e movimentação seguem nas features próprias. Texto pronto para colar no cartão.
+> 2. **Tarefas 1 a 8 e 10 do cartão:** a revisão humana as apontou como não feitas. Não é lacuna da F05a: o cartão ainda lista a feature inteira. A seção 10 refaz a tabela com **estado por tarefa e dono**, separando o que é da F05a do que foi para outra feature. A tarefa 1 vale só para `servicos.nome`.
+> 3. **D2 (aceite dos ADR):** a pessoa aceitou ADR-017, 032, 033, 041 e 042 em 27/11. Falta o CARTOGRAFO gravar o `status` nos arquivos. ADR-045 e 046 seguem **sem aceite**.
+> 4. **D5 (Checkstyle e Spotless):** relatado como passando no commit `65cd755` (CRIVO, `verify` em clone limpo). Dado da revisão humana; **não reexecutei**.
+> 5. **Achado novo:** `overview.md` no ramo `docs/f05a-pergaminho-servicos-listar` ainda descreve a V9 como "especificada, não escrita", embora `V9__adicionar_nome_em_servicos.sql` exista. A linha da matriz da tarefa 1 precisa fechar (seção 10).
+> 6. **D3 (ordem V9, V10, V11)** continua aberta e depende da pessoa.
 
 > **O que mudou na revisão 3.**
 > 1. Critério 3: o texto do card é reescrito (seção 7) com a próxima página derivada de `pagina + 1 < totalPaginas`. Campo explícito fica fora.
@@ -103,11 +111,11 @@ Texto completo, o que cada dono deve provar, premissas, dúvidas e as tarefas 1 
 | # | Dúvida | Quem decide | Estado e padrão adotado |
 |---|---|---|---|
 | D1 | A próxima página precisa de **campo explícito**? | — | **FECHADA em 26/11.** Derivado de `pagina + 1 < totalPaginas` (premissa 4). |
-| D2 | Aceite do ADR-017, 032, 033, **041 e 042** (todos `proposto`; a V9, a `Paginacao` e o aparo do nome já foram implementados antes do aceite). | Pessoa | Aberta. Sem aceite, o PR não faz merge. Recomendo aceitar os cinco; só a pessoa muda o `status`. |
-| D3 | Ordem de merge das migrations **V9 (F05a) → V10 (F17) → V11 (F06a, Sprint 04)**. O Flyway sem `outOfOrder` recusa número menor depois de maior. | Pessoa, com PRUMO | Aberta. Padrão: F05a entra antes da F17; a V9 não troca de número; a V11 só depois das duas. Ver seção 9. |
+| D2 | Aceite do ADR-017, 032, 033, 041 e 042 (a V9, a `Paginacao` e o aparo do nome foram implementados antes do aceite). Aceite de **ADR-045 e 046**. | Pessoa | **Parcialmente fechada em 27/11.** Aceitos: 017, 032, 033, 041, 042 (decisão da pessoa; o CARTOGRAFO grava o `status` nos arquivos, que hoje ainda dizem `proposto`). **Abertos: ADR-045 e 046.** O 046 fixa o pool em 3 s e sustenta a D6. Sem o aceite deles, o PR não faz merge. |
+| D3 | Ordem de merge das migrations **V9 (F05a) → V10 (F17) → V11 (F06a, Sprint 04)**. O Flyway sem `outOfOrder` recusa número menor depois de maior. | Pessoa, com PRUMO | **Aberta em 27/11.** Padrão: F05a entra antes da F17; a V9 não troca de número; a V11 só depois das duas. O ADR-045 (sem aceite) reserva as versões do catálogo por trilha. Ver seção 9. |
 | D4 | `ativo=1`, `yes` ou `on` são contrato ou 400? | PO | **FECHADA em 26/11: 400.** Premissa 6. O ADR-032 ainda diz o contrário (aceita e "não é contrato"); o CARTOGRAFO corrige o texto. |
-| D5 | Checkstyle e Spotless falham no CI. | ESPRESSO | **Aberta.** Li `.github/workflows/ci-api.yml` (linhas 78 a 81 da `main`): o CI roda `checkstyle:check` e `spotless:check` como passos próprios, fora do `verify`. Por isso não basta o `verify` passar. Corrigir antes da aprovação e anexar a saída dos dois comandos. Eu não os executei. |
-| D6 | O limite de 5 s (premissa 12) serve, e cabe no pool usado em carga normal? | Pessoa, CARTOGRAFO e ANCORA | Aberta. Padrão: 5 s. |
+| D5 | Checkstyle e Spotless falham no CI. | ESPRESSO | **Fechada em 27/11, por relato.** A revisão humana informa que passam no commit `65cd755` (CRIVO, `verify` em clone limpo). **Eu não executei.** Antes do merge, o CRIVO reanexa a saída de `./mvnw checkstyle:check` e `./mvnw spotless:check` no tip final do ramo. |
+| D6 | O limite de 5 s (premissa 12) serve, e cabe no pool usado em carga normal? | Pessoa, CARTOGRAFO e ANCORA | Aberta. Padrão: 5 s no contrato. O commit `7b1a6d1` do ramo limita a espera do pool a 3 s (ADR-046, sem aceite); 3 s fica abaixo do teto de 5 s, então os dois valores convivem. |
 | D7 | Retenção do log de aplicação, que traz `usuarioId` (pendência P7 da política de dados: proposta de até 90 dias quando houver coletor). | Pessoa e VIGIA | Aberta. Hoje só stdout do contêiner, sem persistência. |
 
 As dúvidas D1 a D5 do **card original** foram redistribuídas. **D2 e D3 do card estão respondidas** no registro dos critérios 7 a 29 (seção 3 dele); D4 (nome único) vai à F11 e D5 (LGPD e desligamento do funcionário) à F16.
@@ -323,19 +331,23 @@ US-SRV-07 a 10 (F11, F12), US-PEC-01 a 09 (F17, F14, F15, F16) e US-EST-01 a 10 
 
 ## 10. Tarefas da F05a
 
-| # | Tarefa original | Na F05a | Resto vai para |
-|---|---|---|---|
-| 1 | Migration e matriz | **só `servicos.nome`** (V9, commit `6568834`, e linha da matriz no `overview.md`) | `pecas.nome` na F17 (V10); `movimentacoes_estoque` na F14/F16 (ver registro) |
-| 2 | Entidades | só `Servico` | `Peca` (F17, F14, F15), `MovimentacaoEstoque` e enum de tipo STRING (F14/F16) |
-| 3 | Repositories | `ServicoRepository.buscar` (busca por nome) | busca por nome ou código: F17 |
-| 4 | DTOs e mappers | `ServicoListResponse` e `ServicoMapper` | requests e responses de escrita: F11, F12, F14, F15, F16 |
-| 5 | Service de serviços | **só `listar`** | criar (F11), editar e ativar/inativar (F12) |
-| 6 | Service de peças | nada | F17 (listar), F14 (criar, 409), F15 (editar) |
-| 7 | Service de movimentação | nada | F16 |
-| 8 | Controllers | só `GET /api/v1/servicos` com springdoc | os demais: F11, F12, F14 a F17 |
-| 9 | Testes unitários e de integração | testes dos critérios US-SRV-01 a 06; ver abaixo | US-PEC e US-EST: F17, F14, F15, F16 |
-| 10 | Máscara do e-mail nos logs de movimentação | nada | F16 |
-| 11 | Commits pequenos, sem coautor | já feito [x] | — |
+Como ler. A coluna **Estado** só afirma o que **conferi por leitura de Git** no ramo `docs/f05a-pergaminho-servicos-listar` (tip `65cd755`): se o arquivo existe e se o commit existe. **Não compilei nem rodei teste.** O código **não está na `main`**; "existe no ramo" não é "entregue". O aceite de cada linha é do CRIVO.
+
+| # | Tarefa original | Na F05a | Estado (27/11) | Resto vai para |
+|---|---|---|---|---|
+| 1 | Migration e matriz | **só `servicos.nome`** (V9) | `V9__adicionar_nome_em_servicos.sql` existe no ramo (commit `6568834`). **Falta fechar a linha da matriz:** `overview.md` ainda diz "especificada, não escrita" (linhas 105 e 144 do ramo). Dono: ESPRESSO, com CARTOGRAFO | `pecas.nome` na F17 (V10); `movimentacoes_estoque.quantidade` na F14/F16 |
+| 2 | Entidades | só `Servico` | `Servico.java` existe no ramo | `Peca` (F17, F14, F15), `MovimentacaoEstoque` e enum de tipo STRING (F14/F16) |
+| 3 | Repositories | `ServicoRepository.buscar` (nome) | arquivo existe no ramo | busca por nome ou código: F17 |
+| 4 | DTOs e mappers | `ServicoListResponse` e `ServicoMapper` | os dois existem no ramo | requests e responses de escrita: F11, F12, F14, F15, F16 |
+| 5 | Service de serviços | **só `listar`** | `ServicoService.java` e `Paginacao.java` existem | criar (F11), editar e ativar/inativar (F12) |
+| 6 | Service de peças | nada | **não é da F05a** | F17 (listar), F14 (criar, 409), F15 (editar) |
+| 7 | Service de movimentação | nada | **não é da F05a** | F16 |
+| 8 | Controllers | só `GET /api/v1/servicos` com springdoc | `ServicoController` com `@GetMapping`, `@Tag`, `@Operation`; referência em `docs/api/servicos.md` | os demais: F11, F12, F14 a F17 |
+| 9 | Testes unitários e de integração | US-SRV-01 a 06 | já marcada [x] no cartão; **execução é do CRIVO** (ver abaixo) | US-PEC e US-EST: F17, F14, F15, F16 |
+| 10 | Máscara do e-mail nos logs de movimentação | nada | **não é da F05a**: não há e-mail de usuário no endpoint | F16 |
+| 11 | Commits pequenos, sem coautor | já feito [x] | — | — |
+
+**Resposta à revisão humana sobre as tarefas 1 a 8 e 10.** O cartão continuava com a feature inteira. Com o corte, as tarefas 6, 7 e 10 saem da F05a e as demais ficam reduzidas ao endpoint de listagem. O PO não marca [x] em tarefa de código: isso depende do CRIVO ver o teste passar no tip final.
 
 **Trabalho que a revisão 3 acrescenta à F05a (para o ESPRESSO):**
 - inverter o teste de sinônimos de `ativo` (US-SRV-04c e 04d) e fazer o código recusar `1`, `0`, `yes`, `no`, `on`, `off` e vazio com 400;
@@ -358,14 +370,26 @@ US-SRV-07 a 10 (F11, F12), US-PEC-01 a 09 (F17, F14, F15, F16) e US-EST-01 a 10 
 
 **O que não decidi por conta própria.** O limite de 5 s é premissa minha, sem medição (D6). A retenção do log (D7) e o aceite dos ADR são da pessoa. O limite de tempo de requisição no app é da F36 e da camada de serviço: hoje o app só cancela (`AbortController` em `use-authenticated-request.ts`) e não tem limite; fica como pendência para ORLA e MERIDIANO, fora da F05a.
 
+### Decisões da revisão 4
+
+| Ponto da revisão humana (27/11) | O que decidi e fiz |
+|---|---|
+| Tarefas 1 a 8 e 10 não feitas | Tabela da seção 10 refeita com estado e dono. O corte tira as tarefas 6, 7 e 10 da F05a. O código das demais existe no ramo; não rodei teste. |
+| Tarefa 1 vale só para `servicos.nome` | Mantido. `pecas.nome` é da F17; `movimentacoes_estoque.quantidade` é da F14/F16. |
+| ADR aceitos e não aceitos | D2 atualizada: cinco aceitos, ADR-045 e 046 abertos. Não alterei arquivo de ADR (é do CARTOGRAFO). |
+| Checkstyle e Spotless | D5 fechada por relato; o CRIVO reanexa a prova. |
+| PRD e critérios 7 a 29 fora da `main` | Registrado como pendência 6. A decisão de merge é da pessoa. |
+| Ordem V9, V10, V11 | Segue aberta (D3). |
+
 ## 12. Pendências antes de aprovar a F05a
 
-1. **Aceite de ADR-017, 032, 033, 041 e 042** pela pessoa (D2). O CARTOGRAFO ajusta o ADR-032 ao D4.
-2. **Ordem de merge V9 → V10 → V11** fechada pela pessoa (D3).
-3. **Checkstyle e Spotless** corrigidos pelo ESPRESSO, com saída anexada (D5).
-4. **Testes rodados** (tarefa 9) pelo CRIVO, com a prova de `ativo` por curl e do 500 em até 5 s.
-5. **Critérios 7 a 29** com dono e texto completo: `docs/product/F05a-criterios-redistribuidos.md`. Só conta como feito depois do merge desse documento.
-6. **PRD revisão 3** (este arquivo): só conta depois do merge.
+1. **Gravar o `status` aceito** de ADR-017, 032, 033, 041 e 042 (aceite da pessoa em 27/11). Dono: CARTOGRAFO. O ADR-032 também precisa corrigir o trecho sobre `ativo` (D4).
+2. **Aceite de ADR-045 e 046** pela pessoa. Sem eles, a F05a não faz merge.
+3. **Ordem de merge V9 → V10 → V11** fechada pela pessoa (D3).
+4. **Linha da matriz do `overview.md`** para `servicos.nome` fechada (tarefa 1). Dono: ESPRESSO, revisão do CARTOGRAFO.
+5. **Testes rodados** (tarefa 9) pelo CRIVO, com a prova de `ativo` por curl e do 500 em até 5 s, e a saída de Checkstyle e Spotless no tip final.
+6. **PRD revisão 4, registro dos critérios 7 a 29 e o corte do cartão** só contam depois do merge na `main`. Hoje estão nos ramos `docs/f05a-bussola-prd-rev3` (adbac17, b8ec5cb) e `docs/f05a-bussola-prd-rev4`.
+7. **D7**: retenção do log de aplicação (pessoa e VIGIA).
 
 ## 13. Rastreabilidade
 
@@ -377,3 +401,18 @@ US-SRV-07 a 10 (F11, F12), US-PEC-01 a 09 (F17, F14, F15, F16) e US-EST-01 a 10 
 | 4 | US-SRV-04 | 04, 04a, 04b, 04c, 04d | `ServicoListagemIT` (04c e 04d: **inverter e escrever**), curl |
 | 5 | US-SRV-05 | 05 (só `GET /servicos`) | IT com token malformado, expirado e de outra chave (**a conferir**); aberto nos demais endpoints |
 | 6 | US-SRV-06 | 06, 06a, 06b | spy (regressão); prova com MySQL parado; teste de tempo (**a escrever**) |
+
+## 14. Decisão registrada no cartão F05
+
+**Texto para colar no cartão (substitui Escopo, Dentro e Fora).** Decisão do comandante, registrada pela BUSSOLA em 27/11/2026.
+
+> **F05a fica só com a listagem de serviços.** Dentro: `GET /api/v1/servicos` com `q`, `ativo` (só `true` ou `false`), `page` e `size`; migration V9 só com `servicos.nome`; critérios US-SRV-01 a 06 (o 03 reescrito, o 04 estrito, o 06 com cenário 06a de 5 s).
+> **Saem do cartão, sem perder texto:**
+> - POST e PUT de serviço, ativar e inativar (US-SRV-07 a 10): **F11** e **F12**.
+> - Lista de peças e alerta de estoque (US-PEC-01 a 03): **F17**. Criar peça (US-PEC-04 a 06): **F14**. Editar peça (US-PEC-07 e 08): **F15**. Peça inexistente (US-PEC-09): F15 e F16.
+> - Movimentação de estoque (US-EST-01 a 10), tarefa 7 e tarefa 10 (máscara do e-mail): **F16**. A D5 do cartão (LGPD e desligamento) também é da F16.
+> - Migrations `pecas.nome` (F17) e `movimentacoes_estoque.quantidade` (F14/F16).
+> **Tarefas do cartão após o corte:** 1 (só `servicos.nome`), 2, 3, 4, 5 (só `listar`), 8 (só `GET`), 9 e 11. As tarefas 6, 7 e 10 saem.
+> **Dependências:** F11, F12 e F14 a F17 deixam de ser "absorvidas" e voltam a cartões próprios. A F36 depende de F05 e das demais. Texto completo dos critérios 7 a 29: `docs/product/F05a-criterios-redistribuidos.md`.
+
+Esta decisão não reescreve os critérios das outras features: o texto de cada um fica como no cartão original, com o dono novo.
