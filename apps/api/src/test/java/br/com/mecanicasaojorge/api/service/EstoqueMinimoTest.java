@@ -30,4 +30,19 @@ class EstoqueMinimoTest {
   void shouldNotBeLowWhenMinimumIsZeroAndThereIsStock() {
     assertThat(EstoqueMinimo.atingido(1, 0)).isFalse();
   }
+
+  @Test
+  void shouldBeLowWhenQuantityIsOneBelowMinimum() {
+    assertThat(EstoqueMinimo.atingido(4, 5)).isTrue();
+  }
+
+  @Test
+  void shouldBeLowWhenStockIsEmptyAndMinimumIsPositive() {
+    assertThat(EstoqueMinimo.atingido(0, 5)).isTrue();
+  }
+
+  @Test
+  void shouldBeLowWhenQuantityIsNegativeAndMinimumIsZero() {
+    assertThat(EstoqueMinimo.atingido(-1, 0)).isTrue();
+  }
 }
