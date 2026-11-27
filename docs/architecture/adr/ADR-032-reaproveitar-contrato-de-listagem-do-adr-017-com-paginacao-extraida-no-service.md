@@ -12,6 +12,7 @@ Histórico de status:
 
 * 2026-11-23: proposto (F05a, etapa do CARTOGRAFO), ramo `docs/f05a-adr-paginacao-e-nome-servico`.
 * 2026-11-25: revisado, ainda proposto (F05a, CARTOGRAFO, ramo `docs/f05a-cartografo-adr041-codigo-erro`), depois da revisão humana de 24/11. Mudanças: o PRD gravado entra nos vínculos; a próxima página fica explicitamente derivada; `ativo` passa a prometer só `true` e `false`; o 400 e os demais erros passam a citar o `codigo` do ADR-041; a Confirmação ganha as páginas intermediária e última e as lacunas DV3 do ADR-040. Nenhum valor de página mudou.
+* 2026-11-27: revisado, ainda proposto (F05a, CARTOGRAFO, ramo `docs/f05a-cartografo-adr045-046-catalogo`), depois da revisão humana de 26/11, critério 4. Mudança: `ativo` passa a ser **estrito**. Só `true` e `false` são aceitos; `1`, `0`, `yes`, `no`, `on`, `off`, `TRUE` e vazio respondem 400. O contrato publicado não muda, muda o que antes era tolerado sem ser prometido. O critério 6 (tempo do 500) fica no ADR-046. Nenhum valor de página mudou.
 
 Vínculos: F05a (`GET /api/v1/servicos`, US-SRV-01 a US-SRV-06) e F17 (`GET /api/v1/pecas`, US-PEC-01 a US-PEC-03, agora na F17 pelo registro de redistribuição), consumidas pela F36. PRD da F05a: `docs/product/F05a-servicos-listar.md`, gravado pela BUSSOLA no commit 45d0a14 do ramo `docs/f05a-prd-servicos-listar`; critérios 7 a 29 redistribuídos em `docs/product/F05a-criterios-redistribuidos.md` (ca896f4). Complementa o [ADR-017](ADR-017-padronizar-listagem-com-busca-e-paginacao.md) sem mudar nada dele: o contrato de página, o escape e os erros continuam lá. O contrato de página transversal, com os casos de teste P1 a P11, está no ADR-040 (ramo `docs/f17-adr040-contrato-paginacao`), que repete estes valores. O código de erro estável está no [ADR-041](ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md). Complementa também o ADR-001 (pacotes por camada), o ADR-007 (DTO) e o ADR-011 (handler global). A coluna `servicos.nome`, que a busca exige, é decidida no [ADR-033](ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md).
 
@@ -62,9 +63,12 @@ Autenticado por JWT, fora de `PUBLIC_PATHS`.
 | `q` | texto | ausente | igual ao ADR-017: `@Size(max = 100)` sobre o valor bruto; ausente, vazio ou só espaços lista sem filtro; busca por trecho só em `nome` | 400 |
 | `page` | inteiro, base 0 | 0 | igual ao ADR-017, `@Min(0)`; página além do fim devolve 200 com `itens` vazio e total real | 400 |
 | `size` | inteiro | 20 | igual ao ADR-017, `@Min(1) @Max(100)` | 400 |
-| `ativo` | booleano | ausente | ausente lista ativos e inativos; `true` só ativos; `false` só inativos | 400 pelo handler de `MethodArgumentTypeMismatchException` já existente, com mensagem `Parametro invalido: ativo` |
+| `ativo` | texto restrito a `true` ou `false` | ausente | ausente lista ativos e inativos; `true` só ativos; `false` só inativos | qualquer outro valor, inclusive `1`, `yes`, `on`, `TRUE` e vazio: 400 pelo handler de `HandlerMethodValidationException` já existente, com mensagem `Parametro invalido: ativo` |
 
-* Conversão de `ativo`: o contrato publicado é só `true` e `false` (PRD da F05a, premissa 6 e D4), mais o valor não booleano respondendo 400. A conversão é a padrão do Spring, e nenhum código próprio é escrito para ela. Pelo que conheço do conversor, ele também aceita `1`, `0`, `yes`, `no`, `on` e `off` e trata valor vazio como ausente. Isso **não é contrato**: o app usa só `true` e `false`, a documentação springdoc tipa o parâmetro como `boolean`, e o teste do controller registra o que acontece com `1` sem transformar o resultado em promessa. Restringir esses valores a 400 exigiria conversor próprio, cujo custo não se paga para um filtro booleano interno.
+* Conversão de `ativo` (estrita desde 2026-11-27): o contrato é só `true` e `false`, em minúsculas (PRD da F05a, premissa 6 e D4). O controller recebe `ativo` como `String` com `@Pattern(regexp = "true|false")`, a mesma validação de método que já vale para `q`, `page` e `size`, sem `@Validated` e sem handler novo. O service continua recebendo `Boolean`: o controller passa `ativo == null ? null : Boolean.valueOf(ativo)`. A anotação springdoc documenta o parâmetro com `@Schema(type = "string", allowableValues = {"true", "false"})`. Ausente continua ausente; `ativo=` (vazio) responde 400, porque `@Pattern` não casa com texto vazio.
+  * Descartado: manter o `Boolean` com a conversão padrão. Custo: `1`, `yes`, `on` e vazio passam como filtro sem estar no contrato, e o critério 4 da revisão humana pede contrato ou 400.
+  * Descartado: `Converter<String, Boolean>` global e estrito. Custo: muda o comportamento de todo parâmetro booleano da API, e pelo que conheço do `TypeConverterDelegate`, quando o conversor falha o binder ainda tenta o `CustomBooleanEditor` padrão, que aceitaria `1` e `yes` de novo. É suposição não testada, e por isso esta opção é mais arriscada.
+  * Descartado: enum `FiltroAtivo { TRUE, FALSE }`. Custo: a conversão padrão de enum distingue maiúsculas, o 400 sai por outro handler, e surge um tipo novo para dois valores.
 * Consulta no `ServicoRepository`, em JPQL com parâmetros nomeados. É uma consulta só para todos os casos, para que a regra de filtro fique num lugar e a guarda O3 conte com o mesmo filtro:
 
 ```sql
@@ -112,7 +116,7 @@ sequenceDiagram
     participant Repo as ServicoRepository
     participant DB as MySQL (servicos, utf8mb4_0900_ai_ci)
     App->>Ctl: GET /api/v1/servicos?q&ativo&page&size (Bearer JWT, HTTPS)
-    Ctl->>Ctl: Bean Validation de q, page e size; conversão de ativo (400 se inválido)
+    Ctl->>Ctl: Bean Validation de q, ativo (true|false), page e size (400 se inválido)
     Ctl->>Svc: listar(q, ativo, page, size, sub do JWT)
     Svc->>Svc: TermoBusca.de(q): strip, NFC, escape com !
     Svc->>Pag: paginar(page, size, ordem, consulta)
@@ -131,7 +135,7 @@ Dado pessoal: o catálogo de serviços não tem dado pessoal. O único identific
 | Ameaça (STRIDE) | Onde | Mitigação | Verificação |
 |---|---|---|---|
 | Spoofing | chamada sem token | `anyRequest().authenticated()`, 401 antes do controller | teste da US-SRV-05 |
-| Tampering (injeção) | `q` e `ativo` | parâmetros ligados, nunca concatenados; `ESCAPE '!'` em cada `like`; `ativo` tipado | caso de teste com `%`, `_`, `!` e `\` em `q` |
+| Tampering (injeção) | `q` e `ativo` | parâmetros ligados, nunca concatenados; `ESCAPE '!'` em cada `like`; `ativo` restrito a `true` ou `false` por `@Pattern` | caso de teste com `%`, `_`, `!` e `\` em `q` |
 | Repudiation | quem listou | `usuarioId` na linha de log | teste de log do service |
 | Information disclosure | erro de banco | 500 com mensagem fixa, sem stack trace nem SQL (ADR-011); termo fora do log | teste da US-SRV-06 |
 | Denial of service | `size`, `q` e varredura | `size` até 100, `q` até 100; `LIKE '%x%'` varre a tabela, aceito pelo volume de uma oficina | testes de 400 da US-SRV-03 |
@@ -148,7 +152,8 @@ Dado pessoal: o catálogo de serviços não tem dado pessoal. O único identific
 
 ### Risco residual
 
-* A conversão de `ativo` aceitar `1`, `yes` e `on` é suposição até o teste do controller rodar. Como não é contrato, um resultado diferente não muda a decisão, só este parágrafo.
+* Que `ativo=` (vazio) chegue ao `@Pattern` como texto vazio e responda 400, em vez de ser tratado como ausente, é suposição até o teste do controller rodar. Se chegar como ausente, o teste registra isso, e este parágrafo e a tabela de parâmetros mudam antes do aceite.
+* O `ativo` estrito muda o comportamento do que antes passava. Nenhum cliente usa outro valor hoje: a F36 ainda não existe e a F35 não chama `/servicos`.
 * A F17 pode criar a segunda cláusula `like` (`codigo`) sem `ESCAPE`. Mitigação: o `grep` da Confirmação e um caso de teste por cláusula, como no ADR-017.
 * A colisão de `ç` com `c` no índice único de `pecas.codigo` depois do `CONVERT` fica para a F17 decidir.
 * Se a F06 ou a F31 precisarem de ordenação escolhida pelo usuário, a assinatura de `Paginacao` continua servindo (a ordem é parâmetro), mas o contrato de `sort` não está decidido aqui.
@@ -161,6 +166,7 @@ Dado pessoal: o catálogo de serviços não tem dado pessoal. O único identific
 * Testes da F03a (`ClienteServiceTest`, `ClienteListagemIT`, `ClienteControllerTest`) passam sem alteração depois do commit de refatoração.
 * Teste de integração da F05a com Testcontainers (`mysql:8.4`, migrations do zero) cobre US-SRV-01 a US-SRV-06, mais `ativo=abc` (400), `q=%` literal, `q` com acento e caixa diferentes do gravado, `page=2147483647&size=100` (200 vazio com total real) e `size=101` (400).
 * Com 45 serviços (cenários 03 a 03c do PRD), o mesmo IT afirma: na página 0, 20 itens com `totalPaginas` 3 (próxima existe); na página intermediária 1, 20 itens sem repetir a página 0; na última página 2, 5 itens com `pagina + 1 == totalPaginas` (sem próxima). Também cobre as lacunas DV3 do ADR-040: `page=abc`, `page=2147483648` e `q` com 101 espaços, todos 400.
+* `ServicoListagemIT` (ou o teste do controller): `ativo=true` e `ativo=false` filtram; `ativo=1`, `ativo=0`, `ativo=yes`, `ativo=no`, `ativo=on`, `ativo=off`, `ativo=TRUE` e `ativo=` respondem 400 com `Parametro invalido: ativo`. O teste que hoje afirma a aceitação dos sinônimos (`shouldAcceptSpringBooleanSynonymsAndTreatEmptyAsAbsentWhenParsingActive`) é invertido, e não apagado.
 * O CRIVO confere a tabela de parâmetros deste ADR contra as anotações springdoc do `ServicoController`.
 
 ## Prós e contras das opções
