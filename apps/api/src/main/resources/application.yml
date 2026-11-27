@@ -8,6 +8,12 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+    # ADR-046 (proposto): teto de espera por conexao, para o 500 sair em ate 5 s com o banco fora.
+    hikari:
+      connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:3000}
+      validation-timeout: 1000
+      data-source-properties:
+        connectTimeout: 2000
   jpa:
     open-in-view: false
     hibernate:
