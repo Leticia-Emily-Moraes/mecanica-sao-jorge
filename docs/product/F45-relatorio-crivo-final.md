@@ -196,3 +196,9 @@ Ressalvas desta rodada:
 - O campo "Ciência da pessoa" (`F45-registro-do-po-e-cards-de-correcao.md`, linha 34) segue **em branco**. A revisão **não fecha** sem ele.
 
 Estado dos 19 critérios nesta rodada: ver o relatório da entrega. Resumo: atendidos 2, 5 (VI da rodada anterior), 10, 16, 17, 18, 19; parciais 1, 3, 4, 6, 8, 9, 11, 12, 13, 14, 15 (`git status` ainda não está limpo); não atendido 7.
+
+## 12. Errata da rodada 10 (BUSSOLA, 2026-11-26)
+
+- A contagem correta de cards é **28 IDs, 26 para abrir** (`F45-catalogo-de-cards-de-correcao.md`). As contagens de 21 (seção 9), 23 e 25 deixam de valer.
+- Na seção 4, "F-API-9 só começa depois do ADR-044 aceito": a dependência correta é o **ADR-004** (JWT). O ADR-044 trata de schema de peças.
+- "ARQ-31" não existe no documento de conformidade do CARTOGRAFO (termina em ARQ-24). O "ARQ-24" do VIGIA é outro achado (VG-ARQ24, card F-APP-14).

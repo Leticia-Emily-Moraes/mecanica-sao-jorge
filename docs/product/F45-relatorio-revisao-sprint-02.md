@@ -290,3 +290,12 @@ Detalhe em `F45-registro-do-po-e-cards-de-correcao.md`, seção 7. Efeitos neste
 - F40: `opacity.unavailable` corrigido para 0.5 na especificação (era 0.6).
 - Cards de correção: 25 IDs distintos (o texto anterior dizia 21 e 23).
 - L-02 a L-08 só aparecem na conferência de Login da F41. D-8 e LAC-13 a LAC-15 seguem abertos até a pessoa colar os 4 cards.
+
+## 16. Rodada 10 (BUSSOLA, 2026-11-26)
+
+Detalhe em `F45-registro-do-po-e-cards-de-correcao.md`, seção 8. Efeitos neste relatório:
+- **A matriz de 146 linhas prova rastreabilidade, não cobertura.** Cada cenário tem linha com teste ou lacuna marcada; 105 estão cobertos, 18 parciais e 23 sem teste automatizado. As linhas de F03a, F03c, F03d e F35 seguem sem texto do card no repo (LAC-13 a LAC-15 abertas).
+- Cards de correção: **28 IDs distintos, 26 para abrir** (substitui 21, 23 e 25). Índice e Gherkin em `F45-catalogo-de-cards-de-correcao.md`. F-API-9 passa a ser só o token de usuário inativo; o par de telefone e ano é F-API-11 / F-APP-12.
+- Nenhuma feature é Aprovada. F26 segue **Não verificada**. A ciência da pessoa sobre a F35 segue em branco: **a revisão não fecha**.
+- CPF de dígito válido: 43 ocorrências, 7 CPFs, 18 arquivos, reconferidas hoje. Ressalva mantida com dono e data (2026-12-04).
+- Não feitos por falta de aparelho ou de acesso: leitor de tela, teclado externo, capturas 360x740 e painel de tarefas.

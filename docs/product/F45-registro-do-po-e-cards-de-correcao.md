@@ -288,3 +288,56 @@ Dúvidas em aberto
 2. O PO aceita apagar `.f45-clone/` e `.qa-wt/` depois de copiar os logs que quiser? Até 2026-11-27.
 3. L-02 a L-08 são os IDs da tela de Login do F41? Se não, onde estão?
 4. Os 4 cards existem em algum lugar (painel, e-mail) que eu não vejo? Se existirem, colar em `docs/product/`.
+
+## 8. Rodada 10 (BUSSOLA, 2026-11-26, depois da revisão humana das 08:17)
+
+Autor: BUSSOLA (PO). Esta rodada **não mudou código de produto**. Só documentação. Não tenho painel, Figma, aparelho, `adb`, `emulator` nem `idb`
+(`which` não achou os três; `xcrun` existe, mas o Simulator só gera tamanhos de iPhone, não 360x740, e não opera VoiceOver).
+**Verificado hoje** = rodei o comando ou li o arquivo. **Aberto** = depende de pessoa ou de aparelho.
+
+### 8.1 Estado de cada ponto da revisão
+
+| Critério | Pedido | Estado hoje | O que fiz |
+|---|---|---|---|
+| 1 | Nenhuma feature Aprovada até o aceite humano | **Mantido.** Nenhuma linha é Aprovada; F26 Não verificada | Nada a mudar. Reclassifico F26 quando a pessoa registrar a aprovação (campo da seção 2) e cito o registro |
+| 3 | Repetir `f35-real-api` no clone novo, com API e MySQL; senão limitação com F-APP-5 | **Limitação mantida**, destino F-APP-5. Não repeti: exige API e MySQL no ar (ORLA, CRIVO). Na rodada 8 deram 3 invocações; o CRIVO da rodada 9 não repetiu porque `apps/` não mudou | Nada novo a anexar. Lint, tipos e Jest em clone novo seguem na rodada 9 do CRIVO (891 passam, 34 ignorados) |
+| 4 | Refazer linhas de texto ausente e fechar LAC-13 a LAC-15; dizer que a matriz prova rastreabilidade e não cobertura; confirmar L-02 a L-08 | **Aberto, bloqueado por H-5.** Reconferi: nenhuma das branches `docs/f03c-bussola-prd-criar` e `docs/f35-prd-front-clientes-veiculos` tem commit além da `main`, e `git log --all` não lista PRD de F03a, F03c, F03d nem F35. Não reconstruí o texto de memória | Escrevi no relatório (seção 16) e no PR que **a matriz prova rastreabilidade, não cobertura** (105 cobertos, 18 parciais e 23 sem teste automatizado em 146). L-02 a L-08: continuam só na F41 (seção 4.2), divergências do Login. **Pergunta à pessoa: são esses os IDs?** |
+| 6 | Manter a ressalva dos 43 CPFs e da E1; P9 até 12-02 e P1 a P4 até 12-04; reconferir o PR | **Mantida.** Varredura de dígito verificador refeita: **43 ocorrências, 7 CPFs, 18 arquivos**, igual ao VIGIA e ao CRIVO. Destas, 5 estão em documentos (`ADR-020`, `F45-evidencia-app-orla-rodada-2.md` com 2, `f45-sondagem-api-put-404.sh`, `politica-dados-pessoais-cliente.md`), 1 em comentário de `cpf-format.ts` e 37 em testes. Rascunho do PR: 0 | Reescrevi o rascunho do PR (contagem de cards, matriz, rodada 10). Dono e data da ressalva: F-APP-8, F-API-6, F-DOC-2 e recaptura de E1, **2026-12-04**. Política segue **proposta** |
+| 7 | 7 telas com VoiceOver ou TalkBack e teclado externo; contraste no app; prazo 2026-12-09 | **Não feito.** Exige aparelho. Prazo F-APP-4: 2026-12-09 | Roteiro da pessoa no item 7.3 da seção 7 |
+| 8 | Capturas 360x740 de carregando, erro, salvando, erros de campo e diálogos de descarte; lacuna de design D-PO-4 | **Parcial.** Existem 402x874 de carregando e erro. Faltam salvando, erros de campo e diálogos de descarte, e o tamanho 360x740 | Lacuna de design mantida (editar cliente, editar veículo, preenchido em criar), ESQUADRO até 2026-12-04 |
+| 9 | Capturas 360x740 em `docs/design/f45-capturas`; PO registra a aprovação da F26 e decide DIV-2 a DIV-5, DIV-9, N-02, N-07, PA-04 a PA-06 até 2026-11-28 | **Aberto, pessoa.** Sem aparelho para 360x740. Não decido design sem ver o Figma (D-PO-6) | Prazo mantido: **2026-11-28** |
+| 12 | Reler os PRDs e confirmar D-B, D-C, D-E, D-F, D-G como únicas; D-8 não confirmado | **Aberto.** Os PRDs de F03a, F03c e F03d seguem fora do repo. Relatório, seção 9: D-B (2026-12-04), D-C, D-E, D-F e D-G (2026-11-30) | **D-8 segue não confirmado** |
+| 13 | Reconciliar 25 contra 23; conferir Gherkin próprio de F-API-9 e F-CI-1; abrir no painel até 11-30 | **Reconciliado. Painel: não aberto.** São **28 IDs, 26 para abrir**. F-API-9 e F-CI-1 **não tinham** Gherkin próprio | Criei `F45-catalogo-de-cards-de-correcao.md`: índice dos 28, Gherkin de F-API-9, F-CI-1 e F-APP-14. Achei também colisões de ID (F-API-9, ARQ-24) e uma referência errada (ADR-044 por ADR-004) |
+| 14 | Pessoa preenche "Ciência da pessoa" | **Em branco** (seção 2, linha 34). Verificado hoje | Não preencho por ninguém. **A revisão não fecha sem isso** |
+| 15 | Destino de `.f45-clone/` e `.qa-wt/`; `03e7646`; exceção do gitleaks | **Aberto, pessoa.** `git status --short` ainda lista os dois. Não apaguei nem ocultei nada | Recomendação D-PO-9 e D-PO-8 mantida. Exceção do gitleaks (`43414ce`): conferida de novo no final desta rodada (seção 8.3) |
+
+### 8.2 Decisões do PO nesta rodada
+
+| ID | Decisão | Motivo | Quem confirma |
+|---|---|---|---|
+| D-PO-10 | `F-API-9` fica com o **token de usuário inativo** (VIGIA). O par de telefone e ano passa a **F-API-11 / F-APP-12** | Dois cards com o mesmo ID seriam abertos por donos diferentes | Registrada; a pessoa só precisa saber ao abrir no painel |
+| D-PO-11 | A dependência de F-API-9 é o **ADR-004** (JWT), não o "ADR-044" do relatório do CRIVO | ADR-044 trata de schema de peças e está numa branch da F17 | Registrada |
+| D-PO-12 | **F-CI-1 entra depois de F-APP-8 e F-API-6** | Hoje a varredura acharia 43 ocorrências; o job nasceria vermelho | Registrada; a pessoa pode antecipar |
+| D-PO-13 | F-API-5 e F-API-8 **não abrem no painel agora** | Sem efeito para o balcão (F-API-8) ou dependem de ADR novo (F-API-5) | Registrada |
+
+### 8.3 Fatos verificados hoje
+
+- Varredura de CPF com dígito válido em `git ls-files apps docs .github`: **43 ocorrências, 7 CPFs, 18 arquivos**. Script em área temporária, fora do repositório.
+- IDs de card distintos em `docs/`: F-API-1 a 10, F-APP-1 a 12, 14 e 15, F-DOC-1 e 2, F-CI-1; com o F-API-11 novo, **28**.
+- Branches `docs/f03c-bussola-prd-criar` e `docs/f35-prd-front-clientes-veiculos`: **0 commits** além da `main`.
+- ADR-044 existe só na branch `docs/f17-cartografo-adr043-044`; trata de schema de peças.
+
+### 8.4 Premissas e dúvidas desta rodada
+
+Premissas
+1. As datas de 2026-11-26 em diante valem como propostas; a pessoa pode trocá-las.
+2. Não editei os textos do CRIVO, do VIGIA e do CARTOGRAFO além de uma correção de contagem; os erros de referência estão no catálogo.
+
+Dúvidas em aberto
+1. A pessoa preenche a ciência da F35 (seção 2, linha 34) e registra a aprovação da F26 no Figma? Prazo: 2026-11-28.
+2. L-02 a L-08 são os IDs de Login da F41 (seção 4.2)? Se não, onde estão?
+3. Os 4 cards (F03a, F03c, F03d, F35) existem em algum lugar que eu não vejo? Se sim, colar em `docs/product/` até 2026-11-27.
+4. `.f45-clone/` e `.qa-wt/`: apagar depois de copiar os logs, ou ocultar em `.git/info/exclude`? Até 2026-11-27.
+5. A pessoa abre os 26 cards no painel até 2026-11-30?
+
+Complemento da seção 8.3 (rodada 10): `gitleaks detect --source . --redact --no-banner` deu **543 commits scanned, no leaks found** (antes dos commits desta rodada). O único CPF-formatado do catálogo e do rascunho do PR é `123.456.789-00`, de dígito inválido.
