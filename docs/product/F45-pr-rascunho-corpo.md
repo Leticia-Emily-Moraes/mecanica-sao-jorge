@@ -37,6 +37,7 @@ Fechar a Sprint 02 com evidência executada **depois** do merge de F03c, F04, F0
 
 ## Avisos para quem revisa
 
+- **A branch está 55 commits atrás da `main` atual (`dada75a`, Catálogo).** O `verify` da `main` atual passa (471 testes) e o de `HEAD` também (418), mas o PR vale para a base escolhida: decidir entre atualizar a branch ou manter `00f3236`, e repetir o `verify` depois (`F45-relatorio-crivo-final.md`, seção 13).
 - **Nenhuma feature está Aprovada.** F26 está **Não verificada** (sem registro de aprovação no Figma). F35 e as demais estão **Com ressalva**.
 - **A revisão não fecha sozinha:** falta a ciência da pessoa sobre a F35 (registrada como Concluída, PR #36, pela BUSSOLA), a aprovação da F26, o destino de `.f45-clone/` e `.qa-wt/` e a decisão sobre o trailer `Co-Authored-By` do `03e7646`, que já está na `main`.
 - **Não verificado por ninguém:** VoiceOver, TalkBack, teclado externo, capturas 360x740 (as existentes são 402x874). Prazo F-APP-4: 2026-12-09.

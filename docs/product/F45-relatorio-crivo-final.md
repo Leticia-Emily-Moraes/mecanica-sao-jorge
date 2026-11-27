@@ -202,3 +202,28 @@ Estado dos 19 critérios nesta rodada: ver o relatório da entrega. Resumo: aten
 - A contagem correta de cards é **28 IDs, 26 para abrir** (`F45-catalogo-de-cards-de-correcao.md`). As contagens de 21 (seção 9), 23 e 25 deixam de valer.
 - Na seção 4, "F-API-9 só começa depois do ADR-044 aceito": a dependência correta é o **ADR-004** (JWT). O ADR-044 trata de schema de peças.
 - "ARQ-31" não existe no documento de conformidade do CARTOGRAFO (termina em ARQ-24). O "ARQ-24" do VIGIA é outro achado (VG-ARQ24, card F-APP-14).
+
+## 13. Rodada 11 (CRIVO, 2026-11-26): reexecução em JDK 21 via Docker, na branch e na `origin/main` atual
+
+Convenção igual à do início. Tudo abaixo é **VI** desta rodada, salvo onde diz o contrário.
+
+**Ambiente e limite.** O JDK padrão do host é o 27 (o enforcer do `pom.xml` recusa). Apontar `JAVA_HOME` para o Temurin 21 do host foi bloqueado pela permissão do ambiente (a mesma que travou o ESPRESSO) e **não contornei**. Usei a imagem local `maven:3.9-eclipse-temurin-21` (JDK 21 dentro do contêiner), com o socket do Docker para o Testcontainers subir o `mysql:8.4` de verdade. Não é `mvnw` nem clone com `git clone`: é `git archive` de `apps/api` em pasta temporária (sem `target`, sem `node_modules`), uma vez de `HEAD` (`da1a928`) e outra de `origin/main` (`dada75a`).
+
+| # | Comando | Saída real |
+|---|---|---|
+| 1 | `docker run --rm -v <export-HEAD>/apps/api:/work -v crivo-m2:/root/.m2 -v /var/run/docker.sock:/var/run/docker.sock -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal -e TESTCONTAINERS_RYUK_DISABLED=true -w /work maven:3.9-eclipse-temurin-21 mvn -B -ntp clean verify` | enforcer `RequireJavaVersion passed`; surefire `Tests run: 250, Failures: 0, Errors: 0, Skipped: 0`; failsafe `Tests run: 168, Failures: 0, Errors: 0, Skipped: 0`; **418 testes**; `BUILD SUCCESS`. Igual às rodadas 8 e 9 |
+| 2 | o mesmo comando sobre o export de `origin/main` | surefire `269`, failsafe `202`, **471 testes, 0 falha, 0 erro, 0 ignorado**; `BUILD SUCCESS` |
+| 3 | `npm --prefix apps/mobile run lint` | `✖ 15 problems (0 errors, 15 warnings)`; 13 `array-type` e 2 `react-hooks/exhaustive-deps` |
+| 4 | `npm --prefix apps/mobile run typecheck` | `tsc --noEmit`, sem saída de erro |
+| 5 | `npm --prefix apps/mobile run format:check` | `All matched files use Prettier code style!` |
+| 6 | `npm --prefix apps/mobile test` | `Test Suites: 1 skipped, 98 passed, 98 of 99 total`; `Tests: 34 skipped, 891 passed, 925 total`; `Time: 3.831 s`. A saída traz 17 avisos `not wrapped in act(...)` (já citados na matriz; não falham o teste) |
+| 7 | `python3 -I varredura-cpf.py .` (script no scratchpad; dígito verificador sobre `git ls-files`; imprime só contagem e caminho) | **43 CPFs de dígito válido em 18 arquivos**, mesmos 18 caminhos da rodada 9. Contagem independente da VIGIA e da minha de antes |
+| 8 | busca de CPF formatado e e-mail na saída do `mvn verify` e nos relatórios do failsafe (`target/failsafe-reports`) | 0 ocorrência nos dois. Limite: só vale para o que os testes imprimem; não é inspeção de log de produção |
+
+**O que a `origin/main` tem de novo (achado de contexto, não de defeito).** A branch está **55 commits atrás** da `main` (`git rev-list --count HEAD..origin/main`; base comum `e14ad13`). Em `apps/` a diferença é só do Catálogo (Peça e Serviço, migrations V9 e V10, `Paginacao`) e de duas linhas de teste que passaram a esperar as versões 9 e 10. Em Clientes, `ClienteService.listar` passou a delegar a `Paginacao.paginar` e perdeu os métodos privados `offsetExcedeInteiro` e `paginaVaziaComTotal` (refatoração; `ClienteListagemIT` com 24 testes e `PaginacaoTest` passam). **Não vi regressão em Clientes ou Veículos.** Revisão de Catálogo está fora do escopo da F45 e não foi feita. Consequência para o PR: o rascunho cita a base `00f3236`; antes de abrir, a pessoa decide entre atualizar a branch com a `main` ou manter a base antiga, e eu preciso repetir o `verify` nesse ponto.
+
+**Não executei nesta rodada** (continuam como na seção 8): `f35-real-api` contra a API real, bateria HTTP de erros, vermelho e verde das 5 correções, gitleaks, VoiceOver, TalkBack, teclado externo, capturas 360x740, abertura de cards no painel. O código de produto de `apps/` na branch não mudou desde as rodadas 8 e 9, então os resultados dessas rodadas seguem valendo para este código, e **só** para ele.
+
+**Tarefas 6, 7 e 14.** 6 (LGPD): reconferi o que é verificável sem decisão humana (item 7 e 8); a base legal e a retenção seguem **propostas** (P1 a P4, 2026-12-04; P9, 2026-12-02), então a tarefa continua aberta. 7 (acessibilidade com leitor de tela): impossível sem aparelho (F-APP-4, 2026-12-09). 14 (cards): sem acesso ao painel; 26 cards para abrir, lista em `F45-catalogo-de-cards-de-correcao.md` (2026-11-30).
+
+**Estado dos 19 critérios (resumo; o detalhe está no relatório da entrega).** Atendidos: 2, 5, 10, 16, 17, 18, 19. Parciais: 1, 3, 4, 6, 8, 9, 11, 12, 13, 14, 15. Não atendido: 7. Nenhuma feature é Aprovada.
