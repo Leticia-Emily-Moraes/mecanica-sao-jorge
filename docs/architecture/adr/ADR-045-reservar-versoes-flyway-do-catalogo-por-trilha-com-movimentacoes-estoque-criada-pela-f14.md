@@ -11,6 +11,7 @@ informed: [REGENTE, BUSSOLA, PRUMO, ESPRESSO, CRIVO, ANCORA, VIGIA, PERGAMINHO]
 Histórico de status:
 
 * 2026-11-27: proposto (F05a, revisão humana de 26/11, etapa do CARTOGRAFO, a pedido do comandante), ramo `docs/f05a-cartografo-adr045-046-catalogo`, a partir da ponta da F05a (7436ad6).
+* 2026-11-27: revisado, ainda proposto (CARTOGRAFO, ramo `docs/f05a-cartografo-adr047-lock-estoque`). A proteção do saldo na F16 deixa de ser "atualização condicional no service" e passa a ser o lock pessimista do [ADR-047](ADR-047-serializar-escrita-em-pecas-com-lock-pessimista-e-espera-de-lock-de-3-s.md), porque o `UPDATE` condicional não dá o delta correto do `AJUSTE` nem protege o PUT da F15. O `CHECK` da V12 e o resto da reserva de versões não mudam.
 
 Vínculos: Sprint 03 (`docs/product/quadro-sprint-03.md`), PRD da F05a revisão 3 (`docs/product/F05a-servicos-listar.md`) e registro dos critérios 7 a 29 (`docs/product/F05a-criterios-redistribuidos.md`). Features: F05a, F11, F12 (trilha de serviços) e F17, F14, F15, F16 (trilha de peças e estoque), consumidas pela F36. **Complementa** o ADR-044 (ramo `docs/f17-cartografo-adr043-044`, proposto): aplica a regra de número dele e **substitui uma linha** da tabela de donos dele (`movimentacoes_estoque` sai da F16 e vai para a F14). Aplica sem mudar o ADR-003, o ADR-006, o ADR-013, o [ADR-033](ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md) (V9) e o ADR-036 (V10, ramo da F17). Para busca paginada remete ao ADR-040 e ao ADR-043 (ramo da F17) e ao [ADR-032](ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md), sem repetir as regras.
 
@@ -73,7 +74,7 @@ Opção escolhida: **"R2"**, porque é a única que atende G1 a G6.
 | **V13** | serviços | **F11** | `servicos` | `descricao VARCHAR(255) NULL` se o formulário pedir; `UNIQUE` em `nome` se a D4 for sim | condicional; liberada se a F11 não precisar |
 | — | serviços | F12 | — | sem migration: edição reusa o que a F11 cria | — |
 | — | peças | F15 | — | sem migration (ADR-044, regra 2) | — |
-| — | peças | F16 | — | sem migration: o saldo é protegido pelo `CHECK` da V12 e pela atualização condicional do service | — |
+| — | peças | F16 | — | sem migration: o saldo é protegido pelo `CHECK` da V12 e pelo lock pessimista do [ADR-047](ADR-047-serializar-escrita-em-pecas-com-lock-pessimista-e-espera-de-lock-de-3-s.md) | — |
 
 Regras:
 
@@ -162,7 +163,7 @@ flowchart LR
 | Ameaça | Onde | Mitigação | Verificação |
 |---|---|---|---|
 | Spoofing | autor da movimentação | usuário só do `sub` do JWT; sem campo no DTO | IT com `usuarioId` no corpo, gravando o do token |
-| Tampering | saldo negativo por concorrência | atualização condicional no service (F16) e `ck_pecas_quantidade_nao_negativa` | IT com duas saídas simultâneas |
+| Tampering | saldo negativo por concorrência | lock pessimista na linha da peça (F16, [ADR-047](ADR-047-serializar-escrita-em-pecas-com-lock-pessimista-e-espera-de-lock-de-3-s.md)) e `ck_pecas_quantidade_nao_negativa` | IT com duas saídas simultâneas |
 | Tampering | motivo vazio ou só espaços | 400 no DTO e `CHECK` de `motivo` | IT do endpoint e IT de migration |
 | Repudiation | negar autoria | `usuario_id NOT NULL` e `data_movimento`; sem endpoint de edição nem estorno | IT de migration e do histórico |
 | Information disclosure | e-mail do funcionário no histórico ou no log | só nome na resposta, só `usuarioId` no log | teste de log e asserção das chaves do item (P11 do ADR-040) |
