@@ -173,6 +173,11 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
   collation `utf8mb4_0900_ai_ci` em `nome` e `codigo`. A migration é aditiva.
 - Contrato com requisição e respostas reais (200, 400, 401, 500) em
   `docs/architecture/arquitetura-backend.md`, seção "Contrato: `GET /api/v1/pecas`".
+- Referência de API em `docs/api/pecas.md`, com exemplos reais de
+  `estoqueBaixo` verdadeiro (5/5, 2/6) e falso (12/4), busca, paginação e
+  os erros 400, 401 e 500.
+- A descrição do endpoint no springdoc (`/swagger-ui.html`) já traz a regra
+  do alerta e o aviso de que o custo não é devolvido.
 
 **Parâmetro inválido devolve 400 padronizado.** Vale para `size` fora de
 1–100, `page` negativo, não numérico ou acima do limite de `int`, e `q` com
@@ -191,6 +196,16 @@ o valor enviado. Quem consome a rota (F36) deve tratar esse 400.
   (regra `<=`). Falta confirmar com a oficina se mínimo 0 significa "sem
   controle de reposição".
 - Falta confirmar se 20 itens por página atende o volume real de peças.
+
+**Tempo até o 500 com o banco fora do ar: ~30 s nesta branch.** Medi
+30,05 s com o MySQL parado (2026-11-27). Não é um tempo escolhido pela
+equipe; o ADR-046 (proposto) fixa 3 s e já está na F05a. A F17 recebe esse
+limite quando for rebaseada sobre a F05a. Ação para quem consome: até lá,
+configure o cliente para esperar mais que 30 s ou trate a lentidão como falha.
+
+**Testes de fronteira do alerta (ESPRESSO, commit `6dbdb53`):**
+`EstoqueMinimoTest` ganhou os casos 4/5, 0/5 e -1/0 (todos `true`) e agora
+tem 8 testes. A regra não mudou.
 
 **Testes (reexecutados pela BUSSOLA em 2026-11-26):**
 `PecaServiceTest` com 7 testes e `PecaListagemIT` com 16 (MySQL 8.4 real),
