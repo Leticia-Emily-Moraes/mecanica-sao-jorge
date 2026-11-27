@@ -56,6 +56,7 @@ evitar fluxo órfão) em [`diagrams/navegacao-wireframe-f24.md`](diagrams/navega
 | [ADR-041](adr/ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md) | Acrescentar `codigo` estável ao corpo de erro do handler global, com catálogo fechado no enum `CodigoErro` (F05a e fatias do Catálogo) | Proposto | 2026-11-25 |
 | [ADR-042](adr/ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md) | Comparar nome de serviço pela collation `utf8mb4_0900_ai_ci`, com aparo das pontas na escrita e na busca e `CHECK` de pontas na V9 (F05a, F11, F12) | Proposto | 2026-11-26 |
 | [ADR-045](adr/ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md) | Reservar as versões Flyway do Catálogo por trilha, com `movimentacoes_estoque` criada pela F14 e o usuário guardado só por referência (F05a, F11, F14 a F17) | Proposto | 2026-11-27 |
+| [ADR-046](adr/ADR-046-limitar-espera-por-conexao-com-o-banco-a-3-s-no-pool-hikaricp.md) | Limitar a espera por conexão com o banco a 3 s no pool HikariCP (F05a, transversal) | Proposto | 2026-11-27 |
 | [ADR-022](adr/ADR-022-normalizar-placa-no-dto-e-garantir-unicidade-pelo-indice-uk-veiculos-placa-da-v7.md) | Normalizar a placa no DTO e garantir unicidade pelo índice `uk_veiculos_placa` da V7 com 409 no ponto único de gravação (F04) | Proposto | 2026-11-19 |
 | [ADR-023](adr/ADR-023-reportar-erros-de-campo-com-campo-e-chave-i18n-so-na-validacao-de-veiculo.md) | Reportar erro de campo com campo e chave i18n, só no 400 de validação e no 409 de placa do veículo (F04) | Proposto | 2026-11-19 |
 | [ADR-024](adr/ADR-024-vincular-veiculo-ao-cliente-pela-rota-de-criacao-com-dono-imutavel-e-put-total.md) | Vincular o veículo ao cliente pela rota de criação, com dono imutável e edição por PUT total (F04) | Proposto | 2026-11-19 |
@@ -285,6 +286,7 @@ Revisão de 2026-11-25 (CARTOGRAFO, ramo `docs/f05a-cartografo-adr041-codigo-err
 Revisão de 2026-11-27 (CARTOGRAFO, ramo `docs/f05a-cartografo-adr045-046-catalogo`), depois da revisão humana de 26/11:
 
 * **`ativo` estrito** (critério 4): é `String` com `@Pattern(regexp = "true|false")` no controller e é convertido para `Boolean` antes do service. 400 pelo handler de validação de método já existente ([ADR-032](adr/ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md)).
+* **Tempo do 500 com o banco fora** (critério 6): `connection-timeout` de 3 s no HikariCP, mais `validation-timeout` e `connectTimeout` do driver ([ADR-046](adr/ADR-046-limitar-espera-por-conexao-com-o-banco-a-3-s-no-pool-hikaricp.md); o ANCORA revisa). O corpo e o log do 500 não mudam.
 * **401 nos endpoints reais** (critério 5): continua aberto até a F14 a F17 entregarem os endpoints. O CRIVO repete o teste em cada um.
 
 ## Contrato de API — Clientes detalhe (F03b)
