@@ -81,9 +81,9 @@ class ServicoCriarIT {
             .andReturn();
 
     long id = idDe(resultado);
-    assertThat(resultado.getResponse().getHeader(HttpHeaders.LOCATION))
-        .isEqualTo(URL + "/" + id);
-    assertThat(jdbcTemplate.queryForObject("SELECT nome FROM servicos WHERE id = ?", String.class, id))
+    assertThat(resultado.getResponse().getHeader(HttpHeaders.LOCATION)).isEqualTo(URL + "/" + id);
+    assertThat(
+            jdbcTemplate.queryForObject("SELECT nome FROM servicos WHERE id = ?", String.class, id))
         .isEqualTo("Troca de óleo");
 
     mockMvc
@@ -116,8 +116,9 @@ class ServicoCriarIT {
 
   @Test
   void shouldIgnoreActiveFalseInBodyAndCreateActiveService() throws Exception {
-    enviar("{\"nome\":\"Freio\",\"valorPadraoMaoObra\":60.00,\"tempoEstimadoHoras\":1.5,"
-            + "\"ativo\":false,\"id\":999}")
+    enviar(
+            "{\"nome\":\"Freio\",\"valorPadraoMaoObra\":60.00,\"tempoEstimadoHoras\":1.5,"
+                + "\"ativo\":false,\"id\":999}")
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.ativo").value(true))
         .andExpect(jsonPath("$.id").value(org.hamcrest.Matchers.not(999)));
@@ -151,7 +152,8 @@ class ServicoCriarIT {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.codigo").value("VALIDACAO_CAMPO"))
         .andExpect(jsonPath("$.erros[0].campo").value(campo))
-        .andExpect(jsonPath("$.erros[0].chave").value("servico.form." + campo + "." + sufixo(campo)));
+        .andExpect(
+            jsonPath("$.erros[0].chave").value("servico.form." + campo + "." + sufixo(campo)));
 
     assertThat(total()).isZero();
   }
@@ -179,6 +181,9 @@ class ServicoCriarIT {
         "{\"nome\":\"Freio\",\"valorPadraoMaoObra\":",
         "{\"nome\":\"Freio\",\"valorPadraoMaoObra\":\"abc\",\"tempoEstimadoHoras\":1.5}",
         "{\"nome\":\"Freio\",\"valorPadraoMaoObra\":60.00,\"tempoEstimadoHoras\":[1]}",
+        "{\"nome\":\"Freio\",\"valorPadraoMaoObra\":\"150.00\",\"tempoEstimadoHoras\":1.5}",
+        "{\"nome\":123,\"valorPadraoMaoObra\":60.00,\"tempoEstimadoHoras\":1.5}",
+        "{\"nome\":\"Freio\",\"valorPadraoMaoObra\":60.00,\"tempoEstimadoHoras\":true}",
         "[]"
       })
   void shouldReturn400WithStableCodeAndNoInternalDetailWhenBodyIsUnreadable(String corpo)
@@ -193,6 +198,41 @@ class ServicoCriarIT {
     assertThat(resultado.getResponse().getContentAsString())
         .doesNotContain("Exception", "jackson", "\tat ", "abc");
     assertThat(total()).isZero();
+  }
+
+  @Test
+  void shouldAcceptJsonIntegerInDecimalField() throws Exception {
+    enviar(json("Alinhamento", "150", "2")).andExpect(status().isCreated());
+    assertThat(total()).isEqualTo(1);
+  }
+
+  // US-CAT-09 (achado A2)
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "tempoEstimadoHoras|{\"nome\":\"Freio\",\"valorPadraoMaoObra\":60.00,\"tempoEstimadoHoras\":1000.00}",
+        "valorPadraoMaoObra|{\"nome\":\"Freio\",\"valorPadraoMaoObra\":100000000.001,\"tempoEstimadoHoras\":1.5}",
+        "valorPadraoMaoObra|{\"nome\":\"Freio\",\"valorPadraoMaoObra\":1.234,\"tempoEstimadoHoras\":1.5}"
+      })
+  void shouldReturnOneErrorOnlyForFieldThatBreaksTwoConstraints(String campo, String corpo)
+      throws Exception {
+    enviar(corpo)
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.erros.length()").value(1))
+        .andExpect(jsonPath("$.erros[0].campo").value(campo));
+    assertThat(total()).isZero();
+  }
+
+  @Test
+  void shouldReturnThreeSortedErrorsWhenAllFieldsAreInvalid() throws Exception {
+    enviar(json("", "0", "0"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.erros.length()").value(3))
+        .andExpect(jsonPath("$.erros[0].campo").value("nome"))
+        .andExpect(jsonPath("$.erros[1].campo").value("tempoEstimadoHoras"))
+        .andExpect(jsonPath("$.erros[2].campo").value("valorPadraoMaoObra"));
   }
 
   // US-CAT-08
@@ -323,8 +363,7 @@ class ServicoCriarIT {
                 + "ORDER BY CONSTRAINT_NAME",
             String.class);
 
-    assertThat(restricoes)
-        .contains("uk_servicos_nome", "ck_servicos_nome_sem_espaco_nas_pontas");
+    assertThat(restricoes).contains("uk_servicos_nome", "ck_servicos_nome_sem_espaco_nas_pontas");
   }
 
   private ResultActions enviar(String corpo) throws Exception {

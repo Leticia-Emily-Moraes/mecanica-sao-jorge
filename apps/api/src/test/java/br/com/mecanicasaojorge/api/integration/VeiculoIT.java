@@ -300,11 +300,13 @@ class VeiculoIT {
   }
 
   @Test
-  void shouldKeepTodaysBehaviorForOtherFieldsAndGenericErrorForBrokenJson() throws Exception {
-    // Nao regressao do ADR-028: so o ano muda; "marca": 123 segue coagido para texto como hoje.
+  void shouldRejectNumberInTextFieldAndAnswerGenericErrorForBrokenJson() throws Exception {
+    // ADR-051: tipo JSON estrito; "marca": 123 deixa de ser coagido para texto e vira 400.
     criar(clienteId, "{\"placa\":\"ABC1D23\",\"marca\":123,\"modelo\":\"U\",\"ano\":2015}")
-        .andExpect(status().isCreated())
-        .andExpect(jsonPath("$.marca").value("123"));
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.codigo").value("CORPO_INVALIDO"))
+        .andExpect(jsonPath("$.erros.length()").value(0));
+    assertThat(totalVeiculos()).isZero();
     criar(clienteId, "{\"placa\":")
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.mensagem").value("Corpo da requisicao invalido"))
@@ -776,7 +778,8 @@ class VeiculoIT {
             String.class);
     inserirVeiculo(clienteId, PLACA);
 
-    assertThat(versoes).containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12");
+    assertThat(versoes)
+        .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12");
     assertThat(
             jdbcTemplate.queryForList(
                 "SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE "

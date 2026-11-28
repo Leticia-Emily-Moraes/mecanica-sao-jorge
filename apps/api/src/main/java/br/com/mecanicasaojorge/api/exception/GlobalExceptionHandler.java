@@ -3,10 +3,11 @@ package br.com.mecanicasaojorge.api.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.time.OffsetDateTime;
-import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
@@ -83,8 +84,7 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(AppError.class)
   public ResponseEntity<ErrorResponse> handleAppError(AppError ex, HttpServletRequest request) {
-    return buildResponse(
-        HttpStatus.UNPROCESSABLE_ENTITY, ex.getCodigo(), ex.getMessage(), request);
+    return buildResponse(HttpStatus.UNPROCESSABLE_ENTITY, ex.getCodigo(), ex.getMessage(), request);
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -104,13 +104,24 @@ public class GlobalExceptionHandler {
    * campo vem do DTO ({@code getField()}), a chave so existe se a mensagem tiver formato de chave
    * (ADR-023) e o valor rejeitado nunca entra.
    */
-  private static List<ErroCampo> errosDeCampo(List<FieldError> campos) {
-    return campos.stream()
-        .map(erro -> new ErroCampo(erro.getField(), chaveOuNula(erro.getDefaultMessage())))
-        .sorted(
-            Comparator.comparing(ErroCampo::campo)
-                .thenComparing(ErroCampo::chave, Comparator.nullsFirst(Comparator.naturalOrder())))
+  static List<ErroCampo> errosDeCampo(List<FieldError> campos) {
+    Map<String, String> chavePorCampo = new TreeMap<>();
+    for (FieldError erro : campos) {
+      String chave = chaveOuNula(erro.getDefaultMessage());
+      chavePorCampo.merge(
+          erro.getField(), chave == null ? "" : chave, GlobalExceptionHandler::menorChave);
+    }
+    return chavePorCampo.entrySet().stream()
+        .map(e -> new ErroCampo(e.getKey(), e.getValue().isEmpty() ? null : e.getValue()))
         .toList();
+  }
+
+  /** Menor chave nao vazia; vazio (sem chave) so sobra quando nenhuma das duas tem chave. */
+  private static String menorChave(String a, String b) {
+    if (a.isEmpty()) {
+      return b;
+    }
+    return b.isEmpty() || a.compareTo(b) <= 0 ? a : b;
   }
 
   private static String chaveOuNula(String mensagem) {
@@ -193,6 +204,7 @@ public class GlobalExceptionHandler {
   private static String juntarMensagens(List<FieldError> campos) {
     return campos.stream()
         .map(FieldError::getDefaultMessage)
+        .distinct()
         .reduce((primeira, segunda) -> primeira + "; " + segunda)
         .orElse("Dados invalidos");
   }
