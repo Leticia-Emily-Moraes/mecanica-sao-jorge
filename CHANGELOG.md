@@ -41,6 +41,11 @@ Só API e contrato. A tela de cadastro é da F36. Referência com exemplos reais
   (`VALIDACAO_CAMPO`, `CORPO_INVALIDO`, `NAO_AUTENTICADO`,
   `SERVICO_NOME_DUPLICADO` e outros). Erro de campo traz `erros[]` com `campo` e
   `chave`.
+- Tipo JSON estrito em toda a API (ADR-051): texto em campo numérico
+  (`"valorPadraoMaoObra": "150.00"`) e número em campo de texto (`"nome": 123`)
+  respondem `400 CORPO_INVALIDO`. Antes eram aceitos e convertidos. Vale também
+  para clientes, veículos e login. Inteiro JSON em campo decimal segue aceito.
+- O `400 VALIDACAO_CAMPO` devolve um erro por campo em `erros[]`, sem repetição.
 - Migration `V12`: o banco passa a barrar nome de serviço repetido e nome com
   espaço nas pontas.
 
