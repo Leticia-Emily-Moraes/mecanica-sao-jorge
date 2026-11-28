@@ -6,7 +6,7 @@ package br.com.mecanicasaojorge.api.exception;
  */
 public abstract class RecursoNaoEncontradoException extends AppError {
 
-  protected RecursoNaoEncontradoException(String code, String message) {
-    super(code, message);
+  protected RecursoNaoEncontradoException(CodigoErro codigo, String message) {
+    super(codigo, message);
   }
 }
