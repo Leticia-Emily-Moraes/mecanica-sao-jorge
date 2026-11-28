@@ -24,6 +24,48 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F11 — Serviços: criar (API) — branch `feat/f11-servicos-criar-main`
+
+Só API e contrato. A tela de cadastro é da F36. Referência com exemplos reais:
+`docs/api/servicos.md`. Catálogo de códigos de erro: `docs/api/erros.md`.
+
+#### Adicionado
+
+- Cadastro de serviço: `POST /api/v1/servicos` com `nome`, `valorPadraoMaoObra`
+  e `tempoEstimadoHoras` (horas decimais; `1.5` = 90 minutos). Responde `201`
+  com `Location` e o serviço novo, sempre ativo. `ativo` no corpo é ignorado.
+- O nome é gravado sem espaços nas pontas e é único entre serviços ativos e
+  inativos, sem diferenciar caixa nem acento: `Troca de oleo` e `Troca de óleo`
+  são o mesmo serviço. Nome repetido responde `409`.
+- Todo erro da API ganhou o campo `codigo`, estável e em caixa alta
+  (`VALIDACAO_CAMPO`, `CORPO_INVALIDO`, `NAO_AUTENTICADO`,
+  `SERVICO_NOME_DUPLICADO` e outros). Erro de campo traz `erros[]` com `campo` e
+  `chave`.
+- Migration `V12`: o banco passa a barrar nome de serviço repetido e nome com
+  espaço nas pontas.
+
+#### Alterado
+
+- Respostas de erro já existentes (clientes, veículos, login) agora também
+  trazem `codigo`. O campo é acréscimo; não conferi em execução se algum campo
+  antigo mudou nessas rotas, só o `POST /servicos`.
+
+#### Ação necessária
+
+- **Antes de aplicar a V12 em banco com dados:** confira se há nomes de serviço
+  repetidos (ignorando caixa, acento e espaços nas pontas). Se houver, a
+  migration falha e o ajuste é manual. A V12 tira os espaços das pontas dos
+  nomes existentes antes de criar o índice.
+- **Front (F36):** decida por `codigo` e `chave`, não por `mensagem`. Trate
+  `erros[]` com itens repetidos (o mesmo campo e chave podem vir duas vezes).
+
+#### Limitações conhecidas
+
+- O nome de um serviço inativo não pode ser reutilizado: reative o antigo.
+- Valor de mão de obra igual a zero é recusado. Falta confirmar com o dono da
+  oficina se existe serviço sem cobrança de mão de obra.
+- `tempoEstimadoHoras` vem como `1.5` no `POST` e `1.50` no `GET`.
+
 ### F10 — Clientes: editar (API) — branch `feat/f03d-clientes-editar`
 
 Só API e contrato. A tela de edição é da F35. Referência com exemplos reais:
