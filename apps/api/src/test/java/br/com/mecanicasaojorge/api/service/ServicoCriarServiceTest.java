@@ -68,7 +68,8 @@ class ServicoCriarServiceTest {
   void shouldAskRepositoryWithTrimmedNameWhenNameHasSurroundingSpaces() {
     given(servicoRepository.existsByNome("Freio")).willReturn(true);
 
-    assertThatThrownBy(() -> servicoService.criar(new ServicoRequest(" Freio\t", VALOR, TEMPO), "3"))
+    assertThatThrownBy(
+            () -> servicoService.criar(new ServicoRequest(" Freio\t", VALOR, TEMPO), "3"))
         .isInstanceOf(ServicoNomeDuplicadoException.class);
 
     verify(servicoRepository).existsByNome("Freio");
@@ -132,7 +133,8 @@ class ServicoCriarServiceTest {
     given(servicoRepository.existsByNome(nome)).willReturn(false);
     given(servicoRepository.saveAndFlush(any(Servico.class))).willAnswer(i -> i.getArgument(0));
 
-    ServicoResponse resposta = servicoService.criar(new ServicoRequest(" " + nome + " ", VALOR, TEMPO), "3");
+    ServicoResponse resposta =
+        servicoService.criar(new ServicoRequest(" " + nome + " ", VALOR, TEMPO), "3");
 
     assertThat(resposta.nome()).hasSize(100);
   }

@@ -27,8 +27,8 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
- * Casos de borda de QA para POST /api/v1/servicos (F11), alem do {@link ServicoCriarIT}: Unicode
- * no nome, corpo nulo e vazamento do nome em log. MySQL 8.4 real via Testcontainers.
+ * Casos de borda de QA para POST /api/v1/servicos (F11), alem do {@link ServicoCriarIT}: Unicode no
+ * nome, corpo nulo e vazamento do nome em log. MySQL 8.4 real via Testcontainers.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
@@ -74,7 +74,10 @@ class ServicoCriarBordaIT {
   @ParameterizedTest
   @ValueSource(strings = {"\\u00A0Freio\\u00A0", "\\tFreio\\t", "\\u2007Freio\\u202F"})
   void shouldTrimUnicodeSpacesAtTheEndsWhenNameIsSaved(String nomeEscapado) throws Exception {
-    enviar("{\"nome\":\"" + nomeEscapado + "\",\"valorPadraoMaoObra\":60,\"tempoEstimadoHoras\":1.5}")
+    enviar(
+            "{\"nome\":\""
+                + nomeEscapado
+                + "\",\"valorPadraoMaoObra\":60,\"tempoEstimadoHoras\":1.5}")
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.nome").value("Freio"));
 
@@ -108,7 +111,9 @@ class ServicoCriarBordaIT {
     enviar(corpo("nomesecretoxyz")).andExpect(status().isConflict());
 
     assertThat(saida.getAll().toLowerCase()).doesNotContain("nomesecretoxyz");
-    assertThat(saida.getAll()).contains("servicos.criar servicoId=").doesNotContain("Duplicate entry");
+    assertThat(saida.getAll())
+        .contains("servicos.criar servicoId=")
+        .doesNotContain("Duplicate entry");
   }
 
   private ResultActions enviar(String conteudo) throws Exception {

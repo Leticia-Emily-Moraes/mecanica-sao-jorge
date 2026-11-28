@@ -35,6 +35,7 @@ class CodigoErroTest {
 
   @Test
   void shouldMatchNameFormatWhenCodeIsDeclared() {
-    assertThat(Arrays.stream(CodigoErro.values()).map(Enum::name)).allMatch(n -> FORMATO.matcher(n).matches());
+    assertThat(Arrays.stream(CodigoErro.values()).map(Enum::name))
+        .allMatch(n -> FORMATO.matcher(n).matches());
   }
 }
