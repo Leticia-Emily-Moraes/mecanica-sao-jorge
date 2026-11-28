@@ -24,6 +24,46 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F14 — Peças: criar (API) — branch `feat/f14-pecas-criar`
+
+Só API e contrato. A tela de cadastro é da F36. Referência com exemplos reais:
+`docs/api/pecas.md`. Decisões: ADR-049 e ADR-050 (ainda em status Proposto).
+
+#### Adicionado
+
+- Cadastro de peça: `POST /api/v1/pecas` com `nome`, `codigo`, `custo`,
+  `precoVenda`, `quantidadeInicial` e `estoqueMinimo`. Responde `201` com
+  `Location` e a peça nova, sempre ativa. `ativo` no corpo é ignorado.
+- `quantidadeInicial` maior que zero grava uma entrada de estoque com motivo
+  "Estoque inicial", na mesma transação da peça. Zero não gera movimentação.
+- O código é gravado sem espaços nas pontas e é único entre peças ativas e
+  inativas, sem diferenciar caixa nem acento: `ÁBC01`, `abc01` e ` ABC01 ` são o
+  mesmo código. Código repetido responde `409` (`PECA_CODIGO_DUPLICADO`).
+- Preço de venda abaixo do custo é aceito.
+- Migration `V13`: o banco passa a barrar código e nome com espaço nas pontas e
+  valores negativos em `pecas`, e completa `movimentacoes_estoque` (quantidade,
+  data, usuário, motivo obrigatório).
+
+#### Ação necessária
+
+- **Antes de aplicar a V13:** a migration falha de propósito se
+  `movimentacoes_estoque` já tiver linhas. As três consultas de pré-checagem
+  estão no ADR-050. Em banco novo não há nada a fazer.
+- **Front (F36):** decida por `codigo` e `chave` de `erros[]`. A `mensagem` do
+  `400` traz as chaves, não texto legível. Quantidade fracionada ou JSON
+  malformado devolve `CORPO_INVALIDO` com `erros[]` vazio: a tela não consegue
+  apontar o campo nesses casos.
+
+#### Limitações conhecidas
+
+- Quantidade e estoque mínimo são inteiros. Peça por medida fracionada (óleo em
+  litros) não é suportada; a dúvida está aberta com o dono do produto.
+- O código de uma peça inativa não pode ser reutilizado.
+- Cada movimentação guarda o id de quem criou a peça. O registro LGPD ainda não
+  foi atualizado com essa informação.
+- Esta entrega depende da F11 (`CodigoErro`, V12) e da F17 estarem na `main`. O
+  número V13 pode mudar no rebase.
+
 ### F11 — Serviços: criar (API) — branch `feat/f11-servicos-criar-main`
 
 Só API e contrato. A tela de cadastro é da F36. Referência com exemplos reais:

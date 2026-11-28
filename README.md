@@ -213,6 +213,10 @@ Todo erro da API traz `erros[]` com `campo` e `chave` desde esta feature.
 A V7 cria índice único na placa: confira placas repetidas antes de atualizar
 um banco que já tenha dados.
 
+Peças: `POST /api/v1/pecas` cadastra uma peça e, se `quantidadeInicial` for maior
+que zero, grava a entrada "Estoque inicial". Exemplos reais, erros e regra do
+código único: [docs/api/pecas.md](docs/api/pecas.md).
+
 ### Rodar o app mobile
 
 ```bash
