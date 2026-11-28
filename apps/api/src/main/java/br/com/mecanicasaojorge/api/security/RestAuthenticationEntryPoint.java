@@ -1,11 +1,13 @@
 package br.com.mecanicasaojorge.api.security;
 
+import br.com.mecanicasaojorge.api.exception.CodigoErro;
 import br.com.mecanicasaojorge.api.exception.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.AuthenticationException;
@@ -38,8 +40,10 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
             OffsetDateTime.now(),
             HttpStatus.UNAUTHORIZED.value(),
             HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+            CodigoErro.NAO_AUTENTICADO,
             "Nao autenticado",
-            request.getRequestURI());
+            request.getRequestURI(),
+            List.of());
     response.setStatus(HttpStatus.UNAUTHORIZED.value());
     response.setContentType(MediaType.APPLICATION_JSON_VALUE);
     response.setCharacterEncoding(StandardCharsets.UTF_8.name());

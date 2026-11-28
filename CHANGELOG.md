@@ -24,6 +24,48 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F11 — Serviços: criar (API) — branch `feat/f11-servicos-criar-main`
+
+Só API e contrato. A tela de cadastro é da F36. Referência com exemplos reais:
+`docs/api/servicos.md`. Catálogo de códigos de erro: `docs/api/erros.md`.
+
+#### Adicionado
+
+- Cadastro de serviço: `POST /api/v1/servicos` com `nome`, `valorPadraoMaoObra`
+  e `tempoEstimadoHoras` (horas decimais; `1.5` = 90 minutos). Responde `201`
+  com `Location` e o serviço novo, sempre ativo. `ativo` no corpo é ignorado.
+- O nome é gravado sem espaços nas pontas e é único entre serviços ativos e
+  inativos, sem diferenciar caixa nem acento: `Troca de oleo` e `Troca de óleo`
+  são o mesmo serviço. Nome repetido responde `409`.
+- Todo erro da API ganhou o campo `codigo`, estável e em caixa alta
+  (`VALIDACAO_CAMPO`, `CORPO_INVALIDO`, `NAO_AUTENTICADO`,
+  `SERVICO_NOME_DUPLICADO` e outros). Erro de campo traz `erros[]` com `campo` e
+  `chave`.
+- Migration `V12`: o banco passa a barrar nome de serviço repetido e nome com
+  espaço nas pontas.
+
+#### Alterado
+
+- Respostas de erro já existentes (clientes, veículos, login) agora também
+  trazem `codigo`. O campo é acréscimo; não conferi em execução se algum campo
+  antigo mudou nessas rotas, só o `POST /servicos`.
+
+#### Ação necessária
+
+- **Antes de aplicar a V12 em banco com dados:** confira se há nomes de serviço
+  repetidos (ignorando caixa, acento e espaços nas pontas). Se houver, a
+  migration falha e o ajuste é manual. A V12 tira os espaços das pontas dos
+  nomes existentes antes de criar o índice.
+- **Front (F36):** decida por `codigo` e `chave`, não por `mensagem`. Trate
+  `erros[]` com itens repetidos (o mesmo campo e chave podem vir duas vezes).
+
+#### Limitações conhecidas
+
+- O nome de um serviço inativo não pode ser reutilizado: reative o antigo.
+- Valor de mão de obra igual a zero é recusado. Falta confirmar com o dono da
+  oficina se existe serviço sem cobrança de mão de obra.
+- `tempoEstimadoHoras` vem como `1.5` no `POST` e `1.50` no `GET`.
+
 ### F10 — Clientes: editar (API) — branch `feat/f03d-clientes-editar`
 
 Só API e contrato. A tela de edição é da F35. Referência com exemplos reais:
@@ -286,6 +328,33 @@ Só API e contrato. As telas de Veículos são da F35.
 - Login passa a aterrissar no menu principal (5 posições fixas, só Perfil
   habilitado nesta sprint); guard de sessão duplicado no layout do grupo
   `(menu)` cobre deep link e retomada sem token.
+
+### Adicionado (F06a — Listar ordens de serviço)
+
+- `GET /api/v1/ordens-servico`: lista as OS da mais recente para a mais
+  antiga, com filtro por `status` e busca `q` por trecho do nome do cliente ou
+  da placa. Paginada (`page` base 0, `size` de 1 a 100, padrão 20). Cada item
+  traz só `id` e `nome` do cliente e `id`, `placa` e `modelo` do veículo.
+  Exemplos reais em `docs/api/ordens-servico.md`.
+- Migration `V11`: colunas `data_abertura` e `data_previsao_entrega` em
+  `ordens_servico`. **Ação necessária:** rodar as migrations (a API aplica
+  sozinha ao subir). OS já existentes ganham `data_abertura` com a data e
+  hora da migration, não a da abertura real.
+- A API passa a fixar o fuso da conexão com o MySQL em UTC
+  (`connectionTimeZone=UTC`), e datas e horas saem em UTC com `Z`.
+
+### Alterado (F06a)
+
+- `TermoBusca.toString()` agora mostra só o tamanho do termo. Vale para as
+  listas de clientes, serviços, peças e OS: o termo buscado (que pode ser nome
+  de pessoa) deixa de aparecer se o objeto for logado.
+
+### Não verificado (F06a)
+
+- A V11 deve entrar na `main` depois das migrations V5 a V8 da F04, porque o
+  Flyway não aceita migration antiga depois de uma mais nova já aplicada. A
+  busca por placa também só funciona bem com a placa normalizada da F04 (V7).
+- Sem teste de carga da busca `like %termo%`.
 
 ### Adicionado (F17 — Listar peças com busca e alerta de estoque mínimo)
 

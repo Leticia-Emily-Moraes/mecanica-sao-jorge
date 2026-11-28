@@ -156,6 +156,14 @@ Conclusão mantida do `CLAUDE.md`: por camada agora; se o projeto crescer para m
 ### Serviço (catálogo)
 `ServicoController`, `ServicoService`/`Impl`, `ServicoRepository`, `Servico`, `ServicoMapper`, `ServicoRequestDTO`, `ServicoResponseDTO`.
 
+Entregue na F11 (criação): `ServicoController.criar`, `ServicoService.criar` (consulta `ServicoRepository.existsByNome` e ponto único de gravação `gravar`), `ServicoMapper.toEntity`/`toResponse`, `ServicoRequest` e `ServicoResponse` (os nomes finais, no lugar de `*DTO`), `ServicoNomeDuplicadoException` e `CodigoErro` (ADR-041). Migration `V12__adicionar_indice_unico_e_check_de_pontas_em_nome_de_servicos.sql` (ADR-048): `uk_servicos_nome` e `ck_servicos_nome_sem_espaco_nas_pontas`.
+
+#### Contrato: `POST /api/v1/servicos` (F11, ADR-048)
+
+Exige JWT. Corpo: `nome` (1 a 100 caracteres depois de aparar as pontas), `valorPadraoMaoObra` (maior que zero, até 99999999.99, no máximo 2 casas) e `tempoEstimadoHoras` (horas decimais, maior que zero, até 999.99, no máximo 2 casas; 1.5 = 90 minutos). `ativo` e `id` no corpo são ignorados. Resposta 201 com `Location: /api/v1/servicos/{id}` e `ServicoResponse` (`id`, `nome`, `valorPadraoMaoObra`, `tempoEstimadoHoras`, `ativo` sempre `true`). O nome é único entre ativos e inativos, sem diferenciar caixa nem acento (collation `utf8mb4_0900_ai_ci`, a mesma do índice).
+
+Erros no formato padrão, com `codigo` estável e `erros[]` com `campo` e `chave`: 400 `VALIDACAO_CAMPO` (chaves `servico.form.nome.obrigatorio`, `servico.form.nome.tamanho`, `servico.form.valorPadraoMaoObra.invalido`, `servico.form.tempoEstimadoHoras.invalido`), 400 `CORPO_INVALIDO` (JSON malformado ou de tipo errado), 401 `NAO_AUTENTICADO`, 409 `SERVICO_NOME_DUPLICADO` (campo `nome`, chave `servico.form.nome.duplicado`), 409 `GRAVACAO_SIMULTANEA` (deadlock ou espera de lock), 415 `TIPO_CONTEUDO_NAO_SUPORTADO` e 500 `ERRO_INTERNO`.
+
 ### Peça (catálogo + estoque)
 `PecaController`, `PecaService`/`Impl`, `PecaRepository`, `Peca`, `PecaMapper`, `PecaRequestDTO`, `PecaResponseDTO`. Estoque tratado por `MovimentacaoEstoqueService` (entrada/saída/ajuste), não dentro do próprio `PecaService`, para manter responsabilidade única.
 
@@ -227,6 +235,12 @@ Os critérios da F17 foram reescritos com os nomes do contrato (`itens`, `totalI
 
 ### Ordem de Serviço
 `OrdemServicoController`, `OrdemServicoService`/`Impl`, `OrdemServicoRepository`, `OrdemServico` (+ entidades de junção `OrdemServicoServico`, `OrdemServicoPeca` que congelam valor no momento da venda), `OrdemServicoMapper`, `OrdemServicoRequestDTO`, `OrdemServicoResponseDTO`, `AtualizarStatusOrdemServicoDTO`. Validação de transição de status fica no service (`StatusOrdemServico`), nunca no controller.
+
+Entregue na F06a (listagem): `OrdemServicoController`, `OrdemServicoService` (classe concreta), `OrdemServicoRepository.buscar` (`join fetch` de cliente e veículo, com contagem própria), `OrdemServicoMapper`, `OrdemServicoListResponse` (o card pedia `OrdemServicoResumoResponse`; vale o nome do ADR-037), `ClienteResumo` e `VeiculoResumo`. Migration `V11__adicionar_datas_em_ordens_servico.sql` (ADR-038). Referência completa com exemplos reais: [`docs/api/ordens-servico.md`](../api/ordens-servico.md).
+
+#### Contrato: `GET /api/v1/ordens-servico` (F06a, ADR-037)
+
+Exige JWT. Parâmetros: `status` (nome exato de `StatusOS`), `q` (até 100 caracteres; trecho do nome do cliente ou da placa, sem diferenciar caixa, hífen da placa ignorado), `page` (base 0, padrão 0) e `size` (padrão 20, de 1 a 100). Ordem fixa: `dataAbertura` e depois `id`, ambos decrescentes. Resposta 200 no envelope do ADR-017 (`itens`, `pagina`, `tamanho`, `totalItens`, `totalPaginas`). Cada item traz `id`, `status`, `dataAbertura` (UTC), `previsaoEntrega` (`null` sem previsão), `valorTotal`, `cliente {id, nome}` e `veiculo {id, placa, modelo}`. Erros no formato padrão: 400 (`Parametro invalido: <nome>`), 401 e 500.
 
 ### Financeiro / Pagamentos
 `ParcelaController`, `ParcelaService`/`Impl`, `ParcelaRepository`, `Parcela`, `ParcelaResponseDTO` (com `StatusParcela` calculado em runtime, não persistido).
