@@ -58,6 +58,7 @@ evitar fluxo órfão) em [`diagrams/navegacao-wireframe-f24.md`](diagrams/navega
 | [ADR-045](adr/ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md) | Reservar as versões Flyway do Catálogo por trilha, com `movimentacoes_estoque` criada pela F14 e o usuário guardado só por referência (F05a, F11, F14 a F17) | Proposto | 2026-11-27 |
 | [ADR-046](adr/ADR-046-limitar-espera-por-conexao-com-o-banco-a-3-s-no-pool-hikaricp.md) | Limitar a espera por conexão com o banco a 3 s no pool HikariCP (F05a, transversal) | Proposto | 2026-11-27 |
 | [ADR-047](adr/ADR-047-serializar-escrita-em-pecas-com-lock-pessimista-e-espera-de-lock-de-3-s.md) | Serializar toda escrita em `pecas` com lock pessimista na linha da peça e limitar a espera de lock a 3 s (F14, F15, F16, baixa da OS na Sprint 04) | Proposto | 2026-11-27 |
+| [ADR-048](adr/ADR-048-garantir-nome-de-servico-unico-entre-ativos-e-inativos-com-indice-uk-servicos-nome-na-collation-ai-ci.md) | Garantir nome de serviço único entre ativos e inativos com o índice `uk_servicos_nome` sobre a collation `utf8mb4_0900_ai_ci` e 409 no ponto único de gravação, com o `CHECK` de pontas do ADR-042 na mesma migration (F11) | Proposto | 2026-11-27 |
 | [ADR-022](adr/ADR-022-normalizar-placa-no-dto-e-garantir-unicidade-pelo-indice-uk-veiculos-placa-da-v7.md) | Normalizar a placa no DTO e garantir unicidade pelo índice `uk_veiculos_placa` da V7 com 409 no ponto único de gravação (F04) | Proposto | 2026-11-19 |
 | [ADR-023](adr/ADR-023-reportar-erros-de-campo-com-campo-e-chave-i18n-so-na-validacao-de-veiculo.md) | Reportar erro de campo com campo e chave i18n, só no 400 de validação e no 409 de placa do veículo (F04) | Proposto | 2026-11-19 |
 | [ADR-024](adr/ADR-024-vincular-veiculo-ao-cliente-pela-rota-de-criacao-com-dono-imutavel-e-put-total.md) | Vincular o veículo ao cliente pela rota de criação, com dono imutável e edição por PUT total (F04) | Proposto | 2026-11-19 |
@@ -78,6 +79,8 @@ Os ADR-029 a ADR-031 (F35) foram numerados depois de conferir os nomes de ADR no
 Os ADR-045 e ADR-046 (F05a, 2026-11-27) foram numerados depois de conferir `git log --all` em todos os ramos: o maior número era 044. Os ADR-034 a ADR-040, ADR-043 e ADR-044 existem só nos ramos da F06a e da F17 e entram nesta tabela com eles. O ADR-045 cita o ADR-040, o ADR-043 e o ADR-044 pelo nome do ramo, e substitui uma linha da tabela de donos do ADR-044 (`movimentacoes_estoque` sai da F16 e vai para a F14).
 
 O ADR-047 (2026-11-27) foi numerado depois de conferir `git log --all -- docs/architecture/adr/`: o maior número em qualquer ramo era 046. Ele decide só o lock da movimentação de estoque. A paginação e a collation pedidas junto já estão nos ADR-017, 032, 040 e 043 (paginação) e nos ADR-036, 042 e 045 (collation e unicidade), e o ADR-047 traz a tabela de onde cada uma está.
+
+O ADR-048 (F11, 2026-11-27) foi numerado depois de conferir `git log --all -- docs/architecture/adr/`: o maior número em qualquer ramo era 047. Ele aplica a regra 5 do ADR-042 (unicidade) e leva para a migration da F11 o `CHECK` de pontas que o ADR-042 punha na V9, porque a V9 da `main` (#53) entrou sem ele e não pode ser reescrita (ADR-003).
 
 > Nota de materialização: a F00 referenciou ADR-004/006/010/011 em código mas
 > não gravou os arquivos (ver `README.md`). Esta entrega da F02 materializa todo
@@ -228,7 +231,7 @@ Regra do ADR-044 (ramo da F17), aplicada ao Catálogo pelo [ADR-045](adr/ADR-045
 | V10 | F17 | `pecas` | `nome` e collation, num arquivo só (ADR-036) | escrita, fora da `main` |
 | V11 | F06a | `ordens_servico` | datas da OS (ADR-038) | escrita, fora da `main` |
 | V12 | F14 | `pecas`, `movimentacoes_estoque` | `CHECK`s de `pecas`, colunas de movimentação (ADR-045) | reservada |
-| V13 | F11 | `servicos` | `descricao` e `UNIQUE` em `nome`, se a D4 for sim | reservada, condicional |
+| V13 | F11 | `servicos` | `ck_servicos_nome_sem_espaco_nas_pontas` e `uk_servicos_nome`, com aparo prévio (ADR-048); `descricao` liberada, a F11 não a pede | definida no ADR-048, aguardando aceite |
 
 Ordem de merge proposta, **pendente de fechamento pela pessoa**: V9 → V10 → V11, depois V12 e V13.
 
@@ -291,6 +294,49 @@ Revisão de 2026-11-27 (CARTOGRAFO, ramo `docs/f05a-cartografo-adr045-046-catalo
 * **`ativo` estrito** (critério 4): é `String` com `@Pattern(regexp = "true|false")` no controller e é convertido para `Boolean` antes do service. 400 pelo handler de validação de método já existente ([ADR-032](adr/ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md)).
 * **Tempo do 500 com o banco fora** (critério 6): `connection-timeout` de 3 s no HikariCP, mais `validation-timeout` e `connectTimeout` do driver ([ADR-046](adr/ADR-046-limitar-espera-por-conexao-com-o-banco-a-3-s-no-pool-hikaricp.md); o ANCORA revisa). O corpo e o log do 500 não mudam.
 * **401 nos endpoints reais** (critério 5): continua aberto até a F14 a F17 entregarem os endpoints. O CRIVO repete o teste em cada um.
+
+## Contrato de API — Serviços criar (F11)
+
+Decisão de unicidade e migration no [ADR-048](adr/ADR-048-garantir-nome-de-servico-unico-entre-ativos-e-inativos-com-indice-uk-servicos-nome-na-collation-ai-ci.md) (proposto), sobre o [ADR-042](adr/ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md) (comparação) e o [ADR-041](adr/ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md) (`codigo`). Status: **proposto**; o ESPRESSO só começa depois do aceite do ADR-048.
+
+`POST /api/v1/servicos`, autenticado (sem token ou com token inválido: 401 `NAO_AUTENTICADO`, nada gravado).
+
+Request (`ServicoRequest`, sem o campo `ativo`):
+
+```json
+{ "nome": "Troca de óleo", "valorPadraoMaoObra": 150.00, "tempoEstimadoHoras": 1.5 }
+```
+
+| Campo | Tipo | Validação (sobre o valor depois do aparo) |
+|---|---|---|
+| `nome` | string | aparado por `AparoUnicode` no construtor; `@NotBlank`, `@Size(max = 100)` |
+| `valorPadraoMaoObra` | número (`BigDecimal`) | `@NotNull`, `@Positive`, `@Digits(integer = 8, fraction = 2)`, `@DecimalMax("99999999.99")` |
+| `tempoEstimadoHoras` | número (`BigDecimal`, horas decimais) | `@NotNull`, `@Positive`, `@Digits(integer = 3, fraction = 2)`, `@DecimalMax("999.99")` |
+
+Resposta 201 com `Location: /api/v1/servicos/{id}` e corpo `ServicoResponse` `{id, nome, valorPadraoMaoObra, tempoEstimadoHoras, ativo}`, com `ativo = true` sempre. O `GET /api/v1/servicos/{id}` ainda não existe (F12); o `Location` aponta para o recurso, que a F11 prova pelo `GET /api/v1/servicos?q=`.
+
+Erros (corpo do ADR-011 com `codigo` do ADR-041):
+
+| Status | `codigo` | Quando | `erros[]` |
+|---|---|---|---|
+| 400 | `VALIDACAO_CAMPO` | Bean Validation | `{campo, chave}` por violação; chaves `servico.form.<campo>.obrigatorio` (`@NotNull`, `@NotBlank`), `servico.form.nome.tamanho` (`@Size`) e `servico.form.<campo>.invalido` (`@Positive`, `@Digits`, `@DecimalMax`) |
+| 400 | `CORPO_INVALIDO` | JSON malformado, corpo ausente, tipo errado sem campo identificado | vazio; mensagem fixa, sem detalhe do Jackson |
+| 401 | `NAO_AUTENTICADO` | sem token, token inválido ou expirado | vazio |
+| 409 | `SERVICO_NOME_DUPLICADO` | nome equivalente a outro serviço, ativo ou inativo (ADR-048) | `[{campo: "nome", chave: "servico.form.nome.duplicado"}]` |
+| 409 | `GRAVACAO_SIMULTANEA` | deadlock ou espera de lock na gravação (ADR-027) | vazio |
+
+Pontos de integração da F11:
+
+* `controller.ServicoController.criar` → `service.ServicoService.criar` → `repository.ServicoRepository` (`existsByNome`, `saveAndFlush`) sobre `servicos`.
+* `mapper.ServicoMapper`: `ServicoRequest` → `Servico` (sem `id` e `ativo`) e `Servico` → `ServicoResponse`.
+* `exception.ServicoNomeDuplicadoException` (subclasse de `ConflitoException`) e a constante `SERVICO_NOME_DUPLICADO` em `CodigoErro`.
+* `entity.Servico` não muda.
+
+Divergências e pontos abertos desta seção:
+
+1. **Nome dos campos numéricos.** O PRD da F11 escreve `ServicoRequest (nome, valorPadrao, tempoEstimado)`. O `GET` da F05a, já entregue, devolve `valorPadraoMaoObra` e `tempoEstimadoHoras`. Este contrato usa os nomes do `GET` na entrada e na saída, para a F36 e a F12 (formulário pré-preenchido pelo `GET`) não converterem nomes. A BUSSOLA confirma; se o PRD prevalecer, muda só o DTO e o mapper.
+2. **Número como texto.** `"valorPadraoMaoObra": "abc"` é 400 `CORPO_INVALIDO`. `"valorPadraoMaoObra": "150.00"` (texto numérico) tende a ser aceito por coerção do Jackson; **não verificado**. Se o CRIVO ler isso como "tipo errado" do US-CAT-07A, o caminho é um desserializador estrito no campo, no padrão do ADR-028. O ESPRESSO mede e registra.
+3. **`ativo` no corpo.** Campo desconhecido é ignorado pela configuração padrão do Jackson no Spring Boot; **não verificado** neste ramo. O IT do US-CAT-06B prova.
 
 ## Contrato de API — Clientes detalhe (F03b)
 
