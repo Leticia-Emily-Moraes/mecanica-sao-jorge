@@ -11,6 +11,11 @@ informed: [REGENTE, BUSSOLA, PRUMO, ESPRESSO, CRIVO, VIGIA, PERGAMINHO, ORLA]
 Histórico de status:
 
 * 2026-11-27: proposto (F14, etapa do CARTOGRAFO, a pedido do comandante), ramo `docs/f14-cartografo-adr049-050`. Evidência em `mysql:8.4` nesta data.
+* 2026-11-27 (revisão humana das 22:27): ainda proposto, complementado por três decisões.
+  * O modelo da linha de `movimentacoes_estoque` passa ao [ADR-053](ADR-053-registrar-movimentacao-de-estoque-como-linha-imutavel-com-delta-e-saldo-anterior-e-posterior.md), que substitui o bloco `movimentacoes_estoque` da regra 1, a regra 3 e os passos 2 e 3 da regra 4: acrescenta `quantidade_anterior` e `quantidade_posterior`, a imutabilidade e o `CHECK` de tipo exato.
+  * A regra 8 passa a usar os desserializadores do [ADR-054](ADR-054-identificar-o-campo-no-400-de-tipo-errado-da-criacao-de-peca-com-desserializador-estrito-que-devolve-nulo.md) no lugar do desserializador do ADR-028. Com isso, `1.5` e `"5"` saem em `erros[]` com o campo (QA-1).
+  * Na seção de dado pessoal, a retenção "permanente" de `usuario_id` dá lugar à decisão do VIGIA: 5 anos, contados do fim do exercício, com a LIA registrada em `docs/security/lgpd-registro-dados-pessoais.md`.
+  * O texto das regras abaixo fica como estava, para rastreio. Onde houver divergência, valem o ADR-053 e o ADR-054.
 
 Vínculos: F14 (`POST /api/v1/pecas`; US-CAT-18b, US-CAT-19, US-CAT-20a; premissas 3, 4, 8, 10, 11 e 12; D3 do PRD), F16 (movimentação de estoque e histórico, reaproveita o ponto de gravação daqui), F15 (editar peça, não mexe no saldo) e Sprint 04 (baixa de peça pela OS). **Aplica** a migration de `movimentacoes_estoque` reservada para a F14 no [ADR-045](ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md) e a regra 2 do [ADR-047](ADR-047-serializar-escrita-em-pecas-com-lock-pessimista-e-espera-de-lock-de-3-s.md) (criação sem lock; `ENTRADA` na mesma transação do `INSERT`). Complementa o [ADR-049](ADR-049-garantir-codigo-de-peca-unico-sem-caixa-e-sem-espaco-nas-pontas-com-uq-pecas-codigo-e-409-no-ponto-unico-de-gravacao.md) (unicidade do código, mesma migration). Usa o ADR-027 (409 a deadlock), o ADR-028 (desserialização estrita de inteiro), o ADR-039 (instantes em UTC) e o ADR-041 (`CodigoErro`). Não muda o ADR-003 nem o ADR-013.
 
@@ -184,7 +189,7 @@ A F14 passa a gravar uma referência a pessoa: o id de quem criou a peça. Por i
 |---|---|---|---|
 | Entra | `sub` do JWT | id do usuário autenticado | nunca do corpo (regra 7) |
 | Circula | `PecaService` e `MovimentacaoEstoqueService` | `Long usuarioId` | sem nome, e-mail nem token; log só com o id |
-| Armazena | `movimentacoes_estoque.usuario_id` | só a referência; nome e e-mail ficam em `usuarios` | finalidade: rastrear quem alterou o estoque; base legal: LGPD art. 7, IX (legítimo interesse, controle interno de estoque); retenção: permanente enquanto existir o histórico (ADR-045, premissa 9) |
+| Armazena | `movimentacoes_estoque.usuario_id` | só a referência; nome e e-mail ficam em `usuarios` | finalidade: rastrear quem alterou o estoque; base legal: LGPD art. 7, IX (legítimo interesse, controle interno de estoque); retenção: 5 anos contados do fim do exercício, com expurgo fora da API (ADR-053, regra 8; revisão de 27/11 com o VIGIA, que substitui o "permanente" da primeira versão) |
 | Sai | resposta 201 | nada do usuário | `PecaResponse` sem usuário |
 | Sai depois | histórico da F16 | nome de quem movimentou | decisão do ADR-045; fora da F14 |
 
