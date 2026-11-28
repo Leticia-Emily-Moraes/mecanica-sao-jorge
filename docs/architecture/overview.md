@@ -59,6 +59,8 @@ evitar fluxo órfão) em [`diagrams/navegacao-wireframe-f24.md`](diagrams/navega
 | [ADR-046](adr/ADR-046-limitar-espera-por-conexao-com-o-banco-a-3-s-no-pool-hikaricp.md) | Limitar a espera por conexão com o banco a 3 s no pool HikariCP (F05a, transversal) | Proposto | 2026-11-27 |
 | [ADR-047](adr/ADR-047-serializar-escrita-em-pecas-com-lock-pessimista-e-espera-de-lock-de-3-s.md) | Serializar toda escrita em `pecas` com lock pessimista na linha da peça e limitar a espera de lock a 3 s (F14, F15, F16, baixa da OS na Sprint 04) | Proposto | 2026-11-27 |
 | [ADR-048](adr/ADR-048-garantir-nome-de-servico-unico-entre-ativos-e-inativos-com-indice-uk-servicos-nome-na-collation-ai-ci.md) | Garantir nome de serviço único entre ativos e inativos com o índice `uk_servicos_nome` sobre a collation `utf8mb4_0900_ai_ci` e 409 no ponto único de gravação, com o `CHECK` de pontas do ADR-042 na mesma migration (F11) | Proposto | 2026-11-27 |
+| [ADR-049](adr/ADR-049-garantir-codigo-de-peca-unico-sem-caixa-e-sem-espaco-nas-pontas-com-uq-pecas-codigo-e-409-no-ponto-unico-de-gravacao.md) | Garantir código de peça único sem diferenciar caixa nem espaço nas pontas, com o índice `uq_pecas_codigo` da V2, aparo no DTO, `CHECK` de pontas e 409 no ponto único de gravação (F14) | Proposto | 2026-11-27 |
+| [ADR-050](adr/ADR-050-criar-peca-e-entrada-de-estoque-inicial-numa-transacao-unica-pelo-ponto-de-gravacao-de-movimentacao-da-f16.md) | Criar peça e a `ENTRADA` de estoque inicial numa transação única, pelo `MovimentacaoEstoqueService.registrar` que a F16 reaproveita (F14, F16) | Proposto | 2026-11-27 |
 | [ADR-022](adr/ADR-022-normalizar-placa-no-dto-e-garantir-unicidade-pelo-indice-uk-veiculos-placa-da-v7.md) | Normalizar a placa no DTO e garantir unicidade pelo índice `uk_veiculos_placa` da V7 com 409 no ponto único de gravação (F04) | Proposto | 2026-11-19 |
 | [ADR-023](adr/ADR-023-reportar-erros-de-campo-com-campo-e-chave-i18n-so-na-validacao-de-veiculo.md) | Reportar erro de campo com campo e chave i18n, só no 400 de validação e no 409 de placa do veículo (F04) | Proposto | 2026-11-19 |
 | [ADR-024](adr/ADR-024-vincular-veiculo-ao-cliente-pela-rota-de-criacao-com-dono-imutavel-e-put-total.md) | Vincular o veículo ao cliente pela rota de criação, com dono imutável e edição por PUT total (F04) | Proposto | 2026-11-19 |
@@ -81,6 +83,8 @@ Os ADR-045 e ADR-046 (F05a, 2026-11-27) foram numerados depois de conferir `git 
 O ADR-047 (2026-11-27) foi numerado depois de conferir `git log --all -- docs/architecture/adr/`: o maior número em qualquer ramo era 046. Ele decide só o lock da movimentação de estoque. A paginação e a collation pedidas junto já estão nos ADR-017, 032, 040 e 043 (paginação) e nos ADR-036, 042 e 045 (collation e unicidade), e o ADR-047 traz a tabela de onde cada uma está.
 
 O ADR-048 (F11, 2026-11-27) foi numerado depois de conferir `git log --all -- docs/architecture/adr/`: o maior número em qualquer ramo era 047. Ele aplica a regra 5 do ADR-042 (unicidade) e leva para a migration da F11 o `CHECK` de pontas que o ADR-042 punha na V9, porque a V9 da `main` (#53) entrou sem ele e não pode ser reescrita (ADR-003).
+
+Os ADR-049 e ADR-050 (F14, 2026-11-27) foram numerados depois de conferir `git log --all -- docs/architecture/adr/`: o maior número em qualquer ramo era 048. Os dois saem numa só migration da F14, V13 provisória, porque a implementação da F11 (fc27159) já usa a V12. Ela leva também o `CHECK` de pontas de `pecas.nome`, que o ADR-044 previa na V10 e a V10 da `main` não tem (ADR-003 proíbe reescrevê-la).
 
 > Nota de materialização: a F00 referenciou ADR-004/006/010/011 em código mas
 > não gravou os arquivos (ver `README.md`). Esta entrega da F02 materializa todo
@@ -150,7 +154,7 @@ coluna a coluna por CARTOGRAFO em 2026-11-12, lendo os três arquivos SQL.
 | `ordens_servico` | `descricao_problema TEXT`, `diagnostico TEXT`, `data_abertura`, `data_previsao_entrega DATE`, `data_fechamento` | F18 / F19 / F20 |
 | `ordens_servico_servicos` | nenhuma | n/a |
 | `ordens_servico_pecas` | nenhuma | n/a |
-| `movimentacoes_estoque` | `quantidade INT NOT NULL` (delta com sinal), `data_movimento TIMESTAMP NOT NULL`, `usuario_id` (FK sem `ON DELETE`, fora do script), `motivo NOT NULL` com `CHECK` ([ADR-045](adr/ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md), V12 provisória) | F14 (era F16 até 2026-11-27) |
+| `movimentacoes_estoque` | `quantidade INT NOT NULL` (delta com sinal), `data_movimento TIMESTAMP NOT NULL`, `usuario_id` (FK sem `ON DELETE`, fora do script), `motivo NOT NULL` com `CHECK` ([ADR-045](adr/ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md); DDL normativo no [ADR-050](adr/ADR-050-criar-peca-e-entrada-de-estoque-inicial-numa-transacao-unica-pelo-ponto-de-gravacao-de-movimentacao-da-f16.md), V13 provisória, provado em MySQL 8.4 em 2026-11-27) | F14 (era F16 até 2026-11-27) |
 | `parcelas` | nenhuma (`numero` corresponde a `numero_parcela`) | n/a |
 | `pagamentos` | `data_pagamento` | F22 |
 | `financeiro` | `valor DECIMAL(10,2) NOT NULL`, `descricao VARCHAR(200)`, `forma_pagamento VARCHAR(30)`, `data_movimento` | F22 / F23 / F31 / F32 |
@@ -166,7 +170,7 @@ copiadas do script às cegas: `CASCADE` apaga histórico.
 | `veiculos.cliente_id` | `ON DELETE CASCADE` | sem ação (bloqueia o delete) — **F04: `CASCADE` não adotado**, apagar cliente não apaga histórico; descarte de cliente anonimiza a placa (`ANON<id>`) | F04 |
 | `veiculos.modelo`, `veiculos.marca` | `NULL` | `NOT NULL` (mais restrito) — **F04: mantido**, o DTO exige os dois | F04 |
 | `veiculos.placa` | sem índice, sem formato | V7: `UNIQUE uk_veiculos_placa` + `CHECK ck_veiculos_placa_formato` (padrão antigo, Mercosul ou `ANON<1..6 dígitos>`, `REGEXP_LIKE` com `'c'`) | F04 |
-| `pecas.codigo` | `NULL`, `UNIQUE` | `NOT NULL`, `UNIQUE` | F14 |
+| `pecas.codigo` | `NULL`, `UNIQUE` | `NOT NULL`, `UNIQUE uq_pecas_codigo` (V2), collation `utf8mb4_0900_ai_ci` (V10) | F14: aparo no DTO, `ck_pecas_codigo_preenchido` e `ck_pecas_codigo_sem_espaco_nas_pontas` na V13 provisória, 409 `PECA_CODIGO_DUPLICADO` ([ADR-049](adr/ADR-049-garantir-codigo-de-peca-unico-sem-caixa-e-sem-espaco-nas-pontas-com-uq-pecas-codigo-e-409-no-ponto-unico-de-gravacao.md)); a mesma migration traz os `CHECK`s de não negativo de `pecas` e o de pontas de `pecas.nome` |
 | `ordens_servico.status` | `VARCHAR(30) DEFAULT 'ABERTA'` | `VARCHAR(20)`, sem default | F18 / F20 |
 | `ordens_servico_servicos.ordem_id`, `ordens_servico_pecas.ordem_id` | `ON DELETE CASCADE` | sem ação | F19 |
 | `movimentacoes_estoque.ordem_id` | `ON DELETE SET NULL` | sem ação | Sprint 04 (F19): OS não é excluída, é `CANCELADA` (ADR-045) |
@@ -227,13 +231,13 @@ Regra do ADR-044 (ramo da F17), aplicada ao Catálogo pelo [ADR-045](adr/ADR-045
 
 | Versão (provisória) | Feature | Tabela | Conteúdo | Estado em 2026-11-27 |
 |---|---|---|---|---|
-| V9 | F05a | `servicos` | `nome` e collation (ADR-033, ADR-042) | escrita, fora da `main` |
-| V10 | F17 | `pecas` | `nome` e collation, num arquivo só (ADR-036) | escrita, fora da `main` |
-| V11 | F06a | `ordens_servico` | datas da OS (ADR-038) | escrita, fora da `main` |
-| V12 | F14 | `pecas`, `movimentacoes_estoque` | `CHECK`s de `pecas`, colunas de movimentação (ADR-045) | reservada |
-| V13 | F11 | `servicos` | `ck_servicos_nome_sem_espaco_nas_pontas` e `uk_servicos_nome`, com aparo prévio (ADR-048); `descricao` liberada, a F11 não a pede | definida no ADR-048, aguardando aceite |
+| V9 | F05a | `servicos` | `nome` e collation (ADR-033, ADR-042) | na `main` |
+| V10 | F17 | `pecas` | `nome` e collation, num arquivo só (ADR-036); sem o `CHECK` de pontas de `nome`, que vai para a V13 da F14 | na `main` |
+| V11 | F06a | `ordens_servico` | datas da OS (ADR-038) | na `main` |
+| V12 | F11 | `servicos` | `ck_servicos_nome_sem_espaco_nas_pontas` e `uk_servicos_nome`, com aparo prévio (ADR-048); `descricao` liberada, a F11 não a pede | escrita no ramo da F11 (fc27159), fora da `main`; trocou de número com a F14 conforme a regra 1 do ADR-045 |
+| V13 | F14 | `pecas`, `movimentacoes_estoque` | `CHECK`s de `pecas` (ADR-049) e colunas de movimentação (ADR-045, ADR-050) | DDL normativo no ADR-050, provado em MySQL 8.4, aguardando aceite |
 
-Ordem de merge proposta, **pendente de fechamento pela pessoa**: V9 → V10 → V11, depois V12 e V13.
+Ordem de merge proposta, **pendente de fechamento pela pessoa**: V12 (F11) antes da V13 (F14). Se a F14 entrar antes, os números trocam de novo no rebase; muda só o prefixo do arquivo e o `target` dos ITs de migration.
 
 ## Contrato de API — Login (F02)
 
@@ -337,6 +341,57 @@ Divergências e pontos abertos desta seção:
 1. **Nome dos campos numéricos.** O PRD da F11 escreve `ServicoRequest (nome, valorPadrao, tempoEstimado)`. O `GET` da F05a, já entregue, devolve `valorPadraoMaoObra` e `tempoEstimadoHoras`. Este contrato usa os nomes do `GET` na entrada e na saída, para a F36 e a F12 (formulário pré-preenchido pelo `GET`) não converterem nomes. A BUSSOLA confirma; se o PRD prevalecer, muda só o DTO e o mapper.
 2. **Número como texto.** `"valorPadraoMaoObra": "abc"` é 400 `CORPO_INVALIDO`. `"valorPadraoMaoObra": "150.00"` (texto numérico) tende a ser aceito por coerção do Jackson; **não verificado**. Se o CRIVO ler isso como "tipo errado" do US-CAT-07A, o caminho é um desserializador estrito no campo, no padrão do ADR-028. O ESPRESSO mede e registra.
 3. **`ativo` no corpo.** Campo desconhecido é ignorado pela configuração padrão do Jackson no Spring Boot; **não verificado** neste ramo. O IT do US-CAT-06B prova.
+
+## Contrato de API — Peças criar (F14)
+
+Decisões no [ADR-049](adr/ADR-049-garantir-codigo-de-peca-unico-sem-caixa-e-sem-espaco-nas-pontas-com-uq-pecas-codigo-e-409-no-ponto-unico-de-gravacao.md) (unicidade do código) e no [ADR-050](adr/ADR-050-criar-peca-e-entrada-de-estoque-inicial-numa-transacao-unica-pelo-ponto-de-gravacao-de-movimentacao-da-f16.md) (transação única com a `ENTRADA` inicial e migration), sobre o ADR-041 (`codigo`), o ADR-045 (colunas de movimentação) e o ADR-047 (criação sem lock). Status: **proposto**; o ESPRESSO só começa depois do aceite dos dois.
+
+`POST /api/v1/pecas`, autenticado (sem token ou com token inválido: 401 `NAO_AUTENTICADO`, nada gravado).
+
+Request (`PecaRequest`, sem `id`, `ativo`, saldo nem usuário):
+
+```json
+{ "nome": "Filtro de óleo", "codigo": "FO-123", "custo": 18.50, "precoVenda": 32.90, "quantidadeInicial": 10, "estoqueMinimo": 2 }
+```
+
+| Campo | Tipo | Validação (sobre o valor depois do aparo) |
+|---|---|---|
+| `nome` | string | aparado por `AparoUnicode` no construtor; `@NotBlank`, `@Size(max = 120)` (coluna 150) |
+| `codigo` | string | aparado por `AparoUnicode`; `@NotBlank`, `@Size(max = 50)`; único sem caixa, acento nem pontas (ADR-049) |
+| `custo` | número (`BigDecimal`) | `@NotNull`, `@Positive`, `@Digits(integer = 8, fraction = 2)` |
+| `precoVenda` | número (`BigDecimal`) | `@NotNull`, `@Positive`, `@Digits(integer = 8, fraction = 2)` |
+| `quantidadeInicial` | inteiro (`Integer`) | desserializador estrito do ADR-028; `@NotNull`, `@PositiveOrZero` |
+| `estoqueMinimo` | inteiro (`Integer`) | desserializador estrito do ADR-028; `@NotNull`, `@PositiveOrZero` |
+
+Resposta 201 com `Location: /api/v1/pecas/{id}` e corpo `PecaResponse` `{id, nome, codigo, custo, precoVenda, quantidadeEstoque, estoqueMinimo, ativo, estoqueBaixo}`, com `ativo = true`, `quantidadeEstoque = quantidadeInicial` e `estoqueBaixo` pela mesma regra do `PecaListResponse` da F17. Com `quantidadeInicial > 0`, grava na mesma transação uma `ENTRADA` com motivo `Estoque inicial`, `usuario_id` do `sub` e `data_movimento` do `Clock`; com 0, nenhuma movimentação.
+
+Erros (corpo do ADR-011 com `codigo` do ADR-041):
+
+| Status | `codigo` | Quando | `erros[]` |
+|---|---|---|---|
+| 400 | `VALIDACAO_CAMPO` | Bean Validation ou inteiro inválido pelo ADR-028 | `{campo, chave}` por violação; chaves `peca.form.<campo>.obrigatorio`, `peca.form.<campo>.tamanho` e `peca.form.<campo>.invalido` |
+| 400 | `CORPO_INVALIDO` | JSON malformado ou corpo ausente | vazio; mensagem fixa, sem detalhe do Jackson |
+| 401 | `NAO_AUTENTICADO` | sem token, token inválido ou expirado | vazio |
+| 409 | `PECA_CODIGO_DUPLICADO` | código equivalente a outra peça, ativa ou inativa (ADR-049) | `[{campo: "codigo", chave: "peca.form.codigo.duplicado"}]` |
+| 409 | `GRAVACAO_SIMULTANEA` | deadlock ou espera de lock na gravação (ADR-027) | vazio |
+
+Pontos de integração da F14:
+
+* `controller.PecaController.criar` → `service.PecaService.criar` (`@Transactional`) → `repository.PecaRepository` (`existsByCodigo`, `saveAndFlush`) e `service.MovimentacaoEstoqueService.registrar` → `repository.MovimentacaoEstoqueRepository.save` e `repository.UsuarioRepository.getReferenceById`.
+* `mapper.PecaMapper` (da F17) ganha `PecaRequest` → `Peca` (sem `id`, saldo 0, `ativo = true`) e `Peca` → `PecaResponse`.
+* `exception.PecaCodigoDuplicadoException` (subclasse de `ConflitoException`) e a constante `PECA_CODIGO_DUPLICADO` em `CodigoErro` (reservada no ADR-041).
+* `entity.MovimentacaoEstoque` ganha `quantidade`, `dataMovimento` e `usuario`; `motivo` passa a obrigatório. `entity.Peca` não muda.
+* Migration `V13__completar_pecas_e_movimentacoes_estoque_para_criacao_de_peca.sql` (provisória), conteúdo no ADR-050 regra 1, com a pré-checagem da regra 2.
+
+Threat model e mapa do dado pessoal: seções "Ameaças" do ADR-049 e do ADR-050. Dado pessoal novo: `movimentacoes_estoque.usuario_id` (finalidade: rastrear quem alterou o estoque; base legal: LGPD art. 7, IX; retenção: permanente enquanto existir o histórico; D5 aberta).
+
+Divergências e pontos abertos desta seção:
+
+1. **Quantidade fracionada** (dúvida 1 do PRD): `INT` até a BUSSOLA responder; se for sim, migration nova para `DECIMAL` e novo ADR.
+2. **Acento no código**: `ÁBC01` e `ABC01` colidem pela collation (ADR-049, D-049-1). A BUSSOLA decide se restringe o código a ASCII imprimível.
+3. **Limite de `nome`**: 120 no DTO (premissa 5), 150 na coluna. Sem migration.
+4. **Seção de dado pessoal do PRD da F14**: dizia "não aplicável"; com `usuario_id` passa a aplicável. BUSSOLA e VIGIA revisam; a linha do registro LGPD entra no PR da F14.
+5. **`CodigoErro`** ainda não está na `main` (vem com a F11): a F14 rebaseia depois do merge da F11.
 
 ## Contrato de API — Clientes detalhe (F03b)
 
