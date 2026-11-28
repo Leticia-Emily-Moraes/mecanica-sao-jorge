@@ -8,6 +8,9 @@ public class PlacaJaCadastradaException extends ConflitoException {
   public static final String MENSAGEM = "Placa ja cadastrada";
 
   public PlacaJaCadastradaException() {
-    super(MENSAGEM, new ErroCampo("placa", VeiculoChaves.PLACA_DUPLICADA));
+    super(
+        CodigoErro.VEICULO_PLACA_DUPLICADA,
+        MENSAGEM,
+        new ErroCampo("placa", VeiculoChaves.PLACA_DUPLICADA));
   }
 }
