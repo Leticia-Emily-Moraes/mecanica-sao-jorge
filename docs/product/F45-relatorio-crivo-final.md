@@ -1,124 +1,229 @@
-# F45: relatório final de QA (CRIVO), revisão da Sprint 02 (Clientes e Veículos)
+# F45: relatório final de QA (CRIVO), revisão da Sprint 02 (Clientes e Veículos), rodada 8
 
-Data: 2026-11-25. Branch `docs/f45-revisao-sprint-02-rodada-2`, HEAD `126d44d` (base `origin/main` = `00f3236`).
-Este documento consolida os relatórios de TORRE, ESPRESSO, VIGIA, ESQUADRO e ORLA. **Não aprova a F45: o aceite é humano.**
+Data: 2026-11-26. Branch `docs/f45-revisao-sprint-02-rodada-2`. Clone novo em `e4087b5` (HEAD antes do meu commit; base `origin/main` = `00f3236`).
+Substitui a versão de 2026-11-25 (HEAD `126d44d`). Consolida TORRE, ESPRESSO, VIGIA, ESQUADRO, ORLA e BUSSOLA.
+**Não aprova a F45 e não marca nenhuma feature como Aprovada: o aceite é humano.**
 
-Convenção de evidência em todas as tabelas:
-- **VI** = vi rodar nesta etapa (comando e saída reais, abaixo).
-- **RELATO** = outro agente executou; eu li o documento dele e não repeti.
-- **SUPOSTO / NÃO VERIFICADO** = ninguém executou, ou não há como executar neste ambiente.
+Convenção de evidência:
+- **VI** = vi rodar nesta etapa (comando e saída reais abaixo).
+- **RELATO** = outro agente executou; li o documento dele e não repeti.
+- **NÃO VERIFICADO** = ninguém executou, ou não há como neste ambiente.
 
-## 1. O que eu executei (VI)
+## 1. Como cada ponto da revisão humana foi tratado
 
-Ambiente: macOS, JDK Temurin 21.0.10, Node do repo, Docker (MySQL 8.4 e Java 21 JRE descartáveis, removidos ao fim),
-dados fictícios, segredo JWT descartável que não foi versionado. Tudo em clone limpo da branch no scratchpad, fora do repo.
+| Critério | Pedido | O que fiz | Estado |
+|---|---|---|---|
+| 1 | Nenhuma Aprovada; reclassificar a F26 | Nenhuma linha é Aprovada (seção 3). F26 segue **Não verificada**: a aprovação no Figma e a decisão do PO continuam sem registro | Parcial: depende de pessoa (H-3) |
+| 3 | Clone novo, `npm ci`, `f35-real-api` numa invocação | Clone novo da branch, `npm ci`, lint, tipos, formato e suíte (seção 2, #2 a #6). **Uma invocação do `f35-real-api` não é possível**: o bloco "lista vazia" exige banco vazio, os demais exigem 3 clientes de apoio e o bloco do histórico exige OS inserida por SQL (não há endpoint de OS). Registro as 3 invocações (padronizado em 26/11 pela tabela da ORLA, rodada 2, seção 3) como **limitação** (F-APP-5) | Parcial, limitação aceita pelo próprio pedido |
+| 4 | Colar o texto dos cards F03a, F03c, F03d, F35; indicar L-02 a L-08 | **Não feito.** Conferi `docs/product/`: os cards desses quatro não estão no repo e eu não tenho o texto. Não vou reconstruí-lo de memória. L-02 a L-08 não aparecem em documento algum | Aberto: pessoa (H-5) |
+| 6 | Trocar CPFs válidos ou ressalva com dono e data; P1 como proposta | Reconto: **43 CPFs de dígito válido em 18 arquivos** (seção 2, #9). Troca de 18 arquivos de teste não é achado pequeno; ficam com **ressalva** (F-APP-8 e F-API-6, 2026-12-04). O rascunho do PR tem 0. P1 consta como proposta, com P1 a P4 até 2026-12-04 e P9 até 2026-12-02 (VIGIA, confirmado) | Parcial, ressalva com dono e data |
+| 7 | Percorrer as 7 telas com leitor de tela e teclado externo; contraste no app | **Não feito.** Esta máquina não tem aparelho, `idb` nem `adb`. Contraste: ESQUADRO mediu no app renderizado (RELATO, seção 5). Prazo F-APP-4: 2026-12-09 | **Não atendido** |
+| 8 | Provocar carregando e erro em cada tela; lacuna de design | ESQUADRO e ORLA capturaram carregando e erro no app (RELATO, 10 capturas novas). Lacuna de design registrada (D-PO-4): preenchido em criar e vazio em editar não têm frame | Parcial |
+| 9 | Capturas 360x740; PO decide N-02, N-07, PA-04, PA-05, PA-06 | As capturas existentes são iOS 402x874 (não consigo gerar 360x740 sem aparelho). Decisões do PO seguem abertas (H-3, 2026-11-28) | Parcial |
+| 10 | Busca de espaçamento fora dos tokens, com controle positivo | **Feita e repetida por mim** (seção 2, #10): 1 linha (`zIndex: 1`, não é espaçamento), controle positivo detectado | Atendido |
+| 12 | Colocar os PRDs F03a, F03c, F03d em `docs/product` e confirmar D-8 | Mesmo bloqueio do critério 4. D-B, D-C, D-E, D-F, D-G seguem com dono e prazo (D-PO-7). **D-8 não confirmado**: sem o texto dos PRDs não dá para afirmar que não há outras decisões abertas | Parcial |
+| 14 | PO registra a F35 por escrito | BUSSOLA registrou: **F35 Concluída, PR #36 (entrou na `main` pelo #34, `00f3236`)**, com ressalva explícita do histórico de OS até a F06a (`F45-registro-do-po-e-cards-de-correcao.md`, seção 2). O espaço "Ciência da pessoa" está em branco: falta a pessoa assinar | Registrado pelo agente PO, falta ciência |
+| 15 | Destino de `.f45-clone/` e `.qa-wt/`; `03e7646` | **Não apaguei nem ignorei.** São 531 MB e 518 MB; `.qa-wt` é worktree registrado. Escrever em `.git/info/exclude` foi negado pelo ambiente na rodada anterior e não contornei. Comandos para a pessoa na seção 7. `03e7646`: recomendação de aceitar como ressalva (D-PO-8) | Aberto: pessoa |
+| 16 | Reexecutar vermelho e verde de N-06, LG-04, N-09, LG-03 | **Feito por mim, independente do ESPRESSO** (seção 2, #7). As 5 correções têm vermelho e verde reproduzidos | Atendido |
 
-| # | Comando (resumido) | Resultado real |
+## 2. O que eu executei (VI)
+
+Ambiente: macOS, JDK Temurin 21.0.10, Node v24.13.1, Docker Desktop (Testcontainers com `mysql:8.4`). Clone novo em área temporária fora do repositório, sem `node_modules` nem build prévio.
+
+| # | Comando | Resultado real |
 |---|---|---|
-| 1 | `git clone` da branch em pasta nova; `apps/api/mvnw -B -f <clone>/apps/api/pom.xml clean verify` | `Tests run: 250, Failures: 0, Errors: 0, Skipped: 0` (surefire) + `Tests run: 168, Failures: 0, Errors: 0, Skipped: 0` (failsafe) = **418 testes**; `BUILD SUCCESS`; `Total time: 59.727 s`. O ESPRESSO contou 410 na `main` (`00f3236`); os 8 a mais são os testes de `ClienteDetalheIT` e `VeiculoIT` que a branch adiciona. As linhas `ERROR ... GlobalExceptionHandler` na saída são os logs esperados dos testes de caminho de erro (só classe da exceção e `path`) |
-| 2 | `npm --prefix apps/mobile run lint` | `15 problems (0 errors, 15 warnings)`, 13 corrigíveis com `--fix` |
-| 3 | `npm --prefix apps/mobile run typecheck` | `tsc --noEmit`, sem erro |
-| 4 | `npm --prefix apps/mobile run format:check` | `All matched files use Prettier code style!` |
-| 5 | `npm --prefix apps/mobile test -- --silent` | `Test Suites: 1 skipped, 98 passed, 98 of 99 total`; `Tests: 34 skipped, 891 passed, 925 total` (1 execução; não vi a intermitência LAC-10 nela) |
-| 6 | MySQL 8.4 + `api.jar` do clone (Flyway aplicado) + usuário ADMIN fictício; `f35-real-api.test.tsx` com `QA_F35_API` | Invocação 1 (banco vazio, `-t "lista vazia"`): `1 passed, 33 skipped`. Invocação 2 (semente de 3 clientes, 1 veículo, 1 OS; `-t "^(?!.*lista vazia)"`): `33 passed, 1 skipped`. **34 de 34 passaram, em 2 invocações, não em uma** (a suíte não cria as próprias fixtures: F-APP-5) |
-| 7 | Bateria HTTP contra o jar (`crivo-bordas.mjs`, `crivo-bordas2.mjs`, 38 chamadas, mais os logins; seção 3) | Tabela da seção 3 |
-| 8 | Log do contêiner da API (67 linhas após a bateria HTTP; 132 após a suíte do app) com `grep -cE` por CPF, telefone, e-mail, nome, placa, senha, segredo, `Bearer`, `eyJ`, `Exception`, `at `, `Duplicate entry`, `WARN` | **0 ocorrência em todos os padrões**, nas duas leituras |
-| 9 | Contraste medido em pixels de 3 capturas renderizadas (`contraste.mjs`, 12 regiões) | Menor razão **4,93:1** (rótulo cinza sobre o fundo claro); texto de corpo sobre branco 5,36:1; valor digitado 12,12:1; botão primário (branco sobre `#B5453D`) 5,41:1. Todas ≥ 4,5:1 |
-| 10 | 4 buscas `grep -rnE` em `apps/mobile/app` e `src`, sem `*.test.*` e sem `qa/` (seção 4) | 0 ocorrência em cada uma; controle positivo do padrão de texto fixo: 7 em teste, 0 em produção |
-| 11 | N-05: removi no clone as 3 linhas de foco de `header-icon-button.tsx`, rodei o teste, restaurei, rodei de novo | Sem a correção: `✕ should draw the white focus ring only while focused (F45 N-05, WCAG 2.4.7)`, `Expected: true / Received: false`, `1 failed, 5 passed`. Com a correção: `6 passed` |
-| 12 | `gitleaks detect --source . --redact` | `496 commits scanned ... no leaks found` |
-| 13 | `git log origin/main..HEAD` | 17 commits, **17 em Conventional Commits**, 0 com `co-authored`. 12 binários no diff, todos PNG de evidência em `docs/design/f45-capturas/` (tamanhos não remedidos por mim; TORRE relatou maior de 208 KB) |
+| 1 | `apps/api/mvnw -B -f <clone>/apps/api/pom.xml clean verify` | surefire `Tests run: 250, Failures: 0, Errors: 0, Skipped: 0`; failsafe `Tests run: 168, Failures: 0, Errors: 0, Skipped: 0`; **418 testes**; `BUILD SUCCESS`; `Total time: 01:05 min`. Na `main` (`00f3236`) são 410: os 8 a mais são `ClienteDetalheIT` e `VeiculoIT` desta branch |
+| 2 | `npm --prefix <clone>/apps/mobile ci` | `added 1084 packages in 4s` |
+| 3 | `npm --prefix <clone>/apps/mobile run lint` | `✖ 15 problems (0 errors, 15 warnings)`, todos `@typescript-eslint/array-type`; 13 corrigíveis com `--fix` |
+| 4 | `... run typecheck` | `tsc --noEmit`, sem erro |
+| 5 | `... run format:check` | `All matched files use Prettier code style!` |
+| 6 | `... test -- --silent` | `Test Suites: 1 skipped, 98 passed, 98 of 99 total`; `Tests: 34 skipped, 891 passed, 925 total`; 10,4 s. Os 34 ignorados são o `f35-real-api` (precisa de API real) |
+| 7 | `node redgreen.mjs <clone>/apps/mobile` (desfaz cada correção no clone, roda `npx jest <pasta do componente> --silent`, restaura, roda de novo) | **N-06**: vermelho `1 failed, 6 passed, 7 total` (`should give the dismiss button a 48 x 48 touch area around its icon (F45 N-06)`); verde `7 passed`. **LG-04**: vermelho `1 failed, 9 passed, 10 total` (`should turn off keyboard suggestions so searched names are not remembered (F45 LG-04)`); verde `10 passed`. **N-09**: vermelho `1 failed, 16 passed, 17 total` (`should set the owner name weight by font family token, not by fontWeight (F45 N-09)`); verde `17 passed`. **LG-03**: vermelho `5 failed, 16 passed, 21 total` (nome, telefone, e-mail, CPF e endereço); verde `21 passed`. Números idênticos aos do ESPRESSO (`F45-espresso-rodada-5-vermelho-e-verde.md`). Limitação herdada: no N-06 o vermelho usa `left: 8` e `right: 8`, que reproduz o efeito (área menor que 48), não o texto exato do código antigo. A N-05 eu reproduzi na rodada anterior (`1 failed, 5 passed` sem a correção; `6 passed` com ela) |
+| 8 | `node --test docs/design/f26-frames/dados-ficticios.test.mjs` | `tests 7, pass 7, fail 0` |
+| 9 | Varredura de CPF com dígito verificador válido em arquivos de texto rastreados (`cpfscan.mjs`, imprime só contagem e caminho) | **43 ocorrências em 18 arquivos**, igual ao reportado pelo VIGIA. 37 em testes (`use-client-form.test.tsx` 6, `f35-real-api.test.tsx` 5, `clients-service.test.ts` 5, entre outros), 1 comentário de produto (`cpf-format.ts:6`, exemplo de documentação), 5 em documentos e scripts (`F45-evidencia-app-orla-rodada-2.md` 2, ADR-020, `politica-dados-pessoais-cliente.md`, `f45-sondagem-api-put-404.sh`). `F45-pr-rascunho-corpo.md`: 0 |
+| 10 | Busca de espaçamento: `grep -rEn --include='*.ts' --include='*.tsx' "\b((padding\|margin)(Top\|...)?\|gap\|...\|zIndex)[[:space:]]*:[[:space:]]*-?[1-9][0-9]*..." apps/mobile/app apps/mobile/src \| grep -vE '\.test\.(ts\|tsx):\|/src/theme/tokens\.ts:'` (expressão completa em `F45-evidencia-app-orla-rodada-7.md`, seção 3) | **1 linha**: `close-button.styles.ts:17: zIndex: 1,` (ordem de empilhamento, não espaçamento). **Controle positivo:** plantei `zz-plantado.styles.ts` com `padding: 13, marginTop: 7, gap: 5, borderRadius: 6, width: 200` no clone e a busca o encontrou (linha 1); apaguei o arquivo. Limite: não pega número em template string nem estilo montado por função |
+| 11 | `gitleaks detect --source . --redact` (518 commits) | **1 achado antes da minha correção** (`jwt`, `docs/product/f45-sondagem-api.sh:22`, commit `8d7a8c0`), **falso positivo** (seção 4, CRIVO-04). Depois do commit `43414ce`: `no leaks found` |
+| 12 | `git log origin/main..HEAD` | 35 commits na rodada 8 (43 na rodada 9, seção 11), **0 fora do padrão Conventional Commits**, 0 com `co-authored`. 47 PNGs de evidência em `docs/design/f45-capturas/`, o maior com 210 191 bytes. Nenhum jar, `.env` ou arquivo gerado no diff |
+| 13 | `git diff --stat 126d44d HEAD -- apps` | vazio: o código de `apps/` é o mesmo da rodada anterior. Por isso **não repeti** a suíte `f35-real-api` e a bateria HTTP (seções 3 e 4), que continuam valendo como VI da rodada anterior |
 
-## 2. Status por feature (critério 1)
+Do que a rodada anterior executou e continua valendo, porque `apps/` não mudou: `f35-real-api` contra o jar da API com MySQL 8.4 descartável, **34 de 34 passaram, em 3 invocações** (1: banco vazio, 1 passou; 2: semente SQL de 3 clientes, 1 veículo e 1 OS, 32 passaram e 1 falhou por erro de semente; 3: só o teste de CPF duplicado na edição, 1 passou; mais 1 tentativa descartada, 27 passaram e 7 falharam por falta de fixture). Texto anterior dizia 2 invocações e omitia a 3ª; corrigido pela BUSSOLA em 26/11; log do contêiner com 0 ocorrência de CPF, telefone, e-mail, nome, placa, senha, `Bearer`, `eyJ`, `at ` e `Duplicate entry`; contraste em 12 regiões de 3 capturas (menor 4,93:1).
 
-Nenhuma como **Aprovada**. Quem decide aprovar é a pessoa.
+## 3. Status por feature (critério 1)
+
+Nenhuma como **Aprovada**.
 
 | Feature | Status | Evidência | Comando |
 |---|---|---|---|
-| F03a Clientes listar | Com ressalva | VI: ITs de listagem passam no build 418. Matriz 14 cobertos, 4 parciais. ADR-017 ainda `proposto`; texto do card ausente no repo (LAC-06) | #1, `F45-matriz-gherkin-x-teste.md` |
-| F03b / F08 Clientes detalhe | Com ressalva | VI: `ClienteDetalheIT` 14 testes passam. Matriz 8 cobertos, 3 parciais; DET-11 (500 sem vazar dado) e DET-16 (upgrade V3 para V4) sem teste. D-B, D-E, D-F, D-G abertas | #1 |
-| F03c / F09 Clientes criar | Com ressalva (era "Não verificada") | VI: `ClienteCriarIT` 30 testes passam, jar real: 201, 400, 409 observados. CPF repetido responde **409**, o card dizia 201 (ADR-020 `proposto`). IDs 20.1, 20.2, 20.7 sem registro | #1, #7 |
-| F03d / F10 Clientes editar | Com ressalva (era "Não verificada") | VI: `ClienteAtualizarIT` 33 testes passam; PUT 404 e 409 observados. Deadlock real do MySQL **não provado** (LAC-07) | #1, #7 |
-| F04 Veículos | Com ressalva (era "Não verificada") | VI: `VeiculoIT` 56 e `VeiculoSegurancaIT` 5 passam. Matriz 43 cobertos, 1 parcial (C19a). Formato do 400 difere do de Clientes (ESP-03, conforme ADR-023) | #1, #7 |
-| F26 Protótipo | **Não verificada** | Não tenho ferramenta do Figma. RELATO do ESQUADRO: 4 frames conferidos. Aprovação da F26 **não registrada**; N-02, N-07, PA-04, D-C sem decisão | nenhum meu |
-| F35 Front mobile | Com ressalva | VI: lint 0 erros, tipos ok, 891 testes passam, 34 contra API real passam (2 invocações). Sem leitor de tela, teclado externo, captura 360 × 740, carregando e erro só em Jest | #2 a #6 |
+| F03a Clientes listar | Com ressalva | VI: ITs de listagem no build de 418 testes. Matriz: 14 cobertos, 4 parciais. ADR-017 `proposto`. Texto do card ausente no repo (LAC-06) | #1, `F45-matriz-gherkin-x-teste.md` |
+| F03b / F08 Clientes detalhe | Com ressalva | VI: `ClienteDetalheIT` (14 testes) passa. DET-11 (500 sem vazar dado) e DET-16 (upgrade V3 para V4) sem teste. D-B, D-E, D-F, D-G abertas | #1 |
+| F03c / F09 Clientes criar | Com ressalva | VI: `ClienteCriarIT` (30) passa; 201, 400 e 409 vistos no jar. CPF repetido responde **409**, o card dizia 201 (ADR-020 `proposto`). R4-01: a API aceita CPF com dígito errado | #1 e bateria da rodada anterior |
+| F03d / F10 Clientes editar | Com ressalva | VI: `ClienteAtualizarIT` (33) passa; PUT 404 e 409 vistos. Deadlock real do MySQL **não provado** (LAC-07) | #1 |
+| F04 Veículos | Com ressalva | VI: `VeiculoIT` e `VeiculoSegurancaIT` passam. Matriz: 43 cobertos, 1 parcial (C19a). 400 de veículo traz chaves, não texto (ESP-03, conforme ADR-023) | #1 |
+| F26 Protótipo | **Não verificada** | Sem ferramenta do Figma nesta sessão. RELATO do ESQUADRO: 13 pares Figma e app, 28 células tela por estado, só D2 e V3 sem divergência (DIV-1 a DIV-9). Aprovação da F26 e decisões N-02, N-07, PA-04, PA-05, PA-06 **sem registro** | nenhum meu |
+| F35 Front mobile | Com ressalva | VI: lint 0 erros, tipos ok, 891 testes passam, 5 correções com vermelho e verde. 34 contra a API real passam em 3 invocações. Sem leitor de tela, teclado externo nem captura 360x740. Histórico de OS vazio (F06a pendente) | #2 a #7, #10 |
 
-## 3. Erros e bordas da API (VI, jar do clone, MySQL 8.4)
+## 4. Achados novos desta rodada
 
-Resposta de erro observada sempre com `timestamp, status, erro, mensagem, path, erros[]`, o formato da ADR-011.
-Em nenhuma das 38 respostas: stack trace, mensagem de banco (`jdbc`, `Duplicate entry`, `org.springframework`) nem dado enviado de volta em 4xx.
+| ID | Sev. | Achado | Como reproduzir | Tamanho | Dono | Destino |
+|---|---|---|---|---|---|---|
+| **CRIVO-04** | Média (bloqueia o gate) | O job `segredo-vazado` do `ci-api-ok` varre o histórico com `--exit-code 1`. O commit `8d7a8c0` traz um JWT montado à mão em `docs/product/f45-sondagem-api.sh:22`. Falso positivo: assinatura literal `assinatura-invalida`, `exp` em 2001, nunca emitido pela API. Sem exceção, o PR falharia o gate | `gitleaks detect --source . --redact` na branch antes de `43414ce`: `leaks found: 1` | Pequeno (1 arquivo de configuração, 4 linhas, sem produto, sem dependência) | CRIVO | **Corrigido** em `43414ce` (`.gitleaks.toml`, regex do valor exato). Vermelho: `leaks found: 1`. Verde: `no leaks found`. Não conta no limite de 5 (não é código de produto), mas **o PO precisa conferir**: é alteração de configuração de segurança |
+| CRIVO-05 | Baixa | O rascunho do PR dizia `apps/` sem diferença contra a `main` e 410 testes. Hoje há 3 arquivos diferentes (142 inserções) e 418 testes | `git diff --stat 00f3236 HEAD -- apps` | Pequeno, documentação | CRIVO | **Corrigido** em `F45-pr-rascunho-corpo.md` |
+| CRIVO-01 a 03 | | Seguem como na rodada anterior (CPF "opcional" na tela e obrigatório na API; CPF válido na captura E1; documentos desatualizados). CRIVO-02 está **parcial**: o rascunho do PR já não traz o CPF, a captura E1 ainda traz (VG-10, F-APP-8, 2026-12-04) | | | | |
+
+Achados dos outros agentes (N-xx, A-xx, PA-xx, LG-xx, ESP-xx, ARQ-xx, LAC-xx, DIV-1 a DIV-9, R4-01 a R4-04, VG-01 a VG-12) seguem na seção 10 do relatório da TORRE e nos documentos de origem, sem mudança de severidade ou destino. Os de maior peso:
+
+- **VG-01 (Média, VIGIA):** usuário desativado segue lendo e gravando cliente com o token que já tinha. Card F-API-9, só começa depois do ADR-044 aceito.
+- **R4-01 (Média, ESPRESSO):** a API aceita CPF com dígito verificador errado (`11144477700` voltou 201), enquanto o app valida. Depende de B4 e P9 (2026-12-02).
+- **LG-02 (Alta, VIGIA):** política P1 a P4 ainda **proposta**; impede cadastrar o primeiro cliente real. Prazo 2026-12-04.
+
+## 5. Erros e bordas da API (VI da rodada anterior; código de `apps/api` não mudou)
+
+Resposta de erro sempre com `timestamp, status, erro, mensagem, path, erros[]` (ADR-011). Nas 38 respostas: sem stack trace, sem mensagem de banco e sem dado enviado de volta em 4xx.
 
 | Caso | Obtido |
 |---|---|
 | `GET /clientes`, `/clientes/1`, `/veiculos/1`, `POST /clientes`, `PUT /clientes/1`, `POST /clientes/1/veiculos` sem token | 401 `Nao autenticado`, `erros: []` |
-| Token vencido (1 h, HS256 com a chave descartável), token lixo, assinatura errada | 401 igual |
-| `GET /clientes/999999`, `GET /veiculos/999999` | 404 `Cliente nao encontrado` / `Veiculo nao encontrado` |
-| `PUT /clientes/999999`, `POST /clientes/999999/veiculos`, `PUT /veiculos/999999` com corpo válido | 404 |
-| `GET /clientes/abc`, `/0`, `/-1`, `/99999999999999999999`, `GET /veiculos/abc` | 400 `Parametro invalido: id` |
-| `POST /clientes` com `{}` | 400, `cpf e obrigatorio; telefone e obrigatorio; nome e obrigatorio` |
-| `PUT /clientes/1` com `{}` | 400 |
-| JSON malformado / `Content-Type: text/plain` | 400 `Corpo da requisicao invalido` / 415 |
-| nome com 151 caracteres, CPF com 10 dígitos, e-mail sem arroba | 400, um erro em `erros[]` com o campo |
-| CPF repetido em `POST` e em `PUT` | 409 `CPF ja cadastrado`, sem o valor |
-| Veículo com `{}`, placa inválida, ano 1800 | 400; a `mensagem` traz **chaves** (`veiculo.form.ano.faixa`) em vez de texto (ESP-03) |
+| Token vencido, token lixo, assinatura errada | 401 igual |
+| `GET /clientes/999999`, `/veiculos/999999`; `PUT` e `POST .../veiculos` com corpo válido em id inexistente | 404 |
+| `GET /clientes/abc`, `/0`, `/-1`, `/99999999999999999999` | 400 `Parametro invalido: id` |
+| `POST /clientes` com `{}`; `PUT` com `{}` | 400, `cpf e obrigatorio; telefone e obrigatorio; nome e obrigatorio` |
+| JSON malformado / `text/plain` | 400 / 415 |
+| nome com 151 caracteres, CPF com 10 dígitos, e-mail sem arroba | 400 com o campo em `erros[]` |
+| CPF repetido em `POST` e `PUT` | 409 `CPF ja cadastrado`, sem o valor |
+| Veículo com `{}`, placa inválida, ano 1800 | 400 com chaves (`veiculo.form.ano.faixa`) em vez de texto (ESP-03) |
 | `DELETE /clientes/{id}` | 405 |
-| `POST /clientes` com `nome: 12345` (número JSON) | **201** e grava `"12345"` (ESP-01, confirmado) |
+| `POST /clientes` com `nome: 12345` (número JSON) | **201**, grava `"12345"` (ESP-01) |
 
-Observação: com corpo inválido **e** id inexistente a API devolve 400 antes do 404 (validação antes da busca). Não é defeito; vale saber ao ler o teste.
+## 6. Componentização e i18n (VI da rodada anterior; `apps/` não mudou)
 
-## 4. Componentização e i18n (VI)
-
-Comandos (cada um com `--include='*.ts*' --exclude='*.test.*' --exclude-dir=qa`, a partir da raiz do repo):
-
-    A) grep -rnE '>[[:space:]]*[A-Za-zÀ-ú][^<>{}=]{2,}</' apps/mobile/app apps/mobile/src          -> 0 (texto entre tags)
-    B) grep -rnE '(label|title|placeholder|accessibilityLabel|accessibilityHint|message|description)="[A-Za-zÀ-ú]' ...  -> 0
-    C) grep -rnE '#[0-9a-fA-F]{3,8}\b|rgba?\(' ... (exceto tokens.ts)                                -> 0
-    D) grep -rnE '\b(fetch|axios|AsyncStorage|SecureStore)\b|Alert\.alert' app src/components src/hooks -> 0
-
-Limites: o grep **não** acha texto montado em variável, valor de espaçamento numérico fora de `tokens.ts` (não busquei) nem
-chave fora do padrão `area.componente.texto` (A-05, vem da leitura do ESQUADRO). Na primeira tentativa o zsh engoliu os globs sem aspas e o
-resultado "vazio" era falso; refiz com aspas e com controle positivo.
-
-## 5. Achados novos ou confirmados por mim
-
-Severidade, tamanho (limite de 5 correções pequenas **já usado**) e destino. Nenhum código de produto foi alterado nesta etapa.
-
-| ID | Sev. | Achado | Como reproduzir | Tamanho | Dono | Destino |
-|---|---|---|---|---|---|---|
-| **CRIVO-01** | Média | A tela de edição rotula Telefone e CPF como **"(opcional)"** (captura `app-E1-...png`), mas a API **recusa** criar e editar sem os dois: `POST /clientes` com `{}` devolve 400 `cpf e obrigatorio; telefone e obrigatorio`. Confirma LG-07 / P9 por observação | Subir a API; `POST /api/v1/clientes` com `{"nome":"X"}` e token válido; abrir "Novo cliente" no app, preencher só o nome e salvar | não pequeno (contrato) | BUSSOLA (decisão P9), ESPRESSO, ORLA | F-API-4 e F-APP-7, prazo 2026-12-02 (BUSSOLA decide antes) |
-| **CRIVO-02** | Média | CPF **válido** `529.***.***-25` completo na captura `app-E1-...png` (vi a imagem) e em texto em `F45-relatorio-revisao-sprint-02.md:137` e `F45-pr-rascunho-corpo.md:37`; segundo VIGIA, também em 4 outros documentos. Vai para o corpo do PR | Abrir `docs/design/f45-capturas/app-E1-editar-cliente-preenchido-ios-402x874.png` | não pequeno (docs + recaptura + 18 arquivos de teste com CPF válido, LG-05/06) | ORLA, ESQUADRO, VIGIA | F-DOC-2 e F-APP-8, **antes de abrir o PR**: o corpo do PR não deve repetir o número inteiro |
-| **CRIVO-03** | Baixa | Documentos da própria F45 com afirmação desatualizada: `F45-relatorio-revisao-sprint-02.md` seção 1 diz `git diff --stat 00f3236 HEAD -- apps` vazio e que o Maven não precisou repetir. **Falso hoje**: o diff tem 3 arquivos (`ClienteDetalheIT`, `VeiculoIT`, `jest.config.js`, 142 inserções). Na matriz, a linha 174 dizia F04 "41 + 3" | `git diff --stat 00f3236 HEAD -- apps` | pequeno, só documentação | CRIVO | **corrigido** na matriz (linha 174); a seção 1 do relatório da TORRE recebeu aviso apontando para este documento |
-| ESP-01 | Baixa | número JSON aceito como nome (confirmado, seção 3) | seção 3 | não pequeno | ESPRESSO | F-API-3 |
-
-Achados dos outros agentes (N-01 a N-09, A-01 a A-10, PA-01 a PA-06, LG-01 a LG-09, ESP-01 a ESP-03, ARQ-xx, LAC-xx) seguem na seção 10 do relatório da TORRE, sem mudança de severidade ou destino.
-**Não reexecutei** o vermelho das outras quatro correções pequenas (N-06, LG-04, N-09, LG-03): só a N-05.
-
-## 6. O que não foi verificado (nem por mim, nem por ninguém)
-
-- **Leitor de tela (VoiceOver, TalkBack), teclado externo (anel de foco N-05) e anúncio de erro de formulário** nas 7 telas: não há aparelho, `idb` nem `adb` nesta sessão, e nenhum simulador estava ligado. Critério 7 **não atendido**.
-- Capturas 360 × 740, carregando e erro com o app rodando, comparação lado a lado com o Figma: as capturas existentes são 402 × 874 (iPhone 17).
-- Contraste: medido em 12 regiões de 3 capturas (D1, V2, E1). As outras 5 telas e os estados de erro, desabilitado e foco **não** foram medidos.
-- F26 aprovada no Figma; decisões do PO (N-02, N-07, PA-04, PA-05, D-C).
-- DET-11, DET-16, C19a, deadlock real do MySQL (LAC-07).
-- `f35-real-api` em **uma** execução limpa: só em 2 invocações, com semente por SQL.
-- Painel de tarefas: não tenho acesso. Nenhum card foi aberto (tarefa 14), nenhum PR foi aberto, nada foi enviado ao remoto.
+Quatro `grep -rnE` em `apps/mobile/app` e `src`, sem `*.test.*` e sem `qa/`: texto entre tags, props de texto fixas, cor literal e chamada de API em JSX. **0 ocorrência em cada uma**; controle positivo do padrão de texto fixo: 7 em teste, 0 em produção. A quinta busca, espaçamento, está na seção 2 (#10). Limites: o grep não acha texto montado em variável nem chave fora do padrão `area.componente.texto` (A-05, vem da leitura do ESQUADRO).
 
 ## 7. Higiene do repositório (critério 15)
 
-- `git status --short`: **2 linhas**, `?? .f45-clone/` (531 MB) e `?? .qa-wt/` (518 MB, é um `git worktree` em `00f3236`). Nenhum dos dois está rastreado nem ignorado.
-- Tentei ignorá-los em `.git/info/exclude` (local, sem commit). **O Claude Code negou a escrita (arquivo sensível) e não contornei.** Para não os versionar, meu commit usa `git add` só com os dois arquivos de documentação, nunca `git add -A`. Opções para a pessoa: (a) apagar com `git worktree remove .qa-wt` e `rm -rf .f45-clone`; (b) acrescentar as duas linhas em `.git/info/exclude`; (c) acrescentar ao `.gitignore` versionado.
-- O trailer `Co-Authored-By` do `03e7646` está na `main` (52 mensagens). Corrigir exige reescrever histórico publicado: **não fiz**. Decisão da pessoa.
-- Segredo: gitleaks limpo (seção 1, #12). Meu segredo JWT, hash e senha de teste ficaram só no scratchpad.
+- `git status --short`: 2 linhas, `?? .f45-clone/` (531 MB) e `?? .qa-wt/` (518 MB, worktree registrado). Há também um diretório `x/` vazio na raiz, que o git não vê. **Não apaguei nem ignorei nada.**
+- Opções para a pessoa, em ordem de reversibilidade:
+  1. Ignorar sem apagar (local, reversível): acrescentar `.f45-clone/` e `.qa-wt/` a `.git/info/exclude`.
+  2. Ignorar no repositório: acrescentar as duas linhas ao `.gitignore` versionado.
+  3. Apagar: `git worktree remove .qa-wt` e `rm -rf .f45-clone`. Antes, confirmar que os `verify-*.log` e `jest-*.log` de `.f45-clone/` não são a única cópia de evidência.
+- `03e7646` (`Co-Authored-By`, 52 mensagens na `main`): corrigir exige force-push na `main` publicada. **Não fiz.** Recomendação do PO: aceitar como ressalva escrita (D-PO-8).
+- Segredo: gitleaks limpo depois de `43414ce` (seção 2, #11). Meu segredo JWT de teste, hash e senha ficaram só no scratchpad.
+- `zz-capture-login.tsx` (ARQ-31): o ESQUADRO relatou que apagou; `git status --short` aqui não lista nada em `apps/`.
 
-## 8. O que precisa de decisão humana, com dono e prazo proposto
+## 8. O que não foi verificado (nem por mim, nem por ninguém)
+
+- **Leitor de tela (VoiceOver, TalkBack), teclado externo (anel de foco N-05) e anúncio de erro de formulário** nas 7 telas. Critério 7 **não atendido**. Prazo F-APP-4: 2026-12-09.
+- Capturas 360x740 e comparação lado a lado nesse tamanho (as existentes são 402x874).
+- Contraste das 5 telas não medidas e dos estados de erro, desabilitado e foco; o ícone da nuvem do erro e o spinner foram descartados pelo ESQUADRO.
+- F26 aprovada no Figma; decisões do PO (N-02, N-07, PA-04, PA-05, PA-06, D-C).
+- DET-11, DET-16, C19a, deadlock real do MySQL (LAC-07).
+- `f35-real-api` em **uma** execução limpa.
+- Texto dos cards F03a, F03c, F03d e F35 (H-5), logo critérios 4 e 12 (D-8) não fecham.
+- Painel de tarefas: sem acesso. Nenhum card foi aberto, nenhum PR aberto, nada enviado ao remoto.
+
+## 9. Cards de correção (tarefa 14)
+
+Os 21 textos prontos estão em `F45-registro-do-po-e-cards-de-correcao.md`, seção 5. **Nenhum está aberto no painel**; só a pessoa abre. Faltavam textos para três itens, que escrevo aqui (número provisório, a pessoa confere no painel):
+
+**F-API-10: validar o dígito verificador do CPF na API (R4-01, B4).** Dono ESPRESSO, depende do parecer do VIGIA e de P9. Prazo 2026-12-02 para a decisão.
+```gherkin
+Cenário: CPF com dígito errado
+  Dado um token válido
+  Quando envio POST /api/v1/clientes com cpf "11144477700" e demais campos válidos
+  Então a resposta é 400 com o campo cpf em erros[], sem o valor do CPF na mensagem
+Cenário: CPF com dígito certo
+  Quando envio um CPF de gerador com dígito válido
+  Então a resposta é 201
+Cenário: borda
+  Quando o CPF vem com pontuação ou 11 dígitos repetidos
+  Então a API normaliza a pontuação e recusa os repetidos
+```
+Fora: mudar fixtures (F-API-6). Atenção: muda contrato e conflita com a regra de fixture com CPF inválido (ADR-021).
+
+**F-APP-15: passo entre campos do formulário e alinhamento do histórico vazio conforme o Figma (DIV-6, DIV-8).** Dono ORLA. Prazo 2026-12-04. DIV-6 provavelmente se sobrepõe a PA-03 (F-APP-3), e DIV-7 a N-04 (F-APP-1): a ORLA confere linha a linha antes de abrir.
+```gherkin
+Cenário: passo entre campos
+  Dado o formulário de cliente
+  Quando meço a distância entre dois campos
+  Então ela é a do frame F26 (80 pt), vinda dos tokens de espaçamento
+```
+
+**Cards de VG-10, VG-11, VG-12:** já cobertos por F-APP-8 (VG-10, recapturar E1), F-API-6 (VG-11, DDD 20 nos testes) e F-CI-1 (VG-12, varredura de CPF no repo inteiro). VG-12 já está corrigido no teste da F26 (`2821b70`).
+
+Itens sem dono definido: R4-02 (`sort` inválido devolve 200) entra no F-API-1 se o PO decidir por 400; R4-03 vira texto de OpenAPI no F-API-1; R4-04 é ressalva aceita.
+
+## 10. Decisões humanas pendentes, com dono e prazo proposto
 
 | Decisão | Dono | Prazo |
 |---|---|---|
-| Aprovar ou não a F45; registrar ressalva da F35 se for o caso (a revisão só fecha com F35 Concluída ou ressalva explícita do PO) | PO | 2026-11-28 |
-| P9: CPF e telefone obrigatórios ou opcionais (CRIVO-01) | BUSSOLA | 2026-12-02 |
-| Aprovação da F26; N-02, N-07, PA-04, PA-05, D-C | PO | 2026-11-28 |
-| Política de dados do cliente (P1 a P4), hoje **proposta**; bloqueia o primeiro cliente real | pessoa, ESPRESSO, BUSSOLA | 2026-12-04 |
-| Aceites escritos de D-E/P8, ADR-020, D-G | pessoa | 2026-11-30 |
-| `03e7646`, `.f45-clone/`, `.qa-wt/` | pessoa | 2026-11-30 |
-| Rodar leitor de tela e teclado externo num aparelho (critério 7) | pessoa com aparelho, ou CRIVO quando houver ambiente | 2026-12-09 (F-APP-4) |
-| Abrir os cards F-APP-1 a F-APP-10, F-API-1 a F-API-8, F-DOC-1 e F-DOC-2 (textos prontos na seção 10 do relatório da TORRE) | pessoa | 2026-11-30 |
+| Ciência do registro da F35 (Concluída, PR #36) e da ressalva do histórico de OS; sem isso a revisão não fecha | PO | 2026-11-26 |
+| Destino de `.f45-clone/` e `.qa-wt/` | pessoa | 2026-11-27 |
+| Aprovação da F26 no Figma; N-02, N-07, PA-04, PA-05, PA-06 | PO | 2026-11-28 |
+| Aceites escritos de D-E/P8, ADR-020, P16; D-B a D-G | pessoa | 2026-11-30 |
+| `03e7646` | pessoa | 2026-11-30 |
+| Conferir a exceção do gitleaks (`43414ce`, CRIVO-04) | pessoa ou ANCORA | antes do PR |
+| P9 (CPF opcional ou obrigatório) e B4 | PO, VIGIA | 2026-12-02 |
+| Texto dos cards F03a, F03c, F03d e F35 em `docs/product` | pessoa | 2026-11-27 |
+| Política P1 a P4 (bloqueia o primeiro cliente real) | pessoa | 2026-12-04 |
+| Abrir os cards no painel (25 IDs distintos, lista no registro do PO, seção 7.2; antes dizia 23) | pessoa | 2026-11-30 |
+| VoiceOver ou TalkBack, teclado externo e capturas 360x740 em aparelho | pessoa com aparelho | 2026-12-09 |
+
+## 11. Rodada 9 (CRIVO, 2026-11-26): reexecução independente em clone novo do HEAD `cef87fc`
+
+Convenção igual à do início do documento. Tudo abaixo é **VI** desta rodada. Clone novo da branch `docs/f45-revisao-sprint-02-rodada-2` em área temporária fora do repositório, `git status` vazio, sem `node_modules` nem `target`. JDK Temurin 21.0.10, Node v24.13.1, Docker ativo.
+
+| # | Comando | Saída real |
+|---|---|---|
+| 1 | `apps/api/mvnw -B -f <clone>/apps/api/pom.xml clean verify` | surefire `Tests run: 250, Failures: 0, Errors: 0, Skipped: 0`; failsafe `Tests run: 168, Failures: 0, Errors: 0, Skipped: 0`; **418 testes**; `BUILD SUCCESS`; `Total time: 58.490 s`; saída do processo 0 |
+| 2 | `npm --prefix <clone>/apps/mobile ci` | terminou sem erro (o `npm audit` avisa de vulnerabilidades em dependências; **não analisei**) |
+| 3 | `npm --prefix <clone>/apps/mobile run lint` | `✖ 15 problems (0 errors, 15 warnings)`; 13 corrigíveis com `--fix` |
+| 4 | `... run typecheck` | `tsc --noEmit`, sem saída de erro |
+| 5 | `... run format:check` | `All matched files use Prettier code style!` |
+| 6 | `... test -- --silent` | `Test Suites: 1 skipped, 98 passed, 98 of 99 total`; `Tests: 34 skipped, 891 passed, 925 total`; `Time: 8.049 s` |
+| 7 | `gitleaks detect --source . --redact --no-banner` | `527 commits scanned`, `no leaks found` |
+| 8 | `git diff --name-only 00f3236 HEAD -- apps` | 3 arquivos: `ClienteDetalheIT.java`, `VeiculoIT.java`, `jest.config.js` (142 inserções, 1 remoção). **Nenhum código de produção** difere da `main` |
+
+Os números batem com os da rodada 8 (418 e 891/34) e com os do ESPRESSO e da ORLA nesta rodada. Nenhum teste que passava passou a falhar (critério 19, ver ressalva abaixo).
+
+Higiene (critério 15), conferida por mim:
+- `git log --oneline main..HEAD -- .f45-clone .qa-wt`: **0 commits**. `git ls-files .f45-clone .qa-wt`: **0 arquivos**. Os dois diretórios **nunca entraram em commit**; seguem como `??` no `git status`, e a árvore só fica limpa depois que a pessoa decidir o destino (seção 7).
+- Commits da branch contra a `main`: **43** (a seção 2 dizia 35, estava desatualizada). Fora do padrão Conventional Commits: **0**. Com `Co-Authored-By`: **0**. O `03e7646` (já na `main`) continua com `Co-Authored-By: Claude Opus 5.5`: decisão da pessoa (D-PO-8).
+- Binários no diff: **47 PNGs** de evidência, o maior com 210 191 bytes. Nenhum jar, `.env`, `.log`, `node_modules` ou `target` versionado.
+
+Ressalvas desta rodada:
+- O critério 19 compara com os relatórios anteriores. Esta branch não mudou código de produção desde a rodada 8, então "nenhum teste passou a falhar" vale por igualdade de contagem (418 e 891/34), não por diff de nomes de teste.
+- Não repeti o `f35-real-api`, a bateria HTTP nem o vermelho e verde das 5 correções: `apps/` e `apps/api/src/main` não mudaram desde que eu os executei na rodada 8.
+- Não executei leitor de tela, teclado externo, captura 360x740, nem abri nenhum card no painel. Continuam como na seção 8.
+- O campo "Ciência da pessoa" (`F45-registro-do-po-e-cards-de-correcao.md`, linha 34) segue **em branco**. A revisão **não fecha** sem ele.
+
+Estado dos 19 critérios nesta rodada: ver o relatório da entrega. Resumo: atendidos 2, 5 (VI da rodada anterior), 10, 16, 17, 18, 19; parciais 1, 3, 4, 6, 8, 9, 11, 12, 13, 14, 15 (`git status` ainda não está limpo); não atendido 7.
+
+## 12. Errata da rodada 10 (BUSSOLA, 2026-11-26)
+
+- A contagem correta de cards é **28 IDs, 26 para abrir** (`F45-catalogo-de-cards-de-correcao.md`). As contagens de 21 (seção 9), 23 e 25 deixam de valer.
+- Na seção 4, "F-API-9 só começa depois do ADR-044 aceito": a dependência correta é o **ADR-004** (JWT). O ADR-044 trata de schema de peças.
+- "ARQ-31" não existe no documento de conformidade do CARTOGRAFO (termina em ARQ-24). O "ARQ-24" do VIGIA é outro achado (VG-ARQ24, card F-APP-14).
+
+## 13. Rodada 11 (CRIVO, 2026-11-26): reexecução em JDK 21 via Docker, na branch e na `origin/main` atual
+
+Convenção igual à do início. Tudo abaixo é **VI** desta rodada, salvo onde diz o contrário.
+
+**Ambiente e limite.** O JDK padrão do host é o 27 (o enforcer do `pom.xml` recusa). Apontar `JAVA_HOME` para o Temurin 21 do host foi bloqueado pela permissão do ambiente (a mesma que travou o ESPRESSO) e **não contornei**. Usei a imagem local `maven:3.9-eclipse-temurin-21` (JDK 21 dentro do contêiner), com o socket do Docker para o Testcontainers subir o `mysql:8.4` de verdade. Não é `mvnw` nem clone com `git clone`: é `git archive` de `apps/api` em pasta temporária (sem `target`, sem `node_modules`), uma vez de `HEAD` (`da1a928`) e outra de `origin/main` (`dada75a`).
+
+| # | Comando | Saída real |
+|---|---|---|
+| 1 | `docker run --rm -v <export-HEAD>/apps/api:/work -v crivo-m2:/root/.m2 -v /var/run/docker.sock:/var/run/docker.sock -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal -e TESTCONTAINERS_RYUK_DISABLED=true -w /work maven:3.9-eclipse-temurin-21 mvn -B -ntp clean verify` | enforcer `RequireJavaVersion passed`; surefire `Tests run: 250, Failures: 0, Errors: 0, Skipped: 0`; failsafe `Tests run: 168, Failures: 0, Errors: 0, Skipped: 0`; **418 testes**; `BUILD SUCCESS`. Igual às rodadas 8 e 9 |
+| 2 | o mesmo comando sobre o export de `origin/main` | surefire `269`, failsafe `202`, **471 testes, 0 falha, 0 erro, 0 ignorado**; `BUILD SUCCESS` |
+| 3 | `npm --prefix apps/mobile run lint` | `✖ 15 problems (0 errors, 15 warnings)`; 13 `array-type` e 2 `react-hooks/exhaustive-deps` |
+| 4 | `npm --prefix apps/mobile run typecheck` | `tsc --noEmit`, sem saída de erro |
+| 5 | `npm --prefix apps/mobile run format:check` | `All matched files use Prettier code style!` |
+| 6 | `npm --prefix apps/mobile test` | `Test Suites: 1 skipped, 98 passed, 98 of 99 total`; `Tests: 34 skipped, 891 passed, 925 total`; `Time: 3.831 s`. A saída traz 17 avisos `not wrapped in act(...)` (já citados na matriz; não falham o teste) |
+| 7 | `python3 -I varredura-cpf.py .` (script no scratchpad; dígito verificador sobre `git ls-files`; imprime só contagem e caminho) | **43 CPFs de dígito válido em 18 arquivos**, mesmos 18 caminhos da rodada 9. Contagem independente da VIGIA e da minha de antes |
+| 8 | busca de CPF formatado e e-mail na saída do `mvn verify` e nos relatórios do failsafe (`target/failsafe-reports`) | 0 ocorrência nos dois. Limite: só vale para o que os testes imprimem; não é inspeção de log de produção |
+
+**O que a `origin/main` tem de novo (achado de contexto, não de defeito).** A branch está **55 commits atrás** da `main` (`git rev-list --count HEAD..origin/main`; base comum `e14ad13`). Em `apps/` a diferença é só do Catálogo (Peça e Serviço, migrations V9 e V10, `Paginacao`) e de duas linhas de teste que passaram a esperar as versões 9 e 10. Em Clientes, `ClienteService.listar` passou a delegar a `Paginacao.paginar` e perdeu os métodos privados `offsetExcedeInteiro` e `paginaVaziaComTotal` (refatoração; `ClienteListagemIT` com 24 testes e `PaginacaoTest` passam). **Não vi regressão em Clientes ou Veículos.** Revisão de Catálogo está fora do escopo da F45 e não foi feita. Consequência para o PR: o rascunho cita a base `00f3236`; antes de abrir, a pessoa decide entre atualizar a branch com a `main` ou manter a base antiga, e eu preciso repetir o `verify` nesse ponto.
+
+**Não executei nesta rodada** (continuam como na seção 8): `f35-real-api` contra a API real, bateria HTTP de erros, vermelho e verde das 5 correções, gitleaks, VoiceOver, TalkBack, teclado externo, capturas 360x740, abertura de cards no painel. O código de produto de `apps/` na branch não mudou desde as rodadas 8 e 9, então os resultados dessas rodadas seguem valendo para este código, e **só** para ele.
+
+**Tarefas 6, 7 e 14.** 6 (LGPD): reconferi o que é verificável sem decisão humana (item 7 e 8); a base legal e a retenção seguem **propostas** (P1 a P4, 2026-12-04; P9, 2026-12-02), então a tarefa continua aberta. 7 (acessibilidade com leitor de tela): impossível sem aparelho (F-APP-4, 2026-12-09). 14 (cards): sem acesso ao painel; 26 cards para abrir, lista em `F45-catalogo-de-cards-de-correcao.md` (2026-11-30).
+
+**Estado dos 19 critérios (resumo; o detalhe está no relatório da entrega).** Atendidos: 2, 5, 10, 16, 17, 18, 19. Parciais: 1, 3, 4, 6, 8, 9, 11, 12, 13, 14, 15. Não atendido: 7. Nenhuma feature é Aprovada.

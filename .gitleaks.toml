@@ -21,4 +21,8 @@ paths = [
 # exato de documentacao, nao qualquer JWT real (que nao tem "..." no final).
 regexes = [
   '''eyJhbGciOiJIUzI1NiJ9\.\.\.''',
+  # Falso positivo confirmado (CRIVO, F45 rodada 8): token montado a mao em
+  # docs/product/f45-sondagem-api.sh para provar o 401. Payload {"sub":"1","exp":1000000000}
+  # (2001) e assinatura literal "assinatura-invalida": nao foi emitido pela API nem valida.
+  '''eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwfQ\.assinatura-invalida''',
 ]

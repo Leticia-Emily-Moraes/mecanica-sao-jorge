@@ -4,6 +4,8 @@ Dono: VIGIA (AppSec/LGPD). Criada em 2026-11-14 na F03a, antes de qualquer códi
 
 Revisão 7 em 2026-11-19 (F10, depois da revisão humana): linha `campo=concorrencia` aprovada como condição de merge, U+200B provado no índice de email, aparo Unicode do email registrado e revisão do código com achados W1 a W6. Ver seção 11.
 
+Revisão 9 em 2026-11-25 (F45, revisão da Sprint 02): auditoria dos dados do cliente e do JWT na API real da `main` `00f3236`, com achados VG-01 a VG-09, parecer sobre o dígito verificador do CPF e prazos em P1 a P4 e P9. Nenhuma regra técnica, base legal ou prazo proposto muda. Ver seção 8.10 e [`F45-vigia-auditoria-lgpd-jwt.md`](F45-vigia-auditoria-lgpd-jwt.md).
+
 Vale para: F03a (listar), F03b (detalhe, card F08), F03c (criar, card F09, primeira escrita de CPF e endereço), F03d (editar), F04 (veículos), F35 (telas de cliente) e toda feature que leia ou grave `clientes` ou `veiculos`.
 
 Status:
@@ -76,6 +78,8 @@ O card da F09 põe o CPF entre os obrigatórios (tarefa 3 e exemplo `CPF` do US-
 * Hipótese a validar com o contador (P1): a nota de serviço do município da oficina pode exigir CPF do tomador em toda emissão. Mesmo nesse caso, o CPF seria necessário quando a nota é emitida, não no cadastro.
 * Se a pessoa decidir pelo CPF obrigatório, contra este parecer, o fundamento escrito (norma da nota, com o contador) entra nesta seção antes do merge da F03c. A base do CPF passa a ser II para todos, e a retenção não muda.
 * Contrato enquanto a P9 não fecha: a validação de formato (US-CLI-17) é igual nos dois casos. Só muda a obrigatoriedade. Com CPF opcional, CPF ausente, `null`, `""` ou só espaços grava NULL e responde 201. Com CPF obrigatório, esses casos respondem 400. Dá para escrever o código, mas o aceite do exemplo `CPF` do US-CLI-16 espera a P9.
+
+**Estado em 2026-11-25 (revisão 9):** a API da `main` `00f3236` exige CPF (`ClienteRequest.java:25`, `@NotBlank`; LG-07 e ARQ-19 da F45), contra este parecer, que segue valendo. A correção é a F-API-4, depois da P9. A API também não confere o dígito verificador: parecer na auditoria da F45, seção 6.1.
 
 ### 2.3 Recadastro de titular anonimizado (revisão 4)
 
@@ -352,7 +356,7 @@ Usar o `id` interno (`clienteId`, `veiculoId`, `usuarioId`). Quando o dado em si
 | Dado | Máscara | Exemplo com valor fictício |
 |---|---|---|
 | Telefone | Só os 4 últimos dígitos | `11987654321` vira `*******4321` |
-| CPF | Só os 3 dígitos do meio (posições 5 a 7 dos 11) | `123.456.789-09` vira `***.*56.7**-**` |
+| CPF | Só os 3 dígitos do meio (posições 5 a 7 dos 11) | `123.456.789-00` vira `***.*56.7**-**` |
 | Email | Nunca, nem mascarado | usar `clienteId` |
 | Nome | Nunca, nem mascarado | usar `clienteId` |
 | Placa | Só os 3 últimos caracteres da placa normalizada, pelo contrato da 6.2.2 (revisão 5; antes era "nunca, nem mascarada"). O `veiculoId` continua sendo o identificador da linha | `ABC1D23` vira `****D23` |
@@ -383,7 +387,7 @@ Tabela que o teste unitário cobre linha a linha (todos os valores são fictíci
 | telefone | `551198765432` (12 dígitos) | `***` |
 | telefone | 11 dígitos arábico-índicos (U+0661 etc.) | `***` |
 | cpf | `12345678909` | `***.*56.7**-**` |
-| cpf | `123.456.789-09` | `***.*56.7**-**` |
+| cpf | `123.456.789-00` | `***.*56.7**-**` |
 | cpf | `null` | `***.***.***-**` |
 | cpf | `1234567890` (10 dígitos) | `***.***.***-**` |
 | cpf | `abc` | `***.***.***-**` |
@@ -717,7 +721,7 @@ Conferido sem achado, por leitura:
 
 Escopo: decidir se a premissa 3 da F09 cai em favor do ADR-020 (decidido: cai, seção 2.1) e consolidar retenção e descarte (3.1). Não revisei nem executei o código da F03c, que segue sem commit neste ramo. Li só o `ClienteService` em andamento (diff local, ver observação abaixo).
 
-Ambiente: contêiner `mysql:8.4` (8.4.13) descartável, `--network none`, sem porta publicada, sem volume, removido no fim com `docker rm -f`. Apliquei V1 a V5 deste ramo pelo cliente `mysql`, a partir dos arquivos; a V5 ainda está sem commit. Não usei o Flyway: a prova de que a V6 roda pelo Flyway com `ddl-auto: validate` é do IT do ESPRESSO. Dados fictícios, com DDD 20, que não existe: `Ana Exemplo` (CPF `12345678900`, telefone `20912345678`) e `Bia Exemplo` (CPF `98765432100`, telefone `20987654321`).
+Ambiente: contêiner `mysql:8.4` (8.4.13) descartável, `--network none`, sem porta publicada, sem volume, removido no fim com `docker rm -f`. Apliquei V1 a V5 deste ramo pelo cliente `mysql`, a partir dos arquivos; a V5 ainda está sem commit. Não usei o Flyway: a prova de que a V6 roda pelo Flyway com `ddl-auto: validate` é do IT do ESPRESSO. Dados fictícios, com DDD 20, que não existe: `Ana Exemplo` (CPF `12345678900`, telefone `20912345678`) e `Bia Exemplo` (CPF fictício de dígito válido, omitido na revisão 9, telefone `20987654321`).
 
 | Passo | Saída real |
 |---|---|
@@ -725,7 +729,7 @@ Ambiente: contêiner `mysql:8.4` (8.4.13) descartável, `--network none`, sem po
 | `ALTER TABLE clientes ADD CONSTRAINT uk_clientes_cpf UNIQUE (cpf)` | Aplicado. Restrições de `clientes`: `ck_clientes_cpf_digitos CHECK`, `ck_clientes_telefone_digitos CHECK`, `PRIMARY`, `uk_clientes_cpf UNIQUE` |
 | Ana anonimizada por completo; Bia em parte (contato NULL, nome e CPF retidos) | `1 Cliente anonimizado tel_null=1 cpf_null=1` e `2 Bia Exemplo tel_null=1 cpf_null=0` |
 | Ana volta com o mesmo CPF | `caso1_inseridas 1` |
-| Bia volta com o mesmo CPF | `ERROR 1062 (23000) at line 1: Duplicate entry '98765432100' for key 'clientes.uk_clientes_cpf'` |
+| Bia volta com o mesmo CPF | `ERROR 1062 (23000) at line 1: Duplicate entry '<CPF da Bia, omitido na revisão 9>' for key 'clientes.uk_clientes_cpf'` |
 | A nova Ana também anonimizada por completo | `linhas_cpf_null 2` e `total 3`: dois NULL convivem no índice |
 
 A mensagem 1062 repete o CPF inteiro, como o CARTOGRAFO já tinha visto no ADR-020. Isso reforça as regras 4 e 6 do ADR: nada de `getMessage()`, e a exceção do 409 vai sem causa.
@@ -979,19 +983,29 @@ Conferido sem achado, por leitura:
 * A V7 do repositório é igual à candidata provada na 8.5. O `application.yml` mantém `org.hibernate.orm.jdbc.error` e `SqlExceptionHelper` em `OFF`.
 * ADR-022 a ADR-025 continuam sem arquivo em `docs/architecture/adr/` (conferido com `ls` e `git log --all`), embora o código os cite. As condições do VIGIA que esses ADRs precisam levar estão na 2.4, na 2.6 e na seção 7.
 
+### 8.10 Revisão 9: auditoria da F45 (dados do cliente e JWT da Sprint 02, 2026-11-25)
+
+Evidência executada, achados VG-01 a VG-09 e pareceres em [`F45-vigia-auditoria-lgpd-jwt.md`](F45-vigia-auditoria-lgpd-jwt.md). O que isso muda aqui:
+
+* Nenhuma regra técnica (seções 6 e 7), base legal ou prazo proposto muda. Base legal e prazos seguem como proposta (P1), agora com data (seção 9).
+* Mascaramento conferido na API real da `main` `00f3236`, com dado fictício: log sem nome, telefone, email, endereço, CPF gravado e placa; 400, 409 e corpo ilegível sem o valor enviado (auditoria, 3.3 e 3.4).
+* B2 e P8 provados de novo por HTTP: o token de usuário com `ativo = 0` leu CPF e endereço (200). Novo: token com `iss` de outro emissor, sem `iss` ou com `sub` inexistente também passa (VG-01 a VG-03, P20).
+* Dígito verificador do CPF na API (R4-01): parecer de recusar com 400 quando o CPF é informado (auditoria, 6.1). A P9 segue com parecer de CPF opcional (2.2).
+* CPF de dígito válido: os dois desta política na 8.4 foram omitidos. A linha de CPF só com dígitos da tabela 6.2.1 (dígito válido) muda junto com o `MascaraDadoPessoalTest` na F-API-6. Ressalva com dono e data na auditoria, 6.4.
+
 ## 9. Pendências e donos
 
 | ID | Pendência | Dono | Bloqueia |
 |---|---|---|---|
-| P1 | Validar base legal e prazos R1 e R2 (D2 da F03a) | Pessoa, com jurídico ou contador da oficina | Rotina automática de descarte. Não bloqueia a F03a (só leitura) |
-| P2 | Procedimento manual de anonimização (script SQL revisado pelo VIGIA) e tabela de auditoria. Na revisão 8 (D4, 2.6): card com data fixada pela pessoa, antes do primeiro cliente real, trazendo o passo 3 da seção 4 (veículos) e a P15 | Pessoa decide a feature; ESPRESSO implementa; VIGIA revisa | Primeiro cliente real em produção |
-| P3 | Canal do titular e quem responde (seção 5, D3 da F03a) | Pessoa, com BUSSOLA | Primeiro cliente real em produção |
-| P4 | Aviso de privacidade ao cliente no cadastro (art. 9º), com o conteúdo mínimo da seção 7 ("App, criação") | BUSSOLA (texto), pessoa (balcão), F35 | Primeiro cadastro real. Não bloqueia a F03c, que é só API (revisão 3) |
+| P1 | Validar base legal e prazos R1 e R2 (D2 da F03a). Segue proposta. **Prazo 2026-12-04** (revisão 9) | Pessoa, com jurídico ou contador da oficina | Rotina automática de descarte. Não bloqueia a F03a (só leitura) |
+| P2 | Procedimento manual de anonimização (script SQL revisado pelo VIGIA) e tabela de auditoria. **Prazo 2026-12-04** (revisão 9). Na revisão 8 (D4, 2.6): card com data fixada pela pessoa, antes do primeiro cliente real, trazendo o passo 3 da seção 4 (veículos) e a P15 | Pessoa decide a feature; ESPRESSO implementa; VIGIA revisa | Primeiro cliente real em produção |
+| P3 | Canal do titular e quem responde (seção 5, D3 da F03a). **Prazo 2026-12-04** (revisão 9) | Pessoa, com BUSSOLA | Primeiro cliente real em produção |
+| P4 | Aviso de privacidade ao cliente no cadastro (art. 9º), com o conteúdo mínimo da seção 7 ("App, criação"). **Prazo 2026-12-04** (revisão 9) | BUSSOLA (texto), pessoa (balcão), F35 | Primeiro cadastro real. Não bloqueia a F03c, que é só API (revisão 3) |
 | P5 | Datas de OS e pagamento (A6) | CARTOGRAFO | Rotina automática de R1 |
 | P6 | ~~Merge do PR #14 na `main` (A0)~~. **Fechada** na revisão 2: a `main` b1f29fc está em Boot 4.1.2 | Pessoa | — |
 | P7 | Retenção de log de aplicação (seção 7, achado B6): validar os 90 dias e definir onde o log fica quando houver deploy | Pessoa, ANCORA | Primeiro deploy com coletor ou arquivo de log |
 | P8 | Aceite do risco B2 (CPF e endereço inteiros para qualquer token válido, inclusive o de usuário já desativado até o JWT expirar, provado na 8.2) registrado na PR da F08. Na revisão 3, estendido à escrita (E6). Na revisão 5, estendido ao oráculo de placa do 409 (V7). Na revisão 6, estendido à edição de qualquer cliente por qualquer token (U5) e ao oráculo de CPF e email do 409 (U8), com aceite antes do merge da F10. Na revisão 8, texto de aceite proposto para a F04, a assinar com nome e data (2.6, D7) | Pessoa | Merge da F08; a parte de escrita, o merge da F03c; na F04, o merge da F04-a |
-| P9 | CPF obrigatório ou opcional na criação (2.2, E1). Parecer do VIGIA: opcional | Pessoa, com BUSSOLA (e o contador, se for obrigatório) | Aceite do exemplo `CPF` do US-CLI-16 da F03c |
+| P9 | CPF obrigatório ou opcional na criação (2.2, E1). Parecer do VIGIA: opcional. Na revisão 9, a API da `main` exige CPF (LG-07), contra o parecer. **Prazo 2026-12-02** | Pessoa, com BUSSOLA (e o contador, se for obrigatório) | Aceite do exemplo `CPF` do US-CLI-16 da F03c |
 | P10 | ~~Índice único em `clientes.cpf` e 409 em fatia própria ou na F03d~~. **Decidida na revisão 4**: entra na própria F03c (2.1, E7). Falta o aceite do ADR-020 pela pessoa. Se ela recusar, a P10 volta a valer como era, bloqueando o primeiro cliente real | ESPRESSO (código e IT), pessoa (aceite) | Merge da F03c |
 | P11 | ~~Regra de troca de dono de veículo (2.1) no card da F04~~. **Fechada na revisão 5**: `cliente_id` imutável depois da criação (2.1), como a premissa 6 do card | BUSSOLA, CARTOGRAFO | — |
 | P12 | Conduta de recadastro do titular anonimizado em parte (2.3, E9) no procedimento da P2 e no texto da F35 | BUSSOLA, ESPRESSO | Primeira anonimização parcial |
@@ -1002,6 +1016,7 @@ Conferido sem achado, por leitura:
 | P17 | V7 em cópia de dados reais antes de qualquer deploy, pelo procedimento da 2.6: só as contagens C1 a C3, nunca `SELECT placa` | Responsável pelo banco, com ANCORA; VIGIA revisa o resultado | Primeiro deploy da V7 em banco com dado real |
 | P18 | Nomear o dono de P13, P14 e P15. O VIGIA concorda com a sugestão do BUSSOLA (D5 do PRD) | Pessoa | Nada hoje; a P15 entra com a P2 |
 | P19 | Corrigir a seção 7 do PRD da F04, que manda listar placas repetidas com `SELECT placa` (Y4) | BUSSOLA | P17 |
+| P20 | Token de usuário desativado ou inexistente e de outro emissor aceito até expirar (VG-01 a VG-03 da auditoria da F45). Card F-API-9. Até lá, desligar funcionário inclui trocar o `JWT_SECRET` | ESPRESSO implementa, CARTOGRAFO (ADR-004), VIGIA revisa | Primeiro cliente real em produção. **Prazo 2026-12-04** |
 
 ## 10. Como verificar esta política na F03a
 
@@ -1110,3 +1125,4 @@ Cada item gera evidência executada, com comando e saída na entrega:
 | 2026-11-19 | Revisão 7 (F10, depois da revisão humana): a linha `campo=concorrencia` foi aprovada e vira condição de merge, porque não existe no código (6.7). Provado em MySQL 8.4.13 que o índice de email ignora U+200B, U+200D, U+FEFF e U+00AD (2.5 e 8.7). O aparo Unicode do email (`AparoUnicode`) substitui o `strip()` da revisão 6 (2.5). Revisão do código em `738f04b`, com a autorização conferida pelo lado de quem ataca (por leitura e pelos testes existentes) e os achados W1 a W6 (8.7). Roteiro da 10.4 ampliado. Coleta, base legal, retenção e descarte não mudam. Base legal e prazos seguem como proposta (P1) | esta revisão |
 | 2026-11-19 | Revisão do código da segunda rodada da F10 (8.8), sem revisão nova da política: W2 conferido; controle positivo de token e U+200B em três posições e sem conflito (200, gravado) acrescentados; lint isolado verde; achados X1 a X6; parecer sobre o NBSP e sobre o corpo da PR. Coleta, base legal, retenção e descarte não mudam | commits `8fa0d3c`, `3caf42c` e este |
 | 2026-11-18 | Revisão 8 (F04, ajustes da revisão humana de 18/11): classificação da placa, descarte do veículo junto com o cliente e máscara de log reafirmados sem mudança e conferidos no código atual (2.6 e 8.9). Pareceres: marca, modelo e cor aparados com `strip()` antes da validação; ano só inteiro JSON, com coerção restrita ao campo e as seis condições da chave `veiculo.form.ano.tipo` (D3, opção A); PUT sem cor grava NULL sem guardar o valor anterior; chave i18n só no 400 de campo; D4 sem bloquear a F04, com card da P2 com data; texto de aceite do V7 para a pessoa assinar (D7); procedimento da V7 em cópia de dados reais só com contagem, provado em MySQL 8.4 descartável. Achados Y1 a Y5; P2 e P8 ampliadas; P17 a P19 novas; roteiro da 10.3 ampliado. Base legal e prazos seguem como proposta (P1). Numerada 8 na integração com a `main` (24/11): foi escrita em paralelo à revisão 7 da F10, que entrou antes; a seção 8.7 da F04 virou 8.9 e os achados W1 a W5 da F04 viraram Y1 a Y5, sem mudança de conteúdo | esta revisão |
+| 2026-11-25 | Revisão 9 (F45, revisão da Sprint 02): auditoria dos dados do cliente e do JWT na API real da `main` `00f3236`, com dado fictício (8.10 e `F45-vigia-auditoria-lgpd-jwt.md`). Mascaramento em log e erro conferido sem achado; B2 provado de novo; `iss`, `sub` inexistente e usuário desativado aceitos pelo decoder (VG-01 a VG-03, P20 nova); parecer de recusar CPF com dígito inválido na API (R4-01); estado do CPF obrigatório na API anotado na 2.2; prazos em P1 a P4 (2026-12-04) e P9 (2026-12-02); CPF de dígito válido omitido na 8.4. Coleta, base legal, retenção e descarte não mudam. Base legal e prazos seguem como proposta (P1) | esta revisão |

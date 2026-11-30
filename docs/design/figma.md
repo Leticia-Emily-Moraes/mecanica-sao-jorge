@@ -789,9 +789,26 @@ Sessão Figma `86f0a3f5-bb26-4238-8a5a-2d3522946e42`, arquivo `FPdB8RymAnN81pbKf
 
 - **Lido:** `get_metadata` de D6 `135:937` (362 × 742, x 60, y 8900). A resposta não informa a página-pai, então a correção de registro N-07 (página `20:2131`) vale pela leitura de 2026-11-20 e não foi reconfirmada.
 - **Não consegui:** `get_comments` foi negado por permissão, então não verifiquei se a F26 foi aprovada no Figma (continua "aguardando aprovação"). Também não fiz captura em 360 × 740, leitor de tela, teclado externo nem medição de contraste no app renderizado: sem `adb`, `idb`, AVD ou aparelho.
-- **Capturas versionadas:** as 8 do app em `docs/design/f45-capturas/` foram abertas e não têm dado pessoal real; a E1 mostra o CPF fictício completo `529.982.247-25`, que tem dígito válido (recomendação de trocar por valor inválido).
+- **Capturas versionadas:** as 8 do app em `docs/design/f45-capturas/` foram abertas e não têm dado pessoal real; a E1 mostra o CPF fictício completo `[CPF fictício com dígito válido, valor omitido]`, que tem dígito válido (recomendação de trocar por valor inválido).
 - **Frames novos:** nenhum. As lacunas (criar preenchido, editar vazio, P-12, P-13) estão descritas na seção 6 da especificação e só devem ser desenhadas depois da aprovação da F26.
 - **Resultado:** `docs/design/F45-especificacao-design-correcoes-rodada-2.md` (FC-A a FC-E, roteiro de leitor de tela, protocolo 360 × 740, decisões pedidas ao PO).
+
+#### F45 rodada 6 · Paridade tela × estado e auditoria WCAG (2026-11-26, ESQUADRO, etapa 5 de 7)
+
+Sessão Figma `26c4517e-215b-4214-bc05-59efd5875dac`, arquivo `FPdB8RymAnN81pbKfizdzE`. **Somente leitura: nenhum nó foi criado, movido ou alterado.**
+
+- **Lido com `get_screenshot` (exportação para PNG):** L1 `106:2098`, L2 `106:2112`, L4 `109:2402`, L5 `109:2453`, D1 `106:2159`, D2 `109:2507`, D3 `109:2574`, V2 `109:3030`, V3 `109:2651`, V4 `109:2723`, C1 `106:2277`, E1 `106:2300`, N1 `106:2334`, M1 `106:2368`. Capturas em `docs/design/f45-capturas/figma-f26-*`. Os frames chegam com a camada de foco ligada.
+- **Pares Figma | app:** 13 em `docs/design/f45-capturas/pares/`. O par E1 não é versionado (CPF válido na captura do app, VG-10).
+- **Não consegui:** estados de leitura de editar cliente e editar veículo (não há frame F26 deles), `get_comments` (negado em rodada anterior; aprovação da F26 segue não verificada), leitor de tela e capturas em 360 × 740 (sem aparelho).
+- **Resultado:** `docs/design/F45-paridade-tabela-tela-estado-rodada-6.md` (tabela tela × estado, DIV-1 a DIV-9, contraste medido no app, lacunas e decisões pedidas).
+
+#### F45 rodada 7 · Lista de divergências para a ORLA (2026-11-26, ESQUADRO, etapa 5 de 7)
+
+Sessão Figma `fbf9dc0f-6a5c-4616-9287-55de82e03977`, arquivo `FPdB8RymAnN81pbKfizdzE`. **Somente leitura: nenhum nó foi criado, movido ou alterado.**
+
+- **Funcionou:** `whoami`, `get_metadata` de L5 `109:2453` (estrutura igual à da rodada 6; botões a y 433 e 493, longe da tab bar em y 679) e `get_variable_defs` de C1 `106:2277` (`color/red/47` = `#B5453D`, `color/grey/42` = `#6E6A66`, `color/border/default` = `#8c8780`).
+- **Não funcionou:** `get_comments` pediu permissão não concedida e não rodou. A aprovação da F26 segue **não verificada**.
+- **Resultado:** `docs/design/F45-lista-divergencias-para-orla-rodada-7.md` (contraste de ícone, spinner, borda e foco calculado sobre os tokens; divergências com frame, tela e token; anúncios esperados para o roteiro de aparelho). Sem captura nova, sem leitor de tela.
 
 #### F45 rodada 2 · Conferência dos estados de erro, carregando e descarte (2026-11-25, ESQUADRO, etapa 4 de 6)
 
