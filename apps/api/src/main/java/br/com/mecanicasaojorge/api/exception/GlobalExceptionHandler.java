@@ -52,21 +52,22 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(CredenciaisInvalidasException.class)
   public ResponseEntity<ErrorResponse> handleCredenciaisInvalidas(
       CredenciaisInvalidasException ex, HttpServletRequest request) {
-    return buildResponse(HttpStatus.UNAUTHORIZED, ex.getMessage(), request);
+    return buildResponse(HttpStatus.UNAUTHORIZED, ex.getCodigo(), ex.getMessage(), request);
   }
 
   /** Recurso de dominio inexistente (ADR-019): mensagem fixa da subclasse, sem log. */
   @ExceptionHandler(RecursoNaoEncontradoException.class)
   public ResponseEntity<ErrorResponse> handleRecursoNaoEncontrado(
       RecursoNaoEncontradoException ex, HttpServletRequest request) {
-    return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    return buildResponse(HttpStatus.NOT_FOUND, ex.getCodigo(), ex.getMessage(), request);
   }
 
   /** Conflito de estado (ADR-020): mensagem fixa da subclasse, sem causa e sem log. */
   @ExceptionHandler(ConflitoException.class)
   public ResponseEntity<ErrorResponse> handleConflito(
       ConflitoException ex, HttpServletRequest request) {
-    return buildResponse(HttpStatus.CONFLICT, ex.getMessage(), request, ex.getErros());
+    return buildResponse(
+        HttpStatus.CONFLICT, ex.getCodigo(), ex.getMessage(), request, ex.getErros());
   }
 
   /**
@@ -76,12 +77,14 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(PessimisticLockingFailureException.class)
   public ResponseEntity<ErrorResponse> handleGravacaoSimultanea(
       PessimisticLockingFailureException ex, HttpServletRequest request) {
-    return buildResponse(HttpStatus.CONFLICT, MENSAGEM_GRAVACAO_SIMULTANEA, request);
+    return buildResponse(
+        HttpStatus.CONFLICT, CodigoErro.GRAVACAO_SIMULTANEA, MENSAGEM_GRAVACAO_SIMULTANEA, request);
   }
 
   @ExceptionHandler(AppError.class)
   public ResponseEntity<ErrorResponse> handleAppError(AppError ex, HttpServletRequest request) {
-    return buildResponse(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage(), request);
+    return buildResponse(
+        HttpStatus.UNPROCESSABLE_ENTITY, ex.getCodigo(), ex.getMessage(), request);
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -89,7 +92,11 @@ public class GlobalExceptionHandler {
       MethodArgumentNotValidException ex, HttpServletRequest request) {
     List<FieldError> campos = ex.getBindingResult().getFieldErrors();
     return buildResponse(
-        HttpStatus.BAD_REQUEST, juntarMensagens(campos), request, errosDeCampo(campos));
+        HttpStatus.BAD_REQUEST,
+        CodigoErro.VALIDACAO_CAMPO,
+        juntarMensagens(campos),
+        request,
+        errosDeCampo(campos));
   }
 
   /**
@@ -118,9 +125,21 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ErrorResponse> handleUnreadableBody(
       HttpMessageNotReadableException ex, HttpServletRequest request) {
     return CampoDeTipoVeiculo.identificar(ex)
-        .map(erro -> buildResponse(HttpStatus.BAD_REQUEST, erro.chave(), request, List.of(erro)))
+        .map(
+            erro ->
+                buildResponse(
+                    HttpStatus.BAD_REQUEST,
+                    CodigoErro.VALIDACAO_CAMPO,
+                    erro.chave(),
+                    request,
+                    List.of(erro)))
         .orElseGet(
-            () -> buildResponse(HttpStatus.BAD_REQUEST, "Corpo da requisicao invalido", request));
+            () ->
+                buildResponse(
+                    HttpStatus.BAD_REQUEST,
+                    CodigoErro.CORPO_INVALIDO,
+                    "Corpo da requisicao invalido",
+                    request));
   }
 
   /** Content-Type diferente de JSON (achado E2): 415 com mensagem fixa. */
@@ -128,7 +147,10 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ErrorResponse> handleUnsupportedMediaType(
       HttpMediaTypeNotSupportedException ex, HttpServletRequest request) {
     return buildResponse(
-        HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Tipo de conteudo nao suportado", request);
+        HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+        CodigoErro.TIPO_CONTEUDO_NAO_SUPORTADO,
+        "Tipo de conteudo nao suportado",
+        request);
   }
 
   /**
@@ -152,7 +174,7 @@ public class GlobalExceptionHandler {
             .distinct()
             .collect(Collectors.joining(", "));
     if (camposDoCorpo.isEmpty()) {
-      return buildResponse(HttpStatus.BAD_REQUEST, mensagemParametro(parametros), request);
+      return parametroInvalido(parametros, request);
     }
     // Corpo @Valid junto de parametro validado (ex.: @Positive no id): o Spring 7 entrega o erro do
     // corpo por aqui, e nao por MethodArgumentNotValidException. Mesmo formato do 400 de corpo.
@@ -160,7 +182,12 @@ public class GlobalExceptionHandler {
     if (!parametros.isBlank()) {
       mensagem += "; " + mensagemParametro(parametros);
     }
-    return buildResponse(HttpStatus.BAD_REQUEST, mensagem, request, errosDeCampo(camposDoCorpo));
+    return buildResponse(
+        HttpStatus.BAD_REQUEST,
+        CodigoErro.VALIDACAO_CAMPO,
+        mensagem,
+        request,
+        errosDeCampo(camposDoCorpo));
   }
 
   private static String juntarMensagens(List<FieldError> campos) {
@@ -178,13 +205,13 @@ public class GlobalExceptionHandler {
             .map(violacao -> nomeDoParametro(violacao.getPropertyPath().toString()))
             .distinct()
             .collect(Collectors.joining(", "));
-    return buildResponse(HttpStatus.BAD_REQUEST, mensagemParametro(parametros), request);
+    return parametroInvalido(parametros, request);
   }
 
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)
   public ResponseEntity<ErrorResponse> handleTypeMismatch(
       MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
-    return buildResponse(HttpStatus.BAD_REQUEST, mensagemParametro(ex.getName()), request);
+    return parametroInvalido(ex.getName(), request);
   }
 
   /**
@@ -199,7 +226,7 @@ public class GlobalExceptionHandler {
     if (!ex.isMissingAfterConversion()) {
       return handleUnexpected(ex, request);
     }
-    return buildResponse(HttpStatus.BAD_REQUEST, mensagemParametro(ex.getVariableName()), request);
+    return parametroInvalido(ex.getVariableName(), request);
   }
 
   /**
@@ -208,7 +235,8 @@ public class GlobalExceptionHandler {
    */
   @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
   public ResponseEntity<ErrorResponse> handleNotFound(Exception ex, HttpServletRequest request) {
-    return buildResponse(HttpStatus.NOT_FOUND, "Recurso nao encontrado", request);
+    return buildResponse(
+        HttpStatus.NOT_FOUND, CodigoErro.RECURSO_NAO_ENCONTRADO, "Recurso nao encontrado", request);
   }
 
   /** Metodo HTTP nao suportado na rota: 405 com o cabecalho {@code Allow}, sem log (ver 404). */
@@ -216,7 +244,11 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ErrorResponse> handleMethodNotSupported(
       HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
     ResponseEntity<ErrorResponse> resposta =
-        buildResponse(HttpStatus.METHOD_NOT_ALLOWED, "Metodo nao permitido", request);
+        buildResponse(
+            HttpStatus.METHOD_NOT_ALLOWED,
+            CodigoErro.METODO_NAO_PERMITIDO,
+            "Metodo nao permitido",
+            request);
     Set<HttpMethod> permitidos = ex.getSupportedHttpMethods();
     if (permitidos == null || permitidos.isEmpty()) {
       return resposta;
@@ -235,7 +267,20 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex, HttpServletRequest request) {
     LOG.error(
         "Erro inesperado excecao={} path={}", ex.getClass().getName(), request.getRequestURI());
-    return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno inesperado", request);
+    return buildResponse(
+        HttpStatus.INTERNAL_SERVER_ERROR,
+        CodigoErro.ERRO_INTERNO,
+        "Erro interno inesperado",
+        request);
+  }
+
+  private ResponseEntity<ErrorResponse> parametroInvalido(
+      String parametros, HttpServletRequest request) {
+    return buildResponse(
+        HttpStatus.BAD_REQUEST,
+        CodigoErro.PARAMETRO_INVALIDO,
+        mensagemParametro(parametros),
+        request);
   }
 
   private static String mensagemParametro(String parametros) {
@@ -247,17 +292,22 @@ public class GlobalExceptionHandler {
   }
 
   private ResponseEntity<ErrorResponse> buildResponse(
-      HttpStatus status, String mensagem, HttpServletRequest request) {
-    return buildResponse(status, mensagem, request, List.of());
+      HttpStatus status, CodigoErro codigo, String mensagem, HttpServletRequest request) {
+    return buildResponse(status, codigo, mensagem, request, List.of());
   }
 
   private ResponseEntity<ErrorResponse> buildResponse(
-      HttpStatus status, String mensagem, HttpServletRequest request, List<ErroCampo> erros) {
+      HttpStatus status,
+      CodigoErro codigo,
+      String mensagem,
+      HttpServletRequest request,
+      List<ErroCampo> erros) {
     ErrorResponse body =
         new ErrorResponse(
             OffsetDateTime.now(),
             status.value(),
             status.getReasonPhrase(),
+            codigo,
             mensagem,
             request.getRequestURI(),
             erros);

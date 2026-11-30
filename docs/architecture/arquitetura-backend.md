@@ -156,6 +156,14 @@ Conclusão mantida do `CLAUDE.md`: por camada agora; se o projeto crescer para m
 ### Serviço (catálogo)
 `ServicoController`, `ServicoService`/`Impl`, `ServicoRepository`, `Servico`, `ServicoMapper`, `ServicoRequestDTO`, `ServicoResponseDTO`.
 
+Entregue na F11 (criação): `ServicoController.criar`, `ServicoService.criar` (consulta `ServicoRepository.existsByNome` e ponto único de gravação `gravar`), `ServicoMapper.toEntity`/`toResponse`, `ServicoRequest` e `ServicoResponse` (os nomes finais, no lugar de `*DTO`), `ServicoNomeDuplicadoException` e `CodigoErro` (ADR-041). Migration `V12__adicionar_indice_unico_e_check_de_pontas_em_nome_de_servicos.sql` (ADR-048): `uk_servicos_nome` e `ck_servicos_nome_sem_espaco_nas_pontas`.
+
+#### Contrato: `POST /api/v1/servicos` (F11, ADR-048)
+
+Exige JWT. Corpo: `nome` (1 a 100 caracteres depois de aparar as pontas), `valorPadraoMaoObra` (maior que zero, até 99999999.99, no máximo 2 casas) e `tempoEstimadoHoras` (horas decimais, maior que zero, até 999.99, no máximo 2 casas; 1.5 = 90 minutos). `ativo` e `id` no corpo são ignorados. Resposta 201 com `Location: /api/v1/servicos/{id}` e `ServicoResponse` (`id`, `nome`, `valorPadraoMaoObra`, `tempoEstimadoHoras`, `ativo` sempre `true`). O nome é único entre ativos e inativos, sem diferenciar caixa nem acento (collation `utf8mb4_0900_ai_ci`, a mesma do índice).
+
+Erros no formato padrão, com `codigo` estável e `erros[]` com `campo` e `chave`: 400 `VALIDACAO_CAMPO` (chaves `servico.form.nome.obrigatorio`, `servico.form.nome.tamanho`, `servico.form.valorPadraoMaoObra.invalido`, `servico.form.tempoEstimadoHoras.invalido`), 400 `CORPO_INVALIDO` (JSON malformado ou de tipo errado), 401 `NAO_AUTENTICADO`, 409 `SERVICO_NOME_DUPLICADO` (campo `nome`, chave `servico.form.nome.duplicado`), 409 `GRAVACAO_SIMULTANEA` (deadlock ou espera de lock), 415 `TIPO_CONTEUDO_NAO_SUPORTADO` e 500 `ERRO_INTERNO`.
+
 ### Peça (catálogo + estoque)
 `PecaController`, `PecaService`/`Impl`, `PecaRepository`, `Peca`, `PecaMapper`, `PecaRequestDTO`, `PecaResponseDTO`. Estoque tratado por `MovimentacaoEstoqueService` (entrada/saída/ajuste), não dentro do próprio `PecaService`, para manter responsabilidade única.
 
@@ -219,9 +227,11 @@ Erros, todos no formato padrão (`timestamp`, `status`, `erro`, `mensagem`, `pat
 
 A mensagem do 400 nomeia o parâmetro (`size`, `page` ou `q`) e nunca repete o valor enviado. O 500 não traz stack trace nem texto do banco; ambos são conferidos no `PecaListagemIT`.
 
-Não verificado: o 401 de um token presente mas inválido (assinatura errada, expirado). O IT só exercita a requisição sem token.
+O 401 de token presente mas inválido (malformado, assinado por outra chave, expirado) é coberto por `shouldReturnUnauthorizedInStandardFormatWhenTokenIsInvalid` no `PecaListagemIT`. Não coberto: `alg: none`, cabeçalho sem `Bearer` e token vazio.
 
-Correspondência com os critérios da F17: `content` = `itens`, `totalElements` = `totalItens`, `totalPages` = `totalPaginas`.
+O 500 da tabela acima é **simulado** no service (`doThrow`), não uma falha real do MySQL. A prova com o banco parado é o cenário US-CAT-17c do PRD (`docs/product/F17-pecas-listar.md`), ainda não executado.
+
+Os critérios da F17 foram reescritos com os nomes do contrato (`itens`, `totalItens`, `totalPaginas`) na revisão de 2026-11-26. Para textos antigos: `content` = `itens`, `totalElements` = `totalItens`, `totalPages` = `totalPaginas`.
 
 ### Ordem de Serviço
 `OrdemServicoController`, `OrdemServicoService`/`Impl`, `OrdemServicoRepository`, `OrdemServico` (+ entidades de junção `OrdemServicoServico`, `OrdemServicoPeca` que congelam valor no momento da venda), `OrdemServicoMapper`, `OrdemServicoRequestDTO`, `OrdemServicoResponseDTO`, `AtualizarStatusOrdemServicoDTO`. Validação de transição de status fica no service (`StatusOrdemServico`), nunca no controller.

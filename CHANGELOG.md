@@ -24,6 +24,88 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F14 — Peças: criar (API) — branch `feat/f14-pecas-criar`
+
+Só API e contrato. A tela de cadastro é da F36. Referência com exemplos reais:
+`docs/api/pecas.md`. Decisões: ADR-049 e ADR-050 (ainda em status Proposto).
+
+#### Adicionado
+
+- Cadastro de peça: `POST /api/v1/pecas` com `nome`, `codigo`, `custo`,
+  `precoVenda`, `quantidadeInicial` e `estoqueMinimo`. Responde `201` com
+  `Location` e a peça nova, sempre ativa. `ativo` no corpo é ignorado.
+- `quantidadeInicial` maior que zero grava uma entrada de estoque com motivo
+  "Estoque inicial", na mesma transação da peça. Zero não gera movimentação.
+- O código é gravado sem espaços nas pontas e é único entre peças ativas e
+  inativas, sem diferenciar caixa nem acento: `ÁBC01`, `abc01` e ` ABC01 ` são o
+  mesmo código. Código repetido responde `409` (`PECA_CODIGO_DUPLICADO`).
+- Preço de venda abaixo do custo é aceito.
+- Migration `V13`: o banco passa a barrar código e nome com espaço nas pontas e
+  valores negativos em `pecas`, e completa `movimentacoes_estoque` (quantidade,
+  data, usuário, motivo obrigatório).
+
+#### Ação necessária
+
+- **Antes de aplicar a V13:** a migration falha de propósito se
+  `movimentacoes_estoque` já tiver linhas. As três consultas de pré-checagem
+  estão no ADR-050. Em banco novo não há nada a fazer.
+- **Front (F36):** decida por `codigo` e `chave` de `erros[]`. A `mensagem` do
+  `400` traz as chaves, não texto legível. Quantidade fracionada ou JSON
+  malformado devolve `CORPO_INVALIDO` com `erros[]` vazio: a tela não consegue
+  apontar o campo nesses casos.
+
+#### Limitações conhecidas
+
+- Quantidade e estoque mínimo são inteiros. Peça por medida fracionada (óleo em
+  litros) não é suportada; a dúvida está aberta com o dono do produto.
+- O código de uma peça inativa não pode ser reutilizado.
+- Cada movimentação guarda o id de quem criou a peça. O registro LGPD ainda não
+  foi atualizado com essa informação.
+- Esta entrega depende da F11 (`CodigoErro`, V12) e da F17 estarem na `main`. O
+  número V13 pode mudar no rebase.
+
+### F11 — Serviços: criar (API) — branch `feat/f11-servicos-criar-main`
+
+Só API e contrato. A tela de cadastro é da F36. Referência com exemplos reais:
+`docs/api/servicos.md`. Catálogo de códigos de erro: `docs/api/erros.md`.
+
+#### Adicionado
+
+- Cadastro de serviço: `POST /api/v1/servicos` com `nome`, `valorPadraoMaoObra`
+  e `tempoEstimadoHoras` (horas decimais; `1.5` = 90 minutos). Responde `201`
+  com `Location` e o serviço novo, sempre ativo. `ativo` no corpo é ignorado.
+- O nome é gravado sem espaços nas pontas e é único entre serviços ativos e
+  inativos, sem diferenciar caixa nem acento: `Troca de oleo` e `Troca de óleo`
+  são o mesmo serviço. Nome repetido responde `409`.
+- Todo erro da API ganhou o campo `codigo`, estável e em caixa alta
+  (`VALIDACAO_CAMPO`, `CORPO_INVALIDO`, `NAO_AUTENTICADO`,
+  `SERVICO_NOME_DUPLICADO` e outros). Erro de campo traz `erros[]` com `campo` e
+  `chave`.
+- Migration `V12`: o banco passa a barrar nome de serviço repetido e nome com
+  espaço nas pontas.
+
+#### Alterado
+
+- Respostas de erro já existentes (clientes, veículos, login) agora também
+  trazem `codigo`. O campo é acréscimo; não conferi em execução se algum campo
+  antigo mudou nessas rotas, só o `POST /servicos`.
+
+#### Ação necessária
+
+- **Antes de aplicar a V12 em banco com dados:** confira se há nomes de serviço
+  repetidos (ignorando caixa, acento e espaços nas pontas). Se houver, a
+  migration falha e o ajuste é manual. A V12 tira os espaços das pontas dos
+  nomes existentes antes de criar o índice.
+- **Front (F36):** decida por `codigo` e `chave`, não por `mensagem`. Trate
+  `erros[]` com itens repetidos (o mesmo campo e chave podem vir duas vezes).
+
+#### Limitações conhecidas
+
+- O nome de um serviço inativo não pode ser reutilizado: reative o antigo.
+- Valor de mão de obra igual a zero é recusado. Falta confirmar com o dono da
+  oficina se existe serviço sem cobrança de mão de obra.
+- `tempoEstimadoHoras` vem como `1.5` no `POST` e `1.50` no `GET`.
+
 ### F10 — Clientes: editar (API) — branch `feat/f03d-clientes-editar`
 
 Só API e contrato. A tela de edição é da F35. Referência com exemplos reais:
@@ -356,10 +438,17 @@ o valor enviado. Quem consome a rota (F36) deve tratar esse 400.
   controle de reposição".
 - Falta confirmar se 20 itens por página atende o volume real de peças.
 
-**Testes (resultado informado pelo ESPRESSO, não reexecutado pelo PERGAMINHO):**
-`PecaServiceTest` com 7 testes e `PecaListagemIT` com 15 (MySQL 8.4 real),
+**Testes (reexecutados pela BUSSOLA em 2026-11-26):**
+`PecaServiceTest` com 7 testes e `PecaListagemIT` com 16 (MySQL 8.4 real),
 0 falhas. Comando: `apps/api/mvnw -f apps/api/pom.xml -B clean verify -Dtest=PecaServiceTest -Dsurefire.failIfNoSpecifiedTests=false -Dit.test=PecaListagemIT`.
 Suíte completa, lint e typecheck não foram rodados.
+
+**Testes (CRIVO, 2026-11-26):** o CRIVO acrescentou 5 testes ao `PecaListagemIT`
+(token com `alg: none`, assinatura adulterada, sem `Bearer`, token válido real
+com 200, `size=100`, alerta recalculado sem escrita e `!` como texto): agora são 21.
+Em clone limpo, `clean verify` da API: 133 testes unitários e 80 de integração,
+0 falhas, `BUILD SUCCESS`. O 500 por falha real do banco (US-CAT-17c) foi
+verificado à mão com o MySQL parado e religado.
 
 ### Corrigido (F02 — AppSec/LGPD, achados do VIGIA)
 

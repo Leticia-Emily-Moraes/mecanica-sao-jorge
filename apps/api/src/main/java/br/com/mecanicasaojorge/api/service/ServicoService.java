@@ -2,21 +2,29 @@ package br.com.mecanicasaojorge.api.service;
 
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
 import br.com.mecanicasaojorge.api.dto.ServicoListResponse;
+import br.com.mecanicasaojorge.api.dto.ServicoRequest;
+import br.com.mecanicasaojorge.api.dto.ServicoResponse;
 import br.com.mecanicasaojorge.api.entity.Servico;
+import br.com.mecanicasaojorge.api.exception.ServicoNomeDuplicadoException;
 import br.com.mecanicasaojorge.api.mapper.ServicoMapper;
 import br.com.mecanicasaojorge.api.repository.ServicoRepository;
+import java.util.Locale;
+import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Regras de negocio do catalogo de servicos: lista com busca (F05a). */
+/** Regras de negocio do catalogo de servicos: lista com busca (F05a) e criacao (F11). */
 @Service
 public class ServicoService {
 
   private static final Logger LOG = LoggerFactory.getLogger(ServicoService.class);
+
+  private static final String INDICE_NOME = "uk_servicos_nome";
 
   private static final Sort ORDEM_PADRAO = Sort.by(Sort.Order.asc("nome"), Sort.Order.asc("id"));
 
@@ -56,5 +64,56 @@ public class ServicoService {
         resultado.getTotalElements(),
         usuarioId);
     return PaginaResponse.de(resultado.map(servicoMapper::toListResponse));
+  }
+
+  /**
+   * Cria um servico ativo (F11, ADR-048). O nome ja chega aparado do DTO. A consulta previa so
+   * antecipa o caso comum; quem garante a unicidade, inclusive na criacao simultanea, e o indice
+   * {@code uk_servicos_nome}. O log leva so o id do servico e, no conflito, o nome do campo.
+   *
+   * @throws ServicoNomeDuplicadoException quando ja existe servico, ativo ou inativo, equivalente
+   */
+  @Transactional
+  public ServicoResponse criar(ServicoRequest request, String usuarioId) {
+    if (servicoRepository.existsByNome(request.nome())) {
+      throw conflito(usuarioId);
+    }
+    Servico salvo = gravar(servicoMapper.toEntity(request), usuarioId);
+    LOG.info("servicos.criar servicoId={} usuarioId={}", salvo.getId(), usuarioId);
+    return servicoMapper.toResponse(salvo);
+  }
+
+  /**
+   * Unico ponto de gravacao (ADR-048, regra 5). O flush forca o erro do indice a estourar aqui
+   * dentro; a causa nunca e propagada, porque o MySQL escreve o valor na mensagem.
+   */
+  private Servico gravar(Servico servico, String usuarioId) {
+    try {
+      return servicoRepository.saveAndFlush(servico);
+    } catch (DataIntegrityViolationException ex) {
+      if (nomeDoIndiceViolado(ex).endsWith(INDICE_NOME)) {
+        throw conflito(usuarioId);
+      }
+      throw ex;
+    }
+  }
+
+  private static ServicoNomeDuplicadoException conflito(String usuarioId) {
+    LOG.info(
+        "servicos.criar.conflito campo={} usuarioId={}",
+        ServicoNomeDuplicadoException.CAMPO,
+        usuarioId);
+    return new ServicoNomeDuplicadoException();
+  }
+
+  /** Nome da restricao violada em minusculas, ou vazio quando a causa nao e uma restricao. */
+  private static String nomeDoIndiceViolado(Throwable erro) {
+    for (Throwable atual = erro; atual != null; atual = atual.getCause()) {
+      if (atual instanceof ConstraintViolationException violacao) {
+        String nome = violacao.getConstraintName();
+        return nome == null ? "" : nome.toLowerCase(Locale.ROOT);
+      }
+    }
+    return "";
   }
 }

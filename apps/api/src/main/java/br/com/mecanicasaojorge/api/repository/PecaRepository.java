@@ -11,6 +11,12 @@ import org.springframework.data.repository.query.Param;
 public interface PecaRepository extends JpaRepository<Peca, Long> {
 
   /**
+   * Indica se ja existe peca, ativa ou inativa, com o codigo. Sem {@code IgnoreCase}: caixa e
+   * acento vem da collation da coluna (V10), e {@code upper()} abandonaria o indice (ADR-049).
+   */
+  boolean existsByCodigo(String codigo);
+
+  /**
    * Busca por trecho de nome ou codigo. O padrao chega pronto do service, com {@code %} nas pontas
    * e {@code !} como escape. Sem {@code lower()}: a insensibilidade a caixa e acento vem da
    * collation das colunas (V10). Nao filtra por {@code ativo}.
