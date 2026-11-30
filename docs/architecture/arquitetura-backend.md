@@ -219,9 +219,11 @@ Erros, todos no formato padrão (`timestamp`, `status`, `erro`, `mensagem`, `pat
 
 A mensagem do 400 nomeia o parâmetro (`size`, `page` ou `q`) e nunca repete o valor enviado. O 500 não traz stack trace nem texto do banco; ambos são conferidos no `PecaListagemIT`.
 
-Não verificado: o 401 de um token presente mas inválido (assinatura errada, expirado). O IT só exercita a requisição sem token.
+O 401 de token presente mas inválido (malformado, assinado por outra chave, expirado) é coberto por `shouldReturnUnauthorizedInStandardFormatWhenTokenIsInvalid` no `PecaListagemIT`. Não coberto: `alg: none`, cabeçalho sem `Bearer` e token vazio.
 
-Correspondência com os critérios da F17: `content` = `itens`, `totalElements` = `totalItens`, `totalPages` = `totalPaginas`.
+O 500 da tabela acima é **simulado** no service (`doThrow`), não uma falha real do MySQL. A prova com o banco parado é o cenário US-CAT-17c do PRD (`docs/product/F17-pecas-listar.md`), ainda não executado.
+
+Os critérios da F17 foram reescritos com os nomes do contrato (`itens`, `totalItens`, `totalPaginas`) na revisão de 2026-11-26. Para textos antigos: `content` = `itens`, `totalElements` = `totalItens`, `totalPages` = `totalPaginas`.
 
 ### Ordem de Serviço
 `OrdemServicoController`, `OrdemServicoService`/`Impl`, `OrdemServicoRepository`, `OrdemServico` (+ entidades de junção `OrdemServicoServico`, `OrdemServicoPeca` que congelam valor no momento da venda), `OrdemServicoMapper`, `OrdemServicoRequestDTO`, `OrdemServicoResponseDTO`, `AtualizarStatusOrdemServicoDTO`. Validação de transição de status fica no service (`StatusOrdemServico`), nunca no controller.
