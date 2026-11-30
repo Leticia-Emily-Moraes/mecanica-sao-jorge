@@ -818,3 +818,22 @@ Sessão Figma `da323728-dbb7-408b-860a-a43c4422b53c`, arquivo `FPdB8RymAnN81pbKf
 - **Não li:** estrutura de V4 `109:2723`; `get_design_context` (não usado, falhou antes); `get_comments` (negado antes), então a aprovação da F26 segue como "aguardando".
 - **Capturas versionadas:** `docs/design/f45-capturas/figma-f26-L4-carregando-109-2402.png`, `figma-f26-L5-erro-109-2453.png`, `figma-f26-X2-descartar-119-976.png` (só frames do Figma, sem dado pessoal real).
 - **Resultado:** PA-05 (posição do bloco de erro) e PA-06 (X de fechar do diálogo) em `docs/design/F45-conferencia-paridade-rodada-3.md`.
+
+#### F45 rodada 10 · Capturas sem camada de foco e checklist por tela (2026-11-26, ESQUADRO, etapa 5 de 7)
+
+Sessão Figma `7e202f92-6a7e-4393-b719-45a5ae59b084`, arquivo `FPdB8RymAnN81pbKfizdzE`.
+
+- **Única escrita:** ocultei a camada "Foco por controle (sobreposição de especificação)" nos 37 frames F26 para exportar capturas limpas e **restaurei** em seguida (conferi por leitura: 37 visíveis, 0 ocultas). Nenhum nó foi criado, movido, renomeado ou apagado. Não tive `get_figma_skill` nem a skill `figma-use`; fiz a escrita em passos mínimos.
+- **Lido (`use_figma`, só leitura):** textos, fonte, tamanho, cor, borda, ícones e áreas de toque de L1 a L6, D1 a D5, V1 a V5, C1 a C6, E1 a E3, N1 a N5, M1 a M3 e X1 a X4.
+- **Capturas:** 37 PNG em `docs/design/f45-capturas/figma-f26-sem-foco/` (`<código>-<nó>.png`) e 6 com a camada de foco em `docs/design/f45-capturas/figma-f26-*` (só para ordem de foco).
+- **Não consegui:** `get_comments` (negado; aprovação da F26 segue não verificada), leitor de tela, teclado externo e capturas do app em 360 × 740 (sem aparelho).
+- **Resultado:** `docs/design/F45-checklist-figma-f26-rodada-10.md` (tela × estado, checklist, contraste, alvos, achados R10-01 a R10-04).
+
+#### F45 rodada 11 · Fechamento da paridade F26 × app (2026-11-30, ESQUADRO, etapa 5 de 7)
+
+Sessão Figma `ca89914f-1077-4bf0-9c9c-db597bd61b66`, arquivo `FPdB8RymAnN81pbKfizdzE`. **Somente leitura: nenhum nó foi criado, movido ou alterado nesta rodada.**
+
+- **Lido (`get_metadata`, `use_figma` só leitura):** a seção F26 `106:2097`, X1 `119:905`, C2 `110:2535` e o aviso de sucesso L6 `106:2156`, contra o código de `apps/mobile/src/components/ui` e `theme/tokens.ts`.
+- **Correção de dado:** a caixa visível de Voltar e Editar mede **36** no Figma (raio 8, fill branco a 12%), igual ao app; o 44 é só a anotação do alvo de toque. A afirmação "36 × 44 visível" da rodada 9 da ORLA não se sustenta; R10-04 fica como decisão de alvo de toque.
+- **Não consegui:** `get_comments` (aprovação da F26 segue não verificada), skill `figma-use` (`get_figma_skill` indisponível; só leitura com `use_figma`), capturas do app em 360 × 740 e leitor de tela (sem aparelho).
+- **Resultado:** `docs/design/F45-paridade-fechamento-rodada-11.md` (tela × estado com a fonte de cada célula, divergências de plataforma × reais, só as reais com o token ou texto esperado para a ORLA, e as decisões do PO).
