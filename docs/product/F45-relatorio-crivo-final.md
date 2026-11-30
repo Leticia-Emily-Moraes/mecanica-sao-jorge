@@ -227,3 +227,44 @@ Convenção igual à do início. Tudo abaixo é **VI** desta rodada, salvo onde 
 **Tarefas 6, 7 e 14.** 6 (LGPD): reconferi o que é verificável sem decisão humana (item 7 e 8); a base legal e a retenção seguem **propostas** (P1 a P4, 2026-12-04; P9, 2026-12-02), então a tarefa continua aberta. 7 (acessibilidade com leitor de tela): impossível sem aparelho (F-APP-4, 2026-12-09). 14 (cards): sem acesso ao painel; 26 cards para abrir, lista em `F45-catalogo-de-cards-de-correcao.md` (2026-11-30).
 
 **Estado dos 19 critérios (resumo; o detalhe está no relatório da entrega).** Atendidos: 2, 5, 10, 16, 17, 18, 19. Parciais: 1, 3, 4, 6, 8, 9, 11, 12, 13, 14, 15. Não atendido: 7. Nenhuma feature é Aprovada.
+
+## 14. Rodada 13 (CRIVO, 2026-11-30): clones novos da branch e da `origin/main` atual, sem Docker de apoio
+
+Convenção igual à do início. **VI** = vi rodar nesta rodada. Os clones foram feitos com `git clone --no-hardlinks` do repositório local, fora da pasta versionada (scratchpad da sessão), sem `target` nem `node_modules`. Aqui o `mvnw` rodou direto no host e o enforcer do `pom.xml` (que exige JDK 21) aceitou; **não registrei a saída de `java -version`**, então a versão exata do JDK usado é inferida do enforcer, não vista.
+
+| # | Alvo | Comando | Saída real |
+|---|---|---|---|
+| 1 | branch `7876b3a` | `apps/api/mvnw -B -f <clone>/apps/api/pom.xml clean verify` | surefire `Tests run: 250, Failures: 0, Errors: 0, Skipped: 0`; failsafe `Tests run: 168, Failures: 0, Errors: 0, Skipped: 0`; **418 testes**; `BUILD SUCCESS`; `59.953 s` |
+| 2 | `origin/main` `4eb0e13` | idem | surefire `285`, failsafe `223`, **508 testes, 0 falha, 0 erro, 0 ignorado**; `BUILD SUCCESS`; `01:34 min` |
+| 3 | branch | `npm --prefix <clone>/apps/mobile ci` | `npm ci` concluído, com aviso de `npm audit` (não analisei as vulnerabilidades) |
+| 4 | branch | `... run lint` | `✖ 15 problems (0 errors, 15 warnings)`; 13 corrigíveis com `--fix` |
+| 5 | branch | `... run typecheck` | `tsc --noEmit`, sem linha de erro |
+| 6 | branch | `... run format:check` | `All matched files use Prettier code style!` |
+| 7 | branch | `... test -- --silent` | `Test Suites: 1 skipped, 98 passed, 98 of 99 total`; `Tests: 34 skipped, 891 passed, 925 total`; `16.563 s` |
+| 8 | `origin/main` | `npm ci`, `lint`, `typecheck`, `test -- --silent` | `added 1084 packages`; lint `15 problems (0 errors, 15 warnings)`; tipos sem erro; `98 passed, 1 skipped`; `891 passed, 34 skipped, 925 total`; `13.847 s` |
+| 9 | branch | `gitleaks detect --source <clone> --redact` | `608 commits scanned`, `no leaks found` |
+| 10 | branch | `git log --format=%s 4eb0e13..HEAD` contra o padrão Conventional Commits; `git log --format=%B` filtrado por `co-authored` | 33 commits, **0 fora do padrão, 0 com trailer de coautor** |
+| 11 | branch | `git diff --name-only 4eb0e13...HEAD -- apps` | **vazio**: a branch não acrescenta nada em `apps/` além do que a `main` já tem. A diferença de 418 para 508 testes vem da `main`, que está **81 commits à frente** (`git rev-list --count HEAD..4eb0e13`) |
+
+**Leitura.** Os números do app são idênticos na branch e na `main` (891 passam, 34 ignorados). No backend, a `main` tem 90 testes a mais; pelos arquivos de teste que diferem (`git diff --name-only`), vêm de Catálogo e Ordem de Serviço (`PecaListagemIT`, `ServicoListagemIT`, `OrdemServicoListagemIT`, `*NomeMigrationIT`, `PaginacaoTest`, `TermoBuscaTest`, `EstoqueMinimoTest` e outros). `ClienteCriarIT` e `VeiculoIT` também diferem e eu não li o diff. Nenhum teste falha. Não vi regressão em Clientes ou Veículos. **Fato novo para o PR:** a branch **não contém a `main` atual** (`git merge-base --is-ancestor 4eb0e13 HEAD` falha). O rascunho do PR cita outra base. Antes de abrir o PR, a pessoa decide entre atualizar a branch com a `main` ou abrir contra a base antiga, e eu preciso repetir o `verify` no ponto escolhido.
+
+**Higiene (critério 15), estado real de `git status` na pasta da operação:** 9 diretórios não rastreados, nenhum meu.
+- `.cartografo-wt`, `.cartografo-f11i-wt`, `.cartografo-f14-wt`, `.espresso-wt`, `.espresso-f11m-wt`, `.espresso-f14-wt`, `.espresso-f17-wt` e `.qa-wt` são **worktrees registrados** (`git worktree list`). Sete estão em branches de outras features (F05a, F11, F14, F17) cujo trabalho pode não estar em outro lugar. `.qa-wt` está em `00f3236` (HEAD solto). `.f45-clone/` é cópia de 531 MB.
+- **Não apaguei nem ocultei nenhum.** Apagar worktree de outra feature pode perder commit ou arquivo sem versão; é decisão da pessoa. Há ainda 3 worktrees em `/private/tmp` (`f17-wt`, `wt`, `po-wt`), fora da pasta.
+- Comandos para a pessoa, depois de conferir que cada branch tem push ou não precisa dele: `git worktree remove <pasta>` (nunca `rm -rf` em worktree registrado) e, para só limpar o `git status` sem apagar, uma linha por pasta em `.git/info/exclude`.
+
+**Reclassificação do critério 1 (nenhuma Aprovada).**
+
+| Feature | Status | Evidência nesta rodada |
+|---|---|---|
+| F03a | Com ressalva | linha 1 e 2: testes de Clientes passam; ADR-017 `proposto`; texto do card ausente (LAC-06) |
+| F03b / F08 | Com ressalva | idem; DET-11 e DET-16 sem teste; D-B, D-E, D-F, D-G abertas |
+| F03c / F09 | Com ressalva | idem; CPF repetido responde 409 (ADR-020 `proposto`); P9 aberta |
+| F03d / F10 | Com ressalva | idem; deadlock real não provado (LAC-07) |
+| F04 | Com ressalva | `VeiculoIT` e `VeiculoSegurancaIT` passam nos dois alvos |
+| F26 | **Não verificada** | nenhuma ferramenta do Figma nesta sessão; aprovação e decisões N-02, N-07, PA-04 a PA-06 **sem registro**, prazo de 2026-11-28 vencido |
+| F35 | Com ressalva | linhas 4 a 8; sem leitor de tela, teclado externo nem captura 360x740; histórico de OS vazio até a F06a; "Ciência da pessoa" em branco |
+
+**Prazos vencidos hoje, 2026-11-30, sem registro:** D-PO-9 (2026-11-27), H-3 (2026-11-28); vencem hoje D-PO-8, H-4, D-C a D-G e a abertura dos 26 cards. Não decidi nenhum deles.
+
+**Não executei nesta rodada:** `f35-real-api` contra API real, bateria HTTP de erros, vermelho e verde das 5 correções (valem os da rodada 8, `apps/` não mudou), VoiceOver, TalkBack, teclado externo, capturas 360x740, abertura de cards no painel, leitura do Figma. **Nenhuma correção de produto foi feita nesta rodada.**
