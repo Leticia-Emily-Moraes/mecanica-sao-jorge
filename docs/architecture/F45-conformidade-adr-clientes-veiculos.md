@@ -306,3 +306,106 @@ Estado dos desvios anteriores nesta rodada:
   (`docs/product/F45-relatorio-crivo-final.md`). `apps/` não mudou desde então.
 - O dígito verificador do K11 foi calculado à mão. O script Python inline foi bloqueado pela permissão da sessão.
 - Não auditei o app contra os ADR-029 a 031 linha a linha.
+
+---
+
+## 10. Rodada 5 (CARTOGRAFO, 2026-11-30, rodada 14 do PO)
+
+O pedido do REGENTE é o mesmo da rodada 4. Desta vez, porém, a base medida é a `main` atual. Esta rodada não abre ADR novo e não altera código de produto. O único documento alterado além deste foi o ADR-020 (seção 10.4).
+
+### 10.1 Base medida
+
+- `git log --oneline -1 origin/main` deu `4eb0e13` (PR #57). **Não fiz `git fetch`.** O ref local `main` está parado em `00f3236` e não serve de base.
+- A contagem `HEAD..origin/main` deu 81 e a `origin/main..HEAD` deu 36, as duas antes dos commits desta rodada. O merge-base é `e14ad13`.
+- `git diff --stat e14ad13 HEAD -- apps` saiu vazio, então a branch não altera `apps/`. Já `git diff --stat HEAD origin/main -- apps` mostra 41 arquivos, todos vindos dos 81 commits da `main`. Isso corrige o handoff da BUSSOLA ("`apps/` não tem diferença contra a `main`"): a afirmação só vale contra a base antiga.
+- Dos 41 arquivos, estes tocam Clientes e Veículos:
+  - `ClienteService.java`, com 22 linhas: a guarda de página saiu para `service/Paginacao.java` (ADR-032, commits `57bca0d` e `bb8084b`, F05a).
+  - `dto/ClienteResumo.java` e `dto/VeiculoResumo.java`, novos, da F06a (ADR-037).
+  - `ClienteCriarIT.java` e `VeiculoIT.java`, com 1 linha cada: a lista de versões do Flyway vai a 11.
+- Li o código com `git show origin/main:<arquivo>`, sem worktree, para não deixar outro diretório solto no `git status`.
+- **Resultado executado vigente, que não repeti:** o CRIVO, na rodada 13, rodou `mvn clean verify` na `4eb0e13` e obteve 508 testes, 0 falha e 0 erro (`docs/product/F45-relatorio-crivo-final.md:238`). Essa execução cobre a refatoração da F05a sobre o `ClienteService`.
+
+### 10.2 Checagens refeitas na `origin/main` `4eb0e13`
+
+| # | Regra (ADR) | Busca | Resultado |
+|---|---|---|---|
+| K1 | Pacote por camada; DTO e controller sem entidade (ADR-001, ADR-007) | `git grep "api\.entity"` em `controller/` e `dto/` | 4 ocorrências. As mesmas 2 de antes (`UsuarioResumo.java:3`, enum `Perfil`; `VeiculoRequest.java:3`, `PlacaVeiculo`) e mais 2 da F06a: `OrdemServicoController.java:6` e `OrdemServicoListResponse.java:3`, ambas com o enum `StatusOS`. Enum de domínio em DTO é permitido (CLAUDE.md, pacote `entity`). Nenhuma das 4 é entidade, e as 2 novas estão fora do escopo da F45 |
+| K3 | Entidade nunca sai (ADR-007) | `ClienteController` e `VeiculoController` lidos por inteiro | Os dois arquivos estão iguais aos da rodada 4. Os 8 métodos devolvem `ResponseEntity` de DTO (`ClienteController.java:73,159,193,261`; `VeiculoController.java:105,139,168,205`) |
+| K4 | Enum como STRING (ADR-006) | `git grep -c ORDINAL` e `@Enumerated` em `apps/api/src/main` | `ORDINAL`: 0. Os 5 campos usam `EnumType.STRING`. `OrdemServico` passou da linha 49 para a 51 por causa da V11. `Cliente` e `Veiculo` continuam sem enum |
+| K5 | springdoc, sem Springfox (ADR-002) | `git grep -i springfox` e `springdoc` | Springfox aparece só na menção em `apps/api/README.md:59`. springdoc 2.8.5 está em `pom.xml:24` e `:90-92` |
+| K6 | 500 documentado (ADR-002, ADR-011) | leitura do `VeiculoController` | 0 de 4 operações declaram 500. ARQ-03 segue aberto |
+| K10 | Listagem provada no `/v3/api-docs` (ADR-002) | `git grep` do caminho `/api/v1/clientes` nos testes de `paths` | Só o `post` é afirmado (`ClienteCriarIT.java:400-409`). ARQ-23 segue aberto |
+| K12 | Regra só no service; regex de restrição duplicada (ARQ-12) | `git grep getConstraintName` | 2 ocorrências: `ClienteService.java:171` e `VeiculoService.java:201`. A F05a não criou a terceira, então a ressalva da ARQ-12 continua valendo |
+| K13 | Contrato único de página (ADR-040, regras 1 e 3; ADR-032) | leitura de `ClienteController.java:73-86` e `ClienteService.java:54-69` | Conforme: `int page` e `int size` com `@Min` e `@Max`, sem `Pageable`, e o service pagina só por `Paginacao.paginar` (`:59`). A guarda O3 do ADR-017 foi preservada em `Paginacao.java:24-30` |
+| K14 | Documento sem CPF de dígito válido (política, V45-01, LG-05) | Grep de 11 dígitos em `docs/architecture`, com o dígito conferido à mão | 6 valores distintos. Só um tem dígito válido: o de `ADR-020:143`, corrigido nesta rodada (10.4). `12345678900`, `11987654321`, `11912345678`, `20912345678` e `11111111111` são inválidos |
+
+### 10.3 Desvios novos e desvios que mudaram
+
+O limite de 5 correções pequenas já foi usado (seção 4), então nada abaixo é corrigido em código nesta feature (US-REV-02-17 e 18).
+
+| ID | Sev. | Regra | Onde | Desvio | Tamanho | Dono | Destino |
+|---|---|---|---|---|---|---|---|
+| ARQ-25 | Média | ADR-025, regra 3 ("a Sprint 04 troca o vazio pela consulta"); US-REV-02-11; dúvida 1 da F45 | `VeiculoMapper.java:30` na `origin/main`. A F06a (`bbbeba4`) entrou sem tocar no `historicoOs`, e os ADR-037 e 038 não citam o ADR-025 | A troca da lista vazia pela consulta não tem feature dona. O critério 11 e a dúvida 1 dizem "até a F06 sair", mas a F06a só lista OS e não preenche o histórico. A primeira OS gravada pela API vem da F18 (OS criar), que está bloqueada. Sem dono, o critério 11 fica parcial sem data de fim | não pequeno: consulta nova e conteúdo novo no contrato; o formato não muda (ADR-025, F3) | BUSSOLA e PRUMO decidem onde entra; ESPRESSO executa; CARTOGRAFO atualiza o ADR-025 antes do aceite | Card novo **F-API-10** (10.5). O critério 11 passa a ler "até a F-API-10 sair". Até lá, a linha continua "parcialmente coberto" |
+| ARQ-14 (atualizada) | Média | regra de ADR ("nada começa com Proposto") | `git grep "^status:" origin/main -- docs/architecture/adr/` | Na `origin/main`, os ADR-015 a 040 (26 ADRs) estão Proposto. Os de Clientes e Veículos são 016 a 031. Os 032 a 040 são da Sprint 03 e 04 e entram aqui só como informação. O prazo de 2026-11-30 venceu hoje sem aceite | decisão | pessoa, com o CARTOGRAFO | Prazo novo: 2026-12-02, alinhado ao D-PO-17. A ordem de aceite está em 10.4 |
+
+Linhas das rodadas anteriores que mudaram com a refatoração da F05a (o conteúdo é o mesmo, só a posição mudou):
+- ARQ-11: o javadoc desatualizado do `ClienteService` agora está em `:25`.
+- ARQ-12: o trecho duplicado está em `ClienteService.java:168-176`.
+- ARQ-13: `atualizar` agora está em `ClienteService.java:115`.
+- ARQ-03, 04, 07, 08, 09, 17, 18, 19, 20, 21, 22, 23 e 24: nenhuma linha citada mudou, porque `ClienteController`, `VeiculoController`, `ClienteRequest`, `VeiculoRequest`, `VeiculoService` e os DTOs de saída são os mesmos na `4eb0e13`.
+
+### 10.4 Respostas aos pontos da revisão humana que tocam este papel
+
+- **Critério 6 (CPF de dígito válido em documento).** Fiz a parte que é minha, porque o ADR-020 está Proposto e por isso pode ser editado:
+  - o valor citado na evidência do VIGIA foi trocado por um marcador, e a troca ficou registrada no Histórico do ADR. O resultado da prova (`ERROR 1062` no `uk_clientes_cpf`) e a decisão não mudam;
+  - commit `18788f0`;
+  - os outros CPFs de documento estão em arquivos do VIGIA e da ORLA (F-DOC-2 e F-APP-8), e os de teste estão em F-API-6 e F-APP-8;
+  - não recontei as 43 ocorrências, porque o script de varredura foi bloqueado pela permissão da sessão (10.6). Pela leitura, o esperado é cair 1 ocorrência de documento. A recontagem fica com o CRIVO.
+- **Critério 11 (histórico de OS).** Responde a dúvida 1 da F45: tratar o vazio como esperado está certo (ADR-025), mas o gatilho de fim não é a F06. Ver ARQ-25.
+- **Critérios 4 e 12 (texto dos cards).** Nada mudou: nenhum PRD de F03a, F03c ou F03d, nem o card da F35, existe em ref nenhuma. A conformidade continua provando o código contra os ADRs, não contra os Gherkin aprovados.
+- **Aceite dos ADRs (próximo passo pedido pela BUSSOLA).** Este papel não fala com a pessoa nem registra o aceite por ela. Deixo o pedido pronto, na ordem que destrava mais coisa:
+  1. **ADR-017 e ADR-020.** Sem bloqueio técnico. O ADR-020 depende só da P9 (ARQ-19): se o CPF ficar obrigatório, as linhas 69 e 87 mudam antes do aceite (resposta D-PO-5, seção 8.4).
+  2. **ADR-018, 019, 021 e 026.** O ADR-021, regra 7, também depende da P9.
+  3. **ADR-022, 023, 024, 025, 027 e 028.** O ADR-025 precisa antes do destino da ARQ-25, para que a seção "Mais informações" cite o card dono da troca.
+  4. **ADR-016 e 029 a 031.** A linha 184 do ADR-030 tem de ser corrigida no aceite (seção 8.4).
+  - Os ADRs aceitos passam a ser imutáveis. Por isso cada correção listada acima entra antes do aceite, nunca depois.
+- **Critérios 1, 9, 14 e 15.** São decisões da pessoa (F26, F35, diretórios soltos e `03e7646`). Este papel não opina e não apaga diretório. O commit desta rodada não tem trailer de coautor.
+- **D-PO-14 (conflito em `docs/design/figma.md`).** Não há autorização da pessoa registrada, então não abri o conflito. Quando ela autorizar, reviso junto com o ESQUADRO. Do lado da arquitetura, o conflito é só de documento: a branch não altera `apps/` (10.1).
+
+### 10.5 Card novo proposto (texto para a BUSSOLA registrar)
+
+**F-API-10: `feat(api): preencher historicoOs do detalhe do veículo (ADR-025)` (ARQ-25).**
+- Dono: ESPRESSO. Depende da F18 (OS criar). Prazo: o da F18 mais 2 dias úteis, a definir pelo PRUMO quando a F18 desbloquear.
+- Não precisa de ADR novo. O ADR-025, regra 3, já fixa o que muda:
+  - o formato `{id, status, valorTotal}` não muda;
+  - a ordem é `data_abertura` decrescente e depois `id` decrescente. A coluna já existe pela V11 (ADR-038);
+  - a consulta é uma ida só ao banco, por `veiculo_id`, sem N+1;
+  - o tema volta acima de 50 itens por veículo.
+- O que muda: `VeiculoMapper.java:30` deixa de fixar a lista vazia, e o `VeiculoService.detalhar` passa a consultar as OS do veículo. A consulta fica no `service`, nunca no mapper.
+- Dado pessoal: o item não carrega nome nem documento do cliente, então a finalidade e a retenção são as da política vigente.
+
+```gherkin
+Cenário: histórico com as OS do veículo, da mais recente para a mais antiga
+  Dado um veículo com duas OS criadas pela API em datas de abertura diferentes
+  Quando chamo GET /api/v1/veiculos/{id}
+  Então historicoOs tem dois itens com id, status e valorTotal
+  E o primeiro item é a OS de abertura mais recente
+
+Cenário: veículo sem OS continua com lista vazia
+  Dado um veículo sem nenhuma OS
+  Quando chamo GET /api/v1/veiculos/{id}
+  Então historicoOs está presente e vazio, e não nulo
+
+Cenário: OS de outro veículo não aparece
+  Dado dois veículos do mesmo cliente, cada um com uma OS
+  Quando detalho o primeiro veículo
+  Então historicoOs traz só a OS do primeiro veículo
+```
+
+### 10.6 O que não verifiquei nesta rodada
+
+- Não rodei Maven, Jest nem a API e não chamei `/v3/api-docs`. O resultado executado que vale é o do CRIVO na `4eb0e13` (10.1). As linhas citadas vêm de `git show` e `git grep` na `origin/main`.
+- Calculei à mão o dígito verificador do K14. O script de varredura (Python inline e heredoc) foi bloqueado pela permissão da sessão, e por isso a contagem do repositório inteiro não foi refeita.
+- Não fiz `git fetch`. Se o remoto tiver commit mais novo que a `4eb0e13`, as contagens de 10.1 mudam.
+- Não auditei o app contra os ADR-029 a 031 linha a linha. Não li `docs/design/figma.md` nem o conflito dele.
+- Não abri cards no painel nem issues no GitHub. Não tenho painel, e publicar no remoto depende de autorização da pessoa.
