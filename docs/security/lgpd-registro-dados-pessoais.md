@@ -79,6 +79,7 @@ Coletado hoje (2026-11-25, `main` `00f3236`): CPF de **todo** cliente, porque a 
 * Retenção de log: hoje só na saída padrão do contêiner, sem persistência. Proposta de no máximo 90 dias quando houver coletor (política, seção 7; pendência P7 da política).
 * gitleaks nos commits da F44 ainda fora da `main`: sem vazamento.
 * Conferido de novo em 2026-11-25 (F45) na API real da `main` `00f3236`, com dado fictício: em 79 linhas de log, 0 ocorrência de nome, telefone (cru, com máscara e em trecho), email, endereço, placa, CPF mascarado, senha, `JWT_SECRET`, token e `Duplicate entry`. Uma ocorrência do número `12345678900`, que veio do id digitado no caminho de um 404 (`clientes.detalhar.naoEncontrado`), não do CPF gravado (VG-07, risco a aceitar).
+* Conferido de novo em 2026-11-30 (F45, rodada 4) na API real da `main` `4eb0e13`, depois da refatoração da paginação: em 82 linhas de log, o mesmo resultado de 2026-11-25. O decoder segue aceitando token de usuário desativado, de `sub` inexistente e de outro `iss` (P20). gitleaks em todas as refs (615 commits): sem vazamento. Detalhe na seção 12 da auditoria da F45.
 
 ## Decisões pendentes (controladora / pessoa)
 

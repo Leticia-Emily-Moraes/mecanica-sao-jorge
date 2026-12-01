@@ -341,3 +341,97 @@ O resultado é igual ao da 10.3, e os arquivos são os mesmos da ressalva da 6.4
 | Fixture sem CPF, telefone ou email reais | **Não atendido; fica com ressalva.** São 43 CPFs de dígito válido em 18 arquivos, a captura E1 (VG-10), os telefones de DDD 11 (VG-11) e os emails de domínio registrável (VG-13). Donos na 6.4 e na 11.4, prazo 2026-12-04 |
 
 O VIGIA recomenda fechar o critério 6 como **Com ressalva**, nunca como Aprovado, e marcar a tarefa 6 como feita só com essa ressalva. Duas decisões são da pessoa e o VIGIA não pode tomá-las: P9 até 2026-12-02 e P1 a P4 até 2026-12-04.
+
+## 12. Rodada 4 (2026-11-30): sondagem na `main` 4eb0e13, segredos e fixtures
+
+Base: branch `docs/f45-revisao-sprint-02-rodada-2` em `a23b092` antes desta rodada, e `origin/main` em `4eb0e13`, sem `git fetch`. O código de Clientes mudou na `main` depois da seção 3 (paginação movida para `service/Paginacao.java`, ADR-032; F06a e catálogo entraram). A branch não altera nada em `apps/`: `git diff --stat e14ad13 HEAD -- apps` sai vazio. Por isso a sondagem foi refeita contra a `main`, não contra a branch.
+
+### 12.1 Sondagem HTTP na `main` 4eb0e13
+
+Comandos (caminhos do scratchpad abreviados como `<scratch>`):
+
+    git clone -q --shared --no-checkout <repo> <scratch>/main-4eb0e13
+    git -C <scratch>/main-4eb0e13 checkout -q 4eb0e132f73a461db57a64b8fb62a634edb01ce5
+    <scratch>/main-4eb0e13/apps/api/mvnw -B -q -DskipTests -f <scratch>/main-4eb0e13/apps/api/pom.xml clean package
+    python3 -I docs/security/f45_vigia_sondagem_jwt_lgpd.py <scratch>/sonda-r4 <scratch>/main-4eb0e13/apps/api/target/api.jar
+
+JDK Temurin 21.0.10 e Docker 29.7.2. A primeira execução, sem o segundo argumento, usou o jar velho de `apps/api/target` e deu 405 no POST, o mesmo sintoma da seção 3. Por isso o script passou a receber o jar como argumento (`a35dde5`). A segunda execução terminou com `limpeza: api encerrada, conteiner removido`.
+
+| Bloco | Saída real na `main` 4eb0e13 |
+|---|---|
+| Quem não deveria entrar | 18 chamadas, todas `401` `Nao autenticado`: 16 GET (4 rotas x token ausente, vencido, outra chave e `alg: none`), mais PUT de cliente e POST de veículo com token vencido. Banco intacto: `nome no banco depois do PUT expirado: Cliente Ficticio Vigia` e `veiculos no banco: 1` |
+| O que o decoder aceita | `iss` de outro ambiente **200**, sem `iss` **200**, `sub` 999999 **200**, vencido há 30 s **200**, vencido há 90 s 401, token do login com usuário desativado **200** (corpo com `cpf`, `telefone`, `email` e `endereco`), login do desativado 401 `Credenciais inválidas` |
+| Erro com dado pessoal | 409 `CPF ja cadastrado` (2), `Email ja cadastrado` (2) e `Placa ja cadastrada`; 400 `cpf deve ter 11 digitos`, `telefone deve ter 10 ou 11 digitos`, `email invalido` e `Corpo da requisicao invalido`; 404 `Cliente nao encontrado` |
+| Corpos de erro e de busca | 0 para `98765abc432`, `sem-arroba`, `55566677788`, `zzz-9z99`, `VIGIA.F45`, `Vigia.F45`, `Exception`, `at br.com` e `org.springframework`. `209123456` deu 8, o mesmo falso positivo da 3.3 (trecho do telefone fictício nos 200 da lista) |
+| Log (82 linhas) | 0 para nome, telefone (cru, formatado, trecho e mascarado), email nas duas caixas, endereço, CPF formatado e mascarado, valores inválidos enviados, placa nas duas formas, `OR 1=1`, `Duplicate entry`, `Exception:`, linha de stack, senha do usuário, `JWT_SECRET`, token e senha do banco. `12345678900` deu 1: `clientes.detalhar.naoEncontrado clienteId=12345678900` (VG-07) |
+| Busca `q` | `%`, `_`, `\`, `' OR 1=1 -- `, `" OR "1"="1` e o CPF gravado: 0 itens, 200. Email e telefone: 1 item |
+| `Cache-Control` do 201 | `no-cache, no-store, max-age=0, must-revalidate` |
+
+Linhas de log por chave, com o `usuarioId` omitido: `clientes.criar` (2), `clientes.detalhar clienteId=1` (5), `clientes.detalhar.naoEncontrado` (1), `clientes.editar.conflito clienteId=4` (2), `clientes.listar` só com `qLen`, `page`, `size` e `total` (8), `veiculos.criar` (1) e `veiculos.criar.placaDuplicada` (1).
+
+**Conclusão:** a refatoração da paginação não mudou log, mensagem de erro nem autorização. VG-01 a VG-04 e VG-07 continuam valendo na `main` atual, com a mesma evidência.
+
+Por leitura na `main`: há 21 chamadas `LOG.*` em `apps/api/src/main/java`, em `ClienteService` (7), `VeiculoService` (10), `OrdemServicoService`, `PecaService`, `ServicoService` e `GlobalExceptionHandler` (1 cada). Um Grep multilinha por `request.cpf|telefone|email|nome|endereco` e `getCpf|getTelefone|getEmail|getNome|getEndereco` dentro de `LOG.*(...)` deu 0. A placa passa sempre por `MascaraDadoPessoal.placa` (`VeiculoService.java:68,75,106,114,139`). A linha nova `ordens-servico.listar` leva só `qLen`, `status`, `page`, `size`, `total` e `usuarioId`. No app da `main`, `console.*` fora de `node_modules` deu 0.
+
+### 12.2 Segredos no repositório
+
+    gitleaks git <repo> --config .gitleaks.toml --redact --no-banner --log-opts="--all"
+    615 commits scanned.
+    no leaks found
+
+gitleaks 8.30.1, todas as refs. Arquivos de ambiente na `main`: só os três `.env.example` (raiz, `apps/api` e `apps/mobile`), com placeholder (`change-me-local`, `TROQUE-ESTE-VALOR` e a URL de `localhost`). O `application.yml` lê `DB_PASSWORD` e `JWT_SECRET` sem default. Não há `.pem`, `.p12`, `.jks` nem `.key` versionado. **Nenhum segredo no repositório: sem bloqueio.**
+
+### 12.3 CPF com dígito válido: documentos, fixtures e `main`
+
+Varredura mascarada, com script no scratchpad e fora do repo, sobre `git ls-files -co --exclude-standard apps docs`. Ela imprime só a forma `529.***.***-25` e confere os dois dígitos verificadores. Controle positivo executado: o verificador aceita um CPF de dígito válido gerado em memória (sem imprimir), e recusa a mesma base com final `00` e os 11 dígitos iguais.
+
+| Alvo | Antes desta rodada | Depois |
+|---|---|---|
+| Branch, `docs/` | 4 ocorrências em 3 arquivos: `F45-evidencia-app-orla-rodada-2.md:52,53`, `f45-sondagem-api-put-404.sh:7` (VG-09) e `politica-dados-pessoais-cliente.md:389` | **0** (`dcb2072`) |
+| Branch, total | 42 ocorrências, 7 CPFs, 17 arquivos (o ADR-020 saiu no `18788f0`) | 38 ocorrências, 7 CPFs, 14 arquivos, todos em `apps/`: 13 de teste e `cpf-format.ts:6` |
+| `main` 4eb0e13 | 53 ocorrências, 7 CPFs, 23 arquivos: os 14 de `apps/` e mais 9 de `docs/` | Não alterada por esta rodada (VG-14) |
+| `docs/product/F45-pr-rascunho-corpo.md` na branch | 0 | 0 |
+
+No `f45-sondagem-api-put-404.sh`, o CPF passou para um de dígito inválido e o telefone para o DDD 20. O 404 do PUT não depende do CPF, porque a API não valida o dígito (R4-01). Não reexecutei o script: ele precisa de uma API em `18080` com usuário semeado.
+
+Os 7 números são de exemplo e aparecem só em teste e documento. Não há evidência de que algum pertença a uma pessoa, e não há como provar o contrário sem consultar a Receita, o que já seria tratar dado sem finalidade. Por isso **não marquei os CPFs como bloqueio**: eles seguem como ressalva Baixa, com dono e data (6.4). O bloqueio vale para o merge, no VG-14.
+
+### 12.4 Achados novos
+
+| ID | Sev. | OWASP / LGPD | Achado e evidência | Impacto concreto | Correção específica | Tamanho | Dono | Destino e prazo |
+|---|---|---|---|---|---|---|---|---|
+| VG-14 | Baixa, **bloqueia o PR de continuação** se não for seguido | LGPD art. 6º, III | A `main` tem 9 documentos com CPF de dígito válido que a branch já limpou: ADR-020, `F45-especificacao-design-correcoes-rodada-2.md:27`, `F45-evidencia-app-orla-rodada-2.md:52,53`, `f26-frames/dados-ficticios.test.mjs:37`, `figma.md:792`, `F26-prototipo-clientes-veiculos.md:58,559`, `F45-pr-rascunho-corpo.md:37` (o rascunho antigo, do PR #62), `F45-relatorio-revisao-sprint-02.md:142` e a política. O `figma.md` é justamente o arquivo em conflito no merge da `main` (D-PO-14): na linha 792, a `main` tem o CPF inteiro e a branch tem `[CPF fictício com dígito válido, valor omitido]` | Se o conflito for resolvido com a versão da `main`, o CPF volta, e o PR de continuação publica de novo o que a F45 já tirou | Ao resolver o conflito, manter a linha 792 da branch. Depois do merge, rodar a varredura em `docs/` e exigir 0. Se der mais que 0, não abrir o PR. Não reescrever o histórico, pelo mesmo motivo do VG-10 | Não é correção de código: é condição de merge | ESQUADRO (conflito); CRIVO (varredura depois do merge) | No merge de continuação (D-PO-14) |
+| VG-15 | Baixa se for fictício; **bloqueio** se for real | LGPD art. 6º, III e art. 46 | Três testes da Sprint 01 (`AuthControllerTest.java:63-111`, `AuthServiceTest.java:64-154` e `FlywayMigrationIT.java:75-96`) usam email `<nome>.<sobrenome>@<domínio da oficina>` com nome e sobrenome de duas pessoas, e não os domínios reservados que a política exige. Não repito os nomes aqui, por minimização | Se forem funcionários reais, nome e email de empregado ficam num repositório e no log de CI sem finalidade. Isso é dado real em fixture | Trocar por `@example.com` e nome marcado como fictício nos 3 arquivos, no mesmo PR da F-API-6, que já mexe em testes da API. Se a pessoa confirmar que são reais, a troca vira imediata e entra num `fix(...)` próprio; reescrever o histórico fica para a pessoa decidir | Não pequeno na F45 (Sprint 01, fora do escopo, e o limite de 5 já foi usado) | Pessoa confirma; ESPRESSO troca | Confirmação até 2026-12-02; troca na F-API-6, até 2026-12-04 |
+
+Fora de Clientes e Veículos, a varredura também achou domínios registráveis em testes e documentos da Sprint 01 (`oficina.com`, `a.com`, `email.com`, `exemplo-ficticio.com.br`, `y.com`). Eles entram na mesma troca do VG-13, sem achado novo.
+
+### 12.5 Pontos da revisão humana de 25/11 que tocam o VIGIA
+
+| Ponto | Como ficou |
+|---|---|
+| Critério 6: trocar os CPFs válidos das fixtures, dos documentos e da captura E1, ou deixar ressalva com dono e data | **Documentos: trocados.** A branch tem 0 em `docs/` (12.3). **Fixtures:** 38 ocorrências em 14 arquivos de `apps/`, ressalva com dono e data (F-API-6, ESPRESSO, e F-APP-8, ORLA, até 2026-12-04). Mexer nelas é código de teste e de produto, e o limite de 5 correções da F45 já foi usado. **Captura E1:** continua (VG-10, ORLA, F-APP-8, até 2026-12-04). Não reabri a imagem: o arquivo não mudou desde o `ef80fc2` |
+| Critério 6: registrar a política P1 como proposta, com P1 a P4 até 2026-12-04 e P9 até 2026-12-02 | Conferido e mantido: política, "Status" e seção 9 (P1 a P4 em 2026-12-04, P9 em 2026-12-02, P20 em 2026-12-04), e registro LGPD, seção "Decisões pendentes". Base legal e prazos seguem como **proposta do VIGIA**, sem aprovação da controladora |
+| Observação geral: trocar o CPF válido do rascunho do PR antes de abri-lo | Na branch, o rascunho tem 0 CPF válido (12.3). O CPF que existe está na cópia antiga da `main` (linha 37) e só sai com o PR de continuação (VG-14). Quem abrir o PR repete a varredura no corpo final |
+| Instrução do comandante: dado real em fixture ou segredo vira bloqueio | Segredo: nenhum (12.2). Dado real comprovado: nenhum. Um caso depende de confirmação da pessoa (VG-15) |
+
+### 12.6 Critério 6, situação para o CRIVO
+
+| Parte | Situação em 2026-11-30 |
+|---|---|
+| Finalidade e base legal registradas | Registradas, como **proposta** (P1) |
+| Prazo de retenção registrado | Registrado como proposta. O descarte segue sem procedimento executável (P2, LG-02 Alta, bloqueia o primeiro cliente real) |
+| Log sem CPF, telefone ou email | **Atendido na `main` 4eb0e13** (12.1, execução) |
+| Resposta de erro sem dado pessoal | **Atendido na `main` 4eb0e13** (12.1, execução) |
+| Documento sem CPF válido | **Atendido na branch** (0). Na `main`, depende do VG-14 no merge |
+| Fixture sem CPF, telefone ou email reais | **Com ressalva**: 38 CPFs de dígito válido em 14 arquivos, a captura E1, os telefones de DDD real (VG-11) e os emails de domínio registrável (VG-13, VG-15). Donos e prazos na 6.4, na 11.4 e na 12.4 |
+
+A recomendação continua sendo **Com ressalva**, nunca Aprovado.
+
+### 12.7 O que não fiz nesta rodada
+
+* Não rodei `mvn verify` nem Jest. Não mudei nada em `apps/`, e o `verify` da `main` 4eb0e13 é do ESPRESSO (rodada 6: 508 testes, 0 falha).
+* Não sondei por HTTP o Swagger e o `/v3/api-docs` públicos. O VG-05 segue só por leitura.
+* Não abri as capturas PNG.
+* Não confirmei se os emails do VG-15 são de pessoas reais. Não consultei nenhum serviço externo com o domínio ou o nome do projeto.
+* Não rodei `npm audit` nem `osv-scanner`: o `osv-scanner` não está instalado, e `pom.xml` e lockfiles não mudam na F45.
+* Não fiz `git fetch`.
