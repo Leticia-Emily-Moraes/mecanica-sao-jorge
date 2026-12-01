@@ -341,3 +341,73 @@ Dúvidas em aberto
 5. A pessoa abre os 26 cards no painel até 2026-11-30?
 
 Complemento da seção 8.3 (rodada 10): `gitleaks detect --source . --redact --no-banner` deu **543 commits scanned, no leaks found** (antes dos commits desta rodada). O único CPF-formatado do catálogo e do rascunho do PR é `123.456.789-00`, de dígito inválido.
+
+## 9. Rodada 14 (BUSSOLA, 2026-11-30, depois das rodadas 11 a 13 de CRIVO, ESQUADRO e ORLA)
+
+Autor: BUSSOLA (PO). Esta rodada **não mudou código de produto**. Só documentação. Sem painel, sem Figma, sem aparelho.
+**Verificado hoje** = rodei o comando nesta rodada. **Relato** = li o documento de outro agente e não repeti. **Aberto** = depende de pessoa ou de aparelho.
+
+### 9.1 Fatos verificados hoje
+
+| # | Fato | Comando | Saída |
+|---|---|---|---|
+| 1 | A `main` local de referência é `4eb0e13` (PR #57, 26/11). A branch está **34 commits à frente** e **81 atrás** | `git rev-parse --short origin/main`; `git rev-list --count origin/main..HEAD`; `git rev-list --count HEAD..origin/main` | `4eb0e13`; `34`; `81` |
+| 2 | **O PR #62 desta mesma branch já foi mergeado** em 26/11 23:06 (`0151ca3`, pais `00f3236` e `e14ad13`). A `main` tem o estado de 25/11 dos documentos da F45. Os 34 commits seguintes **não estão na `main`** | `git show -s --format='%h %p %s' 0151ca3`; `git merge-base --is-ancestor f06c4e0 origin/main` | `e14ad13` é o segundo pai; `f06c4e0` não é ancestral (saída 1) |
+| 3 | O rascunho do PR estava **errado**: citava base `00f3236`, "55 commits atrás" e `dada75a`. Reescrito em `F45-pr-rascunho-corpo.md` | leitura do arquivo | base real `4eb0e13` |
+| 4 | Trazer a `main` para a branch dá **1 conflito**, em `docs/design/figma.md` | `git merge-tree --write-tree --name-only HEAD origin/main` | `CONFLICT (content): Merge conflict in docs/design/figma.md` |
+| 5 | O diff da branch contra a `main` não tem código de produto | `git diff --shortstat origin/main...HEAD`; `... -- apps`; `git diff --name-only origin/main...HEAD` | 107 arquivos, 2927 inserções, 140 remoções; `apps/` **vazio**; fora de `docs/` só `.gitleaks.toml`; 24 `.md`, 78 `.png`, 1 `.mjs`, 1 `.py`, 2 `.sh`, 1 `.toml` |
+| 6 | Commits da branch: padrão Conventional Commits e sem coautor | `git log --format=%s origin/main..HEAD` filtrado por regex; `git log --format=%B origin/main..HEAD` com `grep -ic co-authored` | `0` fora do padrão; `0` |
+| 7 | Maior PNG da evidência | `ls -lS docs/design/f45-capturas/*/*.png docs/design/f45-capturas/*.png` | 210 191 bytes (`app-C1-...`) |
+| 8 | **ADR-017 e ADR-020 seguem `proposto` na `main`**: o aceite de H-4 não aconteceu | `git show origin/main:docs/architecture/adr/<arquivo>` com `grep -i status` | `status: proposto` nos dois |
+| 9 | **Nenhum PRD de F03a, F03c, F03d nem card de F35 existe em qualquer ref** | `git log --all --name-only --format= -- 'docs/product/F03a*' 'docs/product/F03c*' 'docs/product/F03d*' 'docs/product/F35-front*' 'docs/product/F35-prd*'` | vazio |
+| 10 | "Ciência da pessoa" (seção 2, linha 34) segue **em branco** | `sed -n 34p` | `Ciência da pessoa (preencher): ... ___` |
+| 11 | CPF com dígito válido: **43 ocorrências, 7 CPFs, 18 arquivos**; 5 em documentos (4 arquivos), 1 comentário de produto, 37 em testes. Igual ao CRIVO e ao VIGIA | script de varredura em área temporária, fora do repositório | `ocorrencias 43 cpfs distintos 7 arquivos 18` |
+| 12 | `git status --short`: **9 itens não rastreados**. `.f45-clone/` e `.qa-wt/` (da F45) mais **7 worktrees de outras features** (`.cartografo-wt`, `.cartografo-f11i-wt`, `.cartografo-f14-wt`, `.espresso-wt`, `.espresso-f11m-wt`, `.espresso-f14-wt`, `.espresso-f17-wt`; branches de F05a, F11, F14, F17). Eram 2 na rodada 10 | `git status --short`; `git worktree list` | 9 linhas `??` |
+| 13 | IDs de card distintos em `docs/*.md` (o `F-APP-13` aparece só como "não existe") | `grep -rhoE --include='*.md' 'F-(API\|APP\|DOC\|CI)-[0-9]+' docs \| sort -u` | 29 textos, **28 cards** |
+
+Relato do CRIVO (rodada 13, não repeti): na branch `7876b3a`, `mvn clean verify` deu 418 testes sem falha; na `main` `4eb0e13`, 508 testes sem falha; app (lint 0 erros e 15 avisos, tipos sem erro, 891 passam e 34 ignorados), igual nos dois. Gitleaks sem achado em 608 commits.
+
+### 9.2 Estado dos pontos da revisão humana (só o que mudou desde a seção 8)
+
+| Critério | Estado hoje | O que mudou |
+|---|---|---|
+| 1 | **Mantido.** Nenhuma Aprovada; F26 Não verificada | Nada. A F26 só sai de "Não verificada" com registro de aprovação |
+| 3 | **Resolvido em parte.** Clone novo, `npm ci`, lint, tipos e Jest repetidos pelo CRIVO (relato) na branch e na `main`. `f35-real-api` segue em 3 invocações (limitação, F-APP-5) | O clone novo na `main` atual foi feito pelo CRIVO |
+| 4 e 12 | **Aberto, bloqueado por H-5.** Fato 9 | Confirmei de novo que o texto não está em nenhuma ref. D-8 segue não confirmado |
+| 6 | **Ressalva mantida** (fato 11), com dono e data: F-APP-8, F-API-6, F-DOC-2 e recaptura de E1, **2026-12-04**. Política P1 segue proposta; P9 até 2026-12-02; P1 a P4 até 2026-12-04 | Não troquei os 5 CPFs de documento: F-DOC-2 é do VIGIA e inclui o ADR-020, que é do CARTOGRAFO |
+| 7 | **Não feito.** Exige aparelho. Prazo 2026-12-09 (F-APP-4) | Nada |
+| 8 e 9 | **Parcial.** ESQUADRO fechou a conferência das 7 telas (13 pares de captura e 24 por frame x código, relato) em `F45-paridade-fechamento-rodada-11.md`. As divergências reais já têm card (F-APP-1, 2, 3 e 15). Faltam capturas 360x740 e a decisão sobre DIV-2 a DIV-5, DIV-9, N-02, N-07, PA-04, PA-05, PA-06 e a aprovação da F26 | O prazo de 2026-11-28 **venceu sem registro** |
+| 10 | **Atendido** pela busca do CRIVO (rodada 8: 1 linha, `zIndex: 1`, que não é espaçamento, com controle positivo) | Nada |
+| 14 | **Registrado por mim (seção 2), sem ciência da pessoa** (fato 10) | Nada |
+| 15 | **Aberto, pessoa.** Piorou: 9 itens (fato 12). `03e7646` sem decisão | Ver D-PO-16 |
+| 16 | **Atendido** (CRIVO, rodada 8: vermelho e verde de N-06, LG-04, N-09 e LG-03 reproduzidos; N-05 antes) | Nada |
+
+### 9.3 Decisões do PO
+
+| ID | Decisão | Motivo | Quem confirma |
+|---|---|---|---|
+| D-PO-14 | O que está nesta branch vai em um **PR de continuação**, com base na `main` atual (`4eb0e13`), e não reabre o #62. Antes do PR: trazer a `main` para a branch e resolver o conflito de `docs/design/figma.md` (fato 4). **ESQUADRO resolve**, porque o arquivo é do design; eu não resolvo conflito de Figma às cegas. Depois, o CRIVO repete o `verify` e os testes do app no resultado do merge | O #62 já está mergeado, então a base do rascunho antigo não existe mais. Como `apps/` não tem diferença contra a `main` (fato 5), o `verify` da `main` (508 testes, relato) deve valer para o merge, mas isso é **inferência**, não evidência | Pessoa autoriza o merge e o PR; ESQUADRO e CRIVO executam |
+| D-PO-15 | **Proposta de mínimo para fechar a F45** (a pessoa decide): (a) ciência da F35 (H-1); (b) destino de `.f45-clone/`, `.qa-wt/` (D-PO-9) e `03e7646` (D-PO-8). A F26 pode fechar como **Não verificada, com ressalva escrita**, e fica com data (H-3). O resto (leitor de tela, 360x740, cards) já tem card e data e **não retém o fechamento** | Premissa 6 do card: o que sobrar não bloqueia o fechamento. Segurar a revisão por item que exige aparelho trava a Sprint 03 sem ganho | **Pessoa**, até 2026-12-02 |
+| D-PO-16 | Os **7 worktrees de outras features** não são da F45 e **não entram na limpeza desta revisão**. Dono: quem abriu cada um (F05a, F11, F14, F17). Não apagar antes de conferir que a branch tem push; usar `git worktree remove`, nunca `rm`. Para o `git status` ficar limpo sem apagar, `.git/info/exclude` (local); o ambiente negou essa escrita na rodada anterior e eu não contorno | Apagar worktree alheio pode perder commit sem push | **Pessoa** |
+| D-PO-17 | **Prazos vencidos viram nova proposta**, sem mudar os que dependem de data externa: H-1, H-2 (D-PO-8 e D-PO-9), H-3, H-4 e H-5 passam para **2026-12-02**. Mantidos: P9 em 2026-12-02, P1 a P4 em 2026-12-04, F-APP-4 em 2026-12-09 | Os prazos de 26, 27, 28 e 30/11 venceram sem registro (fatos 8 a 10 e CRIVO, rodada 13). Repetir a data vencida não obriga ninguém | Pessoa pode trocar |
+| D-PO-18 | **Ordem de decisão pedida à pessoa**, por valor para quem usa: (1) P9, CPF opcional (destrava F-API-4 e F-APP-7, que reduzem coleta de dado); (2) ciência da F35 e aprovação da F26 (2 linhas); (3) aceites de ADR-017 e ADR-020; (4) destino dos diretórios; (5) política P1 a P4 | P9 e a política bloqueiam o **primeiro cliente real**; o resto é governança da revisão | Registrada |
+
+### 9.4 Cards de correção (tarefa 14)
+
+Sem mudança: **28 IDs, 26 para abrir** (fato 13 e `F45-catalogo-de-cards-de-correcao.md`). **Nenhum aberto no painel**: não tenho acesso. Poderia abrir como issues no GitHub com `gh`, mas isso publica o texto no repositório remoto e o painel da operação não é o GitHub. **Não fiz** e peço confirmação (dúvida 5).
+
+Dado pessoal tocado: nenhum novo. Finalidade, base legal e retenção seguem em `docs/security/politica-dados-pessoais-cliente.md`, como **proposta (P1)**.
+
+### 9.5 Premissas e dúvidas desta rodada
+
+Premissas
+1. A `origin/main` local (`4eb0e13`) é a atual. **Não fiz `git fetch`**: se o remoto tiver commit mais novo, a contagem de commits atrás muda.
+2. O `verify` da `main` vale para o merge (D-PO-14) enquanto `apps/` não tiver diferença. Inferência até o CRIVO repetir.
+3. As datas novas (D-PO-17) são propostas.
+
+Dúvidas em aberto
+1. A pessoa preenche a ciência da F35 e registra a aprovação da F26, ou aceita fechar com a F26 Não verificada (D-PO-15)? Até 2026-12-02.
+2. A pessoa autoriza o PR de continuação com merge da `main` (D-PO-14)? Até 2026-12-02.
+3. Quem é dono dos 7 worktrees de F05a, F11, F14 e F17, e cada branch tem push? Até 2026-12-02.
+4. Os 4 cards (F03a, F03c, F03d, F35) existem em algum lugar que eu não vejo? Se sim, colar em `docs/product/`. Sem eles o D-8 não fecha.
+5. Posso abrir os 26 cards como issues no GitHub, ou a pessoa abre no painel?
