@@ -12,8 +12,11 @@ spring:
     hikari:
       connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:3000}
       validation-timeout: 1000
+      # ADR-039: instante lido do banco igual em qualquer fuso de JVM.
       data-source-properties:
         connectTimeout: 2000
+        connectionTimeZone: UTC
+        forceConnectionTimeZoneToSession: true
   jpa:
     open-in-view: false
     hibernate:
