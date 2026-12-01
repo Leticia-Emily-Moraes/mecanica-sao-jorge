@@ -787,6 +787,7 @@ Sessão Figma `90c2976e-d677-4fd9-96ae-58dfa2ad77cd`, arquivo `FPdB8RymAnN81pbKf
 | **Exceção da F39 (crit. 8)** | Aceita em 2026-11-24: o protótipo foi desenhado **sem wireframe de Catálogo aprovado**, sobre a base `FPdB8` (mesma escolha da F26). Se a F39 mudar a estrutura de alguma tela, **os frames afetados são refeitos e a F36 usa a versão revisada** |
 | **Premissas confirmadas** | (1) histórico como tela própria (P12 a P15); (2) Catálogo como 3ª aba de 4; (3) **saída maior que o saldo bloqueia** (409 em M5); (4) edição de peça sem campo de quantidade; (5) "Saldo após a saída" calculado no cliente. Textos de erro 400/409 seguem **suposição até a F16**; a F36 ajusta ao contrato real |
 | **Ajustes tratados em 2026-11-26** | Crit. 2, 4, 5, 6, 8, 9, 10, 13, 15: um a um na seção 0 de `F27-prototipo-catalogo-estoque.md` |
+| **Reconferência de 2026-11-30** | Só leitura, sessão `55293af1-c417-4189-b1db-eefb7bbcbd51`: 43 frames + folha `F27-F`; 164 reações, 43 alcançáveis a partir de S3, 0 órfãos, 0 sem saída; retornos de P12 (→ M1 → P1), S5 (→ S1) e P5 (→ P1) confirmados no grafo. O clique real em modo Present segue pendente com a pessoa |
 | **Frames novos bloqueiam a F36?** | **Não.** S14 a S17 e P16 a P18 só acrescentam estados de carregamento e erro com os mesmos componentes; não mudam estrutura de tela nem contrato. A F36 pode implementá-los junto com as telas que já existiam |
 
 **Pendências com dono** (sem estas, a F36 não inicia, segundo o ADR-007 do briefing):

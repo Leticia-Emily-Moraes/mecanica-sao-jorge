@@ -19,6 +19,13 @@
 | 13 | `Intl.NumberFormat` pt-BR | Dono: ORLA, verificar no Hermes (iOS e Android). Eu conferi nos frames **R$ 1.234,50** (cartão "Revisão completa" na S1) e **1,5 hora** (cartão "Alinhamento e balanceamento" na S1) | Frames conferidos; verificação no Hermes é da ORLA |
 | 15 | Paridade visual da F26/F41 depois da edição de componentes compartilhados | Seção 6. Conferi por imagem 2 cabeçalhos da referência F41 e um frame da F28 com campo em erro; sem quebra de layout. **Não tenho captura "antes" desses frames**, então não provo pixel a pixel. O token `placeholderError` segue **sem aprovação** | Parcial |
 
+**Reconferência de 2026-11-30 (sessão nova, só leitura no Figma, nada editado):**
+
+- A seção `191:4113` tem **43 frames de tela** `F27-S/P/M…` e a folha `F27-F` (`251:921`), nos mesmos ids da seção 4. A seção ainda se chama "aprovado com ressalvas em 2026-11-24".
+- Grafo relido por script no arquivo (inclui reações dentro de instâncias): **164 reações, 43 frames alcançáveis a partir de S3, 0 órfãos, 0 sem saída**, igual à seção 7. Retornos: **P12** → M1, M1 → P1 (também P13, P14, P15); **S5** → S1 e P5; **P5** → P1 e S5; **S14** → S1 e S10; **P16** → P1 e P10; **S15** → S1 e S16.
+- **Continua sem fazer:** o modo Present (o MCP não o aciona), a versão nomeada do arquivo, o leitor de tela real, e o "antes" dos frames da F41/F28. Esses itens seguem com a pessoa, como em `figma.md`.
+- Não li as instruções de ferramenta do Figma (`get_figma_skill` não está disponível nesta sessão); usei só leitura.
+
 ## 1. Base dos frames: a F39 continua sem wireframe aprovado
 
 O wireframe aprovado da F39 não existe (`docs/design/F39-redesenho-wireframes-navegacao.md` segue "BLOQUEADO"). A base foi a referência `FPdB8RymAnN81pbKfizdzE`, como na F26. **Foi escolha minha, não decisão da pessoa.** Se a F39 mudar a estrutura de alguma tela, os frames afetados precisam ser refeitos. Quem decide: a pessoa.
