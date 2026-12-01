@@ -119,6 +119,37 @@ flowchart LR
 
 Todo commit de cada PR compila e passa os testes sozinho: é o que permite `git bisect` e reverter um commit sem arrastar o vizinho.
 
+## Catálogo: mapa das decisões (F05a, F11, F12, F14 a F17)
+
+Gravado em 2026-11-30 (F05a, CARTOGRAFO), a pedido do comandante: "ADR em MADR cobrindo paginação comum a Serviços e Peças, dona da migration aditiva de `servicos` e `pecas`, collation para busca e unicidade sem caixa e sem acento, e posse da tabela de movimentação".
+
+**Divergência do pedido, registrada: nenhum ADR novo.** As quatro decisões já estão gravadas, com opções comparadas, nos ADRs da tabela abaixo. Um ADR a mais seria a quinta cópia das mesmas regras e quebraria a diretriz "uma decisão por ADR". O ADR-045 já tinha recusado uma quarta cópia da paginação pelo mesmo motivo. Este mapa é só índice e não decide nada. Se alguma linha divergir de um ADR, vale o ADR. Custo de não criar o ADR: quem procura a decisão lê de dois a cinco arquivos. O mapa reduz isso a uma tabela.
+
+| Tema | Regra vigente (resumo) | Onde está decidido | Status em 2026-11-30 | O que falta |
+|---|---|---|---|---|
+| Paginação comum a serviços, peças e histórico de movimentação | `page` base 0 (`@Min(0)`); `size` de 1 a 100, padrão 20; `size=101` responde **400** e nunca é corrigido em silêncio. Corpo `PaginaResponse` com `itens`, `pagina`, `tamanho`, `totalItens` e `totalPaginas`. **Não existe campo de próxima página**: ela existe quando `pagina + 1 < totalPaginas`. O controller não recebe `Pageable`, que existe só entre `service.Paginacao` e o repository. A ordem é fixa: `nome`, `id` no catálogo e `data_movimento` desc, `id` desc no histórico | ADR-017 e ADR-032 (contrato), ADR-040 (contrato único), ADR-043 (catálogo, ramo da F17), ADR-045 (histórico) | 017 e 032 **aceitos** em 27/11. 040, 043 e 045 **propostos** | Aceite do 040, 043 e 045. Um campo explícito de próxima página (pedido opcional da revisão de 24/11, critério 3) muda o contrato do ADR-017 aceito e exige ADR novo que o substitua. Recomendação: não criar, porque a regra derivada já atende e o app já a usa (`temMais` em `apps/mobile/src/hooks/use-client-list.ts:52`, na `main`) |
+| Dona da migration aditiva | Dona é a primeira feature que grava ou lê a coluna. `servicos.nome` é da V9 (F05a) e `pecas.nome` com a collation da tabela é da V10 (F17), as duas na `main`. Unicidade e `CHECK` de pontas de `servicos` ficam na V12 (F11). `CHECK`s de `pecas` e colunas de `movimentacoes_estoque` ficam na V13 (F14). F12, F15 e F16 não têm migration. O número definitivo é o maior da `main` + 1, conferido no rebase | ADR-033 (V9), ADR-036 (V10), ADR-044 (regra de número, ramo da F17), ADR-045 (reserva por trilha), ADR-048 (V12), ADR-050 (V13, ramo da F14) | 033 e 048 **aceitos**. 036, 044, 045 e 050 **propostos** | Aceite do 036 (a V10 já entrou na `main` antes dele), 044, 045 e 050. A tabela do ADR-045 dava V12 para a F14 e V13 para a F11, mas a ordem real é a inversa. A regra 1 do próprio ADR-045 cobre a troca e a "Reserva de versões Flyway" abaixo já mostra a ordem real |
+| Collation para busca e unicidade sem caixa e sem acento | `utf8mb4_0900_ai_ci` fixada por migration em `clientes` (V3), `servicos.nome` (V9) e `pecas` inteira (V10, inclusive `codigo`). A busca é `LIKE` literal com escape. Como as collations `0900` são `NO PAD`, a unicidade exige aparo das pontas na escrita (`AparoUnicode`) e `CHECK` de pontas no banco. Os índices são `uk_servicos_nome` (V12, ativos e inativos) e `uq_pecas_codigo` (V2, sem mudança, sobre a collation da V10) | ADR-017 (eixo de collation), ADR-036, ADR-042, ADR-048, ADR-049 (ramo da F14) | 017, 042 e 048 **aceitos**. 036 e 049 **propostos** | Aceite do 036 e do 049. A BUSSOLA responde a D-049-1: `ÁBC01` e `ABC01` colidem no código da peça, porque a V10 já está na `main`. Distinguir acento exige uma migration nova com `utf8mb4_0900_as_ci` em `codigo` |
+| Posse de `movimentacoes_estoque` | A F14 cria as colunas `quantidade`, `data_movimento` e `usuario_id` na V13 e grava a `ENTRADA` "Estoque inicial" pelo `MovimentacaoEstoqueService.registrar`, na mesma transação da peça. Esse service é o ponto único de escrita de estoque, e a F16 o reusa: acrescenta os endpoints, `SAIDA` e `AJUSTE`, o lock pessimista e a checagem de saldo, sem migration. O usuário vem do `sub` do JWT e é guardado só como referência | ADR-045, ADR-047 (lock), ADR-050 (transação única), ADR-053 (linha imutável, ramo da F14) | Todos **propostos** | Aceite dos quatro. A D3 (estoque inicial gera `ENTRADA`) está com "sim" no PRD rev 3 e precisa da confirmação da pessoa no aceite do ADR-050. A D5 continua aberta. **Conflito aberto:** o ADR-045 registra a retenção do histórico como permanente (premissa 9, D1 fechada em 12/11), e o ADR-053 e a P20 do registro LGPD (ramo da F14) propõem 5 anos com expurgo. A pessoa e o VIGIA decidem antes do aceite do ADR-053, e o ADR perdedor é corrigido enquanto ainda estiver proposto |
+
+```mermaid
+flowchart LR
+  F05a["F05a GET /servicos<br/>V9 servicos.nome"] --> F11["F11 POST /servicos<br/>V12 uk_servicos_nome"]
+  F11 --> F12["F12 PUT /servicos<br/>sem migration"]
+  F17["F17 GET /pecas<br/>V10 pecas.nome + collation"] --> F14["F14 POST /pecas<br/>V13 pecas + movimentacoes_estoque<br/>MovimentacaoEstoqueService"]
+  F05a -. "service.Paginacao" .-> F17
+  F14 --> F15["F15 PUT /pecas<br/>sem migration"]
+  F14 --> F16["F16 movimentações<br/>reusa registrar + lock"]
+```
+
+### Respostas à revisão humana de 24/11 (F05a), ponto a ponto da observação geral
+
+1. **PRD e critérios 7 a 29 redistribuídos**: estão na `main` (`docs/product/F05a-servicos-listar.md` e `docs/product/F05a-criterios-redistribuidos.md`). As revisões 3 e 4 do PRD estão na PR #64, e a revisão 5 está no ramo `docs/f05a-bussola-prd-rev5`. As três ainda estão fora da `main`.
+2. **Aceite dos ADR-017, 032 e 033**: dado pela pessoa em 27/11, às 20:13, e gravado neste ramo-base (PR #73). Na `main` os três ainda aparecem como `Proposto`, até a PR #73 entrar. Este documento não aceita nada em nome da pessoa.
+3. **Tarefa 9**: é ponto do CRIVO e do REGENTE (registro de teste), não de arquitetura. O que dá para conferir por `git`: `ServicoServiceTest`, `PaginacaoTest` e `ServicoListagemIT` estão na `main`, e `ServicoFalhaBancoIT` está só no ramo da PR #65. A afirmação de que não havia teste novo não se sustenta. Nada foi executado nesta etapa.
+4. **Checkstyle no `verify` e ordem da V9**: no `apps/api/pom.xml` da `main` (4eb0e13), o `maven-checkstyle-plugin` e o `spotless-maven-plugin` têm o comentário "não atrelado ao ciclo de vida padrão" e não têm `<execution>` com fase. Logo, **o Checkstyle não roda no `mvn verify`**, e a PR #65 também não o liga. O que vale como evidência é rodar `mvn checkstyle:check` e `mvn spotless:check` à parte, ou abrir um ADR da ANCORA para ligar os dois ao `verify`. Quanto à V9, a `main` tem V1 a V11 sem lacuna nem número repetido. Os números 5 a 8, que a revisão citou como reservados em outros ramos, já entraram na `main` antes da V9 (V5 e V6 em 0374554, V7 em 1a0a325, V8 em edacc45; V9 em 6568834), e a preocupação da ordem da V9 está encerrada.
+
+
 > Nota de materialização: a F00 referenciou ADR-004/006/010/011 em código mas
 > não gravou os arquivos (ver `README.md`). Esta entrega da F02 materializa todo
 > o conjunto, mantendo os números que o código já cita, e backfilla as decisões
@@ -183,11 +214,11 @@ coluna a coluna por CARTOGRAFO em 2026-11-12, lendo os três arquivos SQL.
 | `clientes` | nenhuma (só nomes divergem, ver abaixo) | n/a |
 | `veiculos` | `data_cadastro` — **fechada na F04: não adotada** (nenhuma tela ou regra da F04 usa; coluna nova só quando a feature de histórico pedir). Linha `veiculos.placa` (UNIQUE + CHECK) fechada pela V7 | F04 |
 | `servicos` | `descricao VARCHAR(255)` (`nome` fechada pela V9 da F05a, [ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md), na `main`) | F12 ou fatia seguinte (`descricao`; a F11 não a pede) |
-| `pecas` | `nome VARCHAR(150) NOT NULL` (especificada na V10 da F17 pelo [ADR-036](adr/ADR-036-acrescentar-pecas-nome-por-v10-e-fixar-collation-ai-ci-em-toda-a-tabela.md); V10 escrita no ramo da F17 (86c9bbc) e provada pelo `PecaNomeMigrationIT` em 2026-11-24; a linha fecha quando a V10 entrar na `main`. `codigo`, `preco_venda`, `quantidade_estoque` e `estoque_minimo`, que a listagem também usa, já estão na V2), `categoria VARCHAR(80)`, `fabricante VARCHAR(100)`, `unidade VARCHAR(20) NOT NULL DEFAULT 'UN'` | F17 (`nome`) / F14 / F15 (`categoria`, `fabricante`, `unidade`, se o formulário pedir) |
+| `pecas` | `nome VARCHAR(150) NOT NULL` (especificada na V10 da F17 pelo [ADR-036](adr/ADR-036-acrescentar-pecas-nome-por-v10-e-fixar-collation-ai-ci-em-toda-a-tabela.md); **fechada**: V10 na `main` (86c9bbc), provada pelo `PecaNomeMigrationIT` em 2026-11-24; conferido com `git ls-tree origin/main` em 2026-11-30. `codigo`, `preco_venda`, `quantidade_estoque` e `estoque_minimo`, que a listagem também usa, já estão na V2), `categoria VARCHAR(80)`, `fabricante VARCHAR(100)`, `unidade VARCHAR(20) NOT NULL DEFAULT 'UN'` | F17 (`nome`) / F14 / F15 (`categoria`, `fabricante`, `unidade`, se o formulário pedir) |
 | `ordens_servico` | `data_abertura TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP` e `data_previsao_entrega DATE NULL` (especificadas na V11 da F06a pelo [ADR-038](adr/ADR-038-criar-data-abertura-e-data-previsao-entrega-da-os-pela-migration-v11-da-f06a.md); a parte fecha quando a V11 entrar), `descricao_problema TEXT`, `diagnostico TEXT`, `data_fechamento` | F06a (`data_abertura`, `data_previsao_entrega`; antes F18) / F18 / F19 / F20 |
 | `ordens_servico_servicos` | nenhuma | n/a |
 | `ordens_servico_pecas` | nenhuma | n/a |
-| `movimentacoes_estoque` | `quantidade INT NOT NULL`, `data_movimento` | F16 |
+| `movimentacoes_estoque` | `quantidade INT NOT NULL` (delta com sinal) e `data_movimento`; mais `usuario_id` (FK para `usuarios`, sem `ON DELETE`), que o script não tinha (ADR-045, ADR-050) | **F14** (V13 provisória), desde o ADR-045; antes F16. A F16 não cria migration |
 | `parcelas` | nenhuma (`numero` corresponde a `numero_parcela`) | n/a |
 | `pagamentos` | `data_pagamento` | F22 |
 | `financeiro` | `valor DECIMAL(10,2) NOT NULL`, `descricao VARCHAR(200)`, `forma_pagamento VARCHAR(30)`, `data_movimento` | F22 / F23 / F31 / F32 |
@@ -203,10 +234,10 @@ copiadas do script às cegas: `CASCADE` apaga histórico.
 | `veiculos.cliente_id` | `ON DELETE CASCADE` | sem ação (bloqueia o delete) — **F04: `CASCADE` não adotado**, apagar cliente não apaga histórico; descarte de cliente anonimiza a placa (`ANON<id>`) | F04 |
 | `veiculos.modelo`, `veiculos.marca` | `NULL` | `NOT NULL` (mais restrito) — **F04: mantido**, o DTO exige os dois | F04 |
 | `veiculos.placa` | sem índice, sem formato | V7: `UNIQUE uk_veiculos_placa` + `CHECK ck_veiculos_placa_formato` (padrão antigo, Mercosul ou `ANON<1..6 dígitos>`, `REGEXP_LIKE` com `'c'`) | F04 |
-| `pecas.codigo` | `NULL`, `UNIQUE` | `NOT NULL`, `UNIQUE` | F14 |
+| `pecas.codigo` | `NULL`, `UNIQUE` | `NOT NULL`, `UNIQUE`; desde a V10 o índice compara na collation `utf8mb4_0900_ai_ci`, então `ÁBC01` colide com `ABC01` (C5 do ADR-049; dúvida D-049-1 aberta com a BUSSOLA) | F14 |
 | `ordens_servico.status` | `VARCHAR(30) DEFAULT 'ABERTA'` | `VARCHAR(20)`, sem default | F18 / F20 |
 | `ordens_servico_servicos.ordem_id`, `ordens_servico_pecas.ordem_id` | `ON DELETE CASCADE` | sem ação | F19 |
-| `movimentacoes_estoque.ordem_id` | `ON DELETE SET NULL` | sem ação | F16 |
+| `movimentacoes_estoque.ordem_id` | `ON DELETE SET NULL` | sem ação (OS não é excluída, é `CANCELADA`) | F19 (Sprint 04), pelo ADR-045; antes F16 |
 | `parcelas.ordem_id` | `ON DELETE CASCADE` | sem ação | F21 |
 | `parcelas.numero`, `parcelas.total_parcelas` | `DEFAULT 1` | sem default | F21 |
 | `pagamentos.parcela_id` | `ON DELETE CASCADE` | sem ação | F22 |
