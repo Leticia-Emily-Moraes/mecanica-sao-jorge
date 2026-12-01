@@ -22,7 +22,7 @@ Convenção de evidência:
 | 9 | Capturas 360x740; PO decide N-02, N-07, PA-04, PA-05, PA-06 | As capturas existentes são iOS 402x874 (não consigo gerar 360x740 sem aparelho). Decisões do PO seguem abertas (H-3, 2026-11-28) | Parcial |
 | 10 | Busca de espaçamento fora dos tokens, com controle positivo | **Feita e repetida por mim** (seção 2, #10): 1 linha (`zIndex: 1`, não é espaçamento), controle positivo detectado | Atendido |
 | 12 | Colocar os PRDs F03a, F03c, F03d em `docs/product` e confirmar D-8 | Mesmo bloqueio do critério 4. D-B, D-C, D-E, D-F, D-G seguem com dono e prazo (D-PO-7). **D-8 não confirmado**: sem o texto dos PRDs não dá para afirmar que não há outras decisões abertas | Parcial |
-| 14 | PO registra a F35 por escrito | BUSSOLA registrou: **F35 Concluída, PR #36 (entrou na `main` pelo #34, `00f3236`)**, com ressalva explícita do histórico de OS até a F06a (`F45-registro-do-po-e-cards-de-correcao.md`, seção 2). O espaço "Ciência da pessoa" está em branco: falta a pessoa assinar | Registrado pelo agente PO, falta ciência |
+| 14 | PO registra a F35 por escrito | BUSSOLA registrou: **F35 Concluída, PR #36 (entrou na `main` pelo #34, `00f3236`)**, com ressalva explícita do histórico de OS até a F-API-10 (`F45-registro-do-po-e-cards-de-correcao.md`, seção 2). O espaço "Ciência da pessoa" está em branco: falta a pessoa assinar | Registrado pelo agente PO, falta ciência |
 | 15 | Destino de `.f45-clone/` e `.qa-wt/`; `03e7646` | **Não apaguei nem ignorei.** São 531 MB e 518 MB; `.qa-wt` é worktree registrado. Escrever em `.git/info/exclude` foi negado pelo ambiente na rodada anterior e não contornei. Comandos para a pessoa na seção 7. `03e7646`: recomendação de aceitar como ressalva (D-PO-8) | Aberto: pessoa |
 | 16 | Reexecutar vermelho e verde de N-06, LG-04, N-09, LG-03 | **Feito por mim, independente do ESPRESSO** (seção 2, #7). As 5 correções têm vermelho e verde reproduzidos | Atendido |
 
@@ -60,7 +60,7 @@ Nenhuma como **Aprovada**.
 | F03d / F10 Clientes editar | Com ressalva | VI: `ClienteAtualizarIT` (33) passa; PUT 404 e 409 vistos. Deadlock real do MySQL **não provado** (LAC-07) | #1 |
 | F04 Veículos | Com ressalva | VI: `VeiculoIT` e `VeiculoSegurancaIT` passam. Matriz: 43 cobertos, 1 parcial (C19a). 400 de veículo traz chaves, não texto (ESP-03, conforme ADR-023) | #1 |
 | F26 Protótipo | **Não verificada** | Sem ferramenta do Figma nesta sessão. RELATO do ESQUADRO: 13 pares Figma e app, 28 células tela por estado, só D2 e V3 sem divergência (DIV-1 a DIV-9). Aprovação da F26 e decisões N-02, N-07, PA-04, PA-05, PA-06 **sem registro** | nenhum meu |
-| F35 Front mobile | Com ressalva | VI: lint 0 erros, tipos ok, 891 testes passam, 5 correções com vermelho e verde. 34 contra a API real passam em 3 invocações. Sem leitor de tela, teclado externo nem captura 360x740. Histórico de OS vazio (F06a pendente) | #2 a #7, #10 |
+| F35 Front mobile | Com ressalva | VI: lint 0 erros, tipos ok, 891 testes passam, 5 correções com vermelho e verde. 34 contra a API real passam em 3 invocações. Sem leitor de tela, teclado externo nem captura 360x740. Histórico de OS vazio (F-API-10 pendente, depende da F18) | #2 a #7, #10 |
 
 ## 4. Achados novos desta rodada
 
@@ -124,7 +124,7 @@ Quatro `grep -rnE` em `apps/mobile/app` e `src`, sem `*.test.*` e sem `qa/`: tex
 
 Os 21 textos prontos estão em `F45-registro-do-po-e-cards-de-correcao.md`, seção 5. **Nenhum está aberto no painel**; só a pessoa abre. Faltavam textos para três itens, que escrevo aqui (número provisório, a pessoa confere no painel):
 
-**F-API-10: validar o dígito verificador do CPF na API (R4-01, B4).** Dono ESPRESSO, depende do parecer do VIGIA e de P9. Prazo 2026-12-02 para a decisão.
+**F-API-12 (no texto original F-API-10, renumerado na rodada 15 do PO, D-PO-20): validar o dígito verificador do CPF na API (R4-01, B4).** Dono ESPRESSO, depende do parecer do VIGIA e de P9. Prazo 2026-12-02 para a decisão.
 ```gherkin
 Cenário: CPF com dígito errado
   Dado um token válido
@@ -263,7 +263,7 @@ Convenção igual à do início. **VI** = vi rodar nesta rodada. Os clones foram
 | F03d / F10 | Com ressalva | idem; deadlock real não provado (LAC-07) |
 | F04 | Com ressalva | `VeiculoIT` e `VeiculoSegurancaIT` passam nos dois alvos |
 | F26 | **Não verificada** | nenhuma ferramenta do Figma nesta sessão; aprovação e decisões N-02, N-07, PA-04 a PA-06 **sem registro**, prazo de 2026-11-28 vencido |
-| F35 | Com ressalva | linhas 4 a 8; sem leitor de tela, teclado externo nem captura 360x740; histórico de OS vazio até a F06a; "Ciência da pessoa" em branco |
+| F35 | Com ressalva | linhas 4 a 8; sem leitor de tela, teclado externo nem captura 360x740; histórico de OS vazio até a F-API-10; "Ciência da pessoa" em branco |
 
 **Prazos vencidos hoje, 2026-11-30, sem registro:** D-PO-9 (2026-11-27), H-3 (2026-11-28); vencem hoje D-PO-8, H-4, D-C a D-G e a abertura dos 26 cards. Não decidi nenhum deles.
 
@@ -282,7 +282,7 @@ Convenção igual à do início. **VI** = vi rodar nesta rodada. Clone com `git 
 | 5 | `... run format:check` | `All matched files use Prettier code style!` |
 | 6 | `... test -- --silent` | `Test Suites: 1 skipped, 98 passed, 98 of 99 total`; `Tests: 34 skipped, 891 passed, 925 total`; `Time: 7.845 s` |
 | 7 | `gitleaks git <clone> --config <clone>/.gitleaks.toml --redact --no-banner` | `619 commits scanned`, `no leaks found` |
-| 8 | `python3 -I cpfscan.py <clone>` (dígito verificador sobre `git ls-files`; imprime só contagem e caminho; **controle positivo**: o verificador aceita `52998224725` e recusa `52998224726` e `11111111111` antes da varredura) | **`docs/`: 0 em 0 arquivos.** `apps/`: 38 em 14 arquivos (testes e 1 comentário de produto em `cpf-format.ts`). Bate com a VIGIA. Eram 43 em 18 arquivos na rodada 13 |
+| 8 | `python3 -I cpfscan.py <clone>` (dígito verificador sobre `git ls-files`; imprime só contagem e caminho; **controle positivo**: o verificador aceita [CPF de teste de dígito válido, valor omitido] e recusa `52998224726` e `11111111111` antes da varredura) | **`docs/`: 0 em 0 arquivos.** `apps/`: 38 em 14 arquivos (testes e 1 comentário de produto em `cpf-format.ts`). Bate com a VIGIA. Eram 43 em 18 arquivos na rodada 13 |
 | 9 | `git log --format=%s 4eb0e13..HEAD` filtrado pelo padrão Conventional Commits; `git log --format=%B` filtrado por `co-authored`; `git diff --name-only 4eb0e13...HEAD -- apps` | 44 commits, **0 fora do padrão, 0 com coautor, 0 arquivos de `apps/` alterados** |
 
 ### Vermelho e verde das 5 correções pequenas (critério 16)
@@ -309,7 +309,7 @@ As 5 provas estão reproduzidas por mim, e os números batem com os do ESPRESSO 
 | F03d / F10 | Com ressalva | linha 1; deadlock real do MySQL não provado (LAC-07) |
 | F04 | Com ressalva | linha 1 (`VeiculoIT`, `VeiculoSegurancaIT` passam) |
 | F26 | **Não verificada** | nenhuma ferramenta do Figma nesta sessão; o ESQUADRO (rodada 13) viu a seção ainda como "aguardando aprovação" e não conseguiu ler comentários; aprovação e decisões N-02, N-07, PA-04 a PA-06 sem registro |
-| F35 | Com ressalva | linhas 2 a 6 e as 5 provas acima; sem leitor de tela, teclado externo nem captura 360x740; histórico de OS vazio até a F06a; "Ciência da pessoa" (`F45-registro-do-po-e-cards-de-correcao.md:34`) **em branco** |
+| F35 | Com ressalva | linhas 2 a 6 e as 5 provas acima; sem leitor de tela, teclado externo nem captura 360x740; histórico de OS vazio até a F-API-10; "Ciência da pessoa" (`F45-registro-do-po-e-cards-de-correcao.md:34`) **em branco** |
 
 ### Higiene (critério 15)
 

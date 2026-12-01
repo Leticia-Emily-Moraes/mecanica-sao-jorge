@@ -222,7 +222,7 @@ Testes de tela: `client-list-screen`, `client-detail-screen`, `client-create-scr
 | 9 | Editar envia o PUT e mostra aviso | `client-edit-screen`: "PUT e aviso de editado" | Coberto |
 | 10 | Criar veículo | `vehicle-create-screen` | Coberto |
 | 11 | Editar veículo (PUT) | `vehicle-edit-screen` | Coberto |
-| 12 | Histórico de OS na tela de veículo | `vehicle-history-section`; caracterização F-4 no `f35-real-api` | Parcial: histórico de OS fica vazio até a F06 (CR-05) |
+| 12 | Histórico de OS na tela de veículo | `vehicle-history-section`; caracterização F-4 no `f35-real-api` | Parcial: histórico de OS fica vazio até a F-API-10 (CR-05) |
 | 13 | Histórico vazio por padrão | `vehicle-detail-screen`; `vehicle-history-section` | Coberto |
 | 14 | Exige aparelho (texto do critério não está no repo) | sem teste; `F35-paridade-figma-app.md:73` | Manual |
 | 15 | ID sem registro no repo | — | Lacuna (sem registro) |
@@ -281,7 +281,7 @@ Dono e prazo são **propostas do PO**, valem a partir do aceite da pessoa. Nenhu
 | LAC-09 | F26: aprovação da seção 10 do PRD vazia (CLV-05) e N-07 (5 frames fora da seção); 13 critérios só pelo relato do ESQUADRO, sem eu abrir o Figma | seção 8 | PO (decisão) e ESQUADRO (conferência) | decisão da pessoa sobre N-02 e N-07; conferência no Figma com captura | 2026-11-28 |
 | LAC-10 | Jest intermitente: 1 de 3 execuções completas falhou em 6 testes (5 suítes), uma delas `menu-routing.test.tsx:59`; isolada passa | seção 2 | ORLA | **Causa provada em parte (ESPRESSO, rodada 2):** com cache do Jest frio e 3 suítes concorrentes, 8 a 10 suítes caem por `Exceeded timeout of 5000 ms`. `testTimeout: 30000` em `jest.config.js` baixou isso para 0 a 2 falhas, não eliminou: restou 1 `waitFor` de `MenuLayout` e 1 timeout de `ClientesScreen` aos 30 s. Detalhes em `F45-espresso-rodada-2.md`. A hipótese anterior sobre `act` (`console.error` de not wrapped in act em `ClienteDetalheScreen`, `use-resource.ts:74`) não apareceu nos erros reproduzidos; o ruído segue sem investigação. A mudança é só configuração do runner e **não tem teste de regressão**; a evidência é a tabela do ESPRESSO | 2026-12-02 |
 | LAC-11 | Contagem do backend: **fechada em parte**. O ESPRESSO reproduziu 410 em clone limpo da `main` (e 416 na branch). Falta repetir no commit final da `main`; eu não rodei o clone limpo | seção 2 | ESPRESSO | repetir `mvn clean verify` no commit final da `main` e registrar a contagem | 2026-11-27 |
-| LAC-12 | F35 parciais: crit. 1 (contato na lista, ajuste sem confirmação escrita), 7 (P-02 sem aprovação), 12 (histórico de OS vazio até a F06), 18 e 23 (parte só em aparelho); manuais 14, 24 e 26 | seção 9 | ORLA e PO | aparelho com leitor de tela (critério 7); 12 fica "parcialmente coberto" até a F06 | 2026-12-02 |
+| LAC-12 | F35 parciais: crit. 1 (contato na lista, ajuste sem confirmação escrita), 7 (P-02 sem aprovação), 12 (histórico de OS vazio até a F-API-10), 18 e 23 (parte só em aparelho); manuais 14, 24 e 26 | seção 9 | ORLA e PO | aparelho com leitor de tela (critério 7); 12 fica "parcialmente coberto" até a F-API-10 | 2026-12-02 |
 
 ### 10.3 O que esta matriz não prova
 

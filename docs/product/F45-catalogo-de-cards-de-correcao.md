@@ -12,14 +12,14 @@ Não verificado: o painel (não tenho acesso). **Nenhum card foi aberto.** Quem 
 
 | # | Achado | Resolução |
 |---|---|---|
-| R-1 | A contagem de 25 estava errada. Há **28 IDs distintos**: F-API-1 a 11 (11), F-APP-1 a 12, 14 e 15 (14), F-DOC-1 e 2 (2), F-CI-1 (1). A rodada 9 disse que F-APP-12 a 14 "não existem", mas F-APP-12 está em `F45-conformidade-adr-clientes-veiculos.md` (seção 8.5) e F-APP-14 em `F45-vigia-auditoria-lgpd-jwt.md` (seção 10.5). **F-APP-13 não existe**: o número ficou sem uso | **28 IDs.** Dois ficam fora do painel por ora (F-API-5, F-API-8): **26 para abrir** |
+| R-1 | A contagem de 25 estava errada. Há **28 IDs distintos** (29 desde a rodada 15, com F-API-10 do `historicoOs`; ver 4.4): F-API-1 a 11 (11), F-APP-1 a 12, 14 e 15 (14), F-DOC-1 e 2 (2), F-CI-1 (1). A rodada 9 disse que F-APP-12 a 14 "não existem", mas F-APP-12 está em `F45-conformidade-adr-clientes-veiculos.md` (seção 8.5) e F-APP-14 em `F45-vigia-auditoria-lgpd-jwt.md` (seção 10.5). **F-APP-13 não existe**: o número ficou sem uso | **28 IDs.** Dois ficam fora do painel por ora (F-API-5, F-API-8): **26 para abrir** |
 | R-2 | **Colisão de ID.** `F-API-9` significa duas coisas: recusar token de usuário inativo (VIGIA, VG-01 a VG-03) e alinhar obrigatoriedade de telefone e ano (CARTOGRAFO, ARQ-17 e ARQ-18, "F-API-9 / F-APP-12") | `F-API-9` fica com o **token** (VIGIA). O par de telefone e ano passa a ser **F-API-11 / F-APP-12** |
 | R-3 | O relatório do CRIVO diz que F-API-9 "só começa depois do ADR-044 aceito". O ADR-044 é outro assunto: "repartir as mudanças de schema de peças por feature dona" (branch `docs/f17-cartografo-adr043-044`, fora da `main`). O VIGIA fala em atualizar o **ADR-004** (JWT) | Dependência correta: **ADR-004 atualizado pelo CARTOGRAFO**. Não editei o texto do CRIVO; registro aqui |
 | R-4 | **Colisão de ARQ-24.** Para o CARTOGRAFO, ARQ-24 é `@Schema(example)` ausente nos DTOs de veículo (F-API-1). Para o VIGIA (seção 10.5), "ARQ-24" é o `ClienteDetalhe` inteiro, com CPF e endereço, guardado no estado do formulário de veículo (F-APP-14). O "ARQ-31" citado por VIGIA e CRIVO não existe no documento do CARTOGRAFO, que termina em ARQ-24 | No card F-APP-14 a origem se chama **VG-ARQ24** (parecer do VIGIA). ARQ-24 fica só com o CARTOGRAFO |
 | R-5 | F-API-9 e F-CI-1 estavam citados sem Gherkin próprio | Texto na seção 4 |
 | R-6 | F-API-5 e F-API-8 não têm Gherkin | Não abrir agora (seção 3). O Gherkin entra quando forem priorizados |
 
-## 2. Catálogo dos 28 IDs
+## 2. Catálogo dos 29 IDs
 
 Prazos são **propostas** a partir de 2026-11-26. "Texto" diz onde está o Gherkin; "registro" é `F45-registro-do-po-e-cards-de-correcao.md`.
 Estado: **Abrir** = pode abrir já; **Bloqueado** = abrir, mas só começa depois da decisão citada; **Depois** = não abrir ainda.
@@ -35,7 +35,8 @@ Estado: **Abrir** = pode abrir já; **Bloqueado** = abrir, mas só começa depoi
 | F-API-7 | `fix(api): ordenar a mensagem do 400 como erros[]` | ARQ-09 | ESPRESSO | 2026-12-11 | Abrir | registro, seção 5 (tabela) |
 | F-API-8 | `build(api): import-control do Checkstyle para as fronteiras do ADR-001` | ARQ | ANCORA | sem prazo | **Depois**: sem efeito para quem usa | sem Gherkin |
 | F-API-9 | `fix(security): recusar token de usuário inativo, inexistente ou de outro emissor` | VG-01, VG-02, VG-03 | ESPRESSO; CARTOGRAFO atualiza o ADR-004; VIGIA revisa | 2026-12-04 | **Abrir**, antes do primeiro cliente real | **seção 4.1** |
-| F-API-10 | `fix(clientes): validar o dígito verificador do CPF na API` | R4-01, B4 | ESPRESSO | decisão em 2026-12-02 | **Bloqueado por P9 e parecer do VIGIA** | CRIVO final, seção 9 |
+| F-API-12 | `fix(clientes): validar o dígito verificador do CPF na API` | R4-01, B4 | ESPRESSO | decisão em 2026-12-02 | **Bloqueado por P9 e parecer do VIGIA** | CRIVO final, seção 9 |
+| F-API-10 | `feat(api): preencher historicoOs do detalhe do veículo (ADR-025)` | ARQ-25, US-REV-02-11 | ESPRESSO | F18 + 2 dias úteis (PRUMO define quando a F18 desbloquear) | **Abrir no painel agora, começa depois da F18** (OS criar, bloqueada) | conformidade ADR, seção 10.5; resumo na seção 4.4 |
 | F-API-11 | `fix(clientes): alinhar a obrigatoriedade de telefone e ano entre API, app e Figma` (par de F-APP-12) | ARQ-17, ARQ-18; F-1 e F-2 da LAC-18 | ESPRESSO | 2026-12-04 | **Bloqueado pela decisão da pessoa** (2026-12-02) | conformidade ADR, seção 8.5 (lá chamado F-API-9) |
 | F-APP-1 | `fix(mobile): alinhar erro e rótulo obrigatório do TextField` | N-01, N-03, N-04 | ORLA com ESQUADRO | 2026-12-02 | Abrir | registro, seção 5 |
 | F-APP-2 | `fix(mobile): alvo de 48 e anel de foco no limpar busca e no fechar aviso` | A-01, A-02 | ORLA | 2026-12-02 | Abrir | registro, seção 5 |
@@ -55,14 +56,14 @@ Estado: **Abrir** = pode abrir já; **Bloqueado** = abrir, mas só começa depoi
 | F-DOC-2 | `docs(security): consolidar a política de dados do cliente em uma revisão` | LG-01 | VIGIA | 2026-12-02 | Abrir | registro, seção 5 |
 | F-CI-1 | `ci(security): varredura de CPF com dígito válido no repositório inteiro` | VG-12 | ANCORA, regra do VIGIA | 2026-12-11 | Abrir; **entra depois de F-APP-8 e F-API-6** | **seção 4.2** |
 
-Contagem conferida: 11 + 14 + 2 + 1 = **28**; menos F-API-5 e F-API-8 (Depois) = **26 para abrir**.
-Dos 26, **5 nascem bloqueados por decisão da pessoa** (F-API-4, F-APP-7, F-API-10, F-API-11, F-APP-12) e **1 precisa de aparelho** (F-APP-4).
+Contagem conferida (rodada 15): 12 + 14 + 2 + 1 = **29**; menos F-API-5 e F-API-8 (Depois) = **27 para abrir**. Na rodada 10 eram 28 e 26; o F-API-10 do `historicoOs` entrou e o CPF passou de F-API-10 para F-API-12 (D-PO-20).
+Dos 27, **1 espera a F18** (F-API-10), **5 nascem bloqueados por decisão da pessoa** (F-API-4, F-APP-7, F-API-12, F-API-11, F-APP-12) e **1 precisa de aparelho** (F-APP-4).
 
 ## 3. O que não abrir agora, e por quê
 
 - **F-API-5** (`erros[]` no 409 de cliente): muda contrato e não afeta o balcão. Precisa de ADR novo antes do código.
 - **F-API-8** (import-control): proteção para o futuro, sem efeito para quem usa.
-- **Histórico de OS no detalhe do veículo**: espera a F06a. Não é card de correção.
+- **Histórico de OS no detalhe do veículo**: não espera a F06a (a F06a só lista OS e não preenche o `historicoOs`, ARQ-25). É o card **F-API-10**, feature nova e não correção, que se abre agora e começa depois da F18. Texto na seção 4.4.
 
 ## 4. Gherkin que faltava
 
@@ -165,6 +166,31 @@ Cenário: erro ao carregar
 
 Ressalva do VIGIA: a resposta do `GET /clientes/{id}` ainda leva o CPF pela rede até a tela. Um endpoint só para o nome seria desproporcional, e a decisão fica aceita.
 
+### 4.4 F-API-10: preencher o historicoOs do detalhe do veículo (rodada 15)
+
+Texto de origem: `docs/architecture/F45-conformidade-adr-clientes-veiculos.md`, seção 10.5 (CARTOGRAFO). Aqui só o que o painel precisa.
+Como atendente, quero ver as OS do veículo na tela de detalhe, para saber o histórico antes de abrir uma nova. Dono ESPRESSO. Depende da F18.
+Dado pessoal tocado: nenhum novo. O item traz `id`, `status` e `valorTotal`, sem nome nem documento do cliente.
+Fora: mudar o formato do item, paginar (o tema volta acima de 50 itens por veículo) e a tela, que já mostra o bloco.
+
+```gherkin
+Cenário: histórico da mais recente para a mais antiga
+  Dado um veículo com duas OS de datas de abertura diferentes
+  Quando chamo GET /api/v1/veiculos/{id}
+  Então historicoOs tem dois itens com id, status e valorTotal
+  E o primeiro é a OS de abertura mais recente
+Cenário: veículo sem OS
+  Dado um veículo sem OS
+  Então historicoOs está presente e vazio, e não nulo
+Cenário: OS de outro veículo do mesmo cliente não aparece
+  Dado dois veículos do mesmo cliente, cada um com uma OS
+  Quando consulto o primeiro
+  Então só a OS dele aparece
+Cenário: sem N+1
+  Dado um veículo com 20 OS
+  Então o detalhe faz uma consulta de OS, e não 20
+```
+
 ## 5. Premissas e dúvidas em aberto
 
 Premissas
@@ -174,5 +200,5 @@ Premissas
 
 Dúvidas em aberto
 1. A pessoa aceita o renome para F-API-11 (R-2)? Sem resposta, F-API-9 fica só com o card do token.
-2. A pessoa abre os 26 cards no painel até 2026-11-30? Sem acesso ao painel, não consigo.
+2. A pessoa abre os 27 cards no painel (rodada 15; antes eram 26) até 2026-12-02? Sem acesso ao painel, não consigo.
 3. F-CI-1 entra já ou só depois de F-APP-8 e F-API-6? Recomendo depois.
