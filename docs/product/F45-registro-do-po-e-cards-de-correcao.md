@@ -411,3 +411,92 @@ Dúvidas em aberto
 3. Quem é dono dos 7 worktrees de F05a, F11, F14 e F17, e cada branch tem push? Até 2026-12-02.
 4. Os 4 cards (F03a, F03c, F03d, F35) existem em algum lugar que eu não vejo? Se sim, colar em `docs/product/`. Sem eles o D-8 não fecha.
 5. Posso abrir os 26 cards como issues no GitHub, ou a pessoa abre no painel?
+
+## 10. Rodada 15 (BUSSOLA, 2026-11-30, depois da revisão humana de 30/11 22:29)
+
+Autor: BUSSOLA (PO). Esta rodada **não mudou código de produto**. Só documentação. Sem painel, sem Figma, sem aparelho e sem `git fetch`.
+**Verificado hoje** = rodei o comando nesta rodada. **Relato** = li o documento de outro agente e não repeti. **Aberto** = depende de pessoa ou de aparelho.
+
+### 10.1 Fatos verificados hoje
+
+| # | Fato | Comando | Saída |
+|---|---|---|---|
+| 1 | A `origin/main` local segue em `4eb0e13`. A branch está 45 commits à frente e 81 atrás (eram 34 à frente na rodada 14) | `git rev-parse --short origin/main`; `git rev-list --count origin/main..HEAD` e `HEAD..origin/main` | `4eb0e13`; `45`; `81` |
+| 2 | CPF de dígito válido em `docs/` e `.github/` (arquivos versionados): **1 ocorrência**, o controle positivo do CRIVO em `F45-relatorio-crivo-final.md:285`. Troquei por marcador | `python3 -I cpfscan.py docs .github` (script na área temporária, fora do repositório; dígito verificador sobre `git ls-files`) | antes `ocorrencias 1`; depois `ocorrencias 0` |
+| 3 | CPF de dígito válido em `apps/`: **38 ocorrências, 7 CPFs, 14 arquivos** (4 de API, 10 do app; 1 é comentário de `cpf-format.ts`). Igual ao número da revisão humana. **Não troquei**: é código de teste, e as trocas são F-API-6 e F-APP-8 (2026-12-04) | `python3 -I cpfscan.py apps` | `ocorrencias 38 cpfs 7 arquivos 14` |
+| 4 | A varredura olha a **branch**. Na `main` `4eb0e13`, VIGIA e CRIVO (relato) contam 53 ocorrências em 23 arquivos, 9 deles em `docs/`. Esses 9 saem com o merge da branch (VG-14). **A varredura de `docs/` esperando 0 só vale depois do merge**, que ainda não aconteceu | relato VIGIA, seção 10; CRIVO, rodada 14 | não repeti na `main` |
+| 5 | Nenhum PRD de F03a, F03c, F03d nem card de F35 existe em qualquer ref | `git log --all --name-only --format= -- 'docs/product/F03a*' 'docs/product/F03c*' 'docs/product/F03d*' 'docs/product/F35-front*' 'docs/product/F35-prd*'` | vazio (0 linhas) |
+| 6 | "Ciência da pessoa" (seção 2, linha 34) segue **em branco** | `sed -n 34p` | `... em ___ / ... em ___ por ___` |
+| 7 | `git status --short`: 9 itens não rastreados, os mesmos da rodada 14 (`.f45-clone/`, `.qa-wt/` e 7 worktrees de outras features) | `git status --short \| wc -l` | `9` |
+| 8 | **Colisão de ID achada hoje:** `F-API-10` era o card de validar o dígito do CPF (catálogo, CRIVO) e é o card do `historicoOs` (CARTOGRAFO, ARQ-25, nome que a revisão humana usa). Resolvida em D-PO-20 | `grep -rn "F-API-10" docs` | 4 arquivos com o nome antigo |
+| 9 | O trecho de `docs/design/figma.md` ao redor da linha 792 não tem CPF na branch. O conflito de `figma.md` com a `main` (rodada 14, fato 4) segue **sem resolução**: não o resolvi (D-PO-14, é do ESQUADRO, com autorização da pessoa) | `sed -n 785,795p docs/design/figma.md` | trecho da F45 rodada 2, sem CPF |
+
+### 10.2 Estado de cada ponto da revisão humana (o que mudou hoje)
+
+| Critério | Estado | O que fiz |
+|---|---|---|
+| 1 | **Mantido.** Nenhuma Aprovada; F26 Não verificada. O ESQUADRO precisa da permissão `get_comments` para ler a aprovação (na rodada 2 foi negada) | Nada a mudar. Modelo fixado em 10.4 (campo "Fonte da decisão") |
+| 3 | **Limitação mantida com 3 invocações** em todos os documentos. A ORLA entrega a F-APP-5 até 2026-12-04 e repete com API e MySQL no ar | Reconferi o número no relatório, no CRIVO e no PR |
+| 4 e 12 | **Aberto, bloqueado por H-5** (fato 5). **L-02 a L-08 só existem em `docs/design/F41-conferencia-paridade.md`, seção 4.2, e são divergências do Login (Sprint 01)**; está escrito na matriz (`F45-matriz-gherkin-x-teste.md:289`) e no relatório (seção 15). **D-8 não foi confirmada nem registrada**: os PRDs não existem no repositório e não os reli. A matriz vale como **rastreabilidade, não como prova de cobertura** dos cenários aprovados; o CRIVO refaz as 146 linhas depois de H-5 | Nenhum texto reconstruído de memória |
+| 6 | **Ressalva mantida com dono e data**: 38 CPFs em 14 arquivos de `apps/` e a captura E1, F-API-6 e F-APP-8, **2026-12-04**. P9 proposta até 2026-12-02; P1 a P4 até 2026-12-04. **VG-15** (emails de 3 testes da Sprint 01 no formato `<nome>.<sobrenome>@<domínio da oficina>`): **pergunta à pessoa, sem resposta** | Troquei o último CPF válido de `docs/`. Repetir a varredura de `docs/` na `main` depois do merge (fato 4) |
+| 7 | **Não atendido.** Exige aparelho. F-APP-4, ORLA com aparelho, **2026-12-09**. Teste de componente não substitui. **Se a revisão fechar antes, o PO precisa registrar a ressalva por escrito** (modelo em 10.5) | Nada rodou |
+| 8 e 9 | **Parcial.** Sem app rodando em 360x740 nesta sessão. Lacunas de design D-PO-4 mantidas (preenchido em criar, vazio em editar). Decisões da pessoa (N-02, N-07, PA-04 a PA-06, DIV-2 a DIV-5, DIV-9, N-01): prazo vencido, nova proposta **2026-12-02**. **Botão de ícone, 36 contra 44: medir no app antes do card F-APP-15** | Acrescentei o passo ao F-APP-15 (10.3) |
+| 11 | **Reescrito.** O critério e a dúvida 1 passam a dizer **"até a F-API-10 sair"** (D-PO-19). A captura `app-V2-detalhe-veiculo-historico-vazio-ios-402x874.png` é a evidência do bloco vazio | Atualizei relatório, matriz, relato do CRIVO e verificação do MERIDIANO. Card F-API-10 no catálogo, seção 4.4 |
+| 14 | **Linha 34 em branco** (fato 6). Nenhum agente preenche. **A revisão permanece aberta** até a pessoa preencher com "F35 Concluída (PR #36)" ou com ressalva escrita sobre o `historicoOs`, prazo proposto 2026-12-02 | Nada |
+| 15 | **Aberto, pessoa.** Os 9 itens seguem (fato 7). `03e7646` sem decisão. Exceção do gitleaks `43414ce`: conferida na rodada 9; o CRIVO repetiu na rodada 14 (relato, 608 commits sem achado). O corpo do PR de continuação foi atualizado e não tem CPF válido | Nada apagado nem ocultado |
+
+### 10.3 Passo acrescentado ao F-APP-15 (critério 9)
+
+Antes de abrir o F-APP-15, a ORLA mede o botão de ícone **no app renderizado**: hoje o código tem 36 e o Figma tem 44. Aceite: o card registra a medida real e adota 44 se o alvo de toque ficar abaixo disso.
+É um passo de um card já existente e não muda o escopo dele.
+
+### 10.4 Modelo do relatório (instrução do comandante)
+
+O relatório tem **uma linha por feature**, sempre com estas colunas. Sem comando executado, a coluna "Comando" diz "nenhum rodado" e o status não passa de "Não verificada".
+
+| Coluna | Regra |
+|---|---|
+| Feature | F03 (F03a), F04, F08 (F03b), F09 (F03c), F10 (F03d), F26, F35 |
+| Status | **Aprovada**, **Com ressalva** ou **Reprovada**; ou **Não verificada** quando falta a fonte. Nenhuma feature é Aprovada nesta revisão |
+| Evidência | arquivo e linha, número de testes, captura; relato é marcado como relato |
+| Comando | o que foi executado e por quem; ou "nenhum rodado" |
+| Fonte da decisão | quem decidiu e onde está o registro (link, nome do frame, data). Obrigatória para sair de "Não verificada" |
+
+Regra de reclassificação da F26: de **Não verificada** para **Aprovada** só com registro da pessoa (frame, quem e data); para **Com ressalva** se a pessoa aceitar fechar sem ela, citando a fonte. Estado de hoje: `F45-relatorio-revisao-sprint-02.md`, seção 4 (7 linhas, nenhuma Aprovada).
+
+### 10.5 Ressalva escrita para a pessoa assinar (se a revisão fechar antes de 2026-12-09)
+
+Proposta de texto, **não registrada por ninguém**: "Aceito fechar a revisão da Sprint 02 com os critérios 7 e 8 não atendidos (leitor de tela, teclado externo, contraste no app renderizado e capturas 360x740), com prazo 2026-12-09 no card F-APP-4. Assinado por ___ em ___."
+
+### 10.6 Decisões do PO
+
+| ID | Decisão | Motivo | Quem confirma |
+|---|---|---|---|
+| D-PO-19 | O critério 11 e a dúvida 1 passam a dizer "até a **F-API-10** sair". Substitui D-PO-3 na parte do gatilho; estado vazio esperado e "parcialmente coberto" continuam | A F06a lista OS e não preenche `historicoOs` (ARQ-25); a F06 não encerra o critério | Registrada |
+| D-PO-20 | **F-API-10 = historicoOs** (nome que a revisão e o CARTOGRAFO usam). O card de validar o dígito do CPF vira **F-API-12** | Um ID para duas coisas faz dois donos abrirem o mesmo número | Registrada |
+| D-PO-21 | F-API-10 **abre no painel agora e começa só depois da F18** (OS criar, bloqueada). Prazo: F18 mais 2 dias úteis, definido pelo PRUMO quando a F18 desbloquear | Sem a F18 não há OS criada pela API para testar; abrir agora preserva o rastro (ARQ-25) | Pessoa abre no painel; PRUMO fixa a data |
+| D-PO-22 | **D-8 não é confirmada nem registrada** | Não existem os PRDs de F03a, F03c e F03d para reler | Depende de H-5 |
+
+Contagem de cards desta rodada: **29 IDs, 27 para abrir** (F-API-1 a 12, F-APP-1 a 12, 14 e 15, F-DOC-1 e 2, F-CI-1; menos F-API-5 e F-API-8). Os textos anteriores (28 e 26) são das rodadas 10 e 14.
+**Nenhum card foi aberto no painel** (sem acesso). Não abri como issues no GitHub: publicaria o texto no remoto sem confirmação.
+
+### 10.7 O que a pessoa faz (ordem de valor, prazos novos)
+
+| Quando | O que |
+|---|---|
+| 2026-12-02 | P9 (CPF opcional, D-PO-5); ciência da F35 (linha 34) ou ressalva escrita sobre o `historicoOs`; aprovação da F26 ou aceite de fechar sem ela; aceites de ADR-017 e ADR-020; destino de `.f45-clone/`, `.qa-wt/` e `03e7646`; autorizar o PR de continuação com o merge da `main`; colar os 4 cards em `docs/product/` (H-5); confirmar o VG-15; abrir os 27 cards no painel |
+| 2026-12-04 | P1 a P4 (política de dados; bloqueia o primeiro cliente real); F-API-6 e F-APP-8 (CPFs de teste) |
+| 2026-12-09 | Leitor de tela, teclado externo, capturas 360x740 e contraste no app (F-APP-4) |
+
+### 10.8 Premissas e dúvidas
+
+Premissas
+1. A `origin/main` local (`4eb0e13`) é a atual; não fiz `git fetch`.
+2. A varredura de CPF conta só arquivo versionado (`git ls-files`); não olha `.f45-clone/` nem os worktrees.
+3. As datas de 2026-12-02 em diante são propostas.
+
+Dúvidas em aberto
+1. A pessoa preenche a linha 34 (ciência da F35) e aprova a F26 no Figma, ou assina a ressalva de 10.5? Até 2026-12-02.
+2. Os emails de teste do VG-15 são de pessoas reais? Até 2026-12-02.
+3. Os 4 cards (F03a, F03c, F03d, F35) existem em algum lugar que eu não vejo?
+4. A pessoa abre os 27 cards no painel, ou autoriza o PO a abrir como issues no GitHub?

@@ -42,7 +42,7 @@ ressalva de PO a registrar por esse motivo.
 | Critério 8 | Parcial | 8 capturas (preenchido, vazio, histórico vazio). Carregando e erro só em Jest. Lacuna de design: preenchido em criar e vazio em editar não têm frame na F26 |
 | Critério 9 | Não atendido como pedido | Capturas são de iPhone 17 (402×874), não 360×740. F26 consta como aguardando aprovação. N-02 e N-07 esperam o PO |
 | Critério 10 | Resolvido | Buscas com comando e saída pela ORLA e ESQUADRO: 0 texto fixo em JSX, 0 cor fora de `tokens.ts`, 0 chamada de rede em tela. Limites na seção 7 |
-| Critério 11 | Resolvido, parcial até a F06 | Captura V2 (`app-V2-detalhe-veiculo-historico-vazio-ios-402x874.png`) |
+| Critério 11 | Resolvido, parcial até a F-API-10 (critério reescrito na rodada 15: a F06a não preenche o `historicoOs`, ARQ-25) | Captura V2 (`app-V2-detalhe-veiculo-historico-vazio-ios-402x874.png`) |
 | Critério 12 | Parcial | Datas propostas na seção 9. D-8: confirmado só em F03b e F04; PRDs de F03a, F03c e F03d não existem em nenhuma branch |
 | Critério 15 | Gitleaks resolvido; trailer aberto | `03e7646` já está na `main` (52 mensagens com o trailer). Corrigir exige reescrever histórico publicado: decisão da pessoa (seção 8) |
 | Features de correção e descrição do PR | Cards prontos (seção 10); PR em `F45-pr-rascunho-corpo.md` | Não abri card no painel (sem acesso) |
@@ -89,7 +89,7 @@ Nenhuma como Aprovada, nenhuma como Reprovada. "Execução" diz quem rodou depoi
 | F03d / F10 Clientes editar | Com ressalva | 10 cobertos, 1 parcial; deadlock real do MySQL não provado (LAC-07) | idem |
 | F04 Veículos | Com ressalva | 37 cobertos, 7 parciais (LAC-08); formato de erro diferente do de Clientes (ESP-03) | idem |
 | F26 Protótipo | **Não verificada** | Painel diz Concluída, mas não há registro da aprovação no Figma (F45-registro-do-po-e-cards-de-correcao.md, seção 2); N-02 e N-07 sem decisão; 13 critérios só pelo relato do ESQUADRO | nenhum rodado por TORRE |
-| F35 Front mobile | Com ressalva | 20 cobertos contra API simulada, 5 parciais, 2 lacunas, 3 manuais; histórico de OS vazio até a F06; sem aparelho | seção 3 |
+| F35 Front mobile | Com ressalva | 20 cobertos contra API simulada, 5 parciais, 2 lacunas, 3 manuais; histórico de OS vazio até a F-API-10; sem aparelho | seção 3 |
 
 F03c, F03d e F04 saem de "Não verificada" só porque o ESPRESSO rodou Maven e HTTP depois do merge. A decisão de
 tratar essa execução como suficiente é do CRIVO.
@@ -220,7 +220,7 @@ Tamanho segue a definição do card. **Limite de 5 correções pequenas usado** 
 | ARQ-02 a ARQ-16 | Baixa (ARQ-14 e ARQ-15 Média) | conformidade do código de Clientes e Veículos com os ADRs, com `file:line`, em `docs/architecture/F45-conformidade-adr-clientes-veiculos.md`, seção 4 | ver o documento | ESPRESSO, CARTOGRAFO, pessoa | F-API-1, F-API-2, F-API-7, F-API-8, F-DOC-1 e ressalvas |
 | LAC-02, LAC-03, LAC-04, LAC-07, LAC-08 | Média, Baixa | testes de backend que faltam ou são parciais | não pequeno | ESPRESSO | F-API-1, F-API-2 e LAC-07 como ressalva |
 | LAC-05, LAC-06 | Média | texto dos cards fora do repo | decisão | BUSSOLA, pessoa | pessoa cola o texto |
-| CR-05 | Média | histórico de OS vazio até a F06 | não pequeno | F06 | ressalva aceita; "parcialmente coberto" |
+| CR-05 | Média | histórico de OS vazio até a F-API-10 | não pequeno | F-API-10 (ESPRESSO, depende da F18) | ressalva aceita; "parcialmente coberto" |
 
 Cartões a abrir, escopo resumido e dono (**eu não abri nenhum**, não tenho acesso ao painel; criar issue no GitHub seria publicar fora do combinado):
 
@@ -267,7 +267,7 @@ Capturas: 9 PNG, maior 208 KB, pasta de 1,4 MB. O limite de tamanho das capturas
 
 ## 13. Perguntas do escopo
 
-1. Estado vazio do histórico de OS até a F06: esperado, registrado como "parcialmente coberto". Quem confirma é a pessoa.
+1. Estado vazio do histórico de OS até a F-API-10: esperado, registrado como "parcialmente coberto". Quem confirma é a pessoa.
 2. Decisões pendentes: seção 9.
 3. Quem decide "pequeno" em caso de dúvida: sem resposta registrada. Proposta: o PO decide e quem executa recomenda.
 
@@ -299,3 +299,13 @@ Detalhe em `F45-registro-do-po-e-cards-de-correcao.md`, seção 8. Efeitos neste
 - Nenhuma feature é Aprovada. F26 segue **Não verificada**. A ciência da pessoa sobre a F35 segue em branco: **a revisão não fecha**.
 - CPF de dígito válido: 43 ocorrências, 7 CPFs, 18 arquivos, reconferidas hoje. Ressalva mantida com dono e data (2026-12-04).
 - Não feitos por falta de aparelho ou de acesso: leitor de tela, teclado externo, capturas 360x740 e painel de tarefas.
+
+## 17. Rodada 15 (BUSSOLA, 2026-11-30)
+
+Detalhe em `F45-registro-do-po-e-cards-de-correcao.md`, seção 10. Efeitos neste relatório:
+- **Critério 11 e dúvida 1 reescritos:** o gatilho passa de "até a F06" para **"até a F-API-10 sair"** (D-PO-19), porque a F06a não preenche o `historicoOs` (ARQ-25). Card F-API-10 no catálogo, seção 4.4, para abrir agora e começar depois da F18.
+- **Cards: 29 IDs, 27 para abrir.** O card do dígito verificador do CPF passou de F-API-10 para **F-API-12** (colisão de ID, D-PO-20). Onde este relatório e o do CRIVO dizem 28 e 26, valem 29 e 27.
+- **Modelo do relatório fixado** (registro, 10.4): uma linha por feature, com status, evidência, comando e fonte da decisão. **Nenhuma Aprovada.** F26 segue **Não verificada** até haver registro da aprovação.
+- **CPF válido em `docs/` na branch: 0** (a única ocorrência era o controle positivo do relatório do CRIVO, trocado por marcador). Em `apps/`: 38 em 14 arquivos, ressalva mantida (F-API-6, F-APP-8, 2026-12-04). Repetir a varredura de `docs/` depois do merge da `main`, esperando 0.
+- **Matriz de 146 linhas:** rastreabilidade, não cobertura. L-02 a L-08 são do Login (F41, seção 4.2). D-8 não confirmada.
+- **A revisão segue aberta** por decisão humana: ciência da F35 (linha 34), aprovação da F26, destino dos diretórios e do `03e7646`, P9, abertura dos cards e a ressalva escrita dos critérios 7 e 8 se fechar antes de 2026-12-09.
