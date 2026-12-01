@@ -1,48 +1,51 @@
-# F45: rascunho do corpo do PR (revisão da Sprint 02, rodada 10)
+# F45: rascunho do corpo do PR de continuação (revisão da Sprint 02, rodada 14)
 
-Título sugerido: `docs(f45): relatório da revisão da Sprint 02 com evidência executada depois do merge`
+Título sugerido: `docs(f45): rodadas 3 a 13 da revisão da Sprint 02 com paridade F26, LGPD e cards de correção`
 
-Base: `main` (`00f3236`). Branch: `docs/f45-revisao-sprint-02-rodada-2`. **Nada foi enviado** (sem push, sem PR aberto).
+Base: `main` (`4eb0e13`, conferida em 2026-11-30 sem `git fetch`). Branch: `docs/f45-revisao-sprint-02-rodada-2`, 34 commits à frente da base. **Nada foi enviado** (sem push, sem PR aberto).
+
+**Este PR continua o #62.** O #62 (`0151ca3`, 26/11) já levou à `main` o estado de 25/11 desta branch. Os 34 commits abaixo vieram depois e não estão na `main`.
 
 ## O que mudou
 
-Documentação, 47 capturas PNG (a maior com 210 KB), testes de fixture e uma exceção de configuração do gitleaks.
-**Código de produto de `apps/` não mudou** desde `00f3236`. Em `apps/` há 3 arquivos diferentes (142 inserções), todos de teste ou configuração de teste:
-`ClienteDetalheIT.java`, `VeiculoIT.java` e `jest.config.js` (`git diff --stat 00f3236 HEAD -- apps`).
+Só documentação, evidência e uma exceção de configuração. **`apps/` não tem diferença contra a `main`** (`git diff --shortstat origin/main...HEAD -- apps` vazio). Fora de `docs/` há um arquivo: `.gitleaks.toml`.
+`git diff --shortstat origin/main...HEAD`: 107 arquivos, 2927 inserções, 140 remoções (24 `.md`, 78 `.png`, 1 `.mjs`, 1 `.py`, 2 `.sh`, 1 `.toml`). Maior PNG: 210 191 bytes.
 
-- `docs/product/F45-relatorio-crivo-final.md`: relatório final de QA, com evidência por comando e o que não foi verificado.
-- `docs/product/F45-relatorio-revisao-sprint-02.md`, `F45-matriz-gherkin-x-teste.md`, `F45-evidencia-api-espresso.md`: relatório da TORRE, matriz (146 linhas) e evidência da API.
-- `docs/product/F45-espresso-rodada-5-vermelho-e-verde.md`: prova de vermelho e verde das correções pequenas.
-- `docs/product/F45-registro-do-po-e-cards-de-correcao.md`: registro do PO e texto dos cards de correção.
-- `docs/product/F45-catalogo-de-cards-de-correcao.md`: lista reconciliada dos cards (28 IDs) com Gherkin de F-API-9, F-CI-1 e F-APP-14.
+- `docs/product/F45-relatorio-crivo-final.md`: relatório de QA com o que foi visto rodar (VI), o que é relato e o que não foi verificado; rodadas 9, 11 e 13 em clones novos.
+- `docs/product/F45-registro-do-po-e-cards-de-correcao.md`: registro do PO (rodada 14 na seção 9) e texto dos cards.
+- `docs/product/F45-catalogo-de-cards-de-correcao.md`: 28 IDs de card (26 para abrir), com Gherkin de F-API-9, F-CI-1 e F-APP-14.
 - `docs/security/F45-vigia-auditoria-lgpd-jwt.md`: auditoria LGPD e sondagem de JWT.
-- `docs/design/F45-*.md`, `docs/design/f45-capturas/`: auditoria, paridade e evidência do app.
-- `.gitleaks.toml`: exceção para o JWT de exemplo (assinatura literal `assinatura-invalida`) de `docs/product/f45-sondagem-api.sh`. Sem ela o job `segredo-vazado` do `ci-api-ok` falha neste PR.
+- `docs/design/F45-*.md` e `docs/design/f45-capturas/`: auditoria, paridade F26 x app (7 telas, 4 estados), evidência do app e capturas dos frames do Figma sem e com a camada de foco.
+- `.gitleaks.toml`: exceção para o JWT de exemplo (assinatura literal `assinatura-invalida`) de `docs/product/f45-sondagem-api.sh`.
 
 ## Por quê
 
-Fechar a Sprint 02 com evidência executada **depois** do merge de F03c, F04, F03d e F35, separando o que foi corrigido (5 achados pequenos, já na `main`) do que vira feature de correção (28 IDs de card, 26 para abrir; índice e Gherkin em `docs/product/F45-catalogo-de-cards-de-correcao.md`).
+Fechar a Sprint 02 com evidência executada depois do merge de F03c, F04, F03d e F35. Separa o que foi corrigido (5 achados pequenos, já na `main` pelo #62) do que vira feature de correção. Registra o que ninguém verificou, para não parecer que foi.
 
 ## Como verificar
 
-    git diff --stat 00f3236 HEAD -- apps                      # 3 arquivos, 142 inserções (só teste)
-    apps/api/mvnw -B -f apps/api/pom.xml clean verify        # 418 testes (250 + 168), 0 falha, BUILD SUCCESS (clone novo, 26/11)
+    git rev-list --count origin/main..HEAD                    # 34
+    git diff --shortstat origin/main...HEAD -- apps           # vazio
+    git log --format=%B origin/main..HEAD | grep -ic co-authored   # 0
+    apps/api/mvnw -B -f apps/api/pom.xml clean verify         # branch: 418 testes, 0 falha (CRIVO, 2026-11-30). main 4eb0e13: 508 testes, 0 falha
     npm --prefix apps/mobile ci
-    npm --prefix apps/mobile run lint                        # 15 avisos, 0 erro
-    npm --prefix apps/mobile run typecheck                   # sem erro
-    npm --prefix apps/mobile run format:check                # ok
-    npm --prefix apps/mobile test -- --silent                # 891 passam, 34 ignorados (f35-real-api precisa de API real)
-    node --test docs/design/f26-frames/dados-ficticios.test.mjs   # 7 de 7
-    gitleaks detect --source . --redact                      # no leaks found
+    npm --prefix apps/mobile run lint                         # 0 erros, 15 avisos
+    npm --prefix apps/mobile run typecheck                    # sem erro
+    npm --prefix apps/mobile run format:check                 # ok
+    npm --prefix apps/mobile test -- --silent                 # 891 passam, 34 ignorados (f35-real-api precisa de API real)
+    node --test docs/design/f26-frames/dados-ficticios.test.mjs   # 7 de 7 (rodada 8)
+    gitleaks detect --source . --redact                       # no leaks found (608 commits, CRIVO)
 
 ## Avisos para quem revisa
 
-- **A branch está 55 commits atrás da `main` atual (`dada75a`, Catálogo).** O `verify` da `main` atual passa (471 testes) e o de `HEAD` também (418), mas o PR vale para a base escolhida: decidir entre atualizar a branch ou manter `00f3236`, e repetir o `verify` depois (`F45-relatorio-crivo-final.md`, seção 13).
+- **Antes de abrir o PR:** trazer a `main` para a branch dá **1 conflito**, em `docs/design/figma.md` (`git merge-tree --write-tree --name-only HEAD origin/main`). A branch está 81 commits atrás. O ESQUADRO resolve o conflito e o CRIVO repete o `verify` no resultado. Como `apps/` não difere da `main`, o `verify` da `main` deve valer, mas isso é inferência até a repetição (D-PO-14).
 - **Nenhuma feature está Aprovada.** F26 está **Não verificada** (sem registro de aprovação no Figma). F35 e as demais estão **Com ressalva**.
-- **A revisão não fecha sozinha:** falta a ciência da pessoa sobre a F35 (registrada como Concluída, PR #36, pela BUSSOLA), a aprovação da F26, o destino de `.f45-clone/` e `.qa-wt/` e a decisão sobre o trailer `Co-Authored-By` do `03e7646`, que já está na `main`.
-- **Não verificado por ninguém:** VoiceOver, TalkBack, teclado externo, capturas 360x740 (as existentes são 402x874). Prazo F-APP-4: 2026-12-09.
-- **`f35-real-api` passa em 3 invocações, não em uma** (34 de 34; mais 1 tentativa descartada por erro de semente): a suíte não cria as próprias fixtures (F-APP-5). Fonte: `docs/design/F45-evidencia-app-orla-rodada-2.md`, seção 3.
-- **A matriz de 146 linhas prova rastreabilidade, não cobertura.** Texto dos cards F03a, F03c, F03d e F35 ausente do repo: a matriz e o D-8 (decisões abertas) não provam cobertura total dos cenários aprovados.
+- **A revisão não fecha sozinha.** Falta: ciência da pessoa sobre a F35 (registrada como Concluída, PR #36, pelo PO); aprovação da F26 ou aceite de fechar sem ela; destino de `.f45-clone/` e `.qa-wt/`; decisão sobre o trailer `Co-Authored-By` do `03e7646`, que já está na `main`. Os 4 itens estão com prazo vencido; nova proposta: 2026-12-02 (D-PO-17).
+- **ADR-017 e ADR-020 seguem `proposto` na `main`.** O aceite é da pessoa.
+- **Não verificado por ninguém:** VoiceOver, TalkBack, teclado externo e capturas 360x740 (as existentes são 402x874). Prazo F-APP-4: 2026-12-09.
+- **`f35-real-api` passa em 3 invocações, não em uma** (34 de 34): a suíte não cria as próprias fixtures (F-APP-5).
+- **A matriz de 146 linhas prova rastreabilidade, não cobertura.** O texto dos cards F03a, F03c, F03d e F35 não existe em nenhuma ref do repositório; a matriz e o D-8 não provam cobertura total dos cenários aprovados.
 - **Política de dados do cliente é proposta** (P1 a P4 até 2026-12-04; P9 até 2026-12-02). Bloqueia cadastrar o primeiro cliente real.
-- **CPF de dígito válido:** 43 ocorrências em 18 arquivos (37 em testes), reconferidas em 2026-11-26. A captura `app-E1-...` ainda mostra um CPF inteiro (VG-10). Ressalva com dono e data (F-APP-8, F-API-6, 2026-12-04). Este corpo de PR não traz nenhum.
+- **CPF de dígito válido:** 43 ocorrências em 18 arquivos (37 em testes), reconferidas em 2026-11-30. A captura `app-E1-...` ainda mostra um CPF inteiro. Ressalva com dono e data (F-APP-8, F-API-6, F-DOC-2, 2026-12-04). Este corpo de PR não traz nenhum.
+- **Higiene:** `git status` lista 9 itens não rastreados: `.f45-clone/` e `.qa-wt/` (desta revisão) e 7 worktrees de outras features (F05a, F11, F14, F17), que **não são desta revisão** e não devem ser apagados sem conferir push.
 - Nenhum card foi aberto no painel (26 para abrir; o PO não tem acesso ao painel).
