@@ -268,3 +268,60 @@ Convenção igual à do início. **VI** = vi rodar nesta rodada. Os clones foram
 **Prazos vencidos hoje, 2026-11-30, sem registro:** D-PO-9 (2026-11-27), H-3 (2026-11-28); vencem hoje D-PO-8, H-4, D-C a D-G e a abertura dos 26 cards. Não decidi nenhum deles.
 
 **Não executei nesta rodada:** `f35-real-api` contra API real, bateria HTTP de erros, vermelho e verde das 5 correções (valem os da rodada 8, `apps/` não mudou), VoiceOver, TalkBack, teclado externo, capturas 360x740, abertura de cards no painel, leitura do Figma. **Nenhuma correção de produto foi feita nesta rodada.**
+
+## 15. Rodada 14 (CRIVO, 2026-11-30): clone novo do HEAD `0bd19ab`, com o vermelho e o verde das 5 correções reproduzidos
+
+Convenção igual à do início. **VI** = vi rodar nesta rodada. Clone com `git clone --no-hardlinks` no scratchpad da sessão (fora da pasta versionada), `git status` vazio, sem `target` nem `node_modules`. Dessa vez registrei o JDK: `java -version` deu `openjdk version "21.0.10" ... Temurin-21.0.10+7-LTS`; o enforcer do `pom.xml` imprimiu `RequireJavaVersion passed`. Docker 29.7.2 ativo (Testcontainers com MySQL real). Não fiz `git fetch`; a `origin/main` local é `4eb0e13`, 81 commits à frente da branch.
+
+| # | Comando | Saída real |
+|---|---|---|
+| 1 | `apps/api/mvnw -B -ntp -f <clone>/apps/api/pom.xml clean verify` | surefire `Tests run: 250, Failures: 0, Errors: 0, Skipped: 0`; failsafe `Tests run: 168, Failures: 0, Errors: 0, Skipped: 0`; **418 testes**; `BUILD SUCCESS`; `Total time: 53.256 s` |
+| 2 | `npm --prefix <clone>/apps/mobile ci --no-audit --no-fund` | `added 1084 packages in 3s` |
+| 3 | `... run lint` | `✖ 15 problems (0 errors, 15 warnings)`; 13 corrigíveis com `--fix` |
+| 4 | `... run typecheck` | `tsc --noEmit`, sem linha de erro |
+| 5 | `... run format:check` | `All matched files use Prettier code style!` |
+| 6 | `... test -- --silent` | `Test Suites: 1 skipped, 98 passed, 98 of 99 total`; `Tests: 34 skipped, 891 passed, 925 total`; `Time: 7.845 s` |
+| 7 | `gitleaks git <clone> --config <clone>/.gitleaks.toml --redact --no-banner` | `619 commits scanned`, `no leaks found` |
+| 8 | `python3 -I cpfscan.py <clone>` (dígito verificador sobre `git ls-files`; imprime só contagem e caminho; **controle positivo**: o verificador aceita `52998224725` e recusa `52998224726` e `11111111111` antes da varredura) | **`docs/`: 0 em 0 arquivos.** `apps/`: 38 em 14 arquivos (testes e 1 comentário de produto em `cpf-format.ts`). Bate com a VIGIA. Eram 43 em 18 arquivos na rodada 13 |
+| 9 | `git log --format=%s 4eb0e13..HEAD` filtrado pelo padrão Conventional Commits; `git log --format=%B` filtrado por `co-authored`; `git diff --name-only 4eb0e13...HEAD -- apps` | 44 commits, **0 fora do padrão, 0 com coautor, 0 arquivos de `apps/` alterados** |
+
+### Vermelho e verde das 5 correções pequenas (critério 16)
+
+Método: em cada commit de correção (checkout detached no clone), o arquivo de produto volta ao estado do pai do commit (`git checkout <fix>^ -- <arquivo>`), o teste fica como no commit, e rodo `npm --prefix apps/mobile test -- <teste> --silent`. Depois restauro o arquivo (`git checkout <fix> -- <arquivo>`) e rodo de novo. O vermelho usa **o código antigo exato**, e não uma edição à mão. Isso corrige a limitação da rodada 8, em que o vermelho da N-06 usava `left: 8` e `right: 8`. Uso o commit da correção e não o HEAD porque `inline-notice` foi movido para uma pasta depois (no HEAD o caminho antigo não existe). Script em `redgreen.sh` no scratchpad, fora do repositório. Árvore do clone limpa ao fim de cada uma (0 linhas).
+
+| Achado | Commit | Vermelho (produção sem a correção) | Verde (com a correção) |
+|---|---|---|---|
+| N-05 | `919d39a` | `1 failed, 5 passed, 6 total`: `should draw the white focus ring only while focused (F45 N-05, WCAG 2.4.7)` | `6 passed` |
+| N-06 | `eed2d2b` | `1 failed, 6 passed, 7 total`: `should give the dismiss button a 48 x 48 touch area around its icon (F45 N-06)` | `7 passed` |
+| LG-04 | `d5a04b2` | `1 failed, 9 passed, 10 total`: `should turn off keyboard suggestions so searched names are not remembered (F45 LG-04)` | `10 passed` |
+| N-09 | `26acea2` | `1 failed, 16 passed, 17 total`: `should set the owner name weight by font family token, not by fontWeight (F45 N-09)` | `17 passed` |
+| LG-03 | `301cdf4` | `5 failed, 16 passed, 21 total` (nome, CPF, telefone, e-mail e endereço) | `21 passed` |
+
+As 5 provas estão reproduzidas por mim, e os números batem com os do ESPRESSO (rodada 5) e com os da minha rodada 8. Limite: o teste de cada correção roda no layout do commit dela; no HEAD os arquivos foram reorganizados e a suíte completa (linha 6) cobre os mesmos testes.
+
+### Reclassificação do critério 1 (nenhuma Aprovada)
+
+| Feature | Status | Evidência desta rodada |
+|---|---|---|
+| F03a | Com ressalva | linha 1; ADR-017 `proposto`; texto do card ausente no repo (LAC-06) |
+| F03b / F08 | Com ressalva | linha 1; DET-11 e DET-16 sem teste; D-B, D-E, D-F, D-G abertas |
+| F03c / F09 | Com ressalva | linha 1; CPF repetido responde 409 (ADR-020 `proposto`); P9 aberta |
+| F03d / F10 | Com ressalva | linha 1; deadlock real do MySQL não provado (LAC-07) |
+| F04 | Com ressalva | linha 1 (`VeiculoIT`, `VeiculoSegurancaIT` passam) |
+| F26 | **Não verificada** | nenhuma ferramenta do Figma nesta sessão; o ESQUADRO (rodada 13) viu a seção ainda como "aguardando aprovação" e não conseguiu ler comentários; aprovação e decisões N-02, N-07, PA-04 a PA-06 sem registro |
+| F35 | Com ressalva | linhas 2 a 6 e as 5 provas acima; sem leitor de tela, teclado externo nem captura 360x740; histórico de OS vazio até a F06a; "Ciência da pessoa" (`F45-registro-do-po-e-cards-de-correcao.md:34`) **em branco** |
+
+### Higiene (critério 15)
+
+`git status --short` na pasta da operação segue com 9 diretórios `??` (`.cartografo-wt`, `.cartografo-f11i-wt`, `.cartografo-f14-wt`, `.espresso-wt`, `.espresso-f11m-wt`, `.espresso-f14-wt`, `.espresso-f17-wt`, `.f45-clone`, `.qa-wt`). `git worktree list` lista 12 entradas (inclui 3 em `/private/tmp`). **Não apaguei nem ocultei nenhum**: 7 são worktrees de outras features e apagar pode perder trabalho sem push. A árvore só fica limpa por decisão da pessoa. Após esta rodada, só o arquivo deste relatório mudou.
+
+### Não verificado nesta rodada
+
+- `f35-real-api` contra a API real, em 1 invocação (F-APP-5, 2026-12-04); a limitação das 3 invocações vale como registrada na seção 2.
+- Bateria HTTP de erros e bordas (valem as rodadas 8 e VIGIA 4; `apps/api/src/main` não mudou).
+- VoiceOver, TalkBack, teclado externo, anel de foco N-05 em aparelho, capturas 360x740, contraste no app renderizado (F-APP-4, 2026-12-09; sem aparelho).
+- Aprovação da F26 no Figma; ciência da F35; os 4 cards de F03a, F03c, F03d e F35 em `docs/product` (H-5), logo critérios 4 e 12 (D-8) sem fechar.
+- Os 26 cards de correção não foram abertos (sem acesso ao painel).
+- Vulnerabilidades do `npm ci` (16, segundo a ORLA) não analisadas.
+- `git fetch`: a `main` remota pode ter commits mais novos que `4eb0e13`.
+- O `verify` na `main` (508 testes) é da ESPRESSO e da minha rodada 13; não repeti nesta rodada.
