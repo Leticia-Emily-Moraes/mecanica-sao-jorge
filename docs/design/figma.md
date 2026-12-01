@@ -837,3 +837,11 @@ Sessão Figma `ca89914f-1077-4bf0-9c9c-db597bd61b66`, arquivo `FPdB8RymAnN81pbKf
 - **Correção de dado:** a caixa visível de Voltar e Editar mede **36** no Figma (raio 8, fill branco a 12%), igual ao app; o 44 é só a anotação do alvo de toque. A afirmação "36 × 44 visível" da rodada 9 da ORLA não se sustenta; R10-04 fica como decisão de alvo de toque.
 - **Não consegui:** `get_comments` (aprovação da F26 segue não verificada), skill `figma-use` (`get_figma_skill` indisponível; só leitura com `use_figma`), capturas do app em 360 × 740 e leitor de tela (sem aparelho).
 - **Resultado:** `docs/design/F45-paridade-fechamento-rodada-11.md` (tela × estado com a fonte de cada célula, divergências de plataforma × reais, só as reais com o token ou texto esperado para a ORLA, e as decisões do PO).
+
+#### F45 rodada 13 · Estado do Figma e conflito do `figma.md` (2026-11-30, ESQUADRO, etapa 5 de 7)
+
+Sessão Figma `200c23e5-d3ba-4aaa-ada4-4bd2814bb416`, arquivo `FPdB8RymAnN81pbKfizdzE`. **Somente leitura: nenhum nó foi criado, movido ou alterado.**
+
+- **Lido:** a seção F26 `106:2097` segue com 130 filhos, 41 frames, 0 ocultos e 39 de 39 camadas de foco visíveis; o nome da seção ainda diz "aguardando aprovação". `get_screenshot` de L5 `109:2453` abriu. `get_comments` negado de novo: a aprovação da F26 segue **não verificada**.
+- **Conflito deste arquivo com a `main` `4eb0e13`:** um hunk só (fim do arquivo); resolução provada em clone descartável mantendo as rodadas 10 e 11 e as seções F27 e F28, sem CPF. Não apliquei na branch (aguarda autorização da pessoa).
+- **Resultado:** `docs/design/F45-esquadro-rodada-13-estado-figma-e-merge.md`.
