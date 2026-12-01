@@ -336,7 +336,9 @@ Suíte completa, lint e typecheck não foram rodados.
 
 **Testes (CRIVO, 2026-11-26):** o CRIVO acrescentou 5 testes ao `PecaListagemIT`
 (token com `alg: none`, assinatura adulterada, sem `Bearer`, token válido real
-com 200, `size=100`, alerta recalculado sem escrita e `!` como texto): agora são 21.
+com 200, `size=100`, alerta recalculado sem escrita e `!` como texto): eram 21.
+Depois, o teste de fronteira 4/5, 0/5 e -1/0 do alerta (ADR-035) levou o total a 22
+(`Tests run: 22` em `PecaListagemIT`, reexecutado pelo ESPRESSO em 2026-11-30).
 Em clone limpo, `clean verify` da API: 133 testes unitários e 80 de integração,
 0 falhas, `BUILD SUCCESS`. O 500 por falha real do banco (US-CAT-17c) foi
 verificado à mão com o MySQL parado e religado.
