@@ -845,3 +845,11 @@ Sessão Figma `200c23e5-d3ba-4aaa-ada4-4bd2814bb416`, arquivo `FPdB8RymAnN81pbKf
 - **Lido:** a seção F26 `106:2097` segue com 130 filhos, 41 frames, 0 ocultos e 39 de 39 camadas de foco visíveis; o nome da seção ainda diz "aguardando aprovação". `get_screenshot` de L5 `109:2453` abriu. `get_comments` negado de novo: a aprovação da F26 segue **não verificada**.
 - **Conflito deste arquivo com a `main` `4eb0e13`:** um hunk só (fim do arquivo); resolução provada em clone descartável mantendo as rodadas 10 e 11 e as seções F27 e F28, sem CPF. Não apliquei na branch (aguarda autorização da pessoa).
 - **Resultado:** `docs/design/F45-esquadro-rodada-13-estado-figma-e-merge.md`.
+
+#### F45 rodada 16 · Lacunas da rodada 11 e par do E1 (2026-11-30, ESQUADRO, etapa 4 de 6)
+
+Sessão Figma `ef6ffe52-b6cb-4939-b5cc-d5749cdf43b4`, arquivo `FPdB8RymAnN81pbKfizdzE`. **Somente leitura: nenhum nó foi criado, movido ou alterado.**
+
+- **Lido (`use_figma`, só leitura):** seção F26 `106:2097` (41 frames, 0 ocultos, nome ainda "aguardando aprovação"), V1 `106:2214` (selos de status), N1 `106:2334`, N3 `106:2440` e M1 `106:2368` (borda dos campos de meia largura) e X1 a X4 (`119:905`, `119:976`, `119:1041`, `119:1120`).
+- **Não funcionou:** `get_comments` negado de novo; a aprovação da F26 segue **não verificada** e não é presumida.
+- **Resultado:** selos e bordas iguais ao código; X1 a X4 sem divergência de medida; R10-03 confirmada; uma divergência nova, R16-01 (selo possivelmente 2 px maior no app, hipótese não medida). Par do E1 comparado por imagem, sem divergência nova. Sem captura 360 × 740 nem leitor de tela (sem aparelho, F-APP-4). Detalhe: `docs/design/F45-esquadro-rodada-16-leitura-figma-e-par-e1.md`.
