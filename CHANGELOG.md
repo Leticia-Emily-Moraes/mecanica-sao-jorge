@@ -24,6 +24,54 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F05a — Serviços: listar com busca (API) — branch `feat/f05a-ativo-estrito-timeout-lint`
+
+Só API e contrato; a tela é da F36. Só leitura: criar e editar serviço
+(F11, F12), peças e estoque (F14 a F17) ainda não existem. Referência com
+exemplos reais: `docs/api/servicos.md`.
+
+#### Adicionado
+
+- Listagem de serviços: `GET /api/v1/servicos`, com busca `q` por trecho do
+  nome (sem diferenciar maiúscula nem acento), filtro `ativo`, `page` (base
+  0) e `size` (padrão 20, de 1 a 100). Ordem por nome e id.
+- Resposta paginada com `itens`, `pagina`, `tamanho`, `totalItens` e
+  `totalPaginas`. Não há campo de próxima página: há próxima quando
+  `pagina + 1 < totalPaginas`. Página além do fim responde `200` com lista
+  vazia.
+- Migration `V9__adicionar_nome_em_servicos.sql` (ação necessária: ver
+  abaixo).
+- Variável `DB_CONNECTION_TIMEOUT_MS` (padrão `3000`): teto de espera por
+  conexão com o banco. Banco parado responde `500` no formato do handler
+  global, sem URL, senha nem stack.
+
+#### Alterado (quebra de comportamento no filtro `ativo`)
+
+- **`ativo` aceita só `true` e `false` em minúsculas.** `1`, `0`, `yes`, `no`,
+  `on`, `off`, `TRUE`, `False` e valor vazio respondem `400` (`Parametro
+  invalido: ativo`). Antes, sinônimos eram aceitos e o valor vazio valia como
+  filtro ausente. Ação para o app: enviar `true` ou `false`, ou omitir o
+  parâmetro. Motivo: filtro ignorado em silêncio mostraria serviço inativo
+  como opção para a OS.
+
+#### Banco de dados (ação necessária)
+
+- Aplicar a V9 (Flyway roda sozinho no boot) antes de subir a nova versão.
+  Ela acrescenta `servicos.nome` como obrigatório e não vazio. Serviço que já
+  existia no banco ganha o nome provisório `Servico sem nome #<id>`, que só
+  poderá ser corrigido quando a edição (F12) existir. A V9 também converte a
+  tabela `servicos` para `utf8mb4_0900_ai_ci` (busca sem acento).
+- Ordem das migrations da sprint: V9 (F05a), V10 (F17), V11 (F06a). A ordem
+  de merge ainda depende de decisão da pessoa responsável.
+
+#### Pendências e o que não foi verificado
+
+- ADR-032 e ADR-046 constam como "Proposto" e aguardam aceite.
+- Banco "congelado" (conexão aberta que não responde) segue sem teto de
+  tempo: falta decidir o `socketTimeout`.
+- O `401` só foi conferido em `GET /servicos`. Peças e movimentação ainda não
+  existem.
+
 ### F10 — Clientes: editar (API) — branch `feat/f03d-clientes-editar`
 
 Só API e contrato. A tela de edição é da F35. Referência com exemplos reais:
