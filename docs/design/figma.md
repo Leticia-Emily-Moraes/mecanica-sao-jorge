@@ -804,7 +804,36 @@ Sessão Figma `da323728-dbb7-408b-860a-a43c4422b53c`, arquivo `FPdB8RymAnN81pbKf
 
 ### F27 · Protótipo de alta fidelidade de Catálogo e Estoque (2026-11-24, ESQUADRO)
 
-Seção nova `191:4113` na página `20:2132` do arquivo de referência `FPdB8RymAnN81pbKfizdzE`: 36 frames de alta fidelidade (Serviços S1 a S13, Peças P1 a P11, Histórico P12 a P15 e Movimentação M1 a M8), fluxo iniciado em S3 (`197:4263`). Cada frame tem a camada de foco por controle e a anotação de acessibilidade. 7 componentes novos (justificados no documento) e edições em componentes compartilhados (Campo de texto/Erro, cabeçalhos `20:1592` e `20:1516`, Seletor segmentado, Busca `20:1532`). **Aguardando aprovação; a F39 ainda não está aprovada e a F36 não deve começar sem a aprovação da pessoa.** Detalhe, ids, premissas e o que não foi verificado: `docs/design/F27-prototipo-catalogo-estoque.md`.
+Seção nova `191:4113` na página `20:2132` do arquivo de referência `FPdB8RymAnN81pbKfizdzE`: 36 frames de alta fidelidade (Serviços S1 a S13, Peças P1 a P11, Histórico P12 a P15 e Movimentação M1 a M8), fluxo iniciado em S3 (`197:4263`). Cada frame tem a camada de foco por controle e a anotação de acessibilidade. 7 componentes novos (justificados no documento) e edições em componentes compartilhados (Campo de texto/Erro, cabeçalhos `20:1592` e `20:1516`, Seletor segmentado, Busca `20:1532`). **Aprovado com ressalvas em 2026-11-24; ver o registro abaixo (2026-11-26). A F39 segue sem wireframe aprovado (exceção registrada).** Detalhe, ids, premissas e o que não foi verificado: `docs/design/F27-prototipo-catalogo-estoque.md`. Em 2026-11-26 a seção passou de 36 para 43 frames (S14 a S17, P16 a P18) e ganhou a folha de foco `F27-F` (`251:921`).
+
+#### F27 · Registro de aprovação e ajustes da revisão (2026-11-26, ESQUADRO)
+
+Sessão Figma `90c2976e-d677-4fd9-96ae-58dfa2ad77cd`, arquivo `FPdB8RymAnN81pbKfizdzE`, seção `191:4113`, página `20:2132`. Alterei só a seção F27 e os componentes compartilhados já listados; nada fora disso.
+
+| Item | Registro |
+|---|---|
+| **Data da aprovação** | 2026-11-24, **aprovada com ressalvas** (informação do briefing da revisão; não vi o registro original) |
+| **Link da seção aprovada** | `https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=191-4113` |
+| **Link da versão do arquivo** | **Não consigo gerar:** o MCP do Figma não cria versão nomeada no histórico. **Pendente, dono: a pessoa** (no Figma, menu do arquivo > "Salvar no histórico de versões", com o nome "F27 aprovada com ressalvas 2026-11-24") e colar o link aqui. Até lá, o link da seção acima é a referência, e ele muda se alguém editar |
+| **Exceção da F39 (crit. 8)** | Aceita em 2026-11-24: o protótipo foi desenhado **sem wireframe de Catálogo aprovado**, sobre a base `FPdB8` (mesma escolha da F26). Se a F39 mudar a estrutura de alguma tela, **os frames afetados são refeitos e a F36 usa a versão revisada** |
+| **Premissas confirmadas** | (1) histórico como tela própria (P12 a P15); (2) Catálogo como 3ª aba de 4; (3) **saída maior que o saldo bloqueia** (409 em M5); (4) edição de peça sem campo de quantidade; (5) "Saldo após a saída" calculado no cliente. Textos de erro 400/409 seguem **suposição até a F16**; a F36 ajusta ao contrato real |
+| **Ajustes tratados em 2026-11-26** | Crit. 2, 4, 5, 6, 8, 9, 10, 13, 15: um a um na seção 0 de `F27-prototipo-catalogo-estoque.md` |
+| **Frames novos bloqueiam a F36?** | **Não.** S14 a S17 e P16 a P18 só acrescentam estados de carregamento e erro com os mesmos componentes; não mudam estrutura de tela nem contrato. A F36 pode implementá-los junto com as telas que já existiam |
+
+**Pendências com dono** (sem estas, a F36 não inicia, segundo o ADR-007 do briefing):
+
+| Pendência | Dono |
+|---|---|
+| Percorrer o protótipo em modo Present (S3 → S1 → …) e registrar que passou; o MCP não aciona o Present, a evidência minha é a leitura do grafo (164 ligações, 0 órfãos, 0 sem saída) | A pessoa |
+| Salvar a versão nomeada do arquivo e colar o link aqui | A pessoa |
+| Aprovar o token `color/text/placeholderError` (`209:2039`), proposto por mim, usado em 4 frames da F28 e na F27 | A pessoa |
+| Aceitar a mudança do botão do cabeçalho `20:1516`/`20:1592` para 44 × 44 nas 4 telas da F41 (`20:1065`) | A pessoa |
+| Verificar `Intl.NumberFormat` pt-BR (R$ 1.234,50; 1,5 hora) no Hermes do iOS e do Android | ORLA (F36) |
+| Confirmar contrato e textos de erro (400, 409) quando a F16 existir | ORLA, com a F16 |
+| Reproduzir as medições de contraste e foco (seções 8 e 9 do doc da F27) | CRIVO |
+| Quando a F39 tiver wireframe aprovado: comparar e refazer os frames afetados | ESQUADRO, com a pessoa |
+
+Divergência do repositório: no repositório, `docs/architecture/adr/ADR-007-…` trata de DTO e nomes, não de "front só depois do protótipo aprovado". A regra que cito vem do briefing; **não achei o ADR que a escreve.** Pendência de registro para o CARTOGRAFO.
 
 ### F28 · Protótipo de alta fidelidade das Ordens de Serviço (2026-11-24, ESQUADRO)
 
