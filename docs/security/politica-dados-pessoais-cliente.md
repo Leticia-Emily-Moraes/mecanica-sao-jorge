@@ -386,7 +386,7 @@ Tabela que o teste unitário cobre linha a linha (todos os valores são fictíci
 | telefone | `ana` | `***` |
 | telefone | `551198765432` (12 dígitos) | `***` |
 | telefone | 11 dígitos arábico-índicos (U+0661 etc.) | `***` |
-| cpf | `12345678909` | `***.*56.7**-**` |
+| cpf | `123456789xx`, 11 dígitos com verificador válido (valor omitido; o literal está em `MascaraDadoPessoalTest.java:42` e sai na F-API-6) | `***.*56.7**-**` |
 | cpf | `123.456.789-00` | `***.*56.7**-**` |
 | cpf | `null` | `***.***.***-**` |
 | cpf | `1234567890` (10 dígitos) | `***.***.***-**` |
