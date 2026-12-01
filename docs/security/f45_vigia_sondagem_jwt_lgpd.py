@@ -1,6 +1,6 @@
 """F45, VIGIA: sondagem de JWT e de dado pessoal em resposta e log, contra o api.jar real.
 
-Uso: python3 -I docs/security/f45_vigia_sondagem_jwt_lgpd.py <dir-de-trabalho>
+Uso: python3 -I docs/security/f45_vigia_sondagem_jwt_lgpd.py <dir-de-trabalho> [<caminho-do-api.jar>]
 
 Sobe um MySQL 8.4 descartavel no Docker e o apps/api/target/api.jar, faz login real e exercita
 as rotas de Clientes e Veiculos. Senha do banco, JWT_SECRET e senha do usuario sao gerados na
@@ -23,7 +23,7 @@ import urllib.request
 
 WORK = sys.argv[1]
 os.makedirs(WORK, exist_ok=True)
-JAR = os.environ.get("JAR", "apps/api/target/api.jar")
+JAR = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("JAR", "apps/api/target/api.jar")
 DBPORT, APIPORT, CONT = 13399, 18099, "f45-vigia-mysql"
 BASE = "http://localhost:%d/api/v1" % APIPORT
 ISS = "mecanica-sao-jorge-api"
