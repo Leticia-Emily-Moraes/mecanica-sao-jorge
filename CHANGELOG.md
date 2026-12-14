@@ -24,6 +24,53 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F11 — Serviços: criar (API) — branch `feat/f11-servicos-criar-main`
+
+Só API e contrato. A tela de cadastro é da F36. Referência com exemplos reais:
+`docs/api/servicos.md`. Catálogo de códigos de erro: `docs/api/erros.md`.
+
+#### Adicionado
+
+- Cadastro de serviço: `POST /api/v1/servicos` com `nome`, `valorPadraoMaoObra`
+  e `tempoEstimadoHoras` (horas decimais; `1.5` = 90 minutos). Responde `201`
+  com `Location` e o serviço novo, sempre ativo. `ativo` no corpo é ignorado.
+- O nome é gravado sem espaços nas pontas e é único entre serviços ativos e
+  inativos, sem diferenciar caixa nem acento: `Troca de oleo` e `Troca de óleo`
+  são o mesmo serviço. Nome repetido responde `409`.
+- Todo erro da API ganhou o campo `codigo`, estável e em caixa alta
+  (`VALIDACAO_CAMPO`, `CORPO_INVALIDO`, `NAO_AUTENTICADO`,
+  `SERVICO_NOME_DUPLICADO` e outros). Erro de campo traz `erros[]` com `campo` e
+  `chave`.
+- Tipo JSON estrito em toda a API (ADR-051): texto em campo numérico
+  (`"valorPadraoMaoObra": "150.00"`) e número em campo de texto (`"nome": 123`)
+  respondem `400 CORPO_INVALIDO`. Antes eram aceitos e convertidos. Vale também
+  para clientes, veículos e login. Inteiro JSON em campo decimal segue aceito.
+- O `400 VALIDACAO_CAMPO` devolve um erro por campo em `erros[]`, sem repetição.
+- Migration `V12`: o banco passa a barrar nome de serviço repetido e nome com
+  espaço nas pontas.
+
+#### Alterado
+
+- Respostas de erro já existentes (clientes, veículos, login) agora também
+  trazem `codigo`. O campo é acréscimo; não conferi em execução se algum campo
+  antigo mudou nessas rotas, só o `POST /servicos`.
+
+#### Ação necessária
+
+- **Antes de aplicar a V12 em banco com dados:** confira se há nomes de serviço
+  repetidos (ignorando caixa, acento e espaços nas pontas). Se houver, a
+  migration falha e o ajuste é manual. A V12 tira os espaços das pontas dos
+  nomes existentes antes de criar o índice.
+- **Front (F36):** decida por `codigo` e `chave`, não por `mensagem`. Trate
+  `erros[]` com itens repetidos (o mesmo campo e chave podem vir duas vezes).
+
+#### Limitações conhecidas
+
+- O nome de um serviço inativo não pode ser reutilizado: reative o antigo.
+- Valor de mão de obra igual a zero é recusado. Falta confirmar com o dono da
+  oficina se existe serviço sem cobrança de mão de obra.
+- `tempoEstimadoHoras` vem como `1.5` no `POST` e `1.50` no `GET`.
+
 ### F05a — Serviços: listar com busca (API) — branch `feat/f05a-ativo-estrito-timeout-lint`
 
 Só API e contrato; a tela é da F36. Só leitura: criar e editar serviço
@@ -385,6 +432,11 @@ Só API e contrato. As telas de Veículos são da F35.
   collation `utf8mb4_0900_ai_ci` em `nome` e `codigo`. A migration é aditiva.
 - Contrato com requisição e respostas reais (200, 400, 401, 500) em
   `docs/architecture/arquitetura-backend.md`, seção "Contrato: `GET /api/v1/pecas`".
+- Referência de API em `docs/api/pecas.md`, com exemplos reais de
+  `estoqueBaixo` verdadeiro (5/5, 2/6) e falso (12/4), busca, paginação e
+  os erros 400, 401 e 500.
+- A descrição do endpoint no springdoc (`/swagger-ui.html`) já traz a regra
+  do alerta e o aviso de que o custo não é devolvido.
 
 **Parâmetro inválido devolve 400 padronizado.** Vale para `size` fora de
 1–100, `page` negativo, não numérico ou acima do limite de `int`, e `q` com
@@ -403,6 +455,16 @@ o valor enviado. Quem consome a rota (F36) deve tratar esse 400.
   (regra `<=`). Falta confirmar com a oficina se mínimo 0 significa "sem
   controle de reposição".
 - Falta confirmar se 20 itens por página atende o volume real de peças.
+
+**Tempo até o 500 com o banco fora do ar: ~30 s nesta branch.** Medi
+30,05 s com o MySQL parado (2026-11-27). Não é um tempo escolhido pela
+equipe; o ADR-046 (proposto) fixa 3 s e já está na F05a. A F17 recebe esse
+limite quando for rebaseada sobre a F05a. Ação para quem consome: até lá,
+configure o cliente para esperar mais que 30 s ou trate a lentidão como falha.
+
+**Testes de fronteira do alerta (ESPRESSO, commit `6dbdb53`):**
+`EstoqueMinimoTest` ganhou os casos 4/5, 0/5 e -1/0 (todos `true`) e agora
+tem 8 testes. A regra não mudou.
 
 **Testes (reexecutados pela BUSSOLA em 2026-11-26):**
 `PecaServiceTest` com 7 testes e `PecaListagemIT` com 16 (MySQL 8.4 real),
