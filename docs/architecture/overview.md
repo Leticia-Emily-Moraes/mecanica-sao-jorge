@@ -326,63 +326,56 @@ Pontos de integração da F03a:
 
 ## Contrato de API — Serviços listar (F05a)
 
-Contrato normativo no [ADR-032](adr/ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md), que herda o do ADR-017 sem mudá-lo: `GET /api/v1/servicos` com `q` (até 100, busca por trecho só em `nome`), `page` (base 0), `size` (1 a 100, padrão 20; 400 acima) e `ativo` opcional (ausente lista todos; só `true` e `false`, e qualquer outro valor, inclusive `1`, `yes`, `on` e vazio, responde 400, conforme a revisão de 2026-11-27 do ADR-032). Ordem por `nome` e `id`, corpo `PaginaResponse<ServicoListResponse>` com itens `id`, `nome`, `valorPadraoMaoObra`, `tempoEstimadoHoras` e `ativo`. A guarda de deslocamento do ADR-017 (O3) sai do `ClienteService` para `service.Paginacao`, usada por clientes, serviços e peças (F17). A coluna `nome` e a collation de `servicos` vêm da V9 ([ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md)). Status: **proposto**; o ESPRESSO só começa depois do aceite dos dois ADRs.
-
-Revisão de 2026-11-25 (CARTOGRAFO, ramo `docs/f05a-cartografo-adr041-codigo-erro`):
-
-* **Próxima página** não é campo: o cliente deriva `pagina + 1 < totalPaginas` (PRD da F05a, premissa 4; ADR-032). Campo explícito exigiria ADR novo sobre `PaginaResponse`, que a F35 já consome.
-* **Erro com código estável**: depois do aceite do [ADR-041](adr/ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md), todo corpo de erro ganha `codigo` de lista fechada (`CodigoErro`). A F05a emite só códigos genéricos: `PARAMETRO_INVALIDO`, `NAO_AUTENTICADO`, `METODO_NAO_PERMITIDO`, `RECURSO_NAO_ENCONTRADO` e `ERRO_INTERNO`. As fatias seguintes do Catálogo (F11, F12, F14 a F17) reusam o mesmo campo e acrescentam os códigos de domínio reservados no ADR-041.
-* **Migration**: a V9 só acrescenta `servicos.nome`. As demais colunas que a listagem lê (`id`, `valor_padrao_mao_obra`, `tempo_estimado_horas`, `ativo`) já existem desde a V2. `descricao` fica com a F11 ou a F12. Ordem de merge: V9 (F05a) antes da V10 (F17) e da V11 (F06a). A V9 só toca `servicos`: `pecas.nome` é da V10 (F17) e `movimentacoes_estoque.quantidade` é da F14 desde 2026-11-27 (ADR-045; antes, F16 pela regra 8 do [ADR-042](adr/ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md)). A tarefa 1 da F05a cobre só `servicos.nome`.
-* **Comparação de `nome`** ([ADR-042](adr/ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md)): acento e caixa pela collation `utf8mb4_0900_ai_ci`, que é `NO PAD`; espaço nas pontas tirado na entrada com `AparoUnicode` (termo de busca no `TermoBusca`; `ServicoRequest` na F11 e na F12) e barrado no banco por `ck_servicos_nome_sem_espaco_nas_pontas` (só U+0020).
-
-Revisão de 2026-11-27 (CARTOGRAFO, ramo `docs/f05a-cartografo-adr045-046-catalogo`), depois da revisão humana de 26/11:
-
-* **`ativo` estrito** (critério 4): é `String` com `@Pattern(regexp = "true|false")` no controller e é convertido para `Boolean` antes do service. 400 pelo handler de validação de método já existente ([ADR-032](adr/ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md)).
-* **Tempo do 500 com o banco fora** (critério 6): `connection-timeout` de 3 s no HikariCP, mais `validation-timeout` e `connectTimeout` do driver ([ADR-046](adr/ADR-046-limitar-espera-por-conexao-com-o-banco-a-3-s-no-pool-hikaricp.md); o ANCORA revisa). O corpo e o log do 500 não mudam.
-* **401 nos endpoints reais** (critério 5): continua aberto até a F14 a F17 entregarem os endpoints. O CRIVO repete o teste em cada um.
+Contrato normativo no [ADR-032](adr/ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md), que herda o do ADR-017 sem mudá-lo: `GET /api/v1/servicos` com `q` (até 100, busca por trecho só em `nome`), `page` (base 0), `size` (1 a 100, padrão 20; 400 acima) e `ativo` opcional (ausente lista todos; valor não booleano responde 400). Ordem por `nome` e `id`, corpo `PaginaResponse<ServicoListResponse>` com itens `id`, `nome`, `valorPadraoMaoObra`, `tempoEstimadoHoras` e `ativo`. A guarda de deslocamento do ADR-017 (O3) sai do `ClienteService` para `service.Paginacao`, usada por clientes, serviços e peças (F17). A coluna `nome` e a collation de `servicos` vêm da V9 ([ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md)). Status: **proposto**; o ESPRESSO só começa depois do aceite dos dois ADRs.
 
 ## Contrato de API — Serviços criar (F11)
 
-Decisão de unicidade e migration no [ADR-048](adr/ADR-048-garantir-nome-de-servico-unico-entre-ativos-e-inativos-com-indice-uk-servicos-nome-na-collation-ai-ci.md) (proposto), sobre o [ADR-042](adr/ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md) (comparação) e o [ADR-041](adr/ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md) (`codigo`). Status: **proposto**; o ESPRESSO só começa depois do aceite do ADR-048.
+Unicidade e migration no [ADR-048](adr/ADR-048-garantir-nome-de-servico-unico-entre-ativos-e-inativos-com-indice-uk-servicos-nome-na-collation-ai-ci.md) (**aceito** em 2026-11-27), sobre o [ADR-042](adr/ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md) (comparação) e o [ADR-041](adr/ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md) (`codigo`). Forma do 400 e do 409 no [ADR-051](adr/ADR-051-padronizar-o-400-e-o-409-das-escritas-com-um-erro-por-campo-e-tipo-json-estrito.md) e contagem de tamanho no [ADR-052](adr/ADR-052-contar-o-tamanho-de-texto-da-api-em-unidades-utf-16.md), os dois **propostos**: o ESPRESSO implementa o que depende deles só depois do aceite.
 
-`POST /api/v1/servicos`, autenticado (sem token ou com token inválido: 401 `NAO_AUTENTICADO`, nada gravado).
+`POST /api/v1/servicos`, autenticado (sem token ou com token inválido: 401 `NAO_AUTENTICADO`, nada gravado). A prova de ponta a ponta usa um JWT real obtido em `POST /api/v1/auth/login` e enviado em `Authorization: Bearer`, com o comando registrado sem o token nem a senha.
 
-Request (`ServicoRequest`, sem o campo `ativo`):
+Request (`ServicoRequest`, sem `id` nem `ativo`; se vierem, são ignorados e o serviço nasce ativo):
 
 ```json
 { "nome": "Troca de óleo", "valorPadraoMaoObra": 150.00, "tempoEstimadoHoras": 1.5 }
 ```
 
-| Campo | Tipo | Validação (sobre o valor depois do aparo) |
-|---|---|---|
-| `nome` | string | aparado por `AparoUnicode` no construtor; `@NotBlank`, `@Size(max = 100)` |
-| `valorPadraoMaoObra` | número (`BigDecimal`) | `@NotNull`, `@Positive`, `@Digits(integer = 8, fraction = 2)`, `@DecimalMax("99999999.99")` |
-| `tempoEstimadoHoras` | número (`BigDecimal`, horas decimais) | `@NotNull`, `@Positive`, `@Digits(integer = 3, fraction = 2)`, `@DecimalMax("999.99")` |
+| Campo | Tipo JSON aceito | Validação (sobre o valor depois do aparo) | Chave em `erros[]` |
+|---|---|---|---|
+| `nome` | string (número, booleano, objeto ou lista: 400 `CORPO_INVALIDO`, ADR-051) | aparado por `AparoUnicode` no construtor; `@NotBlank`; `@Size(max = 100)` em unidades UTF-16 (emoji fora do BMP conta 2, ADR-052) | `servico.form.nome.obrigatorio` ou `servico.form.nome.tamanho` |
+| `valorPadraoMaoObra` | número (inteiro ou decimal; string, mesmo `"150.00"`, é 400 `CORPO_INVALIDO`) | `@NotNull`, `@Positive`, `@Digits(integer = 8, fraction = 2)`, `@DecimalMax("99999999.99")` | `servico.form.valorPadraoMaoObra.invalido` |
+| `tempoEstimadoHoras` | número (horas decimais; string é 400 `CORPO_INVALIDO`) | `@NotNull`, `@Positive`, `@Digits(integer = 3, fraction = 2)`, `@DecimalMax("999.99")` | `servico.form.tempoEstimadoHoras.invalido` |
 
-Resposta 201 com `Location: /api/v1/servicos/{id}` e corpo `ServicoResponse` `{id, nome, valorPadraoMaoObra, tempoEstimadoHoras, ativo}`, com `ativo = true` sempre. O `GET /api/v1/servicos/{id}` ainda não existe (F12); o `Location` aponta para o recurso, que a F11 prova pelo `GET /api/v1/servicos?q=`.
+Resposta 201 com `Location: /api/v1/servicos/{id}` e corpo `ServicoResponse` `{id, nome, valorPadraoMaoObra, tempoEstimadoHoras, ativo}`, com `ativo = true` sempre. O `GET /api/v1/servicos/{id}` ainda não existe (F12); a F11 prova a gravação pelo `GET /api/v1/servicos?q=`.
 
-Erros (corpo do ADR-011 com `codigo` do ADR-041):
+Erros (corpo do ADR-011 com `codigo` do ADR-041, forma do ADR-051):
 
 | Status | `codigo` | Quando | `erros[]` |
 |---|---|---|---|
-| 400 | `VALIDACAO_CAMPO` | Bean Validation | `{campo, chave}` por violação; chaves `servico.form.<campo>.obrigatorio` (`@NotNull`, `@NotBlank`), `servico.form.nome.tamanho` (`@Size`) e `servico.form.<campo>.invalido` (`@Positive`, `@Digits`, `@DecimalMax`) |
-| 400 | `CORPO_INVALIDO` | JSON malformado, corpo ausente, tipo errado sem campo identificado | vazio; mensagem fixa, sem detalhe do Jackson |
+| 400 | `VALIDACAO_CAMPO` | Bean Validation | **um item por campo** inválido, `{campo, chave}`; três campos inválidos dão três itens |
+| 400 | `CORPO_INVALIDO` | JSON malformado, corpo ausente, tipo JSON errado em qualquer campo | vazio; mensagem fixa, sem detalhe do Jackson nem eco do valor |
 | 401 | `NAO_AUTENTICADO` | sem token, token inválido ou expirado | vazio |
 | 409 | `SERVICO_NOME_DUPLICADO` | nome equivalente a outro serviço, ativo ou inativo (ADR-048) | `[{campo: "nome", chave: "servico.form.nome.duplicado"}]` |
 | 409 | `GRAVACAO_SIMULTANEA` | deadlock ou espera de lock na gravação (ADR-027) | vazio |
 
 Pontos de integração da F11:
 
-* `controller.ServicoController.criar` → `service.ServicoService.criar` → `repository.ServicoRepository` (`existsByNome`, `saveAndFlush`) sobre `servicos`.
+* `controller.ServicoController.criar` → `service.ServicoService.criar` → `repository.ServicoRepository` (`existsByNome`, `saveAndFlush`) sobre `servicos`; a violação de `uk_servicos_nome` na corrida vira o mesmo 409.
 * `mapper.ServicoMapper`: `ServicoRequest` → `Servico` (sem `id` e `ativo`) e `Servico` → `ServicoResponse`.
 * `exception.ServicoNomeDuplicadoException` (subclasse de `ConflitoException`) e a constante `SERVICO_NOME_DUPLICADO` em `CodigoErro`.
+* `config.JacksonConfig` (novo, ADR-051) e o agrupamento por campo em `exception.GlobalExceptionHandler` (ADR-051). Os dois valem para toda a API, não só para serviços.
 * `entity.Servico` não muda.
 
-Divergências e pontos abertos desta seção:
+Dado pessoal: nenhum. `servicos` guarda só catálogo; o log não imprime o corpo (`ServicoRequest.toString()` não mostra conteúdo).
 
-1. **Nome dos campos numéricos.** O PRD da F11 escreve `ServicoRequest (nome, valorPadrao, tempoEstimado)`. O `GET` da F05a, já entregue, devolve `valorPadraoMaoObra` e `tempoEstimadoHoras`. Este contrato usa os nomes do `GET` na entrada e na saída, para a F36 e a F12 (formulário pré-preenchido pelo `GET`) não converterem nomes. A BUSSOLA confirma; se o PRD prevalecer, muda só o DTO e o mapper.
-2. **Número como texto.** `"valorPadraoMaoObra": "abc"` é 400 `CORPO_INVALIDO`. `"valorPadraoMaoObra": "150.00"` (texto numérico) tende a ser aceito por coerção do Jackson; **não verificado**. Se o CRIVO ler isso como "tipo errado" do US-CAT-07A, o caminho é um desserializador estrito no campo, no padrão do ADR-028. O ESPRESSO mede e registra.
-3. **`ativo` no corpo.** Campo desconhecido é ignorado pela configuração padrão do Jackson no Spring Boot; **não verificado** neste ramo. O IT do US-CAT-06B prova.
+Dúvidas da F11 fechadas em 2026-11-27 (revisão humana de 27/11, 22:23):
+
+1. **Unicidade entre ativos e inativos**: vale para **todos** (ADR-048, regra 1). Confirmada pela BUSSOLA, que ajusta o texto da F12 para reativar e renomear respeitarem o mesmo índice.
+2. **Tetos numéricos**: mantidos em `99999999.99` (mão de obra, `DECIMAL(10,2)` da V2) e `999.99` horas (`DECIMAL(5,2)` da V2). Subir exige migration; nenhuma tela pede mais.
+3. **Mão de obra zero**: segue **maior que zero** nesta entrega, como pede o critério 4 do card (zero dá 400). A BUSSOLA propôs aceitar zero (`>= 0`) para serviço cobrado só pelas peças; a decisão é da pessoa dona do produto. Trocar custa a anotação (`@PositiveOrZero`), a description do `@Schema`, um teste e a referência da API; não exige migration, porque a V2 não tem `CHECK` de positivo em `valor_padrao_mao_obra`.
+4. **Nomes dos campos**: ficam `valorPadraoMaoObra` e `tempoEstimadoHoras`, iguais ao `GET` da F05a já publicado ([ADR-032](adr/ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md), aceito). O PRD escrevia `valorPadrao` e `tempoEstimado`; usar esses nomes obrigaria a F36 e a F12 a converter nomes entre o `GET` e o `POST`. A BUSSOLA corrige o texto do PRD.
+5. **Número como texto** (`"150.00"`) e **texto como número** (`nome: 123`): eram aceitos por coerção do Jackson (achado A1 da revisão); passam a 400 `CORPO_INVALIDO` pelo ADR-051.
+6. **100 emojis no nome** (achado A4): 400 `servico.form.nome.tamanho` é o comportamento esperado; o limite é de 100 unidades UTF-16, igual ao `maxLength` do campo no app (ADR-052).
 
 ## Contrato de API — Peças criar (F14)
 
@@ -435,55 +428,6 @@ Divergências e pontos abertos desta seção:
 3. **Limite de `nome`**: 120 no DTO (premissa 5), 150 na coluna. Sem migration.
 4. **Seção de dado pessoal do PRD da F14**: dizia "não aplicável"; com `usuario_id` passa a aplicável. BUSSOLA e VIGIA revisam; a linha do registro LGPD entra no PR da F14.
 5. **`CodigoErro`** ainda não está na `main` (vem com a F11): a F14 rebaseia depois do merge da F11.
-
-## Contrato de API — Serviços criar (F11)
-
-Unicidade e migration no [ADR-048](adr/ADR-048-garantir-nome-de-servico-unico-entre-ativos-e-inativos-com-indice-uk-servicos-nome-na-collation-ai-ci.md) (**aceito** em 2026-11-27), sobre o [ADR-042](adr/ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md) (comparação) e o [ADR-041](adr/ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md) (`codigo`). Forma do 400 e do 409 no [ADR-051](adr/ADR-051-padronizar-o-400-e-o-409-das-escritas-com-um-erro-por-campo-e-tipo-json-estrito.md) e contagem de tamanho no [ADR-052](adr/ADR-052-contar-o-tamanho-de-texto-da-api-em-unidades-utf-16.md), os dois **propostos**: o ESPRESSO implementa o que depende deles só depois do aceite.
-
-`POST /api/v1/servicos`, autenticado (sem token ou com token inválido: 401 `NAO_AUTENTICADO`, nada gravado). A prova de ponta a ponta usa um JWT real obtido em `POST /api/v1/auth/login` e enviado em `Authorization: Bearer`, com o comando registrado sem o token nem a senha.
-
-Request (`ServicoRequest`, sem `id` nem `ativo`; se vierem, são ignorados e o serviço nasce ativo):
-
-```json
-{ "nome": "Troca de óleo", "valorPadraoMaoObra": 150.00, "tempoEstimadoHoras": 1.5 }
-```
-
-| Campo | Tipo JSON aceito | Validação (sobre o valor depois do aparo) | Chave em `erros[]` |
-|---|---|---|---|
-| `nome` | string (número, booleano, objeto ou lista: 400 `CORPO_INVALIDO`, ADR-051) | aparado por `AparoUnicode` no construtor; `@NotBlank`; `@Size(max = 100)` em unidades UTF-16 (emoji fora do BMP conta 2, ADR-052) | `servico.form.nome.obrigatorio` ou `servico.form.nome.tamanho` |
-| `valorPadraoMaoObra` | número (inteiro ou decimal; string, mesmo `"150.00"`, é 400 `CORPO_INVALIDO`) | `@NotNull`, `@Positive`, `@Digits(integer = 8, fraction = 2)`, `@DecimalMax("99999999.99")` | `servico.form.valorPadraoMaoObra.invalido` |
-| `tempoEstimadoHoras` | número (horas decimais; string é 400 `CORPO_INVALIDO`) | `@NotNull`, `@Positive`, `@Digits(integer = 3, fraction = 2)`, `@DecimalMax("999.99")` | `servico.form.tempoEstimadoHoras.invalido` |
-
-Resposta 201 com `Location: /api/v1/servicos/{id}` e corpo `ServicoResponse` `{id, nome, valorPadraoMaoObra, tempoEstimadoHoras, ativo}`, com `ativo = true` sempre. O `GET /api/v1/servicos/{id}` ainda não existe (F12); a F11 prova a gravação pelo `GET /api/v1/servicos?q=`.
-
-Erros (corpo do ADR-011 com `codigo` do ADR-041, forma do ADR-051):
-
-| Status | `codigo` | Quando | `erros[]` |
-|---|---|---|---|
-| 400 | `VALIDACAO_CAMPO` | Bean Validation | **um item por campo** inválido, `{campo, chave}`; três campos inválidos dão três itens |
-| 400 | `CORPO_INVALIDO` | JSON malformado, corpo ausente, tipo JSON errado em qualquer campo | vazio; mensagem fixa, sem detalhe do Jackson nem eco do valor |
-| 401 | `NAO_AUTENTICADO` | sem token, token inválido ou expirado | vazio |
-| 409 | `SERVICO_NOME_DUPLICADO` | nome equivalente a outro serviço, ativo ou inativo (ADR-048) | `[{campo: "nome", chave: "servico.form.nome.duplicado"}]` |
-| 409 | `GRAVACAO_SIMULTANEA` | deadlock ou espera de lock na gravação (ADR-027) | vazio |
-
-Pontos de integração da F11:
-
-* `controller.ServicoController.criar` → `service.ServicoService.criar` → `repository.ServicoRepository` (`existsByNome`, `saveAndFlush`) sobre `servicos`; a violação de `uk_servicos_nome` na corrida vira o mesmo 409.
-* `mapper.ServicoMapper`: `ServicoRequest` → `Servico` (sem `id` e `ativo`) e `Servico` → `ServicoResponse`.
-* `exception.ServicoNomeDuplicadoException` (subclasse de `ConflitoException`) e a constante `SERVICO_NOME_DUPLICADO` em `CodigoErro`.
-* `config.JacksonConfig` (novo, ADR-051) e o agrupamento por campo em `exception.GlobalExceptionHandler` (ADR-051). Os dois valem para toda a API, não só para serviços.
-* `entity.Servico` não muda.
-
-Dado pessoal: nenhum. `servicos` guarda só catálogo; o log não imprime o corpo (`ServicoRequest.toString()` não mostra conteúdo).
-
-Dúvidas da F11 fechadas em 2026-11-27 (revisão humana de 27/11, 22:23):
-
-1. **Unicidade entre ativos e inativos**: vale para **todos** (ADR-048, regra 1). Confirmada pela BUSSOLA, que ajusta o texto da F12 para reativar e renomear respeitarem o mesmo índice.
-2. **Tetos numéricos**: mantidos em `99999999.99` (mão de obra, `DECIMAL(10,2)` da V2) e `999.99` horas (`DECIMAL(5,2)` da V2). Subir exige migration; nenhuma tela pede mais.
-3. **Mão de obra zero**: segue **maior que zero** nesta entrega, como pede o critério 4 do card (zero dá 400). A BUSSOLA propôs aceitar zero (`>= 0`) para serviço cobrado só pelas peças; a decisão é da pessoa dona do produto. Trocar custa a anotação (`@PositiveOrZero`), a description do `@Schema`, um teste e a referência da API; não exige migration, porque a V2 não tem `CHECK` de positivo em `valor_padrao_mao_obra`.
-4. **Nomes dos campos**: ficam `valorPadraoMaoObra` e `tempoEstimadoHoras`, iguais ao `GET` da F05a já publicado ([ADR-032](adr/ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md), aceito). O PRD escrevia `valorPadrao` e `tempoEstimado`; usar esses nomes obrigaria a F36 e a F12 a converter nomes entre o `GET` e o `POST`. A BUSSOLA corrige o texto do PRD.
-5. **Número como texto** (`"150.00"`) e **texto como número** (`nome: 123`): eram aceitos por coerção do Jackson (achado A1 da revisão); passam a 400 `CORPO_INVALIDO` pelo ADR-051.
-6. **100 emojis no nome** (achado A4): 400 `servico.form.nome.tamanho` é o comportamento esperado; o limite é de 100 unidades UTF-16, igual ao `maxLength` do campo no app (ADR-052).
 
 ## Contrato de API — Peças listar (F17)
 
