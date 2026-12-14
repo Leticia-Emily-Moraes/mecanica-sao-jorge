@@ -1,111 +1,218 @@
 # Registro — critérios da F05 redistribuídos (7 a 29)
 
 - Autora: BUSSOLA (Product Owner)
-- Data: 2026-11-25
-- Origem: card F05 (29 critérios, 10 tarefas), cortado para `GET /api/v1/servicos` por instrução do comandante e pela revisão humana de 24/11, 23:13.
+- Data: 2026-11-26 (revisão 2 do registro, junto do PRD revisão 3; a revisão 1 era de 2026-11-25)
+- Origem: card F05 (29 critérios, 10 tarefas), cortado para `GET /api/v1/servicos` por instrução do comandante e pela revisão humana.
 - PRD que ficou na F05a: `docs/product/F05a-servicos-listar.md` (critérios 1 a 6).
-- Estado: **registro de produto, sem código nem teste nesta etapa.** Os destinos F11, F12, F14, F15, F16 e F17 estão `Bloqueada` ou `Pronta` no panorama; **nenhum deles tem PRD próprio no repositório** (`docs/product/` não tem arquivo dessas features). Este documento é o que impede os critérios de ficarem órfãos. Quando cada feature escrever o PRD, ela copia as linhas dela daqui, mantendo os IDs.
+- Estado: **registro de produto, sem código nem teste nesta etapa.** Os destinos F11, F12, F14, F15, F16 e F17 estão `Bloqueada` ou `Pronta` no panorama; F11, F12, F14, F15 e F16 **não têm PRD próprio** no repositório (a F17 tem, no ramo `docs/f17-bussola-prd-pecas-listar`). Este documento é o que impede os critérios de ficarem órfãos.
+
+> **O que mudou nesta revisão.** (1) Cada critério agora traz o **texto completo do card**, para o card poder ser cortado sem perda. (2) D2 e D3 do card foram **respondidas** (seção 3). (3) Dois achados mudam a ordem entre F14 e F16: a F14 precisa gravar movimentação se a D3 for "sim", e a `movimentacoes_estoque` da V2 não tem coluna de usuário nem de data (seção 5).
 
 ## 1. Regras de leitura
 
 - O **ID** (`US-SRV-07` etc.) não muda. Quem herda o critério usa o mesmo ID, para o teste rastrear até aqui.
-- A coluna "O destino deve provar" é o que a revisão humana pediu para cada critério, mais a borda que o texto original deixava solta. O texto Gherkin completo de cada critério é o do card original; aqui só o resumo e a exigência de prova.
-- "Premissa" e "Dúvida" usam os números do card original (P1 a P9, D1 a D5). A seção 3 diz para onde cada uma foi.
+- O texto em citação é **o do card, sem alteração**. Quem herda pode quebrá-lo em cenários menores, mantendo o ID e acrescentando letra (07a, 07b).
+- "O destino deve provar" é o que a revisão humana pediu para cada critério, mais a borda que o texto deixava solta.
 - Todo destino que expõe endpoint repete o cenário de **401** (US-SRV-05 está aberto fora de `GET /servicos`) e usa erro no formato do handler global.
+- Premissa e dúvida usam os números do card (P1 a P9, D1 a D5). A seção 3 diz para onde cada uma foi.
+- Tamanho (INVEST): cada destino é uma história de até 3 dias. Se uma passar disso, a própria feature quebra e avisa o PRUMO.
 
 ## 2. Critérios 7 a 29
 
 ### Serviços: escrita (F11 e F12)
 
-| Crit. | ID | Resumo | Dono | O destino deve provar | Herda |
-|---|---|---|---|---|---|
-| 7 | US-SRV-07 | `POST /api/v1/servicos` com nome, valor padrão e tempo em horas decimais (ex.: 1.5) válidos responde 201 com o serviço ativo e o id. | **F11** | Hoje o POST responde 405; a F11 troca por 201. Corpo traz `ativo=true` e `id`. | D4 (nome único) |
-| 8 | US-SRV-08 | `POST` com nome em branco, valor negativo ou tempo menor ou igual a zero responde 400. | **F11** | 400 com mensagem de validação **por campo, em português**, e nada gravado (contar linhas antes e depois). | D4 |
-| 9 | US-SRV-09 | `PUT /api/v1/servicos/{id}` válido responde 200 com os dados atualizados. | **F12** | 200 com dados novos; **id inexistente responde 404**. | D4 |
-| 10 | US-SRV-10 | `PUT` com `ativo=false` tira o serviço de `GET /servicos?ativo=true`. | **F12** | Serviço usado em OS some do filtro de ativos **e a OS antiga mantém o valor congelado** (ler o valor da junção antes e depois da inativação). Premissa 3. Depende de existir OS com serviço (Sprint 04): se a OS ainda não existir, a F12 prova com linha inserida na junção e diz isso. | P3 |
+**Critério 7 · US-SRV-07 · dono F11**
+> Cenário criação de serviço com sucesso: Dado nome, valor padrão de mão de obra e tempo estimado em horas decimais (ex: 1.5) válidos, Quando chamo POST /api/v1/servicos, Então a API responde 201 com o serviço ativo e o id gerado
+
+Provar: hoje o POST responde 405; a F11 troca por 201. Corpo traz `ativo=true` e `id`. Herda D4 (nome único).
+
+**Critério 8 · US-SRV-08 · dono F11**
+> Cenário criação de serviço com dado inválido: Dado nome em branco, valor padrão negativo ou tempo estimado menor ou igual a zero, Quando chamo POST /api/v1/servicos, Então a API responde 400 com a mensagem de validação em português por campo e nada é gravado
+
+Provar: um caso por campo, mensagem em português por campo, e contagem de linhas antes e depois (nada gravado). Herda D4.
+
+**Critério 9 · US-SRV-09 · dono F12**
+> Cenário edição de serviço: Dado um serviço existente e dados válidos, Quando chamo PUT /api/v1/servicos/{id}, Então a API responde 200 com os dados atualizados, e com id inexistente responde 404
+
+Provar: 200 com dados novos; **id inexistente responde 404**. Herda D4.
+
+**Critério 10 · US-SRV-10 · dono F12**
+> Cenário inativação de serviço: Dado um serviço ativo usado em OS, Quando chamo PUT /api/v1/servicos/{id} com ativo=false, Então ele deixa de aparecer em GET /api/v1/servicos?ativo=true e as OS existentes mantêm o valor congelado
+
+Provar: o serviço some do filtro de ativos **e a OS antiga mantém o valor congelado** (ler o valor da junção antes e depois da inativação). Premissa 3. Depende de existir OS com serviço (Sprint 04): se ainda não existir, a F12 prova com linha inserida na junção e diz isso. Como a F05a fixou `ativo` em só `true` e `false`, o `PUT` com `ativo` fora de booleano também responde 400 (a F12 escreve o cenário).
 
 ### Peças: lista, criação, edição (F17, F14 e F15)
 
-| Crit. | ID | Resumo | Dono | O destino deve provar | Herda |
-|---|---|---|---|---|---|
-| 11 | US-PEC-01 | `GET /api/v1/pecas?q=` por trecho do nome ou do código, 200, ordenado por nome, paginado. | **F17** | Busca por nome **e** por código, sem diferenciar caixa; paginação com o contrato do ADR-032 e do ADR-040 (mesmos nomes `itens`, `pagina`, `tamanho`, `totalItens`, `totalPaginas`). | P1, P5 |
-| 12 | US-PEC-02 | Termo sem correspondência responde 200 com lista vazia e total 0. | **F17** | Igual ao US-SRV-02, sobre peças. | P1 |
-| 13 | US-PEC-03 | Com estoque mínimo 5, quantidade 6, 5 e 4 dão `estoqueBaixo` false, true e true; a resposta traz quantidade e estoque mínimo. | **F17** | **Os três pontos de borda** (6, 5, 4 com mínimo 5), um caso cada. A resposta traz `quantidade` e `estoqueMinimo` em número, para o front escrever o alerta em texto, sem depender de cor. | D2 |
-| 14 | US-PEC-04 | `POST /api/v1/pecas` válido responde 201, quantidade inicial vira estoque atual, histórico mostra ENTRADA "Estoque inicial". | **F14** | 201 com a quantidade inicial como estoque; **a D3 precisa de resposta antes de implementar** (ver seção 3). Se a resposta for "sim", o histórico (F16) mostra a ENTRADA. | P7, D3 |
-| 15 | US-PEC-05 | Código já cadastrado (ignorando caixa e espaços nas pontas) responde 409 identificando o campo código. | **F14** | 409 com o campo `codigo` no erro e nada gravado. **Atenção à colisão de acento em `uq_pecas_codigo`**: com a collation `utf8mb4_0900_ai_ci` (V10, ADR-036), `ç` e `c` passam a ser o mesmo código, e o `CONVERT` falha se já houver dois códigos assim. Apontado pelo CARTOGRAFO; a F14 decide e prova com um caso de código que só difere no acento. | P4 |
-| 16 | US-PEC-06 | Custo, preço, quantidade inicial ou mínimo negativos, nome ou código em branco: 400. | **F14** | 400 com **mensagem de validação por campo, em português**; um caso por campo. | — |
-| 17 | US-PEC-07 | `PUT /api/v1/pecas/{id}` válido atualiza nome, custo, preço e mínimo; a quantidade fica igual. | **F15** | O teste lê a quantidade antes e depois e **prova que não mudou**. | P2 |
-| 18 | US-PEC-08 | `PUT` com quantidade ou código no corpo responde 400. | **F15** | **Dois testes**: um com `quantidade` no corpo, outro com `codigo`; ambos 400 e nada alterado (ler a peça depois). | P2, P4 |
-| 19 | US-PEC-09 | Id inexistente responde 404 no `PUT` de peça e nos endpoints de movimentação. | **F15** (PUT) e **F16** (movimentação) | **Teste dividido**: o 404 do `PUT` na F15; o 404 de `POST` e `GET /api/v1/pecas/{id}/movimentacoes` na F16. | — |
+**Critério 11 · US-PEC-01 · dono F17**
+> Cenário busca de peça com resultado: Dado peças com nomes e códigos distintos, Quando chamo GET /api/v1/pecas?q= com um trecho do nome ou do código, Então a API responde 200 com as peças correspondentes, ordenadas por nome, paginadas como em US-SRV-03
+
+Provar: busca por nome **e** por código, sem diferenciar caixa; paginação com o contrato do ADR-032 e do ADR-040 (`itens`, `pagina`, `tamanho`, `totalItens`, `totalPaginas`; próxima página derivada de `pagina + 1 < totalPaginas`). Herda P1, P5.
+
+**Critério 12 · US-PEC-02 · dono F17**
+> Cenário busca de peça sem resultado: Dado um termo que não corresponde a nenhuma peça, Quando chamo GET /api/v1/pecas?q= com ele, Então a API responde 200 com lista vazia e total 0
+
+Provar: igual ao US-SRV-02, sobre peças. Herda P1.
+
+**Critério 13 · US-PEC-03 · dono F17**
+> Cenário alerta de estoque mínimo e borda: Dado uma peça com estoque mínimo 5, Quando a quantidade é 6, 5 e 4, Então estoqueBaixo é false, true e true respectivamente, e a resposta traz quantidade e estoque mínimo para o front escrever o alerta em texto
+
+Provar: **os três pontos de borda** (6, 5, 4 com mínimo 5), um caso cada. A resposta traz `quantidade` e `estoqueMinimo` em número, para o front escrever o alerta em texto, sem depender de cor. Herda D2 (respondida, seção 3).
+
+**Critério 14 · US-PEC-04 · dono F14**
+> Cenário criação de peça com sucesso: Dado nome, código único, custo, preço de venda, quantidade inicial e estoque mínimo válidos, Quando chamo POST /api/v1/pecas, Então a API responde 201 com a quantidade inicial como estoque atual e o histórico mostra uma ENTRADA com motivo "Estoque inicial"
+
+Provar: 201 com a quantidade inicial como estoque **e** uma linha ENTRADA "Estoque inicial" na mesma transação da criação (D3 respondida: sim; seção 3). Peça criada com quantidade inicial 0 **não** gera movimentação (seção 3, D3). Herda P7.
+
+**Critério 15 · US-PEC-05 · dono F14**
+> Cenário criação de peça com código duplicado: Dado um código já cadastrado (ignorando maiúsculas e espaços nas pontas), Quando chamo POST /api/v1/pecas, Então a API responde 409 identificando o campo código e nada é gravado
+
+Provar: 409 com o campo `codigo` no erro e nada gravado. **Atenção à colisão de acento em `uq_pecas_codigo`**: com a collation `utf8mb4_0900_ai_ci` (V10, ADR-036), `ç` e `c` passam a ser o mesmo código, e o `CONVERT` falha se já houver dois códigos assim. Apontado pelo CARTOGRAFO; a F14 decide e prova com um caso de código que só difere no acento. Herda P4.
+
+**Critério 16 · US-PEC-06 · dono F14**
+> Cenário criação de peça com dado inválido: Dado custo, preço de venda, quantidade inicial ou estoque mínimo negativos, ou nome ou código em branco, Quando chamo POST /api/v1/pecas, Então a API responde 400 com a mensagem de validação por campo
+
+Provar: 400 com **mensagem de validação por campo, em português**; um caso por campo.
+
+**Critério 17 · US-PEC-07 · dono F15**
+> Cenário edição de peça sem alterar estoque: Dado uma peça existente e dados válidos, Quando chamo PUT /api/v1/pecas/{id}, Então nome, custo, preço de venda e estoque mínimo são atualizados e a quantidade em estoque permanece igual
+
+Provar: o teste lê a quantidade antes e depois e **prova que não mudou**. Herda P2.
+
+**Critério 18 · US-PEC-08 · dono F15**
+> Cenário edição tentando alterar quantidade ou código: Dado um corpo de PUT /api/v1/pecas/{id} contendo quantidade ou código, Quando envio a requisição, Então a API responde 400 e nada é alterado
+
+Provar: **dois testes**, um com `quantidade` no corpo e outro com `codigo`; ambos 400 e nada alterado (ler a peça depois). Herda P2, P4.
+
+**Critério 19 · US-PEC-09 · dono F15 (PUT) e F16 (movimentação)**
+> Cenário peça inexistente: Dado um id que não existe, Quando chamo PUT /api/v1/pecas/{id} ou os endpoints de movimentação dessa peça, Então a API responde 404
+
+Provar: **teste dividido**: o 404 do `PUT` na F15; o 404 de `POST` e `GET /api/v1/pecas/{id}/movimentacoes` na F16. Sem token, 401 antes do 404.
 
 ### Movimentação de estoque (F16)
 
-| Crit. | ID | Resumo | Dono | O destino deve provar | Herda |
-|---|---|---|---|---|---|
-| 20 | US-EST-01 | `POST /api/v1/pecas/{id}/movimentacoes` ENTRADA de 5 sobre 10 responde 201, saldo 15. | **F16** | Saldo final 15 **e** o histórico com usuário, data, tipo, quantidade e motivo. | P8 |
-| 21 | US-EST-02 | SAIDA de 4 sobre 10 deixa 6; se ficar igual ou abaixo do mínimo, `estoqueBaixo=true` na lista. | **F16** | **Borda: quantidade final igual ao estoque mínimo deve virar `estoqueBaixo=true`** (consulta `GET /pecas` depois da saída). | D2 |
-| 22 | US-EST-03 | SAIDA de 4 sobre 3 responde 400. | **F16** | **Nada é gravado**: quantidade continua 3 e o histórico não ganha linha. | — |
-| 23 | US-EST-04 | AJUSTE com quantidade final 8 sobre 10: saldo 8, histórico guarda delta -2. | **F16** | **Delta negativo**: saldo 10, contagem 8, delta -2 no histórico. Cobrir também delta positivo e delta zero (decisão da F16, ver nota abaixo). | P6 |
-| 24 | US-EST-05 | Motivo ausente, vazio ou só espaços responde 400. | **F16** | **Três casos separados**: ausente, vazio, só espaços. Nada gravado. | — |
-| 25 | US-EST-06 | Quantidade zero ou negativa em ENTRADA ou SAIDA, ou tipo fora de ENTRADA, SAIDA e AJUSTE: 400. | **F16** | **Quantidade zero, negativa e tipo fora do enum**, mensagem por campo. Tipo inválido não pode virar 500. | — |
-| 26 | US-EST-07 | Duas SAIDA de 3 simultâneas sobre 5: uma aceita, outra 400, saldo 2. | **F16** | **Teste de concorrência com Testcontainers** (MySQL real, duas requisições ao mesmo tempo); saldo final **2, nunca negativo**; rodar o bastante para não depender de sorte (a F10 usou 100 rodadas, ver `F10-evidencia-corrida-100-rodadas.md`). | — |
-| 27 | US-EST-08 | Corpo com outro usuário: grava o do JWT. | **F16** | O teste **manda outro usuário no corpo** e prova que o gravado é o do token. | P8 |
-| 28 | US-EST-09 | `GET /api/v1/pecas/{id}/movimentacoes`: paginado, da mais recente para a mais antiga. | **F16** | **Ordem do mais recente ao mais antigo** e paginação (página intermediária, última, além do fim), com o contrato do ADR-040. | P5 |
-| 29 | US-EST-10 | Histórico vazio: 200 e lista vazia; e-mail mascarado em qualquer log. | **F16** | 200 vazio; e **prova da máscara do e-mail com log real capturado, não por inspeção do código**. Junto vão o registro LGPD e a retenção permanente (seção 3). | P9, D1, D5 |
+**Critério 20 · US-EST-01 · dono F16**
+> Cenário movimentação de entrada: Dado uma peça com quantidade 10, Quando chamo POST /api/v1/pecas/{id}/movimentacoes com ENTRADA, quantidade 5 e motivo, Então a API responde 201, a quantidade passa a 15 e o histórico registra usuário, data, tipo, quantidade e motivo
 
-Nota sobre US-EST-04: o card só descreve o delta -2. Delta positivo e zero são bordas óbvias do mesmo comportamento; peço à F16 que decida se `delta 0` é aceito ou 400 e escreva isso no PRD dela. Não decidi.
+Provar: saldo final 15 **e** o histórico com usuário, data, tipo, quantidade e motivo. Herda P8.
+
+**Critério 21 · US-EST-02 · dono F16**
+> Cenário movimentação de saída: Dado uma peça com quantidade 10, Quando registro uma SAIDA de 4 com motivo, Então a quantidade passa a 6 e, se ficar igual ou abaixo do estoque mínimo, a peça passa a vir com estoqueBaixo=true na lista
+
+Provar: **borda: quantidade final igual ao estoque mínimo vira `estoqueBaixo=true`** (consulta `GET /pecas` depois da saída). Herda D2.
+
+**Critério 22 · US-EST-03 · dono F16**
+> Cenário saída com estoque insuficiente: Dado uma peça com quantidade 3, Quando registro uma SAIDA de 4, Então a API responde 400, a quantidade continua 3 e nenhuma movimentação é gravada
+
+Provar: **nada é gravado**: a quantidade continua 3 e o histórico não ganha linha.
+
+**Critério 23 · US-EST-04 · dono F16**
+> Cenário ajuste de estoque: Dado uma peça com quantidade 10, Quando registro um AJUSTE com quantidade final 8 e motivo, Então a quantidade passa a 8 e o histórico guarda a diferença de -2
+
+Provar: **delta negativo** (saldo 10, contagem 8, delta -2 no histórico). Cobrir também delta positivo e delta zero. O card só descreve o -2; **peço à F16 que decida se `delta 0` é aceito ou 400 e escreva no PRD dela. Não decidi.** Herda P6. Pergunta de modelo para a F16 e o CARTOGRAFO: `quantidade` guarda o delta com sinal no AJUSTE e o valor positivo em ENTRADA e SAIDA? A coluna `INT` do `overview.md` comporta os dois.
+
+**Critério 24 · US-EST-05 · dono F16**
+> Cenário movimentação sem motivo: Dado motivo ausente, vazio ou só com espaços, Quando tento registrar qualquer movimentação, Então a API responde 400 com validação de campo obrigatório e nada é gravado
+
+Provar: **três casos separados** (ausente, vazio, só espaços). Nada gravado. Atenção: `motivo` na V2 é `VARCHAR(255) NULL`; a obrigatoriedade hoje só pode vir da aplicação.
+
+**Critério 25 · US-EST-06 · dono F16**
+> Cenário quantidade ou tipo inválido: Dado quantidade zero ou negativa em ENTRADA ou SAIDA, ou um tipo fora de ENTRADA, SAIDA e AJUSTE, Quando tento registrar, Então a API responde 400 com a mensagem por campo
+
+Provar: **quantidade zero, negativa e tipo fora do enum**, mensagem por campo. Tipo inválido não pode virar 500.
+
+**Critério 26 · US-EST-07 · dono F16**
+> Cenário saídas simultâneas: Dado uma peça com quantidade 5 e duas SAIDA de 3 enviadas ao mesmo tempo, Quando ambas são processadas, Então só uma é aceita, a outra responde 400 e a quantidade final é 2, nunca negativa
+
+Provar: **teste de concorrência com Testcontainers** (MySQL real, duas requisições ao mesmo tempo); saldo final **2, nunca negativo**; repetir o bastante para não depender de sorte (a F10 usou 100 rodadas, ver `F10-evidencia-corrida-100-rodadas.md`).
+
+**Critério 27 · US-EST-08 · dono F16**
+> Cenário usuário responsável vindo do token: Dado um corpo de movimentação que tente informar outro usuário, Quando registro a movimentação, Então o usuário gravado é o do token JWT e o campo do corpo é ignorado
+
+Provar: o teste **manda outro usuário no corpo** e prova que o gravado é o do token. Herda P8.
+
+**Critério 28 · US-EST-09 · dono F16**
+> Cenário histórico por peça: Dado uma peça com movimentações, Quando chamo GET /api/v1/pecas/{id}/movimentacoes, Então recebo as movimentações paginadas da mais recente para a mais antiga, com tipo, quantidade, motivo, usuário e data
+
+Provar: **ordem do mais recente ao mais antigo** e paginação (intermediária, última, além do fim), com o contrato do ADR-040. Herda P5. O "usuário" na resposta é dado pessoal; o que sai (id, nome, e-mail) depende da D5 (seção 3), e a F16 não implementa a resposta antes dela.
+
+**Critério 29 · US-EST-10 · dono F16**
+> Cenário histórico vazio e dado pessoal em log: Dado uma peça sem movimentações, Quando abro o histórico, Então a API responde 200 com lista vazia; e em qualquer log da operação o e-mail do usuário aparece mascarado
+
+Provar: 200 vazio; e **prova da máscara do e-mail com log real capturado, não por inspeção do código**. Junto vão o registro LGPD e a retenção permanente (seção 3). Herda P9, D1, D5. A tarefa 10 do card (máscara) é desta feature.
 
 ## 3. Premissas e dúvidas do card, com dono
 
 | Item do card | Assunto | Dono agora | Estado |
 |---|---|---|---|
-| P1 | Campos de busca (nome do serviço; nome ou código da peça), por trecho, sem diferenciar caixa | F05a (serviço, ampliada para acento, ver PRD premissa 1) e F17 (peça) | Em uso |
+| P1 | Campos de busca (nome do serviço; nome ou código da peça), por trecho, sem diferenciar caixa | F05a (serviço, ampliada para acento) e F17 (peça) | Em uso |
 | P2 | Quantidade em estoque só muda por movimentação; `PUT` de peça com quantidade responde 400 | F15 e F16 | A herdar |
 | P3 | Inativar serviço não exclui; OS antigas mantêm o valor congelado | F12 | A herdar |
 | P4 | Código da peça é definido na criação e não é editável | F14 e F15 | A herdar |
 | P5 | Paginação: `size` 20, máximo 100, acima disso 400 | F05a e F17 (ADR-032, ADR-040); F16 no histórico | Em uso |
 | P6 | AJUSTE informa a quantidade final; o histórico guarda o delta calculado no service | F16 | A herdar |
-| P7 | Quantidade inicial gera ENTRADA "Estoque inicial" | F14 | **Depende da D3** |
+| P7 | Quantidade inicial gera ENTRADA "Estoque inicial" | F14 | **Confirmada pela D3 (abaixo)** |
 | P8 | Usuário responsável vem do token JWT, nunca do corpo; acessibilidade da tela é da F36 | F16 e F36 | A herdar |
 | P9 | Retenção permanente do usuário e do timestamp da movimentação | F16 | Decidida em 12/11/2026 (D1) |
 | D1 | Retenção do histórico | F16 | **Resolvida** em 12/11/2026: permanente, sem expurgo |
-| D2 | Alerta de estoque mínimo precisa de destaque além da lista (ordenação no topo, filtro "só estoque baixo")? | **F17** | Aberta. Padrão: só o campo `estoqueBaixo` na lista, sem filtro nem ordenação especial |
-| D3 | A movimentação inicial automática está correta, ou a quantidade inicial entra sem histórico? | **F14** | **Aberta e bloqueia a F14**: precisa de resposta da pessoa antes da implementação. Padrão proposto: ENTRADA "Estoque inicial", para o histórico fechar com o saldo |
-| D4 | O nome do serviço deve ser único? | **F11** (e F12 na edição) | Aberta. Padrão: nomes repetidos aceitos. Atenção: se a resposta for "único", a V9 não tem índice único e a F11 precisa de migration nova |
-| D5 | Como a retenção permanente convive com a saída de um funcionário (manter nome e e-mail, ou manter só a referência e anonimizar)? LGPD art. 15, 16 e 18, VI | **F16** | **Aberta, precisa fechar antes do endpoint de histórico ir para produção.** Padrão adotado: guardar só a referência ao usuário (id) no histórico e anonimizar nome e e-mail no desligamento; é a opção que menos coleta, mas é decisão da pessoa com o VIGIA |
+| D2 | Alerta de estoque mínimo precisa de destaque além da lista? | F17 | **Respondida pela PO, abaixo** |
+| D3 | A movimentação inicial automática está correta? | F14 | **Respondida pela PO, abaixo** |
+| D4 | O nome do serviço deve ser único? | F11 (e F12 na edição) | Aberta. Padrão: nomes repetidos aceitos. Se a resposta for "único", a V9 não tem índice único e a F11 precisa de migration nova; o ADR-042 já compara nome por caixa, acento e espaço nas pontas. |
+| D5 | Como a retenção permanente convive com a saída de um funcionário? LGPD art. 15, 16 e 18, VI | F16, **mas começa na F14** (ver D3) | **Aberta; fechar antes de qualquer gravação em produção**, não só antes do endpoint de histórico. Padrão adotado: guardar só o id do usuário no histórico e anonimizar nome e e-mail no desligamento; é a opção que menos coleta, mas a decisão é da pessoa com o VIGIA. |
 
-### Dados pessoais que seguem para a F16
+### D2 respondida: o alerta precisa de destaque além do campo?
+
+**Resposta (PO): não agora.** A lista de peças traz só o campo `estoqueBaixo`, mais `quantidade` e `estoqueMinimo` em número. Sem ordenação das peças em alerta no topo e sem filtro "só estoque baixo". A ordem continua por nome (US-PEC-01).
+
+Por quê: (1) a oficina não pediu o filtro; o PRD da F17 já o deixa no backlog sem dono e depende da pergunta ao cliente sobre o tamanho do catálogo (até ~200 peças, 20 por página e busca atendem; limiar meu, sem medição). (2) Ordenar o alerta no topo quebraria o contrato "ordenado por nome" do critério 11 e misturaria duas ordens na paginação. (3) O destaque visual (texto "Estoque baixo", ícone, não só cor) é da F36; a API já entrega o dado. **Gatilho para rever:** catálogo acima de ~200 peças ou pedido explícito da oficina. Se vier, entra como parâmetro opcional `estoqueBaixo=true` com a mesma regra estrita de valor do `ativo` da F05a.
+
+### D3 respondida: a quantidade inicial gera movimentação?
+
+**Resposta (PO): sim.** `POST /api/v1/pecas` com quantidade inicial maior que zero grava, na mesma transação, uma ENTRADA com motivo "Estoque inicial".
+
+Por quê: sem isso, a soma do histórico não fecha com o saldo da peça e a auditoria nasce com buraco. Consequências que a F14 e a F16 herdam:
+1. **Quantidade inicial 0 não gera movimentação**, porque ENTRADA de 0 é inválida pelo US-EST-06. Decisão minha; a F14 escreve o cenário.
+2. **O usuário gravado é o do token** de quem criou a peça (P8).
+3. **A F14 passa a gravar `MovimentacaoEstoque`.** Hoje a tarefa de migration, entidade e enum da movimentação está na F16, e a F16 depende da F14. A F14 não pode esperar a F16. **Proposta:** migration, entidade e enum de tipo (STRING) passam a ser da **F14**; a F16 reaproveita e acrescenta o endpoint, o service atômico e a máscara. O PRUMO ajusta o quadro e o CARTOGRAFO confirma.
+4. **O dado pessoal passa a existir já na F14** (usuário em cada movimentação inicial). Por isso a D5 precisa fechar **antes da F14 gravar em produção**.
+
+O card marcava a premissa 7 como "a confirmar"; a resposta é minha, de produto. **A pessoa pode reverter**: se disser "sem histórico", a F14 não grava movimentação e o texto do critério 14 muda.
+
+### Dados pessoais que seguem para a F14 e a F16
 
 - **Dado:** usuário responsável (nome e e-mail do funcionário) e o timestamp da movimentação.
 - **Finalidade:** rastreabilidade de quem alterou o estoque.
 - **Base legal:** legítimo interesse do controle interno da oficina (LGPD art. 7, IX), acesso restrito ao time interno.
-- **Retenção:** sem prazo, histórico permanente (decisão de 12/11/2026). Ressalva: o tratamento do dado pessoal do funcionário depois do desligamento depende da D5.
-- **Logs e ambientes de teste:** e-mail do usuário mascarado, provado com log real (critério 29).
+- **Retenção:** sem prazo, histórico permanente (decisão de 12/11/2026, D1). Ressalva: o tratamento do dado pessoal depois do desligamento depende da D5.
+- **Logs e ambientes de teste:** e-mail do usuário mascarado, provado com log real (critério 29); ambientes de teste sem dado real.
+- **Coleta mínima:** gravar só o id do usuário na movimentação e ler nome e e-mail da tabela `usuarios` ao exibir o histórico, para que anonimizar o desligado não exija reescrever o histórico. Decisão da pessoa com o VIGIA (D5).
 - Esta etapa não grava nada disso: a F05a não tem movimentação.
 
 ## 4. Tarefas 1 a 10 do card, repartidas
 
 | # | Tarefa | F05a | F11 | F12 | F14 | F15 | F16 | F17 |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Migration e matriz | `servicos.nome` (V9) | — | — | — | — | `movimentacoes_estoque.quantidade` | `pecas.nome` (V10) |
-| 2 | Entidades | `Servico` | — | — | `Peca` | `Peca` | `MovimentacaoEstoque`, enum STRING | `Peca` |
+| 1 | Migration e matriz | `servicos.nome` (V9) | — | — | **`movimentacoes_estoque`** (ver seção 5) | — | endpoint sobre a tabela da F14 | `pecas.nome` (V10) |
+| 2 | Entidades | `Servico` | — | — | `Peca`, **`MovimentacaoEstoque`, enum STRING** | `Peca` | reaproveita | `Peca` |
 | 3 | Repositories | busca por nome | — | — | — | — | consulta do histórico | busca por nome ou código |
 | 4 | DTOs e mappers | lista de serviço | request e response de criação | request de edição | request de criação | request de edição | request e response de movimentação | lista de peça |
 | 5 | Service de serviços | `listar` | `criar` | `editar`, ativar e inativar | — | — | — | — |
-| 6 | Service de peças | — | — | — | criar (409) | editar sem quantidade | — | listar com `estoqueBaixo` |
+| 6 | Service de peças | — | — | — | criar (409) e ENTRADA inicial | editar sem quantidade | — | listar com `estoqueBaixo` |
 | 7 | Service de movimentação, atômico | — | — | — | — | — | **sim** | — |
 | 8 | Controllers | `GET` | `POST` | `PUT` | `POST` | `PUT` | `POST` e `GET` | `GET` |
 | 9 | Testes | US-SRV-01 a 06 | US-SRV-07, 08 | US-SRV-09, 10 | US-PEC-04 a 06 | US-PEC-07 a 09 | US-PEC-09, US-EST-01 a 10 | US-PEC-01 a 03 |
-| 10 | Máscara do e-mail em log | — | — | — | — | — | **sim** | — |
+| 10 | Máscara do e-mail em log | — | — | — | **se a F14 logar o usuário** | — | **sim** | — |
 
-## 5. Ordem e dependências que este registro cria
+## 5. Ordem, dependências e achados
 
-Ordem de entrega que sigo no panorama: **F05a → F11 → F12**, e **F17 → F14 → F15 e F16**; a F36 espera todas e o protótipo F27.
+Ordem de entrega que sigo: **F05a → F11 → F12**, e **F17 → F14 → F15 e F16**; a F36 espera todas e o protótipo F27.
 
-- **F17 depende também da F05a** (usa `Paginacao` e a V9). O card diz só F00 e F02. Recomendo ao PRUMO corrigir.
+- **F17 depende também da F05a** (usa `Paginacao` e a V9). O card da F17 diz só F00 e F02. O PRUMO já tratou como paralelas com sequência de migration dividida (quadro, revisão 2).
 - **F16 depende da F14** (precisa de peça criada) e, para a prova do histórico com `estoqueBaixo`, da F17.
-- **F12 tem uma dependência fraca da Sprint 04**: provar que a OS antiga mantém o valor congelado pede OS com serviço. Sem ela, a prova é por linha inserida na junção (ver critério 10).
-- **Baixa automática de estoque ao usar peça na OS** continua fora e vai à Sprint 04, como no card.
+- **Achado 1: a F14 precisa da tabela de movimentação** (D3 = sim). Ver D3, item 3.
+- **Achado 2: o schema não tem o que os critérios 20 e 28 pedem.** Li a V2: `movimentacoes_estoque` tem `id`, `peca_id`, `ordem_id`, `tipo` e `motivo` (`NULL`). **Não tem `usuario_id`.** A matriz do `overview.md` lista `quantidade` e `data_movimento` como colunas a acrescentar, mas **não lista o usuário**. A tarefa 1 do card falava só de `quantidade`. Quem fizer a migration da movimentação (F14, pela proposta acima) precisa de `quantidade`, `data_movimento` e `usuario_id` (FK para `usuarios`). Pergunta para CARTOGRAFO e CORRENTE; número da migration: o próximo livre na hora, sem reservar agora.
+- **F12 tem dependência fraca da Sprint 04**: provar que a OS antiga mantém o valor congelado pede OS com serviço. Sem ela, a prova é por linha inserida na junção (critério 10).
+- **Baixa automática de estoque ao usar peça na OS** continua fora e vai à Sprint 04.
+- **Cada destino carrega o 401** do US-SRV-05 no próprio PRD (tabela no PRD da F05a, seção 7).
 
 ## 6. O que continua fora de toda a Sprint 03
 

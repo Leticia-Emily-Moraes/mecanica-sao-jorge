@@ -227,19 +227,17 @@ class ServicoListagemIT {
         .containsExactly("Troca de óleo");
   }
 
-  /** Confirma a suposicao do ADR-032 sobre o conversor padrao do Spring para {@code ativo}. */
+  /** Criterio 4 da revisao (ADR-032 rev.): so true e false, em minusculas, sao contrato. */
   @Test
-  void shouldAcceptSpringBooleanSynonymsAndTreatEmptyAsAbsentWhenParsingActive() throws Exception {
+  void shouldReturnBadRequestWhenActiveIsNotLowercaseTrueOrFalse() throws Exception {
     inserir("Alinhamento", true);
-    inserir("Balanceamento", false);
 
-    ativoNomes("1").containsExactly("Alinhamento");
-    ativoNomes("on").containsExactly("Alinhamento");
-    ativoNomes("yes").containsExactly("Alinhamento");
-    ativoNomes("0").containsExactly("Balanceamento");
-    ativoNomes("off").containsExactly("Balanceamento");
-    ativoNomes("TRUE").containsExactly("Alinhamento");
-    ativoNomes("").containsExactly("Alinhamento", "Balanceamento");
+    for (String valor : new String[] {"1", "0", "yes", "no", "on", "off", "TRUE", "False", ""}) {
+      mockMvc
+          .perform(get(URL).param("ativo", valor).with(jwt()))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.mensagem").value("Parametro invalido: ativo"));
+    }
   }
 
   @Test

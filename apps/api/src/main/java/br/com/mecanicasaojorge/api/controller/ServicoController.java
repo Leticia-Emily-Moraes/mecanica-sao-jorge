@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -48,8 +49,8 @@ public class ServicoController {
   @ApiResponse(
       responseCode = "400",
       description =
-          "Parametro invalido (size fora de 1..100, page negativa, q com mais de 100, ativo nao "
-              + "booleano)",
+          "Parametro invalido (size fora de 1..100, page negativa, q com mais de 100, "
+              + "ativo diferente de true ou false em minusculas)",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @ApiResponse(
       responseCode = "401",
@@ -64,9 +65,12 @@ public class ServicoController {
           @RequestParam(required = false)
           @Size(max = 100)
           String q,
-      @Parameter(description = "Filtro: true so ativos, false so inativos; ausente lista todos")
+      @Parameter(
+              description = "Filtro: true so ativos, false so inativos; ausente lista todos",
+              schema = @Schema(allowableValues = {"true", "false"}))
           @RequestParam(required = false)
-          Boolean ativo,
+          @Pattern(regexp = "true|false")
+          String ativo,
       @Parameter(description = "Pagina, base 0") @RequestParam(defaultValue = "0") @Min(0) int page,
       @Parameter(description = "Itens por pagina, de 1 a 100")
           @RequestParam(defaultValue = "20")
@@ -74,6 +78,7 @@ public class ServicoController {
           @Max(100)
           int size,
       @AuthenticationPrincipal Jwt jwt) {
-    return ResponseEntity.ok(servicoService.listar(q, ativo, page, size, jwt.getSubject()));
+    Boolean filtroAtivo = ativo == null ? null : Boolean.valueOf(ativo);
+    return ResponseEntity.ok(servicoService.listar(q, filtroAtivo, page, size, jwt.getSubject()));
   }
 }
