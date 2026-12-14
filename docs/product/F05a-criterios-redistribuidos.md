@@ -1,12 +1,14 @@
 # Registro — critérios da F05 redistribuídos (7 a 29)
 
 - Autora: BUSSOLA (Product Owner)
-- Data: 2026-11-26 (revisão 2 do registro, junto do PRD revisão 3; a revisão 1 era de 2026-11-25)
+- Data: 2026-11-30 (**revisão 3 do registro**, junto do PRD revisão 5; a revisão 2 era de 2026-11-26 e a 1 de 2026-11-25)
 - Origem: card F05 (29 critérios, 10 tarefas), cortado para `GET /api/v1/servicos` por instrução do comandante e pela revisão humana.
 - PRD que ficou na F05a: `docs/product/F05a-servicos-listar.md` (critérios 1 a 6).
 - Estado: **registro de produto, sem código nem teste nesta etapa.** Os destinos F11, F12, F14, F15, F16 e F17 estão `Bloqueada` ou `Pronta` no panorama; F11, F12, F14, F15 e F16 **não têm PRD próprio** no repositório (a F17 tem, no ramo `docs/f17-bussola-prd-pecas-listar`). Este documento é o que impede os critérios de ficarem órfãos.
 
-> **O que mudou nesta revisão.** (1) Cada critério agora traz o **texto completo do card**, para o card poder ser cortado sem perda. (2) D2 e D3 do card foram **respondidas** (seção 3). (3) Dois achados mudam a ordem entre F14 e F16: a F14 precisa gravar movimentação se a D3 for "sim", e a `movimentacoes_estoque` da V2 não tem coluna de usuário nem de data (seção 5).
+> **O que mudou na revisão 3 (30/11).** A **D4 do card (nome de serviço único) está fechada** e a regra entrou nos critérios 7 a 9 (seção 2, bloco "Regra de unicidade do nome de serviço") e na seção 3. F11 e F12 deixam de se contradizer: **todos os serviços, ativos e inativos, contam**. Fonte e custo no próprio bloco.
+>
+> **O que mudou na revisão 2.** (1) Cada critério agora traz o **texto completo do card**, para o card poder ser cortado sem perda. (2) D2 e D3 do card foram **respondidas** (seção 3). (3) Dois achados mudam a ordem entre F14 e F16: a F14 precisa gravar movimentação se a D3 for "sim", e a `movimentacoes_estoque` da V2 não tem coluna de usuário nem de data (seção 5).
 
 ## 1. Regras de leitura
 
@@ -24,22 +26,69 @@
 **Critério 7 · US-SRV-07 · dono F11**
 > Cenário criação de serviço com sucesso: Dado nome, valor padrão de mão de obra e tempo estimado em horas decimais (ex: 1.5) válidos, Quando chamo POST /api/v1/servicos, Então a API responde 201 com o serviço ativo e o id gerado
 
-Provar: hoje o POST responde 405; a F11 troca por 201. Corpo traz `ativo=true` e `id`. Herda D4 (nome único).
+Provar: hoje o POST responde 405; a F11 troca por 201. Corpo traz `ativo=true` e `id`. Herda a regra de unicidade do nome (cenários US-SRV-07a a 07c, abaixo).
 
 **Critério 8 · US-SRV-08 · dono F11**
 > Cenário criação de serviço com dado inválido: Dado nome em branco, valor padrão negativo ou tempo estimado menor ou igual a zero, Quando chamo POST /api/v1/servicos, Então a API responde 400 com a mensagem de validação em português por campo e nada é gravado
 
-Provar: um caso por campo, mensagem em português por campo, e contagem de linhas antes e depois (nada gravado). Herda D4.
+Provar: um caso por campo, mensagem em português por campo, e contagem de linhas antes e depois (nada gravado). Nome só de espaços (inclusive NBSP) é 400 por campo, não 409. Herda a regra de unicidade do nome.
 
 **Critério 9 · US-SRV-09 · dono F12**
 > Cenário edição de serviço: Dado um serviço existente e dados válidos, Quando chamo PUT /api/v1/servicos/{id}, Então a API responde 200 com os dados atualizados, e com id inexistente responde 404
 
-Provar: 200 com dados novos; **id inexistente responde 404**. Herda D4.
+Provar: 200 com dados novos; **id inexistente responde 404**. Herda a regra de unicidade do nome (cenários US-SRV-09a a 09c, abaixo).
 
 **Critério 10 · US-SRV-10 · dono F12**
 > Cenário inativação de serviço: Dado um serviço ativo usado em OS, Quando chamo PUT /api/v1/servicos/{id} com ativo=false, Então ele deixa de aparecer em GET /api/v1/servicos?ativo=true e as OS existentes mantêm o valor congelado
 
 Provar: o serviço some do filtro de ativos **e a OS antiga mantém o valor congelado** (ler o valor da junção antes e depois da inativação). Premissa 3. Depende de existir OS com serviço (Sprint 04): se ainda não existir, a F12 prova com linha inserida na junção e diz isso. Como a F05a fixou `ativo` em só `true` e `false`, o `PUT` com `ativo` fora de booleano também responde 400 (a F12 escreve o cenário).
+
+#### Regra de unicidade do nome de serviço (D4 do card, **fechada em 27/11**)
+
+**Decisão.** O nome de serviço é **único entre todos os serviços, ativos e inativos**. Dois nomes são o mesmo quando são iguais sem diferenciar caixa, acento e espaços nas pontas (`Troca de oleo`, `Troca de óleo` e `TROCA DE ÓLEO ` são um serviço só). Violação responde **409**, identificando o campo `nome`; nada é gravado. Vale para criar (F11) e para renomear (F12). **Ativar nunca conflita**, porque o nome já era único. O nome de serviço inativo continua reservado: para voltar a usá-lo, reativa-se o serviço antigo.
+
+**Por que "todos" e não "só ativos".** A F11 dizia "ativos e inativos" (premissa 3) e a F12 dizia "só ativos" (dúvida 1): a contradição bloqueava a F11. Escolhi "todos" porque (1) a lista de serviços mostra inativos quando não há filtro, e dois "Alinhamento", um ativo e outro inativo, não se distinguem para quem monta a OS; (2) com "só ativos", reativar um serviço poderia conflitar com outro ativo de mesmo nome, e a F12 teria de tratar 409 também na ativação; (3) o histórico por nome em relatório de faturamento fica sem ambiguidade. **Custo:** um serviço inativo segura o nome; quem quiser reaproveitá-lo reativa o antigo ou o renomeia. Se a oficina quiser o contrário, a mudança é ADR novo mais migration nova (índice só de ativos), não ajuste de texto.
+
+**Fonte (o que li e o que não li).** Li o ADR-048 no ramo `docs/f11-cartografo-adr048-aceite-e-integracao` (`status: aceito`): a pessoa dona do produto aceitou na revisão humana de 27/11 (22:23), e o ADR diz que a dúvida 1 da F12 fecha em "todos", "confirmada pela BUSSOLA em 27/11". **Não perguntei de novo à pessoa nesta rodada** e não tenho o texto do cartão da F12, onde a contradição estava escrita. Quem edita o cartão corrige o trecho "só ativos" (PRD da F05a, seção 12). Se a pessoa discordar, esta decisão reabre.
+
+```gherkin
+Cenário: US-SRV-07a criar com nome já usado, sem diferenciar caixa nem acento
+  Dado o serviço ativo "Troca de Óleo"
+  Quando chamo POST /api/v1/servicos com nome "troca de oleo" e demais campos válidos
+  Então a API responde 409 identificando o campo nome
+  E nenhuma linha nova é gravada
+  E o corpo de erro não repete o nome enviado
+
+Cenário: US-SRV-07b criar com nome de serviço inativo
+  Dado o serviço inativo "Freio"
+  Quando chamo POST /api/v1/servicos com nome "FREIO"
+  Então a API responde 409 identificando o campo nome
+
+Cenário: US-SRV-07c duas criações simultâneas com nomes equivalentes
+  Dado que não existe o serviço "Balanceamento"
+  Quando duas requisições POST, com "Balanceamento" e "BALANCEAMENTO", chegam ao mesmo tempo
+  Então uma responde 201 e a outra 409
+  E existe exatamente 1 serviço com esse nome
+
+Cenário: US-SRV-09a renomear para o nome de outro serviço, ativo ou inativo
+  Dado os serviços "Alinhamento" (ativo) e "Freio" (inativo)
+  Quando chamo PUT /api/v1/servicos/{id de Alinhamento} com nome "freio"
+  Então a API responde 409 identificando o campo nome
+  E o nome de "Alinhamento" continua o mesmo
+
+Cenário: US-SRV-09b PUT que mantém o próprio nome não conflita
+  Dado o serviço "Alinhamento"
+  Quando chamo PUT /api/v1/servicos/{id} com nome "ALINHAMENTO" e outro valor de mão de obra
+  Então a API responde 200 com os dados atualizados
+
+Cenário: US-SRV-09c ativar serviço nunca conflita
+  Dado o serviço inativo "Freio"
+  Quando chamo PUT /api/v1/servicos/{id} com ativo true e o mesmo nome
+  Então a API responde 200
+  E o serviço volta a aparecer em GET /api/v1/servicos?ativo=true
+```
+
+Para quem herda: o 409 e o corpo de erro seguem os ADR-041, 048 e 051 (código `SERVICO_NOME_DUPLICADO`). O número da migration (V12 hoje, pelo ADR-048) é decisão do CARTOGRAFO e do PRUMO; o PRD não o fixa. A pré-checagem de nomes repetidos em banco persistente é da F11, antes do deploy.
 
 ### Peças: lista, criação, edição (F17, F14 e F15)
 
@@ -156,7 +205,7 @@ Provar: 200 vazio; e **prova da máscara do e-mail com log real capturado, não 
 | D1 | Retenção do histórico | F16 | **Resolvida** em 12/11/2026: permanente, sem expurgo |
 | D2 | Alerta de estoque mínimo precisa de destaque além da lista? | F17 | **Respondida pela PO, abaixo** |
 | D3 | A movimentação inicial automática está correta? | F14 | **Respondida pela PO, abaixo** |
-| D4 | O nome do serviço deve ser único? | F11 (e F12 na edição) | Aberta. Padrão: nomes repetidos aceitos. Se a resposta for "único", a V9 não tem índice único e a F11 precisa de migration nova; o ADR-042 já compara nome por caixa, acento e espaço nas pontas. |
+| D4 | O nome do serviço deve ser único? | F11 (e F12 na edição) | **FECHADA em 27/11: único entre ativos e inativos**, sem diferenciar caixa, acento e espaços nas pontas; 409 em criar e renomear; ativar nunca conflita. Texto, motivo e cenários no bloco "Regra de unicidade do nome de serviço" (seção 2). A F12 não pode mais dizer "só ativos". O padrão antigo ("nomes repetidos aceitos") está **revogado**. |
 | D5 | Como a retenção permanente convive com a saída de um funcionário? LGPD art. 15, 16 e 18, VI | F16, **mas começa na F14** (ver D3) | **Aberta; fechar antes de qualquer gravação em produção**, não só antes do endpoint de histórico. Padrão adotado: guardar só o id do usuário no histórico e anonimizar nome e e-mail no desligamento; é a opção que menos coleta, mas a decisão é da pessoa com o VIGIA. |
 
 ### D2 respondida: o alerta precisa de destaque além do campo?

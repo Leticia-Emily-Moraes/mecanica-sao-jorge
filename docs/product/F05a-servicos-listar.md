@@ -4,10 +4,16 @@
 - Área: **Backend** (o card dizia Full-stack; a tela é da F36)
 - Sprint: Sprint 03: Catálogo e Estoque
 - Autora: BUSSOLA (Product Owner)
-- Data: 2026-11-27 (**revisão 4**, após a revisão humana de 27/11, 20:13; a revisão 3 era de 2026-11-26)
-- Etapa da rota: **BUSSOLA (2/6)** → CARTOGRAFO → ESPRESSO → PERGAMINHO → CRIVO
+- Data: 2026-11-30 (**revisão 5**, após a instrução do comandante de fechar a unicidade do nome de serviço; a revisão 4 era de 2026-11-27 e a 3 de 2026-11-26)
+- Etapa da rota: **BUSSOLA (1/4)** → CARTOGRAFO → ESPRESSO → CRIVO
 - Depende de: F00, F02. Bloqueia: F11, F12, F36 (e, por código, a F17, ver seção 9).
-- Estado: **escopo de um endpoint.** Decisões das revisões 3 e 4 fechadas (seção 11); restam dúvidas abertas (seção 6), cada uma com padrão adotado e dono.
+- Estado: **escopo de um endpoint.** Decisões das revisões 3, 4 e 5 fechadas (seção 11); restam dúvidas abertas (seção 6), cada uma com padrão adotado e dono.
+
+> **O que mudou na revisão 5 (30/11).**
+> 1. **Unicidade do nome de serviço decidida e registrada nos critérios** (D8, seção 6). F11 e F12 se contradiziam (ativos e inativos contra só ativos). **Vale "todos": nome único entre ativos e inativos, sem caixa, acento e espaços nas pontas; 409 ao criar e ao renomear; ativar nunca conflita.** Os cenários estão em `docs/product/F05a-criterios-redistribuidos.md`, bloco "Regra de unicidade do nome de serviço" (US-SRV-07a a 07c e 09a a 09c), e entram no texto do cartão (seção 14). A decisão vem do aceite do ADR-048 pela pessoa em 27/11; **não a consultei de novo nesta rodada** (ver seção 11).
+> 2. **Escopo da F05a conferido contra o comandante:** continua só `GET /api/v1/servicos`. Nada de POST, PUT, peças nem movimentação aqui; a unicidade do nome é regra de escrita e **não muda nenhum cenário US-SRV-01 a 06**.
+> 3. **Correção de fato da revisão 4:** eu escrevi que o código "não está na `main`". Pela lista de arquivos da `origin/main` (li com `git ls-tree`, não compilei), ela já tem `V9__adicionar_nome_em_servicos.sql`, `ServicoController`, `ServicoService`, `ServicoRepository`, `Paginacao` e o ADR-032/033. **Os PRDs rev 3, 4 e 5 e o registro dos critérios revisão 3 ainda não estão na `main`**: lá o PRD é a revisão 2 (25/11). Seção 12, item 6.
+> 4. A linha da etapa da rota passa a ser 1 de 4 (BUSSOLA, CARTOGRAFO, ESPRESSO, CRIVO), como na rota desta rodada.
 
 > **O que mudou na revisão 4 (27/11).**
 > 1. **Corte do cartão registrado** (seção 14): a F05 fica só com `GET /api/v1/servicos` (US-SRV-01 a 06). POST, PUT, peças e movimentação seguem nas features próprias. Texto pronto para colar no cartão.
@@ -81,8 +87,8 @@ Tamanho (INVEST): migration V9, entidade, repository, DTO, service, controller, 
 | 1, 2, 3, 4 (US-SRV-01 a 04) | busca, página, filtro ativo | **F05a** (reescritos na seção 7) |
 | 5 (US-SRV-05) | 401 | **F05a só para `GET /servicos`**; segue **aberto** para os demais endpoints |
 | 6 (US-SRV-06) | 500 | **F05a**, atendido com MySQL parado; o tempo da resposta vira US-SRV-06a |
-| 7, 8 (US-SRV-07, 08) | POST de serviço | F11 |
-| 9, 10 (US-SRV-09, 10) | PUT, inativação | F12 |
+| 7, 8 (US-SRV-07, 08) | POST de serviço, **com 409 de nome repetido (07a a 07c)** | F11 |
+| 9, 10 (US-SRV-09, 10) | PUT, inativação, **com 409 ao renomear (09a a 09c)** | F12 |
 | 11, 12, 13 (US-PEC-01 a 03) | lista de peças e alerta | F17 |
 | 14, 15, 16 (US-PEC-04 a 06) | criar peça | F14 |
 | 17, 18 (US-PEC-07, 08) | editar peça | F15 |
@@ -116,9 +122,10 @@ Texto completo, o que cada dono deve provar, premissas, dúvidas e as tarefas 1 
 | D4 | `ativo=1`, `yes` ou `on` são contrato ou 400? | PO | **FECHADA em 26/11: 400.** Premissa 6. O ADR-032 ainda diz o contrário (aceita e "não é contrato"); o CARTOGRAFO corrige o texto. |
 | D5 | Checkstyle e Spotless falham no CI. | ESPRESSO | **Fechada em 27/11, por relato.** A revisão humana informa que passam no commit `65cd755` (CRIVO, `verify` em clone limpo). **Eu não executei.** Antes do merge, o CRIVO reanexa a saída de `./mvnw checkstyle:check` e `./mvnw spotless:check` no tip final do ramo. |
 | D6 | O limite de 5 s (premissa 12) serve, e cabe no pool usado em carga normal? | Pessoa, CARTOGRAFO e ANCORA | Aberta. Padrão: 5 s no contrato. O commit `7b1a6d1` do ramo limita a espera do pool a 3 s (ADR-046, sem aceite); 3 s fica abaixo do teto de 5 s, então os dois valores convivem. |
+| D8 | **Nome de serviço único?** (D4 do card; F11 dizia "ativos e inativos" e F12 dizia "só ativos") | Pessoa (aceite do ADR-048) | **FECHADA em 27/11, registrada em 30/11:** único entre **todos** os serviços, ativos e inativos, sem diferenciar caixa, acento nem espaços nas pontas; 409 em criar e renomear; ativar nunca conflita. Motivo e custo no bloco "Regra de unicidade do nome de serviço" do registro dos critérios. **Não toca a F05a:** a leitura continua listando todos (a V9 não tem índice único); o índice é migration da F11 (ADR-048). |
 | D7 | Retenção do log de aplicação, que traz `usuarioId` (pendência P7 da política de dados: proposta de até 90 dias quando houver coletor). | Pessoa e VIGIA | Aberta. Hoje só stdout do contêiner, sem persistência. |
 
-As dúvidas D1 a D5 do **card original** foram redistribuídas. **D2 e D3 do card estão respondidas** no registro dos critérios 7 a 29 (seção 3 dele); D4 (nome único) vai à F11 e D5 (LGPD e desligamento do funcionário) à F16.
+As dúvidas D1 a D5 do **card original** foram redistribuídas. **D2 e D3 do card estão respondidas** no registro dos critérios 7 a 29 (seção 3 dele); D4 (nome único) **está fechada (D8 abaixo)** e é regra de escrita da F11 e da F12; D5 (LGPD e desligamento do funcionário) à F16.
 
 ## 7. Critérios de aceitação (Gherkin)
 
@@ -331,7 +338,7 @@ US-SRV-07 a 10 (F11, F12), US-PEC-01 a 09 (F17, F14, F15, F16) e US-EST-01 a 10 
 
 ## 10. Tarefas da F05a
 
-Como ler. A coluna **Estado** só afirma o que **conferi por leitura de Git** no ramo `docs/f05a-pergaminho-servicos-listar` (tip `65cd755`): se o arquivo existe e se o commit existe. **Não compilei nem rodei teste.** O código **não está na `main`**; "existe no ramo" não é "entregue". O aceite de cada linha é do CRIVO.
+Como ler. A coluna **Estado** só afirma o que **conferi por leitura de Git** no ramo `docs/f05a-pergaminho-servicos-listar` (tip `65cd755`): se o arquivo existe e se o commit existe. **Não compilei nem rodei teste.** Na revisão 5 conferi que a `origin/main` já traz V9, controller, service e `Paginacao` (lista de arquivos, sem compilar); "existe no ramo" ou "existe na `main`" não é "entregue": entregue é o CRIVO ver o teste passar. O aceite de cada linha é do CRIVO.
 
 | # | Tarefa original | Na F05a | Estado (27/11) | Resto vai para |
 |---|---|---|---|---|
@@ -370,6 +377,15 @@ Como ler. A coluna **Estado** só afirma o que **conferi por leitura de Git** no
 
 **O que não decidi por conta própria.** O limite de 5 s é premissa minha, sem medição (D6). A retenção do log (D7) e o aceite dos ADR são da pessoa. O limite de tempo de requisição no app é da F36 e da camada de serviço: hoje o app só cancela (`AbortController` em `use-authenticated-request.ts`) e não tem limite; fica como pendência para ORLA e MERIDIANO, fora da F05a.
 
+### Decisões da revisão 5
+
+| Ponto | O que decidi e fiz |
+|---|---|
+| Instrução do comandante: reescrever o escopo da F05 só com `GET /api/v1/servicos` | Já estava cortado na revisão 4 (seção 14). Reconfirmado e mantido; nada de escrita, peças ou estoque na F05a. |
+| Decidir com a pessoa dona do produto a unicidade do nome (F11 x F12) | **"Todos", ativos e inativos.** Origem: aceite do ADR-048 pela pessoa em 27/11. **Limite:** não fiz pergunta nova; li o aceite no ADR. Registro nos critérios 7 a 9, seção 14 e D8. |
+| "Nada segue para o ESPRESSO sem essa decisão registrada nos critérios" | Registrada em seis cenários Gherkin (07a a 07c, 09a a 09c). A F05a em si não depende dela para o ESPRESSO; a F11 depende. |
+| Por que "todos" e não "só ativos" | Dois serviços de mesmo nome na lista sem filtro não se distinguem; reativar poderia conflitar; custo: inativo segura o nome. Detalhe no registro dos critérios. |
+
 ### Decisões da revisão 4
 
 | Ponto da revisão humana (27/11) | O que decidi e fiz |
@@ -388,8 +404,11 @@ Como ler. A coluna **Estado** só afirma o que **conferi por leitura de Git** no
 3. **Ordem de merge V9 → V10 → V11** fechada pela pessoa (D3).
 4. **Linha da matriz do `overview.md`** para `servicos.nome` fechada (tarefa 1). Dono: ESPRESSO, revisão do CARTOGRAFO.
 5. **Testes rodados** (tarefa 9) pelo CRIVO, com a prova de `ativo` por curl e do 500 em até 5 s, e a saída de Checkstyle e Spotless no tip final.
-6. **PRD revisão 4, registro dos critérios 7 a 29 e o corte do cartão** só contam depois do merge na `main`. Hoje estão nos ramos `docs/f05a-bussola-prd-rev3` (adbac17, b8ec5cb) e `docs/f05a-bussola-prd-rev4`.
+6. **PRD revisão 5, registro dos critérios 7 a 29 (revisão 3) e o corte do cartão** só contam depois do merge na `main`, onde hoje o PRD é a revisão 2. Ramo desta rodada: `docs/f05a-bussola-prd-rev5`; os anteriores estão em `docs/f05a-bussola-prd-rev3` (adbac17, b8ec5cb) e `docs/f05a-bussola-prd-rev4`.
 7. **D7**: retenção do log de aplicação (pessoa e VIGIA).
+8. **Cartão da F12**: trocar o trecho "só ativos" (dúvida 1) por "todos, ativos e inativos" e herdar US-SRV-09a a 09c. Dono: REGENTE (edita o cartão); sem isso a contradição volta pelo cartão.
+9. **Cartão da F11**: herdar US-SRV-07a a 07c; a premissa 3 da F11 já diz "ativos e inativos". Dono: REGENTE.
+10. **Confirmação da pessoa** para a D8, se ela quiser revisar o motivo: fonte é o aceite do ADR-048, não pergunta nova. Dono: pessoa.
 
 ## 13. Rastreabilidade
 
@@ -412,6 +431,7 @@ Como ler. A coluna **Estado** só afirma o que **conferi por leitura de Git** no
 > - Lista de peças e alerta de estoque (US-PEC-01 a 03): **F17**. Criar peça (US-PEC-04 a 06): **F14**. Editar peça (US-PEC-07 e 08): **F15**. Peça inexistente (US-PEC-09): F15 e F16.
 > - Movimentação de estoque (US-EST-01 a 10), tarefa 7 e tarefa 10 (máscara do e-mail): **F16**. A D5 do cartão (LGPD e desligamento) também é da F16.
 > - Migrations `pecas.nome` (F17) e `movimentacoes_estoque.quantidade` (F14/F16).
+> **Decisão de produto herdada pela F11 e F12 (D8, 30/11):** nome de serviço único entre ativos e inativos, sem caixa, acento e espaços nas pontas; 409 ao criar (F11, US-SRV-07a a 07c) e ao renomear (F12, US-SRV-09a a 09c); ativar nunca conflita. A F12 não usa mais "só ativos".
 > **Tarefas do cartão após o corte:** 1 (só `servicos.nome`), 2, 3, 4, 5 (só `listar`), 8 (só `GET`), 9 e 11. As tarefas 6, 7 e 10 saem.
 > **Dependências:** F11, F12 e F14 a F17 deixam de ser "absorvidas" e voltam a cartões próprios. A F36 depende de F05 e das demais. Texto completo dos critérios 7 a 29: `docs/product/F05a-criterios-redistribuidos.md`.
 
