@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -39,10 +40,22 @@ public class MovimentacaoEstoque {
   @JoinColumn(name = "ordem_id")
   private OrdemServico ordem;
 
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "usuario_id", nullable = false)
+  private Usuario usuario;
+
   @Enumerated(EnumType.STRING)
   @Column(nullable = false, length = 10)
   private TipoMovimentacao tipo;
 
-  @Column(length = 255)
+  /** Variacao do saldo, com sinal conforme o tipo: ENTRADA positiva, SAIDA negativa. */
+  @Column(nullable = false)
+  private int quantidade;
+
+  /** Instante em UTC (ADR-039), vindo do {@code Clock}. */
+  @Column(name = "data_movimento", nullable = false)
+  private Instant dataMovimento;
+
+  @Column(nullable = false, length = 255)
   private String motivo;
 }

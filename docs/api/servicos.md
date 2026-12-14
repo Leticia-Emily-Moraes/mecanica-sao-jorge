@@ -2,7 +2,7 @@
 
 Rotas do catálogo de serviços: listagem com busca, filtro de ativo e paginação (`GET`, F05a) e cadastro (`POST`, F11). Exigem usuário autenticado; ADMIN e FUNCIONARIO têm o mesmo acesso.
 
-`PUT` de serviço **não existe ainda** (F12). Peças e movimentação de estoque também não (F14 a F17).
+`PUT` de serviço **não existe ainda** (F12).
 
 - **Base:** `/api/v1`
 - **Contrato gerado:** `GET /v3/api-docs` (OpenAPI) e `/swagger-ui.html`

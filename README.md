@@ -96,7 +96,9 @@ mvn spring-boot:run
 A API sobe em `http://localhost:8080`:
 
 - OpenAPI JSON: `http://localhost:8080/v3/api-docs`
-- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- Swagger UI: `http://localhost:8080/swagger-ui.html`, só com `SWAGGER_UI_ENABLED=true`
+  (desligado por padrão desde 2026-12-14: o DOMPurify embutido tem a CVE-2026-144292
+  sem versão corrigida; sem a variável, a rota responde `404`)
 - Health check: `http://localhost:8080/actuator/health`
 
 Confirmado nesta etapa (PERGAMINHO, F37), com a API de pé contra um MySQL
@@ -226,6 +228,12 @@ curl "http://localhost:8080/api/v1/servicos?q=oleo&ativo=true" \
 ```
 
 Exemplos e erros reais: [docs/api/servicos.md](docs/api/servicos.md).
+
+### Peças (F14)
+
+Peças: `POST /api/v1/pecas` cadastra uma peça e, se `quantidadeInicial` for maior
+que zero, grava a entrada "Estoque inicial". Exemplos reais, erros e regra do
+código único: [docs/api/pecas.md](docs/api/pecas.md).
 
 ### Rodar o app mobile
 

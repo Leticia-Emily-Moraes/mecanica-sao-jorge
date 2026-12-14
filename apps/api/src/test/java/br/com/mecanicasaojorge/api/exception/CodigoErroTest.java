@@ -30,7 +30,8 @@ class CodigoErroTest {
             "CLIENTE_CPF_DUPLICADO",
             "CLIENTE_EMAIL_DUPLICADO",
             "VEICULO_PLACA_DUPLICADA",
-            "SERVICO_NOME_DUPLICADO");
+            "SERVICO_NOME_DUPLICADO",
+            "PECA_CODIGO_DUPLICADO");
   }
 
   @Test

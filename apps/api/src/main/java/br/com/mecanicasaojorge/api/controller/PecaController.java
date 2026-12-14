@@ -3,22 +3,31 @@ package br.com.mecanicasaojorge.api.controller;
 import br.com.mecanicasaojorge.api.config.OpenApiConfig;
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
 import br.com.mecanicasaojorge.api.dto.PecaListResponse;
+import br.com.mecanicasaojorge.api.dto.PecaRequest;
+import br.com.mecanicasaojorge.api.dto.PecaResponse;
 import br.com.mecanicasaojorge.api.exception.ErrorResponse;
 import br.com.mecanicasaojorge.api.service.PecaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
+import java.net.URI;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -70,5 +79,66 @@ public class PecaController {
           int size,
       @AuthenticationPrincipal Jwt jwt) {
     return ResponseEntity.ok(pecaService.listar(q, page, size, jwt.getSubject()));
+  }
+
+  @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+  @Operation(
+      summary = "Cadastra uma peca",
+      description =
+          "A peca nasce ativa; id, ativo, saldo e usuario, se enviados, sao ignorados. Nome e "
+              + "codigo sao gravados sem espacos nas pontas; o codigo e unico entre ativas e "
+              + "inativas, sem diferenciar caixa nem acento. Quantidade inicial maior que zero "
+              + "grava uma ENTRADA 'Estoque inicial' na mesma transacao; zero nao gera "
+              + "movimentacao. Preco de venda abaixo do custo e aceito. Codigos de erro "
+              + "estaveis: VALIDACAO_CAMPO (400, com erros[].campo e erros[].chave), "
+              + "CORPO_INVALIDO (400), NAO_AUTENTICADO (401), PECA_CODIGO_DUPLICADO (409, campo "
+              + "codigo), GRAVACAO_SIMULTANEA (409), TIPO_CONTEUDO_NAO_SUPORTADO (415), "
+              + "ERRO_INTERNO (500). O Location e relativo.")
+  @ApiResponse(
+      responseCode = "201",
+      description = "Peca criada, ativa; Location aponta para o recurso",
+      content = @Content(schema = @Schema(implementation = PecaResponse.class)))
+  @ApiResponse(
+      responseCode = "400",
+      description =
+          "Campo invalido (VALIDACAO_CAMPO, com campo e chave por erro) ou JSON malformado ou de "
+              + "tipo errado (CORPO_INVALIDO); nunca traz o valor enviado",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "401",
+      description = "Token ausente, invalido ou expirado (NAO_AUTENTICADO)",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "409",
+      description =
+          "Ja existe peca, ativa ou inativa, com codigo equivalente (PECA_CODIGO_DUPLICADO) ou "
+              + "houve disputa de gravacao (GRAVACAO_SIMULTANEA)",
+      content =
+          @Content(
+              schema = @Schema(implementation = ErrorResponse.class),
+              examples =
+                  @ExampleObject(
+                      value =
+                          """
+                          {"timestamp": "2026-11-27T10:00:00-03:00", "status": 409,
+                           "erro": "Conflict", "codigo": "PECA_CODIGO_DUPLICADO",
+                           "mensagem": "Codigo de peca ja cadastrado",
+                           "path": "/api/v1/pecas",
+                           "erros": [{"campo": "codigo",
+                                      "chave": "peca.form.codigo.duplicado"}]}""")))
+  @ApiResponse(
+      responseCode = "415",
+      description = "Content-Type diferente de application/json",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "500",
+      description = "Erro interno inesperado",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  public ResponseEntity<PecaResponse> criar(
+      @Valid @RequestBody PecaRequest request, @AuthenticationPrincipal Jwt jwt) {
+    PecaResponse criada = pecaService.criar(request, jwt.getSubject());
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .location(URI.create("/api/v1/pecas/" + criada.id()))
+        .body(criada);
   }
 }

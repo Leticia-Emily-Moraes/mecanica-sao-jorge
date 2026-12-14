@@ -32,6 +32,10 @@ springdoc:
   api-docs:
     path: /v3/api-docs
   swagger-ui:
+    # Desligado por padrao: o DOMPurify embutido no swagger-ui tem a CVE-2026-144292 sem
+    # versao corrigida no webjar (ver dependency-check-suppressions.xml). Ligar so em
+    # desenvolvimento com SWAGGER_UI_ENABLED=true. O contrato em /v3/api-docs segue no ar.
+    enabled: ${SWAGGER_UI_ENABLED:false}
     path: /swagger-ui.html
 
 jwt:

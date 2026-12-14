@@ -35,6 +35,7 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 | `CLIENTE_EMAIL_DUPLICADO` | 409 | `POST` e `PUT` de cliente | — | não |
 | `VEICULO_PLACA_DUPLICADA` | 409 | `POST` e `PUT` de veículo | — | não |
 | `SERVICO_NOME_DUPLICADO` (novo, F11) | 409 | `POST /servicos` | `nome`, chave `servico.form.nome.duplicado` | sim |
+| `PECA_CODIGO_DUPLICADO` (novo, F14) | 409 | `POST /pecas` | `codigo`, chave `peca.form.codigo.duplicado` | sim |
 
 Os campos de `erros[]` dos códigos de cliente e veículo não foram conferidos aqui. Veja `docs/api/clientes.md` e `docs/api/veiculos.md`.
 
