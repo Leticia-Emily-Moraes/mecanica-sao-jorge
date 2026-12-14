@@ -49,8 +49,13 @@ class ServicoFalhaBancoIT {
   @DynamicPropertySource
   static void datasourceProperties(DynamicPropertyRegistry registry) throws IOException {
     proxy = new TcpProxy(MYSQL.getHost(), MYSQL.getFirstMappedPort());
+    // O proxy escuta em 127.0.0.1; trocar so a porta mantinha o host do contêiner, que fora do
+    // host local (Testcontainers com host.docker.internal) recusa a conexão.
     String urlViaProxy =
-        MYSQL.getJdbcUrl().replace(":" + MYSQL.getFirstMappedPort(), ":" + proxy.port());
+        MYSQL
+            .getJdbcUrl()
+            .replace(
+                MYSQL.getHost() + ":" + MYSQL.getFirstMappedPort(), "127.0.0.1:" + proxy.port());
     registry.add("spring.datasource.url", () -> urlViaProxy);
     registry.add("spring.datasource.username", MYSQL::getUsername);
     registry.add("spring.datasource.password", MYSQL::getPassword);
