@@ -6,6 +6,6 @@ public class EmailJaCadastradoException extends ConflitoException {
   public static final String MENSAGEM = "Email ja cadastrado";
 
   public EmailJaCadastradoException() {
-    super(MENSAGEM);
+    super(CodigoErro.CLIENTE_EMAIL_DUPLICADO, MENSAGEM);
   }
 }

@@ -28,7 +28,7 @@ class GlobalExceptionHandlerTest {
 
   private static final class ErroDeExemplo extends AppError {
     ErroDeExemplo(String mensagem) {
-      super("EXEMPLO_001", mensagem);
+      super(CodigoErro.ERRO_INTERNO, mensagem);
     }
   }
 
