@@ -1,5 +1,5 @@
 ---
-status: proposto
+status: aceito
 date: 2026-11-27
 decision-makers: [CARTOGRAFO (Arquiteto), pessoa dona do produto (aceite)]
 consulted: []
@@ -11,6 +11,7 @@ informed: [REGENTE, BUSSOLA, PRUMO, ESPRESSO, CRIVO, VIGIA, PERGAMINHO, ORLA]
 Histórico de status:
 
 * 2026-11-27: proposto (F11, etapa do CARTOGRAFO, a pedido do comandante), ramo `docs/f11-cartografo-adr048-unicidade-nome-servico`, a partir de `docs/f05a-cartografo-adr047-lock-estoque` (c358ef4). Evidência em `mysql:8.4` (8.4.13) nesta data.
+* 2026-11-27: **aceito** pela pessoa dona do produto na revisão humana de 27/11 (22:23) da F11 ("Aceitar o ADR-048"). Status gravado pelo CARTOGRAFO no ramo `docs/f11-cartografo-adr048-aceite-e-integracao`, sem mudar o texto da decisão. Aplicação de regras já previstas no texto, registrada aqui e não na decisão: (a) o número da migration é **V12**, pela regra 1 do ADR-045 e pela regra de número do ADR-044 (a F11 entra na `main` antes da F14, que passa a V13); (b) a dúvida 1 fecha em "todos", confirmada pela BUSSOLA em 27/11, que ajusta o texto da F12; (c) a dúvida 3 (mão de obra zero) segue com a pessoa e não muda este ADR (ver "Contrato de API — Serviços criar (F11)" no `overview.md`); (d) o 400 e o 409 seguem o [ADR-051](ADR-051-padronizar-o-400-e-o-409-das-escritas-com-um-erro-por-campo-e-tipo-json-estrito.md), e o limite da regra 3 é contado como no [ADR-052](ADR-052-contar-o-tamanho-de-texto-da-api-em-unidades-utf-16.md); (e) a ordem de integração na `main` está no `overview.md`, seção "Ordem de integração dos ADR-041 a 052 na main". A partir daqui o ADR é imutável: mudar a decisão exige ADR novo que o substitua.
 
 Vínculos: F11 (`POST /api/v1/servicos`, US-CAT-06 a US-CAT-09, premissas 2, 3 e 4, dúvidas 1 e 4), F12 (editar, ativar e inativar: herda a regra) e F36 (tela de cadastro, consome o 409). **Aplica** a regra 5 do [ADR-042](ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md) (aceito), que deixou para a F11 o `UNIQUE (nome)` se a resposta fosse "único". **Realoca** o `CHECK` de pontas da migration normativa do ADR-042 para a migration desta feature (ver "Divergências registradas"). Segue o padrão do [ADR-020](ADR-020-garantir-cpf-unico-por-indice-no-banco-com-409-no-service.md) e do [ADR-026](ADR-026-garantir-email-unico-por-indice-na-v8-com-409-no-ponto-unico-de-gravacao.md) (índice no banco, 409 no ponto único de gravação), o [ADR-027](ADR-027-responder-409-a-deadlock-na-gravacao-sem-nova-tentativa.md) (deadlock e espera de lock) e o [ADR-041](ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md) (código `SERVICO_NOME_DUPLICADO`). Usa a reserva V13 do [ADR-045](ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md) (proposto). Não muda o ADR-003, o ADR-005 nem o ADR-017.
 

@@ -1,7 +1,6 @@
 package br.com.mecanicasaojorge.api.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -48,15 +47,10 @@ class ServicoNomeMigrationIT {
     jdbc.update("INSERT INTO servicos (valor_padrao_mao_obra, ativo) VALUES (30.00, FALSE)");
     List<Long> ids = jdbc.queryForList("SELECT id FROM servicos ORDER BY id", Long.class);
 
-    Flyway.configure()
-        .dataSource(dataSource)
-        .locations("classpath:db/migration")
-        .load()
-        .migrate();
+    Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").load().migrate();
 
     assertThat(jdbc.queryForList("SELECT nome FROM servicos ORDER BY id", String.class))
-        .containsExactly(
-            "Servico sem nome #" + ids.get(0), "Servico sem nome #" + ids.get(1));
+        .containsExactly("Servico sem nome #" + ids.get(0), "Servico sem nome #" + ids.get(1));
     assertThat(
             jdbc.queryForMap(
                 "SELECT COLUMN_TYPE AS tipo, IS_NULLABLE AS nulo, COLLATION_NAME AS colacao "
@@ -72,25 +66,6 @@ class ServicoNomeMigrationIT {
                     + "'ck_servicos_nome_preenchido'",
                 Integer.class))
         .isEqualTo(1);
-    assertThat(
-            jdbc.queryForObject(
-                "SELECT COUNT(*) FROM information_schema.CHECK_CONSTRAINTS WHERE "
-                    + "CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = "
-                    + "'ck_servicos_nome_sem_espaco_nas_pontas'",
-                Integer.class))
-        .isEqualTo(1);
-    assertThatThrownBy(
-            () ->
-                jdbc.update(
-                    "INSERT INTO servicos (nome, valor_padrao_mao_obra, ativo) "
-                        + "VALUES ('Freio ', 10.00, TRUE)"))
-        .hasMessageContaining("ck_servicos_nome_sem_espaco_nas_pontas");
-    assertThatThrownBy(
-            () ->
-                jdbc.update(
-                    "INSERT INTO servicos (nome, valor_padrao_mao_obra, ativo) "
-                        + "VALUES (' Freio', 10.00, TRUE)"))
-        .hasMessageContaining("ck_servicos_nome_sem_espaco_nas_pontas");
     assertThat(expressoesSubtotal(jdbc)).isEqualTo(expressoesAntes).hasSize(2);
     // So as instrucoes contam: o comentario normativo do ADR-033 cita a tabela da OS.
     assertThat(Files.readAllLines(V9))
