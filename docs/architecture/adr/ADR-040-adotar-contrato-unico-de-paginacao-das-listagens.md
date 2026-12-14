@@ -11,6 +11,7 @@ informed: [REGENTE, BUSSOLA, PRUMO, ESPRESSO, CRIVO, ORLA, PERGAMINHO]
 Histórico de status:
 
 * 2026-11-24: proposto (F17, etapa do CARTOGRAFO, a pedido do comandante), ramo `docs/f17-adr040-contrato-paginacao`, empilhado sobre `docs/f17-adr-pecas-listar`.
+* 2026-11-26: continua proposto, sem mudança de contrato. O DV2 ganha uma ordem de integração no [ADR-043](ADR-043-compartilhar-o-contrato-de-listagem-do-catalogo-entre-servicos-e-pecas-e-integrar-a-f17-sobre-a-f05a.md) (F05a, depois F17, depois F06a). O DV1 foi corrigido pela BUSSOLA no PRD da F17 (27e657d), e o DV4 foi fechado pelo ESPRESSO (1686008).
 
 Vínculos: F17 (premissa 1 e critérios 2, 4, 5 e 6), F03a ([ADR-017](ADR-017-padronizar-listagem-com-busca-e-paginacao.md), na `main` pela PR #15), F05a ([ADR-032](ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md), ramo `docs/f05a-adr-paginacao-e-nome-servico`), F06a (ADR-037, ramo `docs/f06a-cartografo-adrs`) e F31, a próxima listagem. Quem consome: F35, F36, F42 e F43. Complementa o ADR-017 e o ADR-032 **sem mudar nenhum dos dois**. Os valores de página aqui são os mesmos que eles já fixaram. Este ADR tira o contrato de dentro da seção da F03a, dá a ele um lugar próprio, fixa como ler PRD escrito com os nomes do Spring e registra onde F03a e F05a divergem hoje. Também complementa o ADR-007 (DTO) e o ADR-011 (formato de erro). O contrato de peças fica no [ADR-034](ADR-034-listar-pecas-com-busca-em-nome-ou-codigo-sem-filtro-de-ativo-e-sem-custo.md).
 
