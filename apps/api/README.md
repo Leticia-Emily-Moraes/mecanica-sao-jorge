@@ -47,6 +47,10 @@ organizados por camada, não por feature (ADR-001/ADR-002).
   `GET` e `PUT /api/v1/veiculos/{id}`. Placa normalizada e única (migration
   `V7`); erros de campo em `erros[]` com `campo` e `chave` i18n. Exemplos reais
   em `docs/api/veiculos.md`;
+- Serviços (F05a, autenticado): `GET /api/v1/servicos` com `q`, `ativo`
+  (só `true` ou `false` em minúsculas), `page` e `size`. Exemplos reais em
+  `docs/api/servicos.md`. A espera por conexão com o banco tem teto de 3 s
+  (`DB_CONNECTION_TIMEOUT_MS`);
 - script manual no MySQL: sempre `mysql --default-character-set=utf8mb4` (o
   `docker-compose.yml` já define `LANG: C.UTF-8` no serviço `mysql`) e nunca
   `characterEncoding` diferente de UTF-8 na `DB_URL`;
