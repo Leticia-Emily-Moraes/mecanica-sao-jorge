@@ -19,15 +19,17 @@ import java.math.BigDecimal;
 @Schema(description = "Dados para cadastrar um servico")
 public record ServicoRequest(
     @Schema(
-            description = "1 a 100 caracteres depois de aparar as pontas; unico entre ativos e "
-                + "inativos, sem diferenciar caixa nem acento",
+            description =
+                "1 a 100 caracteres depois de aparar as pontas; unico entre ativos e "
+                    + "inativos, sem diferenciar caixa nem acento",
             example = "Troca de óleo")
         @NotBlank(message = NOME_OBRIGATORIO)
         @Size(max = NOME_MAX, message = NOME_TAMANHO)
         String nome,
     @Schema(
-            description = "Valor padrao da mao de obra: maior que zero, ate 99999999.99, "
-                + "no maximo 2 casas decimais",
+            description =
+                "Valor padrao da mao de obra: maior que zero, ate 99999999.99, "
+                    + "no maximo 2 casas decimais",
             example = "60.00")
         @NotNull(message = VALOR_INVALIDO)
         @Positive(message = VALOR_INVALIDO)
@@ -35,8 +37,9 @@ public record ServicoRequest(
         @Digits(integer = 8, fraction = 2, message = VALOR_INVALIDO)
         BigDecimal valorPadraoMaoObra,
     @Schema(
-            description = "Tempo estimado em horas decimais: maior que zero, ate 999.99, "
-                + "no maximo 2 casas decimais (1.5 = 90 minutos)",
+            description =
+                "Tempo estimado em horas decimais: maior que zero, ate 999.99, "
+                    + "no maximo 2 casas decimais (1.5 = 90 minutos)",
             example = "1.50")
         @NotNull(message = TEMPO_INVALIDO)
         @Positive(message = TEMPO_INVALIDO)

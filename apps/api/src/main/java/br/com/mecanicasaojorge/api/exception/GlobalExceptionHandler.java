@@ -83,8 +83,7 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(AppError.class)
   public ResponseEntity<ErrorResponse> handleAppError(AppError ex, HttpServletRequest request) {
-    return buildResponse(
-        HttpStatus.UNPROCESSABLE_ENTITY, ex.getCodigo(), ex.getMessage(), request);
+    return buildResponse(HttpStatus.UNPROCESSABLE_ENTITY, ex.getCodigo(), ex.getMessage(), request);
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -331,7 +331,8 @@ class PecaListagemIT {
             + "."
             + base64Url("{\"sub\":\"1\",\"exp\":" + agora.plusSeconds(600).getEpochSecond() + "}")
             + ".";
-    String assinaturaAdulterada = partes[0] + "." + partes[1] + "." + "A".repeat(partes[2].length());
+    String assinaturaAdulterada =
+        partes[0] + "." + partes[1] + "." + "A".repeat(partes[2].length());
 
     for (String cabecalho :
         new String[] {

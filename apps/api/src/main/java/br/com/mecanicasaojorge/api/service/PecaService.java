@@ -121,8 +121,8 @@ public class PecaService {
   }
 
   private static PecaCodigoDuplicadoException conflito(String usuarioId) {
-    LOG.info(
-        "pecas.criar.conflito campo={} usuarioId={}", PecaCodigoDuplicadoException.CAMPO, usuarioId);
+    String campo = PecaCodigoDuplicadoException.CAMPO;
+    LOG.info("pecas.criar.conflito campo={} usuarioId={}", campo, usuarioId);
     return new PecaCodigoDuplicadoException();
   }
 

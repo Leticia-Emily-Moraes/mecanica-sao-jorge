@@ -81,9 +81,9 @@ class ServicoCriarIT {
             .andReturn();
 
     long id = idDe(resultado);
-    assertThat(resultado.getResponse().getHeader(HttpHeaders.LOCATION))
-        .isEqualTo(URL + "/" + id);
-    assertThat(jdbcTemplate.queryForObject("SELECT nome FROM servicos WHERE id = ?", String.class, id))
+    assertThat(resultado.getResponse().getHeader(HttpHeaders.LOCATION)).isEqualTo(URL + "/" + id);
+    assertThat(
+            jdbcTemplate.queryForObject("SELECT nome FROM servicos WHERE id = ?", String.class, id))
         .isEqualTo("Troca de óleo");
 
     mockMvc
@@ -116,8 +116,9 @@ class ServicoCriarIT {
 
   @Test
   void shouldIgnoreActiveFalseInBodyAndCreateActiveService() throws Exception {
-    enviar("{\"nome\":\"Freio\",\"valorPadraoMaoObra\":60.00,\"tempoEstimadoHoras\":1.5,"
-            + "\"ativo\":false,\"id\":999}")
+    enviar(
+            "{\"nome\":\"Freio\",\"valorPadraoMaoObra\":60.00,\"tempoEstimadoHoras\":1.5,"
+                + "\"ativo\":false,\"id\":999}")
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.ativo").value(true))
         .andExpect(jsonPath("$.id").value(org.hamcrest.Matchers.not(999)));
@@ -151,7 +152,8 @@ class ServicoCriarIT {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.codigo").value("VALIDACAO_CAMPO"))
         .andExpect(jsonPath("$.erros[0].campo").value(campo))
-        .andExpect(jsonPath("$.erros[0].chave").value("servico.form." + campo + "." + sufixo(campo)));
+        .andExpect(
+            jsonPath("$.erros[0].chave").value("servico.form." + campo + "." + sufixo(campo)));
 
     assertThat(total()).isZero();
   }
@@ -323,8 +325,7 @@ class ServicoCriarIT {
                 + "ORDER BY CONSTRAINT_NAME",
             String.class);
 
-    assertThat(restricoes)
-        .contains("uk_servicos_nome", "ck_servicos_nome_sem_espaco_nas_pontas");
+    assertThat(restricoes).contains("uk_servicos_nome", "ck_servicos_nome_sem_espaco_nas_pontas");
   }
 
   private ResultActions enviar(String corpo) throws Exception {

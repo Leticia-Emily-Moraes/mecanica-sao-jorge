@@ -79,10 +79,13 @@ class PecaCriarServiceTest {
             PecaCodigoDuplicadoException.class,
             ex -> {
               assertThat(ex.getCodigo()).isEqualTo(CodigoErro.PECA_CODIGO_DUPLICADO);
-              assertThat(ex.getErros()).singleElement().satisfies(e -> {
-                assertThat(e.campo()).isEqualTo("codigo");
-                assertThat(e.chave()).isEqualTo("peca.form.codigo.duplicado");
-              });
+              assertThat(ex.getErros())
+                  .singleElement()
+                  .satisfies(
+                      e -> {
+                        assertThat(e.campo()).isEqualTo("codigo");
+                        assertThat(e.chave()).isEqualTo("peca.form.codigo.duplicado");
+                      });
               assertThat(ex.getMessage()).doesNotContain("abc01");
             });
 
@@ -131,7 +134,8 @@ class PecaCriarServiceTest {
     PecaResponse resposta =
         pecaService.criar(
             new PecaRequest(
-                "Filtro", "abc01", new BigDecimal("50.00"), new BigDecimal("10.00"), 0, 0), "3");
+                "Filtro", "abc01", new BigDecimal("50.00"), new BigDecimal("10.00"), 0, 0),
+            "3");
 
     assertThat(resposta.precoVenda()).isEqualByComparingTo("10.00");
     assertThat(resposta.custo()).isEqualByComparingTo("50.00");
@@ -153,7 +157,8 @@ class PecaCriarServiceTest {
   void shouldTranslateUniqueIndexViolationToConflictWithoutLeakingCause() {
     given(pecaRepository.existsByCodigo("abc01")).willReturn(false);
     given(pecaRepository.saveAndFlush(any(Peca.class)))
-        .willThrow(violacao("uq_pecas_codigo", "Duplicate entry 'abc01' for key 'pecas.uq_pecas_codigo'"));
+        .willThrow(
+            violacao("uq_pecas_codigo", "Duplicate entry 'abc01' for key 'pecas.uq_pecas_codigo'"));
 
     assertThatThrownBy(() -> pecaService.criar(request("abc01", 10, 1), "3"))
         .isInstanceOfSatisfying(

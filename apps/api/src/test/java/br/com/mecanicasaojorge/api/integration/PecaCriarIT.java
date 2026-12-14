@@ -41,8 +41,8 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
- * POST /api/v1/pecas de ponta a ponta contra MySQL 8.4 real, com todas as migrations aplicadas
- * pelo Flyway e {@code ddl-auto: validate} (F14, US-CAT-18 a US-CAT-21; ADR-049 e ADR-050).
+ * POST /api/v1/pecas de ponta a ponta contra MySQL 8.4 real, com todas as migrations aplicadas pelo
+ * Flyway e {@code ddl-auto: validate} (F14, US-CAT-18 a US-CAT-21; ADR-049 e ADR-050).
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
@@ -167,7 +167,8 @@ class PecaCriarIT {
         .andExpect(jsonPath("$.quantidadeEstoque").value(4))
         .andExpect(jsonPath("$.id").value(org.hamcrest.Matchers.not(999)));
 
-    assertThat(jdbcTemplate.queryForObject("SELECT usuario_id FROM movimentacoes_estoque", Long.class))
+    assertThat(
+            jdbcTemplate.queryForObject("SELECT usuario_id FROM movimentacoes_estoque", Long.class))
         .isEqualTo(USUARIO_ID);
   }
 
@@ -307,7 +308,9 @@ class PecaCriarIT {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.codigo").value("VALIDACAO_CAMPO"))
         .andExpect(jsonPath("$.erros[0].campo").value(campo))
-        .andExpect(jsonPath("$.erros[0].chave").value(org.hamcrest.Matchers.startsWith("peca.form." + campo + ".")))
+        .andExpect(
+            jsonPath("$.erros[0].chave")
+                .value(org.hamcrest.Matchers.startsWith("peca.form." + campo + ".")))
         .andExpect(jsonPath("$.mensagem").exists())
         .andExpect(jsonPath("$.path").value(URL));
 
@@ -316,8 +319,12 @@ class PecaCriarIT {
   }
 
   @ParameterizedTest
-  @CsvSource({"quantidadeInicial, 1.5", "quantidadeInicial, \"5\"", "estoqueMinimo, true",
-      "quantidadeInicial, 2147483648"})
+  @CsvSource({
+    "quantidadeInicial, 1.5",
+    "quantidadeInicial, \"5\"",
+    "estoqueMinimo, true",
+    "quantidadeInicial, 2147483648"
+  })
   void shouldReturn400WhenQuantityIsNotAnInteger(String campo, String valor) throws Exception {
     String quantidade = campo.equals("quantidadeInicial") ? valor : "0";
     String minimo = campo.equals("estoqueMinimo") ? valor : "0";
@@ -360,7 +367,14 @@ class PecaCriarIT {
     assertThat(totalPecas()).isZero();
     assertThat(totalMovimentos()).isZero();
 
-    enviar(json(" " + "n".repeat(120) + " ", "c".repeat(50), "99999999.99", "99999999.99", "0", "0"))
+    enviar(
+            json(
+                " " + "n".repeat(120) + " ",
+                "c".repeat(50),
+                "99999999.99",
+                "99999999.99",
+                "0",
+                "0"))
         .andExpect(status().isCreated());
     assertThat(totalPecas()).isEqualTo(1);
   }

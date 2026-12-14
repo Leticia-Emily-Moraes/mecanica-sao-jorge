@@ -14,11 +14,13 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class PecaRequestTest {
 
-  private static final Validator VALIDATOR = Validation.buildDefaultValidatorFactory().getValidator();
+  private static final Validator VALIDATOR =
+      Validation.buildDefaultValidatorFactory().getValidator();
 
   @Test
   void shouldAcceptValidRequestWithZerosAndSalePriceBelowCost() {
-    assertThat(campos(new PecaRequest("Filtro", "FO-1", dec("50.00"), dec("10.00"), 0, 0))).isEmpty();
+    assertThat(campos(new PecaRequest("Filtro", "FO-1", dec("50.00"), dec("10.00"), 0, 0)))
+        .isEmpty();
   }
 
   @Test
@@ -40,7 +42,8 @@ class PecaRequestTest {
   @ParameterizedTest
   @CsvSource({"0", "-1", "-0.01", "10.001", "100000000.00"})
   void shouldFlagCostAndSalePriceWhenZeroNegativeTooPreciseOrTooBig(String valor) {
-    assertThat(campos(new PecaRequest("N", "C", dec(valor), dec("1"), 0, 0))).containsExactly("custo");
+    assertThat(campos(new PecaRequest("N", "C", dec(valor), dec("1"), 0, 0)))
+        .containsExactly("custo");
     assertThat(campos(new PecaRequest("N", "C", dec("1"), dec(valor), 0, 0)))
         .containsExactly("precoVenda");
   }
@@ -59,7 +62,10 @@ class PecaRequestTest {
 
   @Test
   void shouldEnforceNameLimit120AndCodeLimit50AfterTrim() {
-    assertThat(campos(new PecaRequest(" " + "a".repeat(120) + " ", "c".repeat(50), dec("1"), dec("1"), 0, 0)))
+    assertThat(
+            campos(
+                new PecaRequest(
+                    " " + "a".repeat(120) + " ", "c".repeat(50), dec("1"), dec("1"), 0, 0)))
         .isEmpty();
     assertThat(campos(new PecaRequest("a".repeat(121), "c".repeat(51), dec("1"), dec("1"), 0, 0)))
         .containsExactlyInAnyOrder("nome", "codigo");
