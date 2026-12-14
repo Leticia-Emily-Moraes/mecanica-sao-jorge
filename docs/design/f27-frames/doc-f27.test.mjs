@@ -20,8 +20,8 @@ describe('tabela de frames do doc da F27', () => {
   const linhas = secao4.split('\n').filter((l) => /^\|/.test(l) && /`\d+:\d+`/.test(l));
   const codigos = linhas.map((l) => l.match(/^\|\s*([SPM]\d+)\s*\|/)?.[1]);
 
-  it('should list 36 screen frames when counting the table rows', () => {
-    assert.equal(linhas.length, 36);
+  it('should list 43 screen frames when counting the table rows', () => {
+    assert.equal(linhas.length, 43);
     assert.ok(codigos.every(Boolean), 'toda linha precisa de código S, P ou M');
   });
 
@@ -31,11 +31,17 @@ describe('tabela de frames do doc da F27', () => {
     assert.equal(new Set(codigos).size, codigos.length);
   });
 
-  it('should split the frames into 13 services, 15 parts and 8 movements when grouping by code', () => {
+  it('should split the frames into 17 services, 18 parts and 8 movements when grouping by code', () => {
     const conta = (p) => codigos.filter((c) => c.startsWith(p)).length;
-    assert.equal(conta('S'), 13);
-    assert.equal(conta('P'), 15);
+    assert.equal(conta('S'), 17);
+    assert.equal(conta('P'), 18);
     assert.equal(conta('M'), 8);
+  });
+
+  it('should list the 7 frames added after the review when reading the table', () => {
+    for (const novo of ['S14', 'S15', 'S16', 'S17', 'P16', 'P17', 'P18']) {
+      assert.ok(codigos.includes(novo), `falta o frame ${novo}`);
+    }
   });
 });
 
@@ -56,9 +62,21 @@ describe('dados fictícios e privacidade no doc da F27', () => {
 });
 
 describe('estado de aprovação no doc da F27', () => {
-  it('should state that the prototype is not approved when reading the header', () => {
-    assert.match(designDoc, /Não aprovado/);
-    assert.match(designDoc, /a F36 \(front\) não deve começar/);
+  it('should state the approval with reservations and its date when reading the header', () => {
+    assert.match(designDoc, /aprovado com ressalvas pela pessoa em 2026-11-24/);
+    assert.doesNotMatch(designDoc, /AGUARDANDO APROVAÇÃO/);
+  });
+
+  it('should record the F39 exception, the confirmed premises and the owners in figma.md', () => {
+    assert.match(secaoFigma, /Exceção da F39/);
+    assert.match(secaoFigma, /saída maior que o saldo bloqueia/);
+    assert.match(secaoFigma, /Pendências com dono/);
+    assert.match(secaoFigma, /2026-11-24/);
+    assert.match(secaoFigma, /node-id=191-4113/);
+  });
+
+  it('should not claim that Present mode was opened when reading the navigation section', () => {
+    assert.match(designDoc, /O MCP não aciona o modo Present/);
   });
 
   it('should link the figma.md section to the F27 doc and to the section node', () => {

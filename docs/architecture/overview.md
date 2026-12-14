@@ -46,7 +46,7 @@ evitar fluxo órfão) em [`diagrams/navegacao-wireframe-f24.md`](diagrams/navega
 | [ADR-014](adr/ADR-014-adotar-referencia-figma-como-nova-identidade-visual.md) | Adotar o visual do Figma de referência como nova identidade visual do app (aceito na F41: referência FPdB8, cor ajustada para AA, classes de divergência e tabela token Figma × código) | Aceito | 2026-11-16 |
 | [ADR-015](adr/ADR-015-separar-rota-tela-e-estilo-no-app-mobile.md) | Separar rota, tela e estilo no app mobile (`app/` só roteia, estilo em `*.styles.ts`) | Proposto | 2026-11-13 |
 | [ADR-016](adr/ADR-016-fixar-jdk-21-no-build-com-enforcer-e-maven-wrapper.md) | Fixar o JDK 21 no build da API com maven-enforcer-plugin e Maven Wrapper | Proposto | 2026-11-14 |
-| [ADR-017](adr/ADR-017-padronizar-listagem-com-busca-e-paginacao.md) | Padronizar a listagem com busca: termo literal, collation ai_ci fixada por migration e página própria | Proposto | 2026-11-14 |
+| [ADR-017](adr/ADR-017-padronizar-listagem-com-busca-e-paginacao.md) | Padronizar a listagem com busca: termo literal, collation ai_ci fixada por migration e página própria | Aceito (2026-11-27) | 2026-11-14 |
 | [ADR-018](adr/ADR-018-guardar-cpf-e-endereco-do-cliente-como-colunas-opcionais.md) | Guardar CPF e endereço do cliente como colunas opcionais, com endereço em campo único (V4 da F03b) | Proposto | 2026-11-17 |
 | [ADR-019](adr/ADR-019-mapear-recurso-nao-encontrado-para-404-por-excecao-de-dominio.md) | Mapear recurso de domínio não encontrado para 404 com exceção dedicada no handler global | Proposto | 2026-11-17 |
 | [ADR-020](adr/ADR-020-garantir-cpf-unico-por-indice-no-banco-com-409-no-service.md) | Garantir CPF único com índice no banco e traduzir a violação para 409 no service (F03c; momento de ligar depende de D2/P10) | Proposto | 2026-11-17 |
@@ -61,8 +61,8 @@ evitar fluxo órfão) em [`diagrams/navegacao-wireframe-f24.md`](diagrams/navega
 | [ADR-029](adr/ADR-029-navegar-clientes-e-veiculos-em-stack-aninhado-na-aba-clientes.md) | Navegar Clientes e Veículos num Stack aninhado na aba Clientes, com rota que carrega só id (F35) | Proposto | 2026-11-19 |
 | [ADR-030](adr/ADR-030-contratar-servico-e-hooks-de-clientes-e-veiculos-sobre-fetch-com-estado-discriminado.md) | Contratar serviço e hooks de Clientes e Veículos sobre `fetch`, com erro tipado e estado de tela discriminado (F35) | Proposto | 2026-11-19 |
 | [ADR-031](adr/ADR-031-buscar-clientes-apos-pausa-de-400-ms-com-hook-proprio-e-cancelamento.md) | Buscar clientes depois de uma pausa de 400 ms, com hook próprio e cancelamento da busca anterior (F35) | Proposto | 2026-11-19 |
-| [ADR-032](adr/ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md) | Reaproveitar o contrato de listagem do ADR-017 em serviços e peças, com a paginação extraída para `service.Paginacao` (F05a, F17) | Proposto | 2026-11-23 |
-| [ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md) | Acrescentar `servicos.nome` por migration aditiva V9 com preenchimento provisório, sem tocar nas colunas geradas da OS (F05a) | Proposto | 2026-11-23 |
+| [ADR-032](adr/ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md) | Reaproveitar o contrato de listagem do ADR-017 em serviços e peças, com a paginação extraída para `service.Paginacao` (F05a, F17) | Aceito (2026-11-27) | 2026-11-23 |
+| [ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md) | Acrescentar `servicos.nome` por migration aditiva V9 com preenchimento provisório, sem tocar nas colunas geradas da OS (F05a) | Aceito (2026-11-27) | 2026-11-23 |
 | [ADR-034](adr/ADR-034-listar-pecas-com-busca-em-nome-ou-codigo-sem-filtro-de-ativo-e-sem-custo.md) | Listar peças em `GET /api/v1/pecas` com busca em nome ou código, sem filtro de ativo e sem custo na resposta (F17) | Proposto | 2026-11-23 |
 | [ADR-035](adr/ADR-035-calcular-estoque-baixo-no-service-a-cada-leitura-sem-persistir.md) | Calcular `estoqueBaixo` no service a cada leitura (`quantidadeEstoque <= estoqueMinimo`), sem persistir (F17) | Proposto | 2026-11-23 |
 | [ADR-036](adr/ADR-036-acrescentar-pecas-nome-por-v10-e-fixar-collation-ai-ci-em-toda-a-tabela.md) | Acrescentar `pecas.nome` pela migration aditiva V10 e fixar a collation `utf8mb4_0900_ai_ci` em toda a tabela, incluindo `codigo` (F17) | Proposto | 2026-11-23 |
@@ -70,12 +70,26 @@ evitar fluxo órfão) em [`diagrams/navegacao-wireframe-f24.md`](diagrams/navega
 | [ADR-038](adr/ADR-038-criar-data-abertura-e-data-previsao-entrega-da-os-pela-migration-v11-da-f06a.md) | Criar `data_abertura` e `data_previsao_entrega` da OS pela migration aditiva V11 da F06a, tirando as duas da F18 | Proposto | 2026-11-24 |
 | [ADR-039](adr/ADR-039-representar-data-e-hora-na-api-como-instant-utc-com-fuso-da-conexao-fixado.md) | Representar data e hora na API como `Instant` em UTC (`Z`) e fixar o fuso da conexão JDBC em UTC (F06a, transversal) | Proposto | 2026-11-24 |
 | [ADR-040](adr/ADR-040-adotar-contrato-unico-de-paginacao-das-listagens.md) | Adotar um contrato único de paginação nas listagens: `page` base 0, `size` 20 até 100 e envelope `PaginaResponse` (F17, transversal) | Proposto | 2026-11-24 |
+| [ADR-041](adr/ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md) | Acrescentar `codigo` estável ao corpo de erro do handler global, com catálogo fechado no enum `CodigoErro` (F05a e fatias do Catálogo) | Aceito (2026-11-27) | 2026-11-25 |
+| [ADR-042](adr/ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md) | Comparar nome de serviço pela collation `utf8mb4_0900_ai_ci`, com aparo das pontas na escrita e na busca e `CHECK` de pontas na V9 (F05a, F11, F12) | Aceito (2026-11-27) | 2026-11-26 |
 | [ADR-043](adr/ADR-043-compartilhar-o-contrato-de-listagem-do-catalogo-entre-servicos-e-pecas-e-integrar-a-f17-sobre-a-f05a.md) | Compartilhar o contrato de listagem do Catálogo entre `/servicos` e `/pecas` pelo mesmo código, com a F17 integrada sobre a ponta da F05a (F17) | Proposto | 2026-11-26 |
 | [ADR-044](adr/ADR-044-repartir-as-mudancas-de-schema-de-pecas-por-feature-dona-e-confirmar-a-versao-flyway-no-rebase.md) | Repartir as mudanças de schema de `pecas` por feature dona, com a V10 da F17 restrita a `nome` e a versão Flyway confirmada no rebase antes do merge (F17, F14, F16) | Proposto | 2026-11-26 |
+| [ADR-045](adr/ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md) | Reservar as versões Flyway do Catálogo por trilha, com `movimentacoes_estoque` criada pela F14 e o usuário guardado só por referência (F05a, F11, F14 a F17) | Proposto | 2026-11-27 |
+| [ADR-046](adr/ADR-046-limitar-espera-por-conexao-com-o-banco-a-3-s-no-pool-hikaricp.md) | Limitar a espera por conexão com o banco a 3 s no pool HikariCP (F05a, transversal) | Proposto | 2026-11-27 |
+| [ADR-047](adr/ADR-047-serializar-escrita-em-pecas-com-lock-pessimista-e-espera-de-lock-de-3-s.md) | Serializar toda escrita em `pecas` com lock pessimista na linha da peça e limitar a espera de lock a 3 s (F14, F15, F16, baixa da OS na Sprint 04) | Proposto | 2026-11-27 |
+| [ADR-048](adr/ADR-048-garantir-nome-de-servico-unico-entre-ativos-e-inativos-com-indice-uk-servicos-nome-na-collation-ai-ci.md) | Garantir nome de serviço único entre ativos e inativos com o índice `uk_servicos_nome` sobre a collation `utf8mb4_0900_ai_ci` e 409 no ponto único de gravação, com o `CHECK` de pontas do ADR-042 na mesma migration V12 (F11) | Aceito (2026-11-27) | 2026-11-27 |
+| [ADR-049](adr/ADR-049-garantir-codigo-de-peca-unico-sem-caixa-e-sem-espaco-nas-pontas-com-uq-pecas-codigo-e-409-no-ponto-unico-de-gravacao.md) | Garantir código de peça único sem diferenciar caixa nem espaço nas pontas, com o índice `uq_pecas_codigo` da V2, aparo no DTO, `CHECK` de pontas e 409 no ponto único de gravação (F14) | Proposto | 2026-11-27 |
+| [ADR-050](adr/ADR-050-criar-peca-e-entrada-de-estoque-inicial-numa-transacao-unica-pelo-ponto-de-gravacao-de-movimentacao-da-f16.md) | Criar peça e a `ENTRADA` de estoque inicial numa transação única, pelo `MovimentacaoEstoqueService.registrar` que a F16 reaproveita (F14, F16) | Proposto | 2026-11-27 |
+| [ADR-051](adr/ADR-051-padronizar-o-400-e-o-409-das-escritas-com-um-erro-por-campo-e-tipo-json-estrito.md) | Padronizar o 400 e o 409 das escritas com um erro por campo em `erros[]`, código estável e tipo JSON estrito (sem coerção de escalares) no Jackson (F11, F12, F14, transversal) | Proposto | 2026-11-27 |
+| [ADR-052](adr/ADR-052-contar-o-tamanho-de-texto-da-api-em-unidades-utf-16.md) | Contar o tamanho de texto da API em unidades UTF-16, igual ao `maxLength` do app (F11, F36, transversal) | Proposto | 2026-11-27 |
+| [ADR-053](adr/ADR-053-registrar-movimentacao-de-estoque-como-linha-imutavel-com-delta-e-saldo-anterior-e-posterior.md) | Registrar a movimentação de estoque como linha imutável com delta com sinal, `quantidade_anterior` e `quantidade_posterior`, `tipo` exato em maiúsculas e correção só por `AJUSTE` (F14, F16; substitui o modelo de movimentação do ADR-050) | Proposto | 2026-11-27 |
+| [ADR-054](adr/ADR-054-identificar-o-campo-no-400-de-tipo-errado-da-criacao-de-peca-com-desserializador-estrito-que-devolve-nulo.md) | Identificar o campo no 400 de tipo errado da criação de peça com desserializador estrito que devolve nulo para o Bean Validation (F14, F15, F16; substitui a regra 2 do ADR-051 do ramo da F11 nesses DTOs) | Proposto | 2026-11-27 |
 
 ADR-014 foi trazido de `docs/f39-wireframe-redesenho` (`18efb4e`) pela branch `docs/f41-adr014-referencia-aprovada`, aceito em 2026-11-16 na F41 e levado à `main` pela #16. O ADR-016 chega com a #14 (a F44 usa o número 016; o ADR-012 é a remoção do template, da F38). O ADR-015 entra pela branch `integracao/f40-i2-sobre-pr10`, com a estrutura reaplicada sobre o mobile da `main`.
 
 **Lacuna de numeração fechada (2026-11-19, F04).** O código e o `docs/api/veiculos.md` da F04 já citavam o ADR-022 (placa), o ADR-023 (`erros[]`), o ADR-024 (vínculo e PUT total) e o ADR-025 (`historicoOs`), sem arquivo em nenhuma branch (conferido por `git log --all` em 2026-11-18 e 2026-11-19). A branch `docs/f04-cartografo-adrs` materializa os quatro com os números que o código cita, e a decisão D3 do PRD F04 rev 2 entra como ADR-028, o próximo número livre (a F03d usa 026 e 027). Todos estão `Proposto`: a implementação dos ajustes N1 a N4 da F04 só começa com o aceite formal da pessoa dona do produto.
+
+**Numeração 051 a 054 (2026-11-27, F14).** O ADR-051 (400 e 409 com um erro por campo e tipo JSON estrito) e o ADR-052 (tamanho de texto em UTF-16) existem só no ramo da F11 (`97b581b`) e não entram neste índice até o merge daquele ramo. Conferido por `git log --all` em 2026-11-27: o maior número em qualquer ramo era 052, por isso a F14 usa 053 e 054.
 
 Os ADR-029 a ADR-031 (F35) foram numerados depois de conferir os nomes de ADR no histórico de todos os ramos locais em 2026-11-19.
 
@@ -83,7 +97,39 @@ Os ADR-037 a ADR-039 (F06a) dependem da placa normalizada pela V7 da F04, já na
 
 O ADR-043 junta o contrato de listagem do Catálogo (C1 a C8) e fixa a ordem de integração F05a, F17 e F06a. O ADR-044 reparte o schema de `pecas` por feature dona e fixa a regra de número Flyway (seção "Reserva de versões Flyway").
 
-**Números ADR-041 a ADR-043 não usados (2026-11-25, F45).** A rodada 1 da F45 propôs três ADRs (vínculo do D-C, máscara de CPF na tela e limite de tamanho das capturas) que nunca foram gravados. Foram retirados na rodada 2: nenhum passa no critério de ADR (o D-C é decisão de produto e LGPD; o tamanho de captura é higiene do repositório). Os números 041 a 043 não serão usados, para não ganharem outro sentido; 032 a 040 já existem em ramos da Sprint 03 e 04. O próximo número livre é conferido com `git log --all` antes de cada ADR novo.
+**Números ADR-041 a ADR-043 da F45 (2026-11-25), corrigido em 2026-11-27 (F11).** A rodada 1 da F45 propôs três ADRs (vínculo do D-C, máscara de CPF na tela e limite de tamanho das capturas) que nunca foram gravados, e a nota da F45 (699268f) reservou os números 041 a 043 como "não usados". No mesmo dia, sem ver essa nota, a F05a gravou o ADR-041 (3739e87, 2026-11-25) e depois o ADR-042 (d0f6737); a F17 gravou o ADR-043 e o ADR-044 (7031f00, 2026-11-26). Como nenhum arquivo da F45 leva esses números e o código da F11 já cita o ADR-041 (`CodigoErro`), os números ficam com os arquivos da F05a e da F17: renumerar quebraria referências em código e em quatro ramos, sem ganho. Os três ADRs da F45 continuam retirados. Regra que segue valendo: o próximo número livre é conferido com `git log --all -- docs/architecture/adr/` antes de cada ADR novo.
+
+Os ADR-043 e ADR-044 (F17) entraram na `main` pelo #68.
+
+Os ADR-049 e ADR-050 (F14, 2026-11-27) foram numerados depois de conferir `git log --all -- docs/architecture/adr/`: o maior número em qualquer ramo era 048. Os dois saem numa só migration da F14, V13 provisória, porque a implementação da F11 (fc27159) já usa a V12. Ela leva também o `CHECK` de pontas de `pecas.nome`, que o ADR-044 previa na V10 e a V10 da `main` não tem (ADR-003 proíbe reescrevê-la).
+
+Os ADR-045 e ADR-046 (F05a, 2026-11-27) foram numerados depois de conferir `git log --all` em todos os ramos: o maior número era 044. O ADR-045 cita o ADR-040, o ADR-043 e o ADR-044, e substitui uma linha da tabela de donos do ADR-044 (`movimentacoes_estoque` sai da F16 e vai para a F14).
+
+O ADR-047 (2026-11-27) foi numerado com o maior número em qualquer ramo igual a 046. O ADR-048 (F11, 2026-11-27), com o maior igual a 047. O ADR-048 aplica a regra 5 do ADR-042 (unicidade) e leva para a migration da F11 o `CHECK` de pontas que o ADR-042 punha na V9, porque a V9 da `main` (#53) entrou sem ele e não pode ser reescrita (ADR-003).
+
+Os ADR-051 e ADR-052 (F11, 2026-11-27) foram numerados depois de conferir `git log --all -- docs/architecture/adr/`: o maior número em qualquer ramo era 050 (F14). Respondem à revisão humana de 27/11 (22:23) da F11: coerção de escalares no Jackson e um erro por campo (ADR-051) e a contagem de tamanho com emoji, achado A4 (ADR-052). Os dois complementam o ADR-011, o ADR-023 e o ADR-041 sem mudá-los.
+
+## Ordem de integração dos ADR-041 a 052 na main
+
+Definida em 2026-11-27 (F11, CARTOGRAFO), a pedido da revisão humana de 27/11 (22:23). Cada PR sai da `main` do momento e é rebaseado antes do merge; nenhum ramo é mergeado com a pilha antiga de documentação (`docs/f11-cartografo-adr048-unicidade-nome-servico`, base 00f3236), que está defasada, apagaria arquivos da F17 e da F06a e reescreve a V9 já aplicada (7436ad6), o que o ADR-003 proíbe.
+
+```mermaid
+flowchart LR
+  M[main 4eb0e13<br/>V9 V10 V11] --> P1[PR 1 docs<br/>ADR-017 032 033 041 042 aceitos<br/>045 046 047 propostos<br/>048 aceito, 051 052 propostos]
+  P1 --> P2[PR 2 F11 código<br/>V12 servicos<br/>ADR-048, 051, 052]
+  P2 --> P3[PR 3 F14<br/>ADR-049 050 + código<br/>V13 pecas e movimentacoes]
+  M --> F17[ramos da F17<br/>ADR-043 044]
+  F17 -.qualquer ordem.-> P2
+```
+
+| Ordem | PR | Ramo | Conteúdo | Pré-condição |
+|---|---|---|---|---|
+| 1 | Documentação | `docs/f11-cartografo-adr048-aceite-e-integracao` | ADR-017, 032 e 033 com o aceite de 27/11; ADR-041 e 042 aceitos; ADR-045, 046 e 047 propostos; ADR-048 aceito; ADR-051 e 052 propostos; este `overview.md` | nenhuma: só documentação |
+| 2 | Implementação da F11 | `feat/f11-servicos-criar-main` rebaseado sobre o PR 1 | `CodigoErro` primeiro; depois a migration V12 **no mesmo commit** que a lista de migrations esperada em `ClienteCriarIT` e `VeiculoIT` (hoje separadas em fc27159 e 23aa9e9, o que deixa fc27159 isolado vermelho); depois o `POST`; o ADR-051 (`config.JacksonConfig` e agrupamento por campo no handler) só depois do aceite dele | PR 1 na `main`; aceite do ADR-051 e do ADR-052 para os commits que os implementam |
+| 3 | F14 | `docs/f14-cartografo-adr049-050` + implementação | ADR-049 e 050 e a migration V13 | PR 2 na `main` (a V13 pressupõe a V12); se a F14 entrar antes, os números trocam no rebase pela regra 1 do ADR-045 |
+| livre | F17 | ramos da F17 | ADR-043 e 044 | não toca `servicos` nem a V12; entra antes ou depois do PR 2 |
+
+Todo commit de cada PR compila e passa os testes sozinho: é o que permite `git bisect` e reverter um commit sem arrastar o vizinho.
 
 > Nota de materialização: a F00 referenciou ADR-004/006/010/011 em código mas
 > não gravou os arquivos (ver `README.md`). Esta entrega da F02 materializa todo
@@ -109,12 +155,12 @@ pela F00 (`usuarios`, PK `id`, snake_case). O script é referência de **estrutu
 | Usuario | `usuarios` | V1 (F00) | PK `id`; `perfil` VARCHAR+CHECK (enum STRING); `created_at`/`updated_at` |
 | Cliente | `clientes` | V2 (+ V3 na F03a; + V4 na F03b, aplicada no ramo `feat/f03b-clientes-detalhe`; + V5 e V6 na F03c, aplicadas no ramo `feat/f03c-clientes-criar`) | nome, telefone, email, created_at; `cpf` e `endereco` opcionais pela V4 ([ADR-018](adr/ADR-018-guardar-cpf-e-endereco-do-cliente-como-colunas-opcionais.md)); collation `utf8mb4_0900_ai_ci` fixada pela V3 ([ADR-017](adr/ADR-017-padronizar-listagem-com-busca-e-paginacao.md)); `CHECK` de telefone pela V5 da F03c; `UNIQUE` em `cpf` numa V6 ([ADR-020](adr/ADR-020-garantir-cpf-unico-por-indice-no-banco-com-409-no-service.md)), quando D2/P10 decidir o momento |
 | Veiculo | `veiculos` | V2 | FK `cliente_id`; placa, modelo, marca, ano, cor, quilometragem |
-| Servico | `servicos` | V2 (+ V9 na F05a, escrita e provada pelo `ServicoNomeMigrationIT`, conforme [ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md)) | `nome` pela V9 (`VARCHAR(150) NOT NULL`, `CHECK` de preenchimento, collation `utf8mb4_0900_ai_ci`); valor_padrao_mao_obra, tempo_estimado_horas, ativo |
-| Peca | `pecas` | V2 (+ V10 na F17, especificada no [ADR-036](adr/ADR-036-acrescentar-pecas-nome-por-v10-e-fixar-collation-ai-ci-em-toda-a-tabela.md) e revisada no [ADR-044](adr/ADR-044-repartir-as-mudancas-de-schema-de-pecas-por-feature-dona-e-confirmar-a-versao-flyway-no-rebase.md); escrita no ramo da F17 (86c9bbc) e provada pelo `PecaNomeMigrationIT` em 2026-11-24, ainda fora da `main`; a instrução nova do ADR-044 foi provada só pelo cliente `mysql` em 2026-11-26 e ainda não está no arquivo) | `nome` pela V10 (`VARCHAR(150) NOT NULL`, `CHECK` de preenchimento e, pelo ADR-044, `CHECK` de pontas); codigo UNIQUE (insensível a caixa e acento depois da V10), custo, preco_venda, quantidade_estoque, estoque_minimo, ativo; collation `utf8mb4_0900_ai_ci` na tabela inteira pela V10. `estoqueBaixo` não é coluna: calculado no service ([ADR-035](adr/ADR-035-calcular-estoque-baixo-no-service-a-cada-leitura-sem-persistir.md)). Dono de cada item de `pecas`: tabela de donos do ADR-044 |
+| Servico | `servicos` | V2 + V9 (F05a, escrita e provada pelo `ServicoNomeMigrationIT`, conforme [ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md), na `main`) + V12 (F11, [ADR-048](adr/ADR-048-garantir-nome-de-servico-unico-entre-ativos-e-inativos-com-indice-uk-servicos-nome-na-collation-ai-ci.md), no ramo da F11) | `nome` pela V9 (`VARCHAR(150) NOT NULL`, `CHECK` de preenchimento, collation `utf8mb4_0900_ai_ci`); `CHECK` de pontas e `UNIQUE uk_servicos_nome` pela V12; valor_padrao_mao_obra, tempo_estimado_horas, ativo |
+| Peca | `pecas` | V2 (+ V10 na F17, + V13 provisória na F14) | `nome` pela V10 (ADR-036, ADR-044); `codigo` UNIQUE (`uq_pecas_codigo`, sem diferenciar caixa e acento pela collation da V10); custo, preco_venda; `quantidade_estoque` e `estoque_minimo` **inteiros** (`INT`, decisão M do [ADR-045](adr/ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md)); ativo. **`estoqueBaixo` calculado no service, nunca persistido** (ADR-035). Modelo completo no ADR-045 |
 | OrdemServico | `ordens_servico` | V2 | FK `cliente_id`, `veiculo_id`; `status` VARCHAR (enum); subtotais/desconto/valor_total **recalculados no service** (colunas comuns) |
 | OrdemServicoServico | `ordens_servico_servicos` | V2 | FK `ordem_id`, `servico_id`; valor_cobrado, quantidade; **subtotal = coluna gerada** |
 | OrdemServicoPeca | `ordens_servico_pecas` | V2 | FK `ordem_id`, `peca_id`; valor_unitario_cobrado, quantidade; **subtotal = coluna gerada** |
-| MovimentacaoEstoque | `movimentacoes_estoque` | V2 | FK `peca_id`, `ordem_id?`; `tipo` VARCHAR (enum ENTRADA/SAIDA/AJUSTE), motivo |
+| MovimentacaoEstoque | `movimentacoes_estoque` | V2 (+ V13 provisória na F14) | FK `peca_id`, `ordem_id?`; `tipo` VARCHAR (enum ENTRADA/SAIDA/AJUSTE), motivo (`NOT NULL` pela V13); pela V13: `quantidade INT` (delta com sinal), `data_movimento`, `usuario_id` ([ADR-045](adr/ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md)) |
 | Parcela | `parcelas` | V2 | FK `ordem_id`; numero/total_parcelas, valor_previsto, data_vencimento. **Status calculado em runtime** (não é coluna) |
 | Pagamento | `pagamentos` | V2 | FK `parcela_id`; valor, `forma_pagamento` VARCHAR (enum) |
 | Financeiro | `financeiro` | V2 | `tipo` VARCHAR (enum ENTRADA/SAIDA); FK `ordem_id?`, `pagamento_id?` (origem do lançamento) |
@@ -148,12 +194,12 @@ coluna a coluna por CARTOGRAFO em 2026-11-12, lendo os três arquivos SQL.
 |---|---|---|
 | `clientes` | nenhuma (só nomes divergem, ver abaixo) | n/a |
 | `veiculos` | `data_cadastro` — **fechada na F04: não adotada** (nenhuma tela ou regra da F04 usa; coluna nova só quando a feature de histórico pedir). Linha `veiculos.placa` (UNIQUE + CHECK) fechada pela V7 | F04 |
-| `servicos` | `nome VARCHAR(150) NOT NULL` — **fechada na F05a pela V9** ([ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md); `ServicoNomeMigrationIT` verde em 2026-11-27). Resta `descricao VARCHAR(255)` | F11 / F12 (`descricao`) |
+| `servicos` | `nome VARCHAR(150) NOT NULL` — **fechada na F05a pela V9** ([ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md); `ServicoNomeMigrationIT` verde em 2026-11-27). Resta `descricao VARCHAR(255)` | F12 ou fatia seguinte (`descricao`; a F11 não a pede) |
 | `pecas` | `nome VARCHAR(150) NOT NULL` (especificada na V10 da F17 pelo [ADR-036](adr/ADR-036-acrescentar-pecas-nome-por-v10-e-fixar-collation-ai-ci-em-toda-a-tabela.md), com o `CHECK` de pontas do [ADR-044](adr/ADR-044-repartir-as-mudancas-de-schema-de-pecas-por-feature-dona-e-confirmar-a-versao-flyway-no-rebase.md); V10 escrita no ramo da F17 (86c9bbc) e provada pelo `PecaNomeMigrationIT` em 2026-11-24; a linha fecha quando a V10 entrar na `main`. `codigo`, `preco_venda`, `quantidade_estoque` e `estoque_minimo`, que a listagem também usa, já estão na V2), `categoria VARCHAR(80)`, `fabricante VARCHAR(100)`, `unidade VARCHAR(20) NOT NULL DEFAULT 'UN'` | F17 (`nome` e collation, V10) / F14 (`categoria`, `fabricante`, `unidade`, se o formulário do F27 pedir; regras de `codigo` e numéricos) / F15 (sem migration). Tabela de donos no ADR-044 |
 | `ordens_servico` | `data_abertura TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP` e `data_previsao_entrega DATE NULL` (especificadas na V11 da F06a pelo [ADR-038](adr/ADR-038-criar-data-abertura-e-data-previsao-entrega-da-os-pela-migration-v11-da-f06a.md); a parte fecha quando a V11 entrar), `descricao_problema TEXT`, `diagnostico TEXT`, `data_fechamento` | F06a (`data_abertura`, `data_previsao_entrega`; antes F18) / F18 / F19 / F20 |
 | `ordens_servico_servicos` | nenhuma | n/a |
 | `ordens_servico_pecas` | nenhuma | n/a |
-| `movimentacoes_estoque` | `quantidade INT NOT NULL`, `data_movimento` | F16 |
+| `movimentacoes_estoque` | `quantidade INT NOT NULL` (delta com sinal), `data_movimento TIMESTAMP NOT NULL`, `usuario_id` (FK sem `ON DELETE`, fora do script), `motivo NOT NULL` com `CHECK` ([ADR-045](adr/ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md); DDL normativo no [ADR-050](adr/ADR-050-criar-peca-e-entrada-de-estoque-inicial-numa-transacao-unica-pelo-ponto-de-gravacao-de-movimentacao-da-f16.md), V13 provisória, provado em MySQL 8.4 em 2026-11-27) | F14 (era F16 até 2026-11-27) |
 | `parcelas` | nenhuma (`numero` corresponde a `numero_parcela`) | n/a |
 | `pagamentos` | `data_pagamento` | F22 |
 | `financeiro` | `valor DECIMAL(10,2) NOT NULL`, `descricao VARCHAR(200)`, `forma_pagamento VARCHAR(30)`, `data_movimento` | F22 / F23 / F31 / F32 |
@@ -169,10 +215,10 @@ copiadas do script às cegas: `CASCADE` apaga histórico.
 | `veiculos.cliente_id` | `ON DELETE CASCADE` | sem ação (bloqueia o delete) — **F04: `CASCADE` não adotado**, apagar cliente não apaga histórico; descarte de cliente anonimiza a placa (`ANON<id>`) | F04 |
 | `veiculos.modelo`, `veiculos.marca` | `NULL` | `NOT NULL` (mais restrito) — **F04: mantido**, o DTO exige os dois | F04 |
 | `veiculos.placa` | sem índice, sem formato | V7: `UNIQUE uk_veiculos_placa` + `CHECK ck_veiculos_placa_formato` (padrão antigo, Mercosul ou `ANON<1..6 dígitos>`, `REGEXP_LIKE` com `'c'`) | F04 |
-| `pecas.codigo` | `NULL`, `UNIQUE` | `NOT NULL`, `UNIQUE` | F14 |
+| `pecas.codigo` | `NULL`, `UNIQUE` | `NOT NULL`, `UNIQUE uq_pecas_codigo` (V2), collation `utf8mb4_0900_ai_ci` (V10) | F14: aparo no DTO, `ck_pecas_codigo_preenchido` e `ck_pecas_codigo_sem_espaco_nas_pontas` na V13 provisória, 409 `PECA_CODIGO_DUPLICADO` ([ADR-049](adr/ADR-049-garantir-codigo-de-peca-unico-sem-caixa-e-sem-espaco-nas-pontas-com-uq-pecas-codigo-e-409-no-ponto-unico-de-gravacao.md)); a mesma migration traz os `CHECK`s de não negativo de `pecas` e o de pontas de `pecas.nome` |
 | `ordens_servico.status` | `VARCHAR(30) DEFAULT 'ABERTA'` | `VARCHAR(20)`, sem default | F18 / F20 |
 | `ordens_servico_servicos.ordem_id`, `ordens_servico_pecas.ordem_id` | `ON DELETE CASCADE` | sem ação | F19 |
-| `movimentacoes_estoque.ordem_id` | `ON DELETE SET NULL` | sem ação | F16 |
+| `movimentacoes_estoque.ordem_id` | `ON DELETE SET NULL` | sem ação | Sprint 04 (F19): OS não é excluída, é `CANCELADA` (ADR-045) |
 | `parcelas.ordem_id` | `ON DELETE CASCADE` | sem ação | F21 |
 | `parcelas.numero`, `parcelas.total_parcelas` | `DEFAULT 1` | sem default | F21 |
 | `pagamentos.parcela_id` | `ON DELETE CASCADE` | sem ação | F22 |
@@ -183,6 +229,7 @@ copiadas do script às cegas: `CASCADE` apaga histórico.
 | `clientes.cpf`, `clientes.endereco` | ausentes (não estão no script, ver "Fora do script") | ausentes; a V4 da F08 cria `cpf VARCHAR(11) NULL` com `CHECK` de 11 dígitos e `endereco VARCHAR(255) NULL` ([ADR-018](adr/ADR-018-guardar-cpf-e-endereco-do-cliente-como-colunas-opcionais.md)) | F08 (F03b) cria. `UNIQUE` em `cpf`: índice `uk_clientes_cpf` em migration própria (hoje V6), conforme o [ADR-020](adr/ADR-020-garantir-cpf-unico-por-indice-no-banco-com-409-no-service.md); entra quando D2/P10 decidir o momento, junto com o código do 409 |
 | `clientes.email` (unicidade) | sem índice | sem índice; nenhuma restrição sobre `email` da V2 à V7 (conferido no `information_schema` em 2026-11-18) | F03d (F10): `V8__adicionar_indice_unico_email_em_clientes.sql` com `ADD CONSTRAINT uk_clientes_email UNIQUE (email)`, vários `NULL` aceitos, contagem prévia sem `SELECT email` ([ADR-026](adr/ADR-026-garantir-email-unico-por-indice-na-v8-com-409-no-ponto-unico-de-gravacao.md), DDL provado em MySQL 8.4). Depende da P16 |
 | `ordens_servico.data_abertura`, `pagamentos.data_pagamento` | `TIMESTAMP DEFAULT CURRENT_TIMESTAMP` | ausentes | F06a (`data_abertura`, pela V11 do [ADR-038](adr/ADR-038-criar-data-abertura-e-data-previsao-entrega-da-os-pela-migration-v11-da-f06a.md); antes F18) e F22 (`data_pagamento`): entram como `NOT NULL DEFAULT CURRENT_TIMESTAMP`, porque sustentam o prazo R1 da política de dados de cliente (achado A6). A `data_fechamento` da OS (F20) entra no cálculo quando existir |
+| `movimentacoes_estoque.quantidade`, `quantidade_anterior`, `quantidade_posterior`, `data_movimento`, `usuario_id`, `motivo` e o `CHECK` de `tipo` | `quantidade` e data previstas no script (o script fica fora do git; não reconferido em 2026-11-27); `quantidade_anterior`, `quantidade_posterior` e `usuario_id` não estão no script | V2 sem `quantidade`, sem data e sem usuário; `motivo` `NULL`; `ck_mov_tipo` aceita `'entrada'` em minúsculas pela collation `ai_ci` (achado B1 do ADR-053, provado em `mysql:8.4.13` em 2026-11-27) | F14: V13 provisória com as seis colunas `NOT NULL` (menos `ordem_id`), `fk_mov_usuario`, `ck_mov_tipo_exato` (`CAST(tipo AS BINARY)`), `ck_mov_quantidade_conforme_tipo`, `ck_mov_saldo_encadeado`, `ck_mov_saldos_nao_negativos`, `ck_mov_motivo_preenchido` e `idx_mov_peca_data` ([ADR-053](adr/ADR-053-registrar-movimentacao-de-estoque-como-linha-imutavel-com-delta-e-saldo-anterior-e-posterior.md)); a F16 só grava, sem migration |
 
 Os 8 índices do script que ficam sobre colunas de FK são cobertos pelo índice
 que o InnoDB cria sozinho para cada FK. Isso é o comportamento documentado do
@@ -224,17 +271,19 @@ banco. Se uma feature esquecer a coluna ou não fechar a linha, só a revisão d
 PR (CARTOGRAFO/CORRENTE) pega. O `FlywayMigrationIT` garante só o conjunto
 exato de tabelas.
 
-### Reserva de versões Flyway
+## Reserva de versões Flyway
 
-Regra do [ADR-044](adr/ADR-044-repartir-as-mudancas-de-schema-de-pecas-por-feature-dona-e-confirmar-a-versao-flyway-no-rebase.md), com `outOfOrder` desligado. Enquanto o ramo está aberto, o número é provisório e fica registrado aqui. O número definitivo é o maior da `main` + 1, conferido no rebase logo antes do merge. Se colidir, o arquivo é renomeado (só o prefixo) e esta tabela muda no mesmo PR. Um ramo não carrega cópia de migration de outro ramo. Quem começar uma migration nova reserva o número seguinte ao maior desta tabela.
+Regra do ADR-044 (ramo da F17), aplicada ao Catálogo pelo [ADR-045](adr/ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md). O número é provisório enquanto o ramo está aberto. O definitivo é o maior da `main` + 1, conferido no rebase. Nenhum ramo copia migration de outro. Toda feature que cria migration altera esta tabela no mesmo PR.
 
-| Versão | Arquivo | Feature | Ramo | Status (conferido em 2026-11-26 por `git ls-tree`) |
+| Versão | Feature | Tabela | Conteúdo | Estado em 2026-11-27 |
 |---|---|---|---|---|
-| V1 a V8 | `apps/api/src/main/resources/db/migration` | várias | `main` | na `main` (00f3236) |
-| V9 | `V9__adicionar_nome_em_servicos.sql` | F05a | `docs/f05a-cartografo-adr042-comparacao-nome` | provisório; última revisão em 7436ad6 (ADR-042) |
-| V10 | `V10__adicionar_nome_em_pecas.sql` | F17 | `feat/f17-pecas-listar` (a criar, ADR-043); hoje em `docs/f17-*` (86c9bbc) | provisório; o `CHECK` de pontas do ADR-044 ainda não está no arquivo |
-| V11 | `V11__adicionar_datas_em_ordens_servico.sql` | F06a | `docs/f06a-cartografo-adrs` | provisório; o ramo tem cópias da V9 e da V10, que saem no rebase, e ainda não tem a V5 a V8 da `main` (ADR-043) |
-| V12 em diante | a reservar | F14, F16, F18, F32 e as demais | n/a | sem reserva |
+| V9 | F05a | `servicos` | `nome` e collation ([ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md)); sem o `CHECK` de pontas que o ADR-042 previa | na `main` |
+| V10 | F17 | `pecas` | `nome` e collation ([ADR-036](adr/ADR-036-acrescentar-pecas-nome-por-v10-e-fixar-collation-ai-ci-em-toda-a-tabela.md)); sem o `CHECK` de pontas de `nome`, que vai para a V13 da F14 | na `main` |
+| V11 | F06a | `ordens_servico` | datas da OS ([ADR-038](adr/ADR-038-criar-data-abertura-e-data-previsao-entrega-da-os-pela-migration-v11-da-f06a.md)) | na `main` |
+| V12 | F11 | `servicos` | aparo prévio, `ck_servicos_nome_sem_espaco_nas_pontas` e `uk_servicos_nome` ([ADR-048](adr/ADR-048-garantir-nome-de-servico-unico-entre-ativos-e-inativos-com-indice-uk-servicos-nome-na-collation-ai-ci.md), aceito); `descricao` fica livre, a F11 não a pede | definitiva pela regra "maior da `main` + 1" (V11 + 1), escrita em `feat/f11-servicos-criar-main` (fc27159), fora da `main` |
+| V13 | F14 | `pecas`, `movimentacoes_estoque` | `CHECK`s de `pecas` (ADR-049) e colunas de movimentação (ADR-045; modelo do ADR-053, que substitui o bloco de `movimentacoes_estoque` do ADR-050) | DDL normativo no ADR-053, provado em MySQL 8.4 em 2026-11-27; o arquivo do ramo `feat/f14-pecas-criar` (`26eebe9`) ainda não tem `quantidade_anterior`, `quantidade_posterior` nem `ck_mov_tipo_exato`; aguardando aceite |
+
+Ordem de merge fechada em 2026-11-27 com o aceite do ADR-048: V12 (F11) antes da V13 (F14), conforme a seção "Ordem de integração dos ADR-041 a 052 na main".
 
 ## Contrato de API — Login (F02)
 
@@ -282,6 +331,107 @@ Pontos de integração da F03a:
 ## Contrato de API — Serviços listar (F05a)
 
 Contrato normativo no [ADR-032](adr/ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md), que herda o do ADR-017 sem mudá-lo: `GET /api/v1/servicos` com `q` (até 100, busca por trecho só em `nome`), `page` (base 0), `size` (1 a 100, padrão 20; 400 acima) e `ativo` opcional (ausente lista todos; valor não booleano responde 400). Ordem por `nome` e `id`, corpo `PaginaResponse<ServicoListResponse>` com itens `id`, `nome`, `valorPadraoMaoObra`, `tempoEstimadoHoras` e `ativo`. A guarda de deslocamento do ADR-017 (O3) sai do `ClienteService` para `service.Paginacao`, usada por clientes, serviços e peças (F17). A coluna `nome` e a collation de `servicos` vêm da V9 ([ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md)). Status: **proposto**; o ESPRESSO só começa depois do aceite dos dois ADRs.
+
+## Contrato de API — Serviços criar (F11)
+
+Unicidade e migration no [ADR-048](adr/ADR-048-garantir-nome-de-servico-unico-entre-ativos-e-inativos-com-indice-uk-servicos-nome-na-collation-ai-ci.md) (**aceito** em 2026-11-27), sobre o [ADR-042](adr/ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md) (comparação) e o [ADR-041](adr/ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md) (`codigo`). Forma do 400 e do 409 no [ADR-051](adr/ADR-051-padronizar-o-400-e-o-409-das-escritas-com-um-erro-por-campo-e-tipo-json-estrito.md) e contagem de tamanho no [ADR-052](adr/ADR-052-contar-o-tamanho-de-texto-da-api-em-unidades-utf-16.md), os dois **propostos**: o ESPRESSO implementa o que depende deles só depois do aceite.
+
+`POST /api/v1/servicos`, autenticado (sem token ou com token inválido: 401 `NAO_AUTENTICADO`, nada gravado). A prova de ponta a ponta usa um JWT real obtido em `POST /api/v1/auth/login` e enviado em `Authorization: Bearer`, com o comando registrado sem o token nem a senha.
+
+Request (`ServicoRequest`, sem `id` nem `ativo`; se vierem, são ignorados e o serviço nasce ativo):
+
+```json
+{ "nome": "Troca de óleo", "valorPadraoMaoObra": 150.00, "tempoEstimadoHoras": 1.5 }
+```
+
+| Campo | Tipo JSON aceito | Validação (sobre o valor depois do aparo) | Chave em `erros[]` |
+|---|---|---|---|
+| `nome` | string (número, booleano, objeto ou lista: 400 `CORPO_INVALIDO`, ADR-051) | aparado por `AparoUnicode` no construtor; `@NotBlank`; `@Size(max = 100)` em unidades UTF-16 (emoji fora do BMP conta 2, ADR-052) | `servico.form.nome.obrigatorio` ou `servico.form.nome.tamanho` |
+| `valorPadraoMaoObra` | número (inteiro ou decimal; string, mesmo `"150.00"`, é 400 `CORPO_INVALIDO`) | `@NotNull`, `@Positive`, `@Digits(integer = 8, fraction = 2)`, `@DecimalMax("99999999.99")` | `servico.form.valorPadraoMaoObra.invalido` |
+| `tempoEstimadoHoras` | número (horas decimais; string é 400 `CORPO_INVALIDO`) | `@NotNull`, `@Positive`, `@Digits(integer = 3, fraction = 2)`, `@DecimalMax("999.99")` | `servico.form.tempoEstimadoHoras.invalido` |
+
+Resposta 201 com `Location: /api/v1/servicos/{id}` e corpo `ServicoResponse` `{id, nome, valorPadraoMaoObra, tempoEstimadoHoras, ativo}`, com `ativo = true` sempre. O `GET /api/v1/servicos/{id}` ainda não existe (F12); a F11 prova a gravação pelo `GET /api/v1/servicos?q=`.
+
+Erros (corpo do ADR-011 com `codigo` do ADR-041, forma do ADR-051):
+
+| Status | `codigo` | Quando | `erros[]` |
+|---|---|---|---|
+| 400 | `VALIDACAO_CAMPO` | Bean Validation | **um item por campo** inválido, `{campo, chave}`; três campos inválidos dão três itens |
+| 400 | `CORPO_INVALIDO` | JSON malformado, corpo ausente, tipo JSON errado em qualquer campo | vazio; mensagem fixa, sem detalhe do Jackson nem eco do valor |
+| 401 | `NAO_AUTENTICADO` | sem token, token inválido ou expirado | vazio |
+| 409 | `SERVICO_NOME_DUPLICADO` | nome equivalente a outro serviço, ativo ou inativo (ADR-048) | `[{campo: "nome", chave: "servico.form.nome.duplicado"}]` |
+| 409 | `GRAVACAO_SIMULTANEA` | deadlock ou espera de lock na gravação (ADR-027) | vazio |
+
+Pontos de integração da F11:
+
+* `controller.ServicoController.criar` → `service.ServicoService.criar` → `repository.ServicoRepository` (`existsByNome`, `saveAndFlush`) sobre `servicos`; a violação de `uk_servicos_nome` na corrida vira o mesmo 409.
+* `mapper.ServicoMapper`: `ServicoRequest` → `Servico` (sem `id` e `ativo`) e `Servico` → `ServicoResponse`.
+* `exception.ServicoNomeDuplicadoException` (subclasse de `ConflitoException`) e a constante `SERVICO_NOME_DUPLICADO` em `CodigoErro`.
+* `config.JacksonConfig` (novo, ADR-051) e o agrupamento por campo em `exception.GlobalExceptionHandler` (ADR-051). Os dois valem para toda a API, não só para serviços.
+* `entity.Servico` não muda.
+
+Dado pessoal: nenhum. `servicos` guarda só catálogo; o log não imprime o corpo (`ServicoRequest.toString()` não mostra conteúdo).
+
+Dúvidas da F11 fechadas em 2026-11-27 (revisão humana de 27/11, 22:23):
+
+1. **Unicidade entre ativos e inativos**: vale para **todos** (ADR-048, regra 1). Confirmada pela BUSSOLA, que ajusta o texto da F12 para reativar e renomear respeitarem o mesmo índice.
+2. **Tetos numéricos**: mantidos em `99999999.99` (mão de obra, `DECIMAL(10,2)` da V2) e `999.99` horas (`DECIMAL(5,2)` da V2). Subir exige migration; nenhuma tela pede mais.
+3. **Mão de obra zero**: segue **maior que zero** nesta entrega, como pede o critério 4 do card (zero dá 400). A BUSSOLA propôs aceitar zero (`>= 0`) para serviço cobrado só pelas peças; a decisão é da pessoa dona do produto. Trocar custa a anotação (`@PositiveOrZero`), a description do `@Schema`, um teste e a referência da API; não exige migration, porque a V2 não tem `CHECK` de positivo em `valor_padrao_mao_obra`.
+4. **Nomes dos campos**: ficam `valorPadraoMaoObra` e `tempoEstimadoHoras`, iguais ao `GET` da F05a já publicado ([ADR-032](adr/ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md), aceito). O PRD escrevia `valorPadrao` e `tempoEstimado`; usar esses nomes obrigaria a F36 e a F12 a converter nomes entre o `GET` e o `POST`. A BUSSOLA corrige o texto do PRD.
+5. **Número como texto** (`"150.00"`) e **texto como número** (`nome: 123`): eram aceitos por coerção do Jackson (achado A1 da revisão); passam a 400 `CORPO_INVALIDO` pelo ADR-051.
+6. **100 emojis no nome** (achado A4): 400 `servico.form.nome.tamanho` é o comportamento esperado; o limite é de 100 unidades UTF-16, igual ao `maxLength` do campo no app (ADR-052).
+
+## Contrato de API — Peças criar (F14)
+
+Decisões no [ADR-049](adr/ADR-049-garantir-codigo-de-peca-unico-sem-caixa-e-sem-espaco-nas-pontas-com-uq-pecas-codigo-e-409-no-ponto-unico-de-gravacao.md) (unicidade do código) e no [ADR-050](adr/ADR-050-criar-peca-e-entrada-de-estoque-inicial-numa-transacao-unica-pelo-ponto-de-gravacao-de-movimentacao-da-f16.md) (transação única com a `ENTRADA` inicial e migration), sobre o ADR-041 (`codigo`), o ADR-045 (colunas de movimentação) e o ADR-047 (criação sem lock). Status: **proposto**; o ESPRESSO só começa depois do aceite dos dois.
+
+`POST /api/v1/pecas`, autenticado (sem token ou com token inválido: 401 `NAO_AUTENTICADO`, nada gravado).
+
+Request (`PecaRequest`, sem `id`, `ativo`, saldo nem usuário):
+
+```json
+{ "nome": "Filtro de óleo", "codigo": "FO-123", "custo": 18.50, "precoVenda": 32.90, "quantidadeInicial": 10, "estoqueMinimo": 2 }
+```
+
+| Campo | Tipo | Validação (sobre o valor depois do aparo) |
+|---|---|---|
+| `nome` | string | aparado por `AparoUnicode` no construtor; `@NotBlank`, `@Size(max = 120)` (coluna 150) |
+| `codigo` | string | aparado por `AparoUnicode`; `@NotBlank`, `@Size(max = 50)`; único sem caixa, acento nem pontas (ADR-049) |
+| `custo` | número (`BigDecimal`) | `@NotNull`, `@Positive`, `@Digits(integer = 8, fraction = 2)` |
+| `precoVenda` | número (`BigDecimal`) | `@NotNull`, `@Positive`, `@Digits(integer = 8, fraction = 2)` |
+| `quantidadeInicial` | inteiro (`Integer`) | `InteiroEstritoOuNuloDeserializer` (ADR-054); `@NotNull`, `@PositiveOrZero` |
+| `estoqueMinimo` | inteiro (`Integer`) | `InteiroEstritoOuNuloDeserializer` (ADR-054); `@NotNull`, `@PositiveOrZero` |
+
+Resposta 201 com `Location: /api/v1/pecas/{id}` e corpo `PecaResponse` `{id, nome, codigo, custo, precoVenda, quantidadeEstoque, estoqueMinimo, ativo, estoqueBaixo}`, com `ativo = true`, `quantidadeEstoque = quantidadeInicial` e `estoqueBaixo` pela mesma regra do `PecaListResponse` da F17. Com `quantidadeInicial > 0`, grava na mesma transação uma `ENTRADA` com motivo `Estoque inicial`, `usuario_id` do `sub` e `data_movimento` do `Clock`; com 0, nenhuma movimentação.
+
+Erros (corpo do ADR-011 com `codigo` do ADR-041):
+
+| Status | `codigo` | Quando | `erros[]` |
+|---|---|---|---|
+| 400 | `VALIDACAO_CAMPO` | Bean Validation, inclusive tipo JSON errado ou número fracionado em qualquer campo, que o desserializador do ADR-054 converte em nulo (ex.: `custo: "abc"` → `peca.form.custo.invalido`; `estoqueMinimo: 1.5` → `peca.form.estoqueMinimo.invalido`), reportado junto com os demais campos | `{campo, chave}` por violação; chaves `peca.form.<campo>.obrigatorio`, `peca.form.<campo>.tamanho` e `peca.form.<campo>.invalido` |
+| 400 | `CORPO_INVALIDO` | JSON malformado, corpo ausente ou corpo que não é objeto (única exceção ao `erros[].campo`, ADR-054) | vazio; mensagem fixa, sem detalhe do Jackson |
+| 401 | `NAO_AUTENTICADO` | sem token, token inválido ou expirado | vazio |
+| 409 | `PECA_CODIGO_DUPLICADO` | código equivalente a outra peça, ativa ou inativa (ADR-049) | `[{campo: "codigo", chave: "peca.form.codigo.duplicado"}]` |
+| 409 | `GRAVACAO_SIMULTANEA` | deadlock ou espera de lock na gravação (ADR-027) | vazio |
+
+Pontos de integração da F14:
+
+* `controller.PecaController.criar` → `service.PecaService.criar` (`@Transactional`) → `repository.PecaRepository` (`existsByCodigo`, `saveAndFlush`) e `service.MovimentacaoEstoqueService.registrar` → `repository.MovimentacaoEstoqueRepository.save` e `repository.UsuarioRepository.getReferenceById`.
+* `mapper.PecaMapper` (da F17) ganha `PecaRequest` → `Peca` (sem `id`, saldo 0, `ativo = true`) e `Peca` → `PecaResponse`.
+* `exception.PecaCodigoDuplicadoException` (subclasse de `ConflitoException`) e a constante `PECA_CODIGO_DUPLICADO` em `CodigoErro` (reservada no ADR-041).
+* `entity.MovimentacaoEstoque` ganha `quantidade` (delta com sinal), `quantidadeAnterior`, `quantidadePosterior`, `dataMovimento` e `usuario`; `motivo` passa a obrigatório; a entidade é `@Immutable`, sem setter, e `MovimentacaoEstoqueRepository` estende `Repository` só com `save` (ADR-053). `entity.Peca` não muda.
+* `dto.TextoEstritoOuNuloDeserializer`, `dto.DecimalEstritoOuNuloDeserializer` e `dto.InteiroEstritoOuNuloDeserializer` nos seis campos de `PecaRequest` (ADR-054).
+* Migration `V13__completar_pecas_e_movimentacoes_estoque_para_criacao_de_peca.sql` (provisória): bloco de `pecas` no ADR-050 regra 1, com a pré-checagem da regra 2; bloco de `movimentacoes_estoque` no ADR-053.
+
+Threat model e mapa do dado pessoal: seções "Ameaças" do ADR-049, do ADR-050 e do ADR-053. Dado pessoal novo: `movimentacoes_estoque.usuario_id` (finalidade: rastrear quem alterou o estoque; base legal: LGPD art. 7, IX, com LIA, e II para a movimentação que compõe a escrituração; retenção: 5 anos contados do fim do exercício, com expurgo fora da API; autor anonimizado pela rotina da P2; registro LGPD, linha própria e pendência P20).
+
+Divergências e pontos abertos desta seção:
+
+1. **Quantidade fracionada** (dúvida 1 do PRD): `INT` até a BUSSOLA responder; se for sim, migration nova para `DECIMAL(10,3)` em `pecas` e nas três colunas de quantidade de `movimentacoes_estoque`, e novo ADR (ADR-053, Mais informações).
+2. **Acento no código**: `ÁBC01` e `ABC01` colidem pela collation (ADR-049, D-049-1). A BUSSOLA decide se restringe o código a ASCII imprimível. Sem decisão, o comportamento não muda e um teste do `PecaCriarIT` documenta a colisão (revisão humana de 2026-11-27, critério 6).
+3. **Limite de `nome`**: 120 no DTO (premissa 5), 150 na coluna. Sem migration.
+4. **Seção de dado pessoal do PRD da F14**: dizia "não aplicável"; com `usuario_id` passa a aplicável. BUSSOLA e VIGIA revisam; a linha do registro LGPD entra no PR da F14.
+5. **`CodigoErro`** ainda não está na `main` (vem com a F11): a F14 rebaseia depois do merge da F11.
 
 ## Contrato de API — Peças listar (F17)
 
