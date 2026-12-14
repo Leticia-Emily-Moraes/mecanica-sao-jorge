@@ -139,7 +139,9 @@ mvn spring-boot:run
 A API sobe em `http://localhost:8080`. Documentação:
 
 - OpenAPI JSON: `http://localhost:8080/v3/api-docs`
-- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- Swagger UI: `http://localhost:8080/swagger-ui.html`, só com `SWAGGER_UI_ENABLED=true`
+  (desligado por padrão desde 2026-12-14: o DOMPurify embutido tem a CVE-2026-144292
+  sem versão corrigida; sem a variável, a rota responde `404`)
 - Health check: `http://localhost:8080/actuator/health`
 
 **Confirmado nesta etapa (PERGAMINHO, F37)**, com `mvn spring-boot:run` de
