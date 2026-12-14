@@ -11,6 +11,13 @@ import org.springframework.data.repository.query.Param;
 public interface ServicoRepository extends JpaRepository<Servico, Long> {
 
   /**
+   * Existe servico, ativo ou inativo, com nome equivalente (ADR-048, regra 4). Consulta derivada
+   * sem {@code IgnoreCase}, que geraria {@code upper()}: a igualdade sem caixa e sem acento vem da
+   * collation da coluna, a mesma do indice {@code uk_servicos_nome}.
+   */
+  boolean existsByNome(String nome);
+
+  /**
    * Busca por trecho de nome, com filtro opcional de ativo, numa consulta so para todos os casos. O
    * padrao chega pronto do service, com {@code %} nas pontas e {@code !} como escape. Sem {@code
    * lower()}/{@code upper()}: a insensibilidade a acento e caixa vem da collation da coluna (V9).

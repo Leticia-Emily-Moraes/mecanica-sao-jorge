@@ -6,6 +6,6 @@ public class CpfJaCadastradoException extends ConflitoException {
   public static final String MENSAGEM = "CPF ja cadastrado";
 
   public CpfJaCadastradoException() {
-    super(MENSAGEM);
+    super(CodigoErro.CLIENTE_CPF_DUPLICADO, MENSAGEM);
   }
 }

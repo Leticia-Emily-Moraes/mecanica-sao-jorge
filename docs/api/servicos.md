@@ -1,0 +1,284 @@
+# API de Serviços (F05a, F11)
+
+Rotas do catálogo de serviços: listagem com busca, filtro de ativo e paginação (`GET`, F05a) e cadastro (`POST`, F11). Exigem usuário autenticado; ADMIN e FUNCIONARIO têm o mesmo acesso.
+
+`PUT` de serviço **não existe ainda** (F12). Peças e movimentação de estoque também não (F14 a F17).
+
+- **Base:** `/api/v1`
+- **Contrato gerado:** `GET /v3/api-docs` (OpenAPI) e `/swagger-ui.html`
+- **Decisões da listagem:** ADR-032 (contrato da lista), ADR-017 (formato da página), ADR-046 (limite de espera pelo banco), em `docs/architecture/adr/`. Os ADR-032 e ADR-046 estavam como "Proposto" quando a listagem foi documentada; confira o status antes de tratá-los como aceitos.
+- **Decisões do cadastro:** ADR-048 (unicidade do nome), ADR-041 (código de erro estável)
+- **Códigos de erro:** `docs/api/erros.md`
+- **Migrations:** `V9__adicionar_nome_em_servicos.sql` (F05a) e V12 (F11)
+
+> **Como os exemplos do `GET` foram obtidos.** Em 2026-11-27, compilei `apps/api/target/api.jar` da branch `feat/f05a-ativo-estrito-timeout-lint` (commit `7b1a6d1`) e subi contra um MySQL 8.4 descartável (Docker, removido ao fim). Inseri à mão um usuário e quatro serviços fictícios. Rodei as chamadas com `curl` e colei as respostas. O que mudei: tirei o token, recortei cabeçalhos irrelevantes e troquei a porta de teste (8089) por `8080`. O `timestamp` dos erros muda a cada chamada.
+
+> **Como os exemplos do `POST` foram obtidos.** Em 2026-11-27, compilei `apps/api/target/api.jar` do ramo `feat/f11-servicos-criar-main` (commit `bb0e12c`) e o subi contra um MySQL 8.4 descartável (Docker, removido ao fim), com as 12 migrations aplicadas e um usuário fictício. Rodei as chamadas com `curl` e colei as respostas. Tirei só o token e os cabeçalhos irrelevantes. O `timestamp` muda a cada chamada.
+
+## Resumo
+
+| Método | Rota | Sucesso | Erros possíveis |
+|---|---|---|---|
+| `GET` | `/servicos` | `200` | 400, 401, 500 |
+| `POST` | `/servicos` | `201` + `Location` | 400, 401, 409, 415 |
+
+No `GET`, os códigos batem com o `/v3/api-docs` da API que subi (`200`, `400`, `401`, `500`).
+
+## Autenticação
+
+Peça o token em `POST /api/v1/auth/login` e envie `Authorization: Bearer <token>`. Sem token, ou com token inválido ou expirado, a resposta é `401` (no `POST`, nada é criado). Nos exemplos, `$TOKEN` guarda o campo `token` do login.
+
+## GET /servicos
+
+### Parâmetros de query
+
+| Parâmetro | Obrigatório | Padrão | Regra |
+|---|---|---|---|
+| `q` | não | — | trecho do nome, até 100 caracteres. Não diferencia maiúscula nem acento (`OLEO` acha `Troca de óleo`). Vale como texto literal |
+| `ativo` | não | — | só `true` ou `false`, **em minúsculas**. Ausente lista ativos e inativos |
+| `page` | não | `0` | base 0, mínimo 0 |
+| `size` | não | `20` | de 1 a 100 |
+
+Ordem fixa: nome e, em empate, id.
+
+### Campos de cada item
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `id` | número | |
+| `nome` | texto | |
+| `valorPadraoMaoObra` | decimal | valor do catálogo; OS antiga guarda o próprio valor congelado |
+| `tempoEstimadoHoras` | decimal ou `null` | horas decimais (`1.50`); `null` quando não informado |
+| `ativo` | booleano | |
+
+### Campos da página
+
+`itens`, `pagina` (a pedida, base 0), `tamanho` (o `size` pedido, não a quantidade devolvida), `totalItens` e `totalPaginas` (0 sem resultado).
+
+Não existe campo "tem próxima página". Há próxima quando `pagina + 1 < totalPaginas`.
+
+### Requisição sem parâmetros
+
+```bash
+curl -i http://localhost:8080/api/v1/servicos -H "Authorization: Bearer $TOKEN"
+```
+
+```
+HTTP/1.1 200
+Content-Type: application/json
+
+{"itens":[{"id":2,"nome":"Alinhamento e balanceamento","valorPadraoMaoObra":120.00,"tempoEstimadoHoras":1.50,"ativo":true},{"id":3,"nome":"Revisão de freios","valorPadraoMaoObra":180.00,"tempoEstimadoHoras":2.00,"ativo":true},{"id":4,"nome":"Troca de correia dentada","valorPadraoMaoObra":350.00,"tempoEstimadoHoras":null,"ativo":false},{"id":1,"nome":"Troca de óleo","valorPadraoMaoObra":60.00,"tempoEstimadoHoras":0.50,"ativo":true}],"pagina":0,"tamanho":20,"totalItens":4,"totalPaginas":1}
+```
+
+### Busca por trecho, sem acento nem maiúscula
+
+```bash
+curl -s "http://localhost:8080/api/v1/servicos?q=OLEO" -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{"itens":[{"id":1,"nome":"Troca de óleo","valorPadraoMaoObra":60.00,"tempoEstimadoHoras":0.50,"ativo":true}],"pagina":0,"tamanho":20,"totalItens":1,"totalPaginas":1}
+```
+
+### Busca com filtro de ativo
+
+`q=freios&ativo=true` devolve só `Revisão de freios`. `ativo=false` devolve só os inativos:
+
+```json
+{"itens":[{"id":4,"nome":"Troca de correia dentada","valorPadraoMaoObra":350.00,"tempoEstimadoHoras":null,"ativo":false}],"pagina":0,"tamanho":20,"totalItens":1,"totalPaginas":1}
+```
+
+### Busca sem resultado
+
+`q=zzz` não é erro:
+
+```json
+{"itens":[],"pagina":0,"tamanho":20,"totalItens":0,"totalPaginas":0}
+```
+
+### Segunda página
+
+`size=2&page=1` (4 serviços, 2 páginas, esta é a última):
+
+```json
+{"itens":[{"id":4,"nome":"Troca de correia dentada","valorPadraoMaoObra":350.00,"tempoEstimadoHoras":null,"ativo":false},{"id":1,"nome":"Troca de óleo","valorPadraoMaoObra":60.00,"tempoEstimadoHoras":0.50,"ativo":true}],"pagina":1,"tamanho":2,"totalItens":4,"totalPaginas":2}
+```
+
+Página além do fim (`size=2&page=9`) responde `200`, sem erro, com lista vazia e o total real:
+
+```json
+{"itens":[],"pagina":9,"tamanho":2,"totalItens":4,"totalPaginas":2}
+```
+
+## Erros do `GET`
+
+Todo erro vem no formato do handler global: `timestamp`, `status`, `erro`, `mensagem`, `path` e `erros[]`.
+
+### `400` — parâmetro inválido
+
+`size=101`:
+
+```json
+{"timestamp":"2026-11-27T00:33:45.311452-03:00","status":400,"erro":"Bad Request","mensagem":"Parametro invalido: size","path":"/api/v1/servicos","erros":[]}
+```
+
+A `mensagem` muda só o nome do parâmetro. Respondem `400`, vistos no teste:
+
+| Entrada | `mensagem` |
+|---|---|
+| `size=101` | `Parametro invalido: size` |
+| `page=-1` | `Parametro invalido: page` |
+| `ativo=1`, `ativo=yes`, `ativo=TRUE`, `ativo=` (vazio) | `Parametro invalido: ativo` |
+
+Também deve dar `400` com `size=0` e com `q` acima de 100 caracteres, pelas anotações `@Min(1)` e `@Size(max = 100)` do controller. Não rodei esses dois casos com `curl`; só li a anotação. `ativo=0`, `on`, `off`, `no` e `False` aparecem como `400` nos testes do ESPRESSO (`ServicoListagemIT`), não nos meus `curl`.
+
+`erros[]` vem vazio nesta rota: o aviso é só a `mensagem`.
+
+### `401` — sem token ou token inválido
+
+Sem o cabeçalho, ou com `Authorization: Bearer abc`:
+
+```json
+{"timestamp":"2026-11-27T00:33:45.364385-03:00","status":401,"erro":"Unauthorized","mensagem":"Nao autenticado","path":"/api/v1/servicos","erros":[]}
+```
+
+### `500` — falha interna
+
+Documentado no `/v3/api-docs`. **Não reproduzi o `500` com `curl`.** O ESPRESSO o cobriu em `ServicoFalhaBancoIT`, com o banco recusando conexão: resposta em menos de 5 s, corpo genérico, sem `jdbc:`, senha nem stack, e `200` de novo quando o banco volta. Cobre só "banco parado"; "banco congelado" (conexão aberta que não responde) fica sem teto de tempo até se decidir um `socketTimeout`.
+
+## O que mudou no filtro `ativo`
+
+`ativo` aceita **só** `true` e `false` em minúsculas. Antes desta revisão a rota aceitava sinônimos do Spring (`1`, `yes`, `on`) e tratava valor vazio como ausente. Quem chamava com `ativo=1` passa a receber `400`. Veja o `CHANGELOG.md`.
+
+## Limite de espera pelo banco
+
+A espera por conexão com o banco tem teto de 3 s (`DB_CONNECTION_TIMEOUT_MS`, padrão `3000`). O teste do ESPRESSO exige `500` em menos de 5 s com o banco parado. Os ~30 s da revisão humana e a causa (padrão do pool) são inferência do ADR-046: ninguém mediu a resposta antes da mudança, e eu também não.
+
+## Campos do corpo
+
+| Campo | Obrigatório | Regra |
+|---|---|---|
+| `nome` | sim | 1 a 100 caracteres depois de tirar os espaços das pontas. Único entre ativos e inativos, sem diferenciar caixa nem acento |
+| `valorPadraoMaoObra` | sim | número maior que zero, até `99999999.99`, no máximo 2 casas decimais |
+| `tempoEstimadoHoras` | sim | horas decimais maiores que zero, até `999.99`, no máximo 2 casas decimais (`1.5` = 90 minutos) |
+
+`ativo`, `id` e qualquer outro campo são ignorados. O serviço sempre nasce ativo.
+
+> **Nomes dos campos.** O PRD escreve `valorPadrao` e `tempoEstimado`. O contrato real usa `valorPadraoMaoObra` e `tempoEstimadoHoras`, os mesmos do `GET` da F05a.
+
+## Regra do nome
+
+- A API tira os espaços das pontas e grava o nome sem eles.
+- `Troca de oleo` e `Troca de óleo` são o mesmo nome. `FREIO` e `freio` também.
+- A regra vale contra serviços inativos. Não dá para reusar o nome de um serviço inativo: reative o antigo.
+- A comparação é feita pelo banco (índice `uk_servicos_nome`, migration V12), não em Java.
+- Espaço duplo no meio do nome e caracteres invisíveis **não** são tratados. Nomes assim passam como diferentes. Veja os riscos no ADR-048.
+
+## POST /servicos
+
+### Requisição
+
+```bash
+curl -i -X POST http://localhost:8080/api/v1/servicos \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"nome":"  Troca de óleo  ","valorPadraoMaoObra":60.00,"tempoEstimadoHoras":1.5,"ativo":false}'
+```
+
+O nome foi enviado com espaços e `ativo` com `false`. Os dois são tratados como descrito acima.
+
+### Resposta `201`
+
+```
+HTTP/1.1 201
+Location: /api/v1/servicos/1
+Content-Type: application/json
+
+{"id":1,"nome":"Troca de óleo","valorPadraoMaoObra":60.00,"tempoEstimadoHoras":1.5,"ativo":true}
+```
+
+O `Location` é relativo. O serviço aparece em `GET /api/v1/servicos?q=Troca` (resposta real: `{"itens":[{"id":1,"nome":"Troca de óleo","valorPadraoMaoObra":60.00,"tempoEstimadoHoras":1.50,"ativo":true}],"pagina":0,"tamanho":20,"totalItens":1,"totalPaginas":1}`).
+
+> **Diferença de escala.** O `POST` devolve `tempoEstimadoHoras` como `1.5` e o `GET` como `1.50`. É o mesmo valor. Quem lê deve tratar como número, não como texto. Não corrigi isso nesta entrega.
+
+### Erro `400`: campo inválido
+
+Nome só com espaços:
+
+```bash
+curl -i -X POST http://localhost:8080/api/v1/servicos \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"nome":"   ","valorPadraoMaoObra":60.00,"tempoEstimadoHoras":1.5}'
+```
+
+```
+HTTP/1.1 400
+
+{"timestamp":"2026-11-27T21:31:17.688924-03:00","status":400,"erro":"Bad Request","codigo":"VALIDACAO_CAMPO","mensagem":"servico.form.nome.obrigatorio","path":"/api/v1/servicos","erros":[{"campo":"nome","chave":"servico.form.nome.obrigatorio"}]}
+```
+
+Cada item de `erros[]` traz `campo` e `chave`. A tela associa a mensagem ao campo pela chave, sem ler texto livre.
+
+Chaves de validação do cadastro:
+
+| Campo | Chave | Quando |
+|---|---|---|
+| `nome` | `servico.form.nome.obrigatorio` | ausente, vazio ou só espaços |
+| `nome` | `servico.form.nome.tamanho` | mais de 100 caracteres depois do aparo |
+| `valorPadraoMaoObra` | `servico.form.valorPadraoMaoObra.invalido` | ausente, zero, negativo, acima do teto ou com mais de 2 casas |
+| `tempoEstimadoHoras` | `servico.form.tempoEstimadoHoras.invalido` | ausente, zero, negativo, acima do teto ou com mais de 2 casas |
+
+Exemplo com mais de 2 casas (`60.001`):
+
+```
+{"timestamp":"2026-11-27T21:31:17.697767-03:00","status":400,"erro":"Bad Request","codigo":"VALIDACAO_CAMPO","mensagem":"servico.form.valorPadraoMaoObra.invalido","path":"/api/v1/servicos","erros":[{"campo":"valorPadraoMaoObra","chave":"servico.form.valorPadraoMaoObra.invalido"}]}
+```
+
+> **Erro repetido.** Com `tempoEstimadoHoras` acima de `999.99` (testei `1000`), a resposta traz o mesmo erro **duas vezes** em `erros[]` (duas regras reprovam o mesmo valor) e a `mensagem` repete a chave separada por `; `. Quem consome deve tirar duplicatas de `campo` + `chave`. Não corrigi isso aqui.
+
+### Erro `400`: corpo ilegível
+
+JSON malformado (`{"nome":`) ou tipo errado (`"valorPadraoMaoObra":"abc"`) dão a mesma resposta. Não há detalhe interno nem stack trace.
+
+```
+HTTP/1.1 400
+
+{"timestamp":"2026-11-27T21:31:17.714139-03:00","status":400,"erro":"Bad Request","codigo":"CORPO_INVALIDO","mensagem":"Corpo da requisicao invalido","path":"/api/v1/servicos","erros":[]}
+```
+
+### Erro `401`: sem token
+
+```
+HTTP/1.1 401
+
+{"timestamp":"2026-11-27T21:31:17.733003-03:00","status":401,"erro":"Unauthorized","codigo":"NAO_AUTENTICADO","mensagem":"Nao autenticado","path":"/api/v1/servicos","erros":[]}
+```
+
+### Erro `409`: nome duplicado
+
+Já existia `Troca de óleo`. Enviei `Troca de oleo`:
+
+```
+HTTP/1.1 409
+
+{"timestamp":"2026-11-27T21:31:17.672621-03:00","status":409,"erro":"Conflict","codigo":"SERVICO_NOME_DUPLICADO","mensagem":"Servico ja cadastrado com este nome","path":"/api/v1/servicos","erros":[{"campo":"nome","chave":"servico.form.nome.duplicado"}]}
+```
+
+A resposta nunca repete o nome enviado nem identifica o outro serviço.
+
+Duas requisições simultâneas com o mesmo nome: uma recebe `201` e a outra `409` com este mesmo código, nunca `500`. Essa parte eu **não** reproduzi com `curl`; vem do teste de concorrência do `ServicoCriarIT` relatado pelo ESPRESSO (2 e 10 threads). Se a disputa pegar outro caminho, o `409` pode vir como `GRAVACAO_SIMULTANEA`. Veja `docs/api/erros.md`.
+
+### Erro `415`: tipo de conteúdo
+
+Com `Content-Type: text/plain`:
+
+```
+HTTP/1.1 415
+
+{"timestamp":"2026-11-27T21:31:17.740882-03:00","status":415,"erro":"Unsupported Media Type","codigo":"TIPO_CONTEUDO_NAO_SUPORTADO","mensagem":"Tipo de conteudo nao suportado","path":"/api/v1/servicos","erros":[]}
+```
+
+## O que não foi verificado
+
+- O `GET /v3/api-docs` completo, em particular a lista de valores de `codigo`. Conferi só a anotação no código (`ServicoController.criar`), que declara 201, 400, 401, 409, 415 e 500.
+- Número como texto (`"valorPadraoMaoObra":"150.00"`). Só testei `"abc"`.
+- Dados pessoais: serviço de catálogo não guarda dado pessoal. Os logs da operação levam só o id.
