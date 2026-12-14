@@ -17,7 +17,7 @@ Branch `docs/f45-revisao-sprint-02-rodada-2`, partindo de `3874783`. **Nenhum c�
 | `client-list-screen.tsx` | `StateView state="loading"` (l. 90) | `onRetry={lista.tentarNovamente}` (l. 99) | `StateView` (l. 106 e 117) |
 | `client-detail-screen.tsx` | l. 78 | `onRetry={cliente.tentarNovamente}` (l. 87); seção de veículos com retry próprio (l. 119) | seção de veículos |
 | `client-edit-screen.tsx` | l. 57 | `onRetry={form.recarregar}` (l. 65) | sem estado vazio (lacuna de design já registrada) |
-| `vehicle-detail-screen.tsx` | l. 62 | `onRetry={veiculo.tentarNovamente}` (l. 71) | histórico de OS vazio (parcial até a F06) |
+| `vehicle-detail-screen.tsx` | l. 62 | `onRetry={veiculo.tentarNovamente}` (l. 71) | histórico de OS vazio (parcial até a F-API-10) |
 
 As telas só compõem `StateView`; as chamadas à API ficam em hooks. Não abri `client-create`, `vehicle-create` e
 `vehicle-edit` nesta etapa. Isso é leitura estática: não vi os estados renderizados.

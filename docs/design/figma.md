@@ -789,9 +789,26 @@ Sessão Figma `86f0a3f5-bb26-4238-8a5a-2d3522946e42`, arquivo `FPdB8RymAnN81pbKf
 
 - **Lido:** `get_metadata` de D6 `135:937` (362 × 742, x 60, y 8900). A resposta não informa a página-pai, então a correção de registro N-07 (página `20:2131`) vale pela leitura de 2026-11-20 e não foi reconfirmada.
 - **Não consegui:** `get_comments` foi negado por permissão, então não verifiquei se a F26 foi aprovada no Figma (continua "aguardando aprovação"). Também não fiz captura em 360 × 740, leitor de tela, teclado externo nem medição de contraste no app renderizado: sem `adb`, `idb`, AVD ou aparelho.
-- **Capturas versionadas:** as 8 do app em `docs/design/f45-capturas/` foram abertas e não têm dado pessoal real; a E1 mostra o CPF fictício completo `529.982.247-25`, que tem dígito válido (recomendação de trocar por valor inválido).
+- **Capturas versionadas:** as 8 do app em `docs/design/f45-capturas/` foram abertas e não têm dado pessoal real; a E1 mostra o CPF fictício completo `[CPF fictício com dígito válido, valor omitido]`, que tem dígito válido (recomendação de trocar por valor inválido).
 - **Frames novos:** nenhum. As lacunas (criar preenchido, editar vazio, P-12, P-13) estão descritas na seção 6 da especificação e só devem ser desenhadas depois da aprovação da F26.
 - **Resultado:** `docs/design/F45-especificacao-design-correcoes-rodada-2.md` (FC-A a FC-E, roteiro de leitor de tela, protocolo 360 × 740, decisões pedidas ao PO).
+
+#### F45 rodada 6 · Paridade tela × estado e auditoria WCAG (2026-11-26, ESQUADRO, etapa 5 de 7)
+
+Sessão Figma `26c4517e-215b-4214-bc05-59efd5875dac`, arquivo `FPdB8RymAnN81pbKfizdzE`. **Somente leitura: nenhum nó foi criado, movido ou alterado.**
+
+- **Lido com `get_screenshot` (exportação para PNG):** L1 `106:2098`, L2 `106:2112`, L4 `109:2402`, L5 `109:2453`, D1 `106:2159`, D2 `109:2507`, D3 `109:2574`, V2 `109:3030`, V3 `109:2651`, V4 `109:2723`, C1 `106:2277`, E1 `106:2300`, N1 `106:2334`, M1 `106:2368`. Capturas em `docs/design/f45-capturas/figma-f26-*`. Os frames chegam com a camada de foco ligada.
+- **Pares Figma | app:** 13 em `docs/design/f45-capturas/pares/`. O par E1 não é versionado (CPF válido na captura do app, VG-10).
+- **Não consegui:** estados de leitura de editar cliente e editar veículo (não há frame F26 deles), `get_comments` (negado em rodada anterior; aprovação da F26 segue não verificada), leitor de tela e capturas em 360 × 740 (sem aparelho).
+- **Resultado:** `docs/design/F45-paridade-tabela-tela-estado-rodada-6.md` (tabela tela × estado, DIV-1 a DIV-9, contraste medido no app, lacunas e decisões pedidas).
+
+#### F45 rodada 7 · Lista de divergências para a ORLA (2026-11-26, ESQUADRO, etapa 5 de 7)
+
+Sessão Figma `fbf9dc0f-6a5c-4616-9287-55de82e03977`, arquivo `FPdB8RymAnN81pbKfizdzE`. **Somente leitura: nenhum nó foi criado, movido ou alterado.**
+
+- **Funcionou:** `whoami`, `get_metadata` de L5 `109:2453` (estrutura igual à da rodada 6; botões a y 433 e 493, longe da tab bar em y 679) e `get_variable_defs` de C1 `106:2277` (`color/red/47` = `#B5453D`, `color/grey/42` = `#6E6A66`, `color/border/default` = `#8c8780`).
+- **Não funcionou:** `get_comments` pediu permissão não concedida e não rodou. A aprovação da F26 segue **não verificada**.
+- **Resultado:** `docs/design/F45-lista-divergencias-para-orla-rodada-7.md` (contraste de ícone, spinner, borda e foco calculado sobre os tokens; divergências com frame, tela e token; anúncios esperados para o roteiro de aparelho). Sem captura nova, sem leitor de tela.
 
 #### F45 rodada 2 · Conferência dos estados de erro, carregando e descarte (2026-11-25, ESQUADRO, etapa 4 de 6)
 
@@ -801,6 +818,41 @@ Sessão Figma `da323728-dbb7-408b-860a-a43c4422b53c`, arquivo `FPdB8RymAnN81pbKf
 - **Não li:** estrutura de V4 `109:2723`; `get_design_context` (não usado, falhou antes); `get_comments` (negado antes), então a aprovação da F26 segue como "aguardando".
 - **Capturas versionadas:** `docs/design/f45-capturas/figma-f26-L4-carregando-109-2402.png`, `figma-f26-L5-erro-109-2453.png`, `figma-f26-X2-descartar-119-976.png` (só frames do Figma, sem dado pessoal real).
 - **Resultado:** PA-05 (posição do bloco de erro) e PA-06 (X de fechar do diálogo) em `docs/design/F45-conferencia-paridade-rodada-3.md`.
+
+#### F45 rodada 10 · Capturas sem camada de foco e checklist por tela (2026-11-26, ESQUADRO, etapa 5 de 7)
+
+Sessão Figma `7e202f92-6a7e-4393-b719-45a5ae59b084`, arquivo `FPdB8RymAnN81pbKfizdzE`.
+
+- **Única escrita:** ocultei a camada "Foco por controle (sobreposição de especificação)" nos 37 frames F26 para exportar capturas limpas e **restaurei** em seguida (conferi por leitura: 37 visíveis, 0 ocultas). Nenhum nó foi criado, movido, renomeado ou apagado. Não tive `get_figma_skill` nem a skill `figma-use`; fiz a escrita em passos mínimos.
+- **Lido (`use_figma`, só leitura):** textos, fonte, tamanho, cor, borda, ícones e áreas de toque de L1 a L6, D1 a D5, V1 a V5, C1 a C6, E1 a E3, N1 a N5, M1 a M3 e X1 a X4.
+- **Capturas:** 37 PNG em `docs/design/f45-capturas/figma-f26-sem-foco/` (`<código>-<nó>.png`) e 6 com a camada de foco em `docs/design/f45-capturas/figma-f26-*` (só para ordem de foco).
+- **Não consegui:** `get_comments` (negado; aprovação da F26 segue não verificada), leitor de tela, teclado externo e capturas do app em 360 × 740 (sem aparelho).
+- **Resultado:** `docs/design/F45-checklist-figma-f26-rodada-10.md` (tela × estado, checklist, contraste, alvos, achados R10-01 a R10-04).
+
+#### F45 rodada 11 · Fechamento da paridade F26 × app (2026-11-30, ESQUADRO, etapa 5 de 7)
+
+Sessão Figma `ca89914f-1077-4bf0-9c9c-db597bd61b66`, arquivo `FPdB8RymAnN81pbKfizdzE`. **Somente leitura: nenhum nó foi criado, movido ou alterado nesta rodada.**
+
+- **Lido (`get_metadata`, `use_figma` só leitura):** a seção F26 `106:2097`, X1 `119:905`, C2 `110:2535` e o aviso de sucesso L6 `106:2156`, contra o código de `apps/mobile/src/components/ui` e `theme/tokens.ts`.
+- **Correção de dado:** a caixa visível de Voltar e Editar mede **36** no Figma (raio 8, fill branco a 12%), igual ao app; o 44 é só a anotação do alvo de toque. A afirmação "36 × 44 visível" da rodada 9 da ORLA não se sustenta; R10-04 fica como decisão de alvo de toque.
+- **Não consegui:** `get_comments` (aprovação da F26 segue não verificada), skill `figma-use` (`get_figma_skill` indisponível; só leitura com `use_figma`), capturas do app em 360 × 740 e leitor de tela (sem aparelho).
+- **Resultado:** `docs/design/F45-paridade-fechamento-rodada-11.md` (tela × estado com a fonte de cada célula, divergências de plataforma × reais, só as reais com o token ou texto esperado para a ORLA, e as decisões do PO).
+
+#### F45 rodada 13 · Estado do Figma e conflito do `figma.md` (2026-11-30, ESQUADRO, etapa 5 de 7)
+
+Sessão Figma `200c23e5-d3ba-4aaa-ada4-4bd2814bb416`, arquivo `FPdB8RymAnN81pbKfizdzE`. **Somente leitura: nenhum nó foi criado, movido ou alterado.**
+
+- **Lido:** a seção F26 `106:2097` segue com 130 filhos, 41 frames, 0 ocultos e 39 de 39 camadas de foco visíveis; o nome da seção ainda diz "aguardando aprovação". `get_screenshot` de L5 `109:2453` abriu. `get_comments` negado de novo: a aprovação da F26 segue **não verificada**.
+- **Conflito deste arquivo com a `main` `4eb0e13`:** um hunk só (fim do arquivo); resolução provada em clone descartável mantendo as rodadas 10 e 11 e as seções F27 e F28, sem CPF. Não apliquei na branch (aguarda autorização da pessoa).
+- **Resultado:** `docs/design/F45-esquadro-rodada-13-estado-figma-e-merge.md`.
+
+#### F45 rodada 16 · Lacunas da rodada 11 e par do E1 (2026-11-30, ESQUADRO, etapa 4 de 6)
+
+Sessão Figma `ef6ffe52-b6cb-4939-b5cc-d5749cdf43b4`, arquivo `FPdB8RymAnN81pbKfizdzE`. **Somente leitura: nenhum nó foi criado, movido ou alterado.**
+
+- **Lido (`use_figma`, só leitura):** seção F26 `106:2097` (41 frames, 0 ocultos, nome ainda "aguardando aprovação"), V1 `106:2214` (selos de status), N1 `106:2334`, N3 `106:2440` e M1 `106:2368` (borda dos campos de meia largura) e X1 a X4 (`119:905`, `119:976`, `119:1041`, `119:1120`).
+- **Não funcionou:** `get_comments` negado de novo; a aprovação da F26 segue **não verificada** e não é presumida.
+- **Resultado:** selos e bordas iguais ao código; X1 a X4 sem divergência de medida; R10-03 confirmada; uma divergência nova, R16-01 (selo possivelmente 2 px maior no app, hipótese não medida). Par do E1 comparado por imagem, sem divergência nova. Sem captura 360 × 740 nem leitor de tela (sem aparelho, F-APP-4). Detalhe: `docs/design/F45-esquadro-rodada-16-leitura-figma-e-par-e1.md`.
 
 ### F27 · Protótipo de alta fidelidade de Catálogo e Estoque (2026-11-24, ESQUADRO)
 

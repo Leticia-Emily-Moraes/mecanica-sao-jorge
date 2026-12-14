@@ -24,7 +24,7 @@ tokens.** Não avalio critério de aceitação.
 | `app-L2` | Lista vazia, sem dado | Limpa |
 | `app-C1` | Só placeholders ("Ex.: João da Silva", `nome@example.com`, `000.000.000-00`) | Limpa |
 | `app-D1` | "Maria Souza Fictícia", `(11) 90000-0001`, `maria@exemplo.invalid`, CPF `***.*82.2**-**`, "Rua Exemplo, 100, Centro, Cidade Fictícia", placa `ABC1D23` | Fictício e mascarado |
-| `app-E1` | Mesmos dados, **CPF inteiro `529.982.247-25`** no campo | Fictício, mas é CPF com dígito válido (ver 1.1) |
+| `app-E1` | Mesmos dados, **CPF inteiro `[CPF fictício com dígito válido, valor omitido]`** no campo | Fictício, mas é CPF com dígito válido (ver 1.1) |
 | `app-M1`, `app-N1`, `app-V2` | Placa `ABC1D23`, Fiat Uno, Prata, nome fictício | Limpas |
 | `figma-ao-vivo-L1-...` | Frame do Figma ("Teodoro Lemos") | Não reabri: é o dado fictício do F26 |
 

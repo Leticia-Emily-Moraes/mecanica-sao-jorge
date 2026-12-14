@@ -36,7 +36,7 @@ Entrada para ORLA. Refatoração **sem mudança visual e sem mudança de comport
 | `borderWidth.hairline` | 1 | `borderWidth: 1` em botão secundário, campo, selo |
 | `opacity.pressed` | 0.85 | botão pressionado |
 | `opacity.disabled` | 0.5 | botão desabilitado |
-| `opacity.unavailable` | 0.6 | item de aba indisponível (ícone e rótulo) |
+| `opacity.unavailable` | 0.5 | item de aba indisponível (ícone e rótulo). Era 0.6 nesta especificação; a F41 (T2, commit `480d15d`) fixou 50% e o código (`tokens.ts:241`) e o teste `tab-bar-item.test.tsx` seguem 0.5 |
 | `focusRingRadius` | `radius.md + focusRingWidth + focusRingOffset` (= 16) | `radius.md + 4` |
 | `iconSize.tab` | 22 | `size={22}` na aba |
 | `iconSize.alert` | 32 | `fontSize: 32` do ⚠ |

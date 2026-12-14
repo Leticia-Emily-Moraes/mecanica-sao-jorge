@@ -49,8 +49,8 @@ apoio para os testes de detalhe e veículo. Por isso rodei em três invocações
 |---|---|---|---|
 | 0 | Banco com restos de uma tentativa minha sem semente | suíte inteira | 27 passaram, 7 falharam. **Descartada**: faltavam fixtures (`cliente fixture ausente`) e erro meu na semente |
 | 1 | `TRUNCATE` de `ordens_servico`, `veiculos`, `clientes` | `"lista vazia"` | 1 passou, 33 ignorados |
-| 2 | SQL: `Cliente Sem Contato` (CPF `52998224725`), `Cliente Sem Cpf`, `Cliente Com Os` com 1 veículo e 1 OS | `"^(?!.*lista vazia)"` | 32 passaram, 1 falhou, 1 ignorado |
-| 3 | Corrigi a semente: o CPF `52998224725` tinha ido parar em outro cliente na rodada 0 | `"duplicate CPF error from the API on edit"` | 1 passou |
+| 2 | SQL: `Cliente Sem Contato` (CPF fictício de dígito válido, valor omitido: VG-09), `Cliente Sem Cpf`, `Cliente Com Os` com 1 veículo e 1 OS | `"^(?!.*lista vazia)"` | 32 passaram, 1 falhou, 1 ignorado |
+| 3 | Corrigi a semente: o mesmo CPF tinha ido parar em outro cliente na rodada 0 | `"duplicate CPF error from the API on edit"` | 1 passou |
 
 Resultado: os 34 testes passaram, **mas não numa execução única e limpa**. A falha da invocação 2
 (`Já existe um cliente com este CPF.` não apareceu na edição) foi minha, de semente, e some com o

@@ -55,7 +55,7 @@ Dono: **ESQUADRO** desenha no Figma; **Letícia** decide ou executa o que agente
 | C4b | Reproduzir contraste 4,68:1 e 3,56:1 | Precisa de Figma. CRIVO reproduz | CRIVO | Não |
 | C5 | Criar o PRD com a linha de aprovação | **Feito aqui**, seção 10. A linha de aprovação está **vazia** de propósito: não há aprovação | Letícia | Não |
 | C7 | Base: FPdB8 ou esperar a F39 | **Decisão da pessoa (D8).** Recomendação na seção 7 (D8) e critério alternativo no critério 7 | Letícia | Não |
-| C8a | CPF `123.456.789-09` tem dígitos verificadores válidos | **Confirmei o cálculo à mão:** os dígitos verificadores de 123.456.789 são 0 e 9, então `-09` é válido e `-00` é inválido. Trocar por `-00` em todos os frames, inclusive o C5 (nota na seção 8.2). A política do VIGIA (seção 6.2) usa `-09` como exemplo; peço a troca, que não altera a máscara porque ela só mostra os 3 dígitos do meio | ESQUADRO, VIGIA | Não |
+| C8a | O CPF de exemplo da política do VIGIA (seção 6.2), com base 123.456.789, tinha dígitos verificadores válidos | **Confirmei o cálculo à mão:** os dígitos verificadores dessa base são 0 e 9, então o sufixo `-09` era válido e `-00` é inválido. Trocar por `-00` em todos os frames, inclusive o C5 (nota na seção 8.2). A política usava o sufixo válido como exemplo; peço a troca, que não altera a máscara porque ela só mostra os 3 dígitos do meio. O valor válido deixou de ser escrito neste documento (F45, 2026-11-25) | ESQUADRO, VIGIA | Não |
 | C8b | Provar que nomes e placas não são de cadastro real | **Reescrevi o critério 8.** Provar que algo não existe no mundo não é possível; o que se prova é a origem. Decisão: **trocar** nomes, placas, endereço e valores e datas do histórico por valores inventados e registrar que a origem é inventada | ESQUADRO | Não |
 | C10 | Link restrito nunca testado | Só a Letícia consegue (permissão do arquivo). Roteiro na seção 8.3 | Letícia | Não |
 | C12 | Reproduzir medição de alvo de toque | CRIVO reproduz, com atenção aos botões de cabeçalho (36 visual, 44 de toque) e aos cartões. Requisito para o código (F35) no critério 12 | CRIVO | Não |
@@ -556,7 +556,7 @@ Enquanto a tabela estiver vazia, a F35 **não abre**.
 - **REGENTE e PRUMO:** rascunho de objetivo para uma fatia nova na Sprint 04, a refinar no padrão da Sprint 01: "Histórico de OS no detalhe do veículo e atalho Nova OS". Cobre filtro por `veiculoId` na listagem de OS, data de abertura em migration aditiva (A6), front do histórico com carregando e erro da seção, link do item para o detalhe da OS (frame da F28) e o botão "Nova OS" nos detalhes de cliente e veículo. Depende de F06, F18, F28 e F35.
 - **REGENTE:** corrigir o status da F39 no quadro ("Concluída" sem aprovação registrada no PRD) e responder à D15.
 - **PRUMO:** conferir se a F26 declara dependência da F39 (G12).
-- **VIGIA:** trocar o CPF de exemplo `123.456.789-09` por `123.456.789-00` na seção 6.2 da política e opinar sobre G3 e G8.
+- **VIGIA:** trocar o CPF de exemplo de dígitos verificadores válidos (sufixo 09) por `123.456.789-00` na seção 6.2 da política e opinar sobre G3 e G8.
 - **CARTOGRAFO e ESPRESSO:** responder D11 e D13; confirmar a D5 contra o texto da F09.
 - **README principal:** sem mudança. Esta entrega só altera documentos em `docs/` e não muda como instalar, rodar, testar ou configurar o projeto.
 
