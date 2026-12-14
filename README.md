@@ -213,6 +213,20 @@ Todo erro da API traz `erros[]` com `campo` e `chave` desde esta feature.
 A V7 cria índice único na placa: confira placas repetidas antes de atualizar
 um banco que já tenha dados.
 
+### Serviços (F05a)
+
+`GET /api/v1/servicos` lista o catálogo com busca `q`, filtro `ativo`
+(só `true` ou `false` em minúsculas; outro valor dá `400`), `page` e `size`
+(padrão 20, máximo 100). Só leitura por enquanto.
+
+```bash
+curl "http://localhost:8080/api/v1/servicos?q=oleo&ativo=true" \
+  -H "Authorization: Bearer $TOKEN"
+# 200: {"itens":[{"id":1,"nome":"Troca de óleo",...}],"pagina":0,"tamanho":20,"totalItens":1,"totalPaginas":1}
+```
+
+Exemplos e erros reais: [docs/api/servicos.md](docs/api/servicos.md).
+
 ### Rodar o app mobile
 
 ```bash
@@ -237,6 +251,7 @@ npm run web      # navegador
 | `DB_URL` | URL JDBC do MySQL (ex.: `jdbc:mysql://localhost:3306/mecanica_sao_jorge`) |
 | `DB_USERNAME` | Usuário do banco |
 | `DB_PASSWORD` | Senha do banco |
+| `DB_CONNECTION_TIMEOUT_MS` | Teto, em ms, de espera por conexão com o banco antes de a API responder `500` (padrão `3000`, ADR-046) |
 | `JWT_SECRET` | Segredo usado para assinar o JWT (HS256) — gere um valor próprio de ao menos 32 bytes, nunca o valor de exemplo. O placeholder do `.env.example` (`TROQUE-ESTE-VALOR`) tem menos de 32 bytes de propósito: se for copiado sem alterar, a API falha ao subir (fail-closed) em vez de rodar com um segredo público e forjável |
 | `JWT_EXPIRATION_MINUTES` | Validade do token em minutos (padrão `10080` = 7 dias) |
 | `SERVER_PORT` | Porta HTTP da API (padrão `8080`) |
