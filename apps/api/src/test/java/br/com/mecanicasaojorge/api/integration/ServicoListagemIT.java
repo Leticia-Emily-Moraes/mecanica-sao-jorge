@@ -90,8 +90,8 @@ class ServicoListagemIT {
     inserir("Troca de pastilhas", true);
 
     nomes("troca").containsExactly("Troca de Óleo", "Troca de pastilhas");
-    nomes("").containsExactly(
-        "Alinhamento", "Revisão de freios", "Troca de Óleo", "Troca de pastilhas");
+    nomes("")
+        .containsExactly("Alinhamento", "Revisão de freios", "Troca de Óleo", "Troca de pastilhas");
   }
 
   @Test
@@ -186,7 +186,10 @@ class ServicoListagemIT {
     }
     mockMvc
         .perform(
-            get(URL).param("ativo", "true").param("page", "21474837").param("size", "100")
+            get(URL)
+                .param("ativo", "true")
+                .param("page", "21474837")
+                .param("size", "100")
                 .with(jwt()))
         .andExpect(jsonPath("$.itens").isEmpty())
         .andExpect(jsonPath("$.totalItens").value(1));
@@ -220,22 +223,21 @@ class ServicoListagemIT {
             .getResponse()
             .getContentAsString();
 
-    assertThat(JsonPath.<List<String>>read(json, "$.itens[*].nome")).containsExactly("Troca de óleo");
+    assertThat(JsonPath.<List<String>>read(json, "$.itens[*].nome"))
+        .containsExactly("Troca de óleo");
   }
 
-  /** Confirma a suposicao do ADR-032 sobre o conversor padrao do Spring para {@code ativo}. */
+  /** Criterio 4 da revisao (ADR-032 rev.): so true e false, em minusculas, sao contrato. */
   @Test
-  void shouldAcceptSpringBooleanSynonymsAndTreatEmptyAsAbsentWhenParsingActive() throws Exception {
+  void shouldReturnBadRequestWhenActiveIsNotLowercaseTrueOrFalse() throws Exception {
     inserir("Alinhamento", true);
-    inserir("Balanceamento", false);
 
-    ativoNomes("1").containsExactly("Alinhamento");
-    ativoNomes("on").containsExactly("Alinhamento");
-    ativoNomes("yes").containsExactly("Alinhamento");
-    ativoNomes("0").containsExactly("Balanceamento");
-    ativoNomes("off").containsExactly("Balanceamento");
-    ativoNomes("TRUE").containsExactly("Alinhamento");
-    ativoNomes("").containsExactly("Alinhamento", "Balanceamento");
+    for (String valor : new String[] {"1", "0", "yes", "no", "on", "off", "TRUE", "False", ""}) {
+      mockMvc
+          .perform(get(URL).param("ativo", valor).with(jwt()))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.mensagem").value("Parametro invalido: ativo"));
+    }
   }
 
   @Test
@@ -329,8 +331,7 @@ class ServicoListagemIT {
   }
 
   private ListAssert<String> nomesDe(ResultActions acao) throws Exception {
-    String json =
-        acao.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+    String json = acao.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
     return assertThat(JsonPath.<List<String>>read(json, "$.itens[*].nome"));
   }
 
