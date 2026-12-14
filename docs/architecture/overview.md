@@ -81,6 +81,8 @@ Os ADR-029 a ADR-031 (F35) foram numerados depois de conferir os nomes de ADR no
 
 Os ADR-037 a ADR-039 (F06a) dependem da placa normalizada pela V7 da F04, já na `main`. ADR-041 e ADR-042 estão no ramo `docs/f05a-cartografo-adr042-comparacao-nome` (F05a) e entram nesta tabela no merge do seu ramo; a numeração está reservada (conferido em 2026-11-26 no histórico de todos os ramos: o maior número é 044). O ADR-040 consolida o contrato de página que o ADR-017 e o ADR-032 já fixaram, sem mudá-lo. O ADR-043 junta o contrato de listagem do Catálogo (C1 a C8) e fixa a ordem de integração F05a, F17 e F06a. O ADR-044 reparte o schema de `pecas` por feature dona e fixa a regra de número Flyway (seção "Reserva de versões Flyway").
 
+O ADR-043 junta o contrato de listagem do Catálogo (C1 a C8) e fixa a ordem de integração F05a, F17 e F06a. O ADR-044 reparte o schema de `pecas` por feature dona e fixa a regra de número Flyway (seção "Reserva de versões Flyway").
+
 **Números ADR-041 a ADR-043 não usados (2026-11-25, F45).** A rodada 1 da F45 propôs três ADRs (vínculo do D-C, máscara de CPF na tela e limite de tamanho das capturas) que nunca foram gravados. Foram retirados na rodada 2: nenhum passa no critério de ADR (o D-C é decisão de produto e LGPD; o tamanho de captura é higiene do repositório). Os números 041 a 043 não serão usados, para não ganharem outro sentido; 032 a 040 já existem em ramos da Sprint 03 e 04. O próximo número livre é conferido com `git log --all` antes de cada ADR novo.
 
 > Nota de materialização: a F00 referenciou ADR-004/006/010/011 em código mas
