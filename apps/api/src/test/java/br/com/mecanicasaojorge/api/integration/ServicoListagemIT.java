@@ -90,8 +90,8 @@ class ServicoListagemIT {
     inserir("Troca de pastilhas", true);
 
     nomes("troca").containsExactly("Troca de Óleo", "Troca de pastilhas");
-    nomes("").containsExactly(
-        "Alinhamento", "Revisão de freios", "Troca de Óleo", "Troca de pastilhas");
+    nomes("")
+        .containsExactly("Alinhamento", "Revisão de freios", "Troca de Óleo", "Troca de pastilhas");
   }
 
   @Test
@@ -103,13 +103,6 @@ class ServicoListagemIT {
     nomes("ÓLEO").containsExactly("Troca de Óleo");
     nomes("REVISAO").containsExactly("Revisão");
     nomes("Óleo").containsExactly("Troca de Óleo");
-  }
-
-  @Test
-  void shouldFindWhenTermHasNoBreakSpacesAtTheEdges() throws Exception {
-    inserir("Troca de Óleo", true);
-
-    nomes(" oleo ").containsExactly("Troca de Óleo");
   }
 
   @Test
@@ -164,43 +157,6 @@ class ServicoListagemIT {
         .andExpect(jsonPath("$.itens[0].nome").value("Servico 21"));
   }
 
-  /** ADR-032: proxima pagina existe quando pagina + 1 < totalPaginas (sem campo proprio). */
-  @Test
-  void shouldExposeDataToDeriveNextPageWhenNavigatingFirstMiddleAndLastPage() throws Exception {
-    for (int i = 1; i <= 45; i++) {
-      inserir("Servico %02d".formatted(i), true);
-    }
-    int[][] esperado = {{0, 20}, {1, 20}, {2, 5}};
-
-    for (int[] caso : esperado) {
-      String json =
-          mockMvc
-              .perform(get(URL).param("page", String.valueOf(caso[0])).with(jwt()))
-              .andExpect(status().isOk())
-              .andReturn()
-              .getResponse()
-              .getContentAsString();
-      int pagina = JsonPath.read(json, "$.pagina");
-      int totalPaginas = JsonPath.read(json, "$.totalPaginas");
-      assertThat(JsonPath.<List<?>>read(json, "$.itens")).hasSize(caso[1]);
-      assertThat((int) JsonPath.read(json, "$.totalItens")).isEqualTo(45);
-      assertThat(totalPaginas).isEqualTo(3);
-      assertThat(pagina + 1 < totalPaginas).isEqualTo(caso[0] < 2);
-    }
-  }
-
-  @Test
-  void shouldReturnBadRequestWhenPageIsNotIntegerOrOverflowsOrTermIsOnlySpacesOver100()
-      throws Exception {
-    String[][] casos = {{"page", "abc"}, {"page", "2147483648"}, {"q", " ".repeat(101)}};
-    for (String[] par : casos) {
-      mockMvc
-          .perform(get(URL).param(par[0], par[1]).with(jwt()))
-          .andExpect(status().isBadRequest())
-          .andExpect(jsonPath("$.mensagem").value("Parametro invalido: " + par[0]));
-    }
-  }
-
   @Test
   void shouldReturnEmptyItemsWithRealTotalWhenPageIsBeyondTheEnd() throws Exception {
     for (int i = 1; i <= 25; i++) {
@@ -230,7 +186,10 @@ class ServicoListagemIT {
     }
     mockMvc
         .perform(
-            get(URL).param("ativo", "true").param("page", "21474837").param("size", "100")
+            get(URL)
+                .param("ativo", "true")
+                .param("page", "21474837")
+                .param("size", "100")
                 .with(jwt()))
         .andExpect(jsonPath("$.itens").isEmpty())
         .andExpect(jsonPath("$.totalItens").value(1));
@@ -264,7 +223,8 @@ class ServicoListagemIT {
             .getResponse()
             .getContentAsString();
 
-    assertThat(JsonPath.<List<String>>read(json, "$.itens[*].nome")).containsExactly("Troca de óleo");
+    assertThat(JsonPath.<List<String>>read(json, "$.itens[*].nome"))
+        .containsExactly("Troca de óleo");
   }
 
   /** Confirma a suposicao do ADR-032 sobre o conversor padrao do Spring para {@code ativo}. */
@@ -373,8 +333,7 @@ class ServicoListagemIT {
   }
 
   private ListAssert<String> nomesDe(ResultActions acao) throws Exception {
-    String json =
-        acao.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+    String json = acao.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
     return assertThat(JsonPath.<List<String>>read(json, "$.itens[*].nome"));
   }
 

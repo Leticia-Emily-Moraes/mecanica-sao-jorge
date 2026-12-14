@@ -1,5 +1,5 @@
 ---
-status: proposto
+status: aceito
 date: 2026-11-23
 decision-makers: [CARTOGRAFO (Arquiteto), pessoa dona do produto (aceite)]
 consulted: []
@@ -13,6 +13,7 @@ Histórico de status:
 * 2026-11-23: proposto (F05a, etapa do CARTOGRAFO), ramo `docs/f05a-adr-paginacao-e-nome-servico`.
 * 2026-11-25: revisado, ainda proposto (F05a, CARTOGRAFO, ramo `docs/f05a-cartografo-adr041-codigo-erro`), depois da revisão humana de 24/11. Mudanças: o PRD gravado entra nos vínculos; a próxima página fica explicitamente derivada; `ativo` passa a prometer só `true` e `false`; o 400 e os demais erros passam a citar o `codigo` do ADR-041; a Confirmação ganha as páginas intermediária e última e as lacunas DV3 do ADR-040. Nenhum valor de página mudou.
 * 2026-11-27: revisado, ainda proposto (F05a, CARTOGRAFO, ramo `docs/f05a-cartografo-adr045-046-catalogo`), depois da revisão humana de 26/11, critério 4. Mudança: `ativo` passa a ser **estrito**. Só `true` e `false` são aceitos; `1`, `0`, `yes`, `no`, `on`, `off`, `TRUE` e vazio respondem 400. O contrato publicado não muda, muda o que antes era tolerado sem ser prometido. O critério 6 (tempo do 500) fica no ADR-046. Nenhum valor de página mudou.
+* 2026-11-27: **aceito** pela pessoa dona do produto na revisão humana de 27/11 (20:13) da F05a, junto com os ADR-017, 032, 033, 041 e 042. Status gravado pelo CARTOGRAFO no ramo `docs/f05a-cartografo-adr047-lock-estoque`, sem mudar o texto da decisão. A partir daqui o ADR é imutável: mudança de decisão exige ADR novo que o substitua. A versão aceita é a revisão de 2026-11-27 deste ramo, com `ativo` **estrito** (só `true` e `false`; D4 do PRD fechada em 400). O texto que a BUSSOLA leu no PRD rev 4 como aceitando sinônimos é o do ramo `docs/f05a-cartografo-adr042-comparacao-nome`, anterior à revisão do commit 94ba12f.
 
 Vínculos: F05a (`GET /api/v1/servicos`, US-SRV-01 a US-SRV-06) e F17 (`GET /api/v1/pecas`, US-PEC-01 a US-PEC-03, agora na F17 pelo registro de redistribuição), consumidas pela F36. PRD da F05a: `docs/product/F05a-servicos-listar.md`, gravado pela BUSSOLA no commit 45d0a14 do ramo `docs/f05a-prd-servicos-listar`; critérios 7 a 29 redistribuídos em `docs/product/F05a-criterios-redistribuidos.md` (ca896f4). Complementa o [ADR-017](ADR-017-padronizar-listagem-com-busca-e-paginacao.md) sem mudar nada dele: o contrato de página, o escape e os erros continuam lá. O contrato de página transversal, com os casos de teste P1 a P11, está no ADR-040 (ramo `docs/f17-adr040-contrato-paginacao`), que repete estes valores. O código de erro estável está no [ADR-041](ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md). Complementa também o ADR-001 (pacotes por camada), o ADR-007 (DTO) e o ADR-011 (handler global). A coluna `servicos.nome`, que a busca exige, é decidida no [ADR-033](ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md).
 
