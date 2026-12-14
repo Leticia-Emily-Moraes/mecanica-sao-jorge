@@ -93,7 +93,7 @@ ADR-014 foi trazido de `docs/f39-wireframe-redesenho` (`18efb4e`) pela branch `d
 
 Os ADR-029 a ADR-031 (F35) foram numerados depois de conferir os nomes de ADR no histórico de todos os ramos locais em 2026-11-19.
 
-Os ADR-037 a ADR-039 (F06a) dependem da placa normalizada pela V7 da F04, já na `main`. O ADR-040 consolida o contrato de página que o ADR-017 e o ADR-032 já fixaram, sem mudá-lo.
+Os ADR-037 a ADR-039 (F06a) dependem da placa normalizada pela V7 da F04, já na `main`. ADR-041 e ADR-042 estão no ramo `docs/f05a-cartografo-adr042-comparacao-nome` (F05a) e entram nesta tabela no merge do seu ramo; a numeração está reservada (conferido em 2026-11-26 no histórico de todos os ramos: o maior número é 044). O ADR-040 consolida o contrato de página que o ADR-017 e o ADR-032 já fixaram, sem mudá-lo. O ADR-043 junta o contrato de listagem do Catálogo (C1 a C8) e fixa a ordem de integração F05a, F17 e F06a. O ADR-044 reparte o schema de `pecas` por feature dona e fixa a regra de número Flyway (seção "Reserva de versões Flyway").
 
 O ADR-043 junta o contrato de listagem do Catálogo (C1 a C8) e fixa a ordem de integração F05a, F17 e F06a. O ADR-044 reparte o schema de `pecas` por feature dona e fixa a regra de número Flyway (seção "Reserva de versões Flyway").
 
