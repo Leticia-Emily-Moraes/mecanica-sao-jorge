@@ -16,7 +16,7 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 |---|---|---|---|
 | `VALIDACAO_CAMPO` | 400 | Bean Validation reprovou um ou mais campos | sim (POST /servicos) |
 | `PARAMETRO_INVALIDO` | 400 | parâmetro de rota ou query inválido | não |
-| `CORPO_INVALIDO` | 400 | JSON malformado ou de tipo errado | sim (POST /servicos) |
+| `CORPO_INVALIDO` | 400 | JSON malformado, corpo vazio ou tipo errado (texto em número, número em texto; ADR-051) | sim (POST /servicos) |
 | `NAO_AUTENTICADO` | 401 | token ausente, inválido ou expirado | sim (POST /servicos) |
 | `RECURSO_NAO_ENCONTRADO` | 404 | rota ou recurso sem código próprio | não |
 | `METODO_NAO_PERMITIDO` | 405 | método HTTP não aceito pela rota | não |

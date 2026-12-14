@@ -61,8 +61,8 @@ Só API e contrato. A tela de cadastro é da F36. Referência com exemplos reais
 - O código de uma peça inativa não pode ser reutilizado.
 - Cada movimentação guarda o id de quem criou a peça. O registro LGPD ainda não
   foi atualizado com essa informação.
-- Esta entrega depende da F11 (`CodigoErro`, V12) e da F17 estarem na `main`. O
-  número V13 pode mudar no rebase.
+- A F11 (`CodigoErro`, V12) e a F17 (V10) já estão na `main`: a V13 é o maior
+  número da `main` + 1, conferido no merge de 2026-12-14.
 
 ### F11 — Serviços: criar (API) — branch `feat/f11-servicos-criar-main`
 
@@ -81,6 +81,11 @@ Só API e contrato. A tela de cadastro é da F36. Referência com exemplos reais
   (`VALIDACAO_CAMPO`, `CORPO_INVALIDO`, `NAO_AUTENTICADO`,
   `SERVICO_NOME_DUPLICADO` e outros). Erro de campo traz `erros[]` com `campo` e
   `chave`.
+- Tipo JSON estrito em toda a API (ADR-051): texto em campo numérico
+  (`"valorPadraoMaoObra": "150.00"`) e número em campo de texto (`"nome": 123`)
+  respondem `400 CORPO_INVALIDO`. Antes eram aceitos e convertidos. Vale também
+  para clientes, veículos e login. Inteiro JSON em campo decimal segue aceito.
+- O `400 VALIDACAO_CAMPO` devolve um erro por campo em `erros[]`, sem repetição.
 - Migration `V12`: o banco passa a barrar nome de serviço repetido e nome com
   espaço nas pontas.
 
@@ -467,6 +472,11 @@ Só API e contrato. As telas de Veículos são da F35.
   collation `utf8mb4_0900_ai_ci` em `nome` e `codigo`. A migration é aditiva.
 - Contrato com requisição e respostas reais (200, 400, 401, 500) em
   `docs/architecture/arquitetura-backend.md`, seção "Contrato: `GET /api/v1/pecas`".
+- Referência de API em `docs/api/pecas.md`, com exemplos reais de
+  `estoqueBaixo` verdadeiro (5/5, 2/6) e falso (12/4), busca, paginação e
+  os erros 400, 401 e 500.
+- A descrição do endpoint no springdoc (`/swagger-ui.html`) já traz a regra
+  do alerta e o aviso de que o custo não é devolvido.
 
 **Parâmetro inválido devolve 400 padronizado.** Vale para `size` fora de
 1–100, `page` negativo, não numérico ou acima do limite de `int`, e `q` com
@@ -485,6 +495,16 @@ o valor enviado. Quem consome a rota (F36) deve tratar esse 400.
   (regra `<=`). Falta confirmar com a oficina se mínimo 0 significa "sem
   controle de reposição".
 - Falta confirmar se 20 itens por página atende o volume real de peças.
+
+**Tempo até o 500 com o banco fora do ar: ~30 s nesta branch.** Medi
+30,05 s com o MySQL parado (2026-11-27). Não é um tempo escolhido pela
+equipe; o ADR-046 (proposto) fixa 3 s e já está na F05a. A F17 recebe esse
+limite quando for rebaseada sobre a F05a. Ação para quem consome: até lá,
+configure o cliente para esperar mais que 30 s ou trate a lentidão como falha.
+
+**Testes de fronteira do alerta (ESPRESSO, commit `6dbdb53`):**
+`EstoqueMinimoTest` ganhou os casos 4/5, 0/5 e -1/0 (todos `true`) e agora
+tem 8 testes. A regra não mudou.
 
 **Testes (reexecutados pela BUSSOLA em 2026-11-26):**
 `PecaServiceTest` com 7 testes e `PecaListagemIT` com 16 (MySQL 8.4 real),

@@ -181,6 +181,9 @@ class ServicoCriarIT {
         "{\"nome\":\"Freio\",\"valorPadraoMaoObra\":",
         "{\"nome\":\"Freio\",\"valorPadraoMaoObra\":\"abc\",\"tempoEstimadoHoras\":1.5}",
         "{\"nome\":\"Freio\",\"valorPadraoMaoObra\":60.00,\"tempoEstimadoHoras\":[1]}",
+        "{\"nome\":\"Freio\",\"valorPadraoMaoObra\":\"150.00\",\"tempoEstimadoHoras\":1.5}",
+        "{\"nome\":123,\"valorPadraoMaoObra\":60.00,\"tempoEstimadoHoras\":1.5}",
+        "{\"nome\":\"Freio\",\"valorPadraoMaoObra\":60.00,\"tempoEstimadoHoras\":true}",
         "[]"
       })
   void shouldReturn400WithStableCodeAndNoInternalDetailWhenBodyIsUnreadable(String corpo)
@@ -195,6 +198,41 @@ class ServicoCriarIT {
     assertThat(resultado.getResponse().getContentAsString())
         .doesNotContain("Exception", "jackson", "\tat ", "abc");
     assertThat(total()).isZero();
+  }
+
+  @Test
+  void shouldAcceptJsonIntegerInDecimalField() throws Exception {
+    enviar(json("Alinhamento", "150", "2")).andExpect(status().isCreated());
+    assertThat(total()).isEqualTo(1);
+  }
+
+  // US-CAT-09 (achado A2)
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "tempoEstimadoHoras|{\"nome\":\"Freio\",\"valorPadraoMaoObra\":60.00,\"tempoEstimadoHoras\":1000.00}",
+        "valorPadraoMaoObra|{\"nome\":\"Freio\",\"valorPadraoMaoObra\":100000000.001,\"tempoEstimadoHoras\":1.5}",
+        "valorPadraoMaoObra|{\"nome\":\"Freio\",\"valorPadraoMaoObra\":1.234,\"tempoEstimadoHoras\":1.5}"
+      })
+  void shouldReturnOneErrorOnlyForFieldThatBreaksTwoConstraints(String campo, String corpo)
+      throws Exception {
+    enviar(corpo)
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.erros.length()").value(1))
+        .andExpect(jsonPath("$.erros[0].campo").value(campo));
+    assertThat(total()).isZero();
+  }
+
+  @Test
+  void shouldReturnThreeSortedErrorsWhenAllFieldsAreInvalid() throws Exception {
+    enviar(json("", "0", "0"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.erros.length()").value(3))
+        .andExpect(jsonPath("$.erros[0].campo").value("nome"))
+        .andExpect(jsonPath("$.erros[1].campo").value("tempoEstimadoHoras"))
+        .andExpect(jsonPath("$.erros[2].campo").value("valorPadraoMaoObra"));
   }
 
   // US-CAT-08

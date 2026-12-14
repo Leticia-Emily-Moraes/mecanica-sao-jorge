@@ -1,5 +1,5 @@
 ---
-status: proposto
+status: aceito
 date: 2026-11-14
 decision-makers: [CARTOGRAFO (Arquiteto), pessoa dona do produto (aceite)]
 consulted: [VIGIA (AppSec/LGPD)]
@@ -13,6 +13,7 @@ Histórico de status:
 * 2026-11-14: proposto (F03a, etapa do CARTOGRAFO), commit 9213152. Entrou na `main` pela PR #15.
 * 2026-11-17: revisão 1, ainda proposto. Decide o charset da sessão (eixo 4) com evidência contra o Connector/J real e contra servidor em `latin1`, fecha os casos de borda do contrato (`q` só de espaços acima de 100, `qLen`, `tamanho`), alinha o escape ao achado A2 da política e corrige a dependência de merge do PR #13 para o PR #14. Pronto para o aceite da pessoa. Pela regra da casa, o código da F03a só começa depois do aceite.
 * 2026-11-17: revisão 2, ainda proposto. Vem depois do QA do CRIVO e da revisão humana de 17/11 (14:27). Fecha com o VIGIA a divergência da barra invertida com o achado A2 da política. Registra a regra final de extração de dígitos do termo (eixo 5, decisão D4 da BUSSOLA). Decide o caso de `page` cujo deslocamento passa de 2.147.483.647 (eixo 6). Acrescenta ao contrato os erros 404 e 405. Troca `trim` por `strip`, que é o que o código faz. Registro honesto: o código da F03a já foi escrito no ramo `feat/f03a-clientes-listar` antes do aceite deste ADR; as correções da revisão 2 seguem a regra da casa e esperam o aceite da pessoa.
+* 2026-11-27: **aceito** pela pessoa dona do produto na revisão humana de 27/11 (20:13) da F05a, junto com os ADR-017, 032, 033, 041 e 042. Status gravado pelo CARTOGRAFO no ramo `docs/f05a-cartografo-adr047-lock-estoque`, sem mudar o texto da decisão. A partir daqui o ADR é imutável: mudança de decisão exige ADR novo que o substitua.
 
 Vínculos: F03a (US-CLI-01 a US-CLI-08, mais US-CLI-01b, US-CLI-01c, US-CLI-03c, US-CLI-05a, US-CLI-05b e US-CLI-05c, da revisão da BUSSOLA de 17/11), consumida pela F35. O mesmo contrato vale para as próximas listagens com busca: F05 (serviços), F17 (peças), F06 (OS) e F31 (financeiro). Elas herdam o limite de página, a guarda de deslocamento e os erros 404 e 405; a regra de telefone do eixo 5 é só de clientes. Complementa o ADR-003 (migrations aditivas), o ADR-007 (DTO e nomes), o ADR-009 (configuração por variável de ambiente), o ADR-011 (handler global) e o ADR-013 (Flyway como fonte do schema). Atende os achados A1, A2, A7 e A8 e as seções 6.3 e 7 de `docs/security/politica-dados-pessoais-cliente.md` (revisão 1 na PR #17). Atende também os pontos A1, A2 e A3 da revisão humana de 17/11, chamados aqui de RH-A1 (página), RH-A2 (termo misto) e RH-A3 (404 e 405), para não confundir com os achados da política.
 
