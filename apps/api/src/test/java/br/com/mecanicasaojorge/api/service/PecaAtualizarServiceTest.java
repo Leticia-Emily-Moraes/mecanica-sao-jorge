@@ -43,7 +43,8 @@ class PecaAtualizarServiceTest {
     given(pecaRepository.findById(7L)).willReturn(Optional.of(existente));
     given(pecaRepository.saveAndFlush(existente)).willReturn(existente);
 
-    PecaResponse resposta = pecaService.atualizar(7L, request("Novo nome", "20.00", "30.00", 4), "3");
+    PecaResponse resposta =
+        pecaService.atualizar(7L, request("Novo nome", "20.00", "30.00", 4), "3");
 
     assertThat(existente.getNome()).isEqualTo("Novo nome");
     assertThat(existente.getCusto()).isEqualByComparingTo("20.00");
@@ -126,8 +127,8 @@ class PecaAtualizarServiceTest {
         .build();
   }
 
-  private static PecaAtualizarRequest request(
-      String nome, String custo, String preco, int minimo) {
-    return new PecaAtualizarRequest(nome, new BigDecimal(custo), new BigDecimal(preco), minimo);
+  private static PecaAtualizarRequest request(String nome, String custo, String preco, int minimo) {
+    return new PecaAtualizarRequest(
+        nome, new BigDecimal(custo), new BigDecimal(preco), minimo, null, null, null, null);
   }
 }

@@ -5,19 +5,25 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Null;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.annotation.JsonDeserialize;
 
 /**
- * Entrada de edicao de peca (F15). Declara so os quatro campos editaveis: {@code quantidade},
- * {@code codigo}, {@code ativo} e {@code id}, se vierem no corpo, sao ignorados porque o record nao
- * os tem. As regras e as chaves i18n sao as da criacao ({@link PecaRequest}). O nome e aparado no
- * construtor. O {@link #toString()} nao imprime o conteudo.
+ * Entrada de edicao de peca (F15). Os quatro campos editaveis sao nome, custo, precoVenda e
+ * estoqueMinimo. {@code codigo}, {@code quantidade}, {@code quantidadeEstoque} e {@code
+ * quantidadeInicial} existem so para rejeitar: qualquer valor, inclusive {@code null} explicito
+ * (Jackson 3 entrega {@code NullNode} para {@code JsonNode}), viola {@code @Null} e responde 400
+ * com a chave {@code peca.form.<campo>.naoEditavel} (ADR-055, DC3). Outros campos desconhecidos
+ * ({@code id}, {@code ativo}) seguem ignorados. As regras e as chaves dos demais campos sao as da
+ * criacao ({@link PecaRequest}). O nome e aparado no construtor. O {@link #toString()} nao imprime
+ * o conteudo.
  */
-@Schema(description = "Dados para editar uma peca; quantidade e codigo, se enviados, sao ignorados")
+@Schema(description = "Dados para editar uma peca; codigo e quantidade nao sao editaveis (400)")
 public record PecaAtualizarRequest(
     @Schema(
             description = "1 a 120 caracteres depois de aparar as pontas",
@@ -50,7 +56,20 @@ public record PecaAtualizarRequest(
         @NotNull(message = PecaRequest.ESTOQUE_MINIMO_INVALIDO)
         @PositiveOrZero(message = PecaRequest.ESTOQUE_MINIMO_INVALIDO)
         @JsonDeserialize(using = InteiroEstritoOuNuloDeserializer.class)
-        Integer estoqueMinimo) {
+        Integer estoqueMinimo,
+    @Schema(hidden = true) @Null(message = CODIGO_NAO_EDITAVEL) JsonNode codigo,
+    @Schema(hidden = true) @Null(message = QUANTIDADE_NAO_EDITAVEL) JsonNode quantidade,
+    @Schema(hidden = true) @Null(message = QUANTIDADE_ESTOQUE_NAO_EDITAVEL)
+        JsonNode quantidadeEstoque,
+    @Schema(hidden = true) @Null(message = QUANTIDADE_INICIAL_NAO_EDITAVEL)
+        JsonNode quantidadeInicial) {
+
+  public static final String CODIGO_NAO_EDITAVEL = "peca.form.codigo.naoEditavel";
+  public static final String QUANTIDADE_NAO_EDITAVEL = "peca.form.quantidade.naoEditavel";
+  public static final String QUANTIDADE_ESTOQUE_NAO_EDITAVEL =
+      "peca.form.quantidadeEstoque.naoEditavel";
+  public static final String QUANTIDADE_INICIAL_NAO_EDITAVEL =
+      "peca.form.quantidadeInicial.naoEditavel";
 
   public PecaAtualizarRequest {
     nome = AparoUnicode.aparar(nome);

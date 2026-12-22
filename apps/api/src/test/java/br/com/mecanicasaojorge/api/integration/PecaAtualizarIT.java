@@ -32,8 +32,8 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
- * PUT /api/v1/pecas/{id} contra MySQL 8.4 real, com todas as migrations pelo Flyway (F15,
- * US-CAT-22 a US-CAT-24C). O item de OS e semeado por SQL, sem gravar o subtotal gerado.
+ * PUT /api/v1/pecas/{id} contra MySQL 8.4 real, com todas as migrations pelo Flyway (F15, US-CAT-22
+ * a US-CAT-24C). O item de OS e semeado por SQL, sem gravar o subtotal gerado.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
@@ -145,25 +145,50 @@ class PecaAtualizarIT {
     assertThat((BigDecimal) linha(pecaId).get("preco_venda")).isEqualByComparingTo("99.90");
   }
 
-  // US-CAT-23 e US-CAT-23B
+  // US-PEC-08 (critério 18): valor e null explícito respondem 400 e o banco não muda.
+  @ParameterizedTest
+  @CsvSource({
+    "codigo,'\"OUTRO-999\"'",
+    "codigo,null",
+    "quantidade,500",
+    "quantidade,null",
+    "quantidadeEstoque,500",
+    "quantidadeEstoque,null",
+    "quantidadeInicial,500",
+    "quantidadeInicial,null"
+  })
+  void shouldReturn400WithFieldAndKeyAndKeepRowWhenNonEditableFieldIsSent(
+      String campo, String valor) throws Exception {
+    Map<String, Object> antes = linha(pecaId);
+    int movimentacoesAntes = contarMovimentacoes();
+    String corpo =
+        "{\"nome\": \"Filtro novo\", \"custo\": 20.00, \"precoVenda\": 30.00, "
+            + "\"estoqueMinimo\": 2, \"%s\": %s}".formatted(campo, valor);
+
+    enviar(pecaId, corpo)
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.codigo").value("VALIDACAO_CAMPO"))
+        .andExpect(jsonPath("$.erros[0].campo").value(campo))
+        .andExpect(jsonPath("$.erros[0].chave").value("peca.form." + campo + ".naoEditavel"));
+
+    assertThat(linha(pecaId)).isEqualTo(antes);
+    assertThat(contarMovimentacoes()).isEqualTo(movimentacoesAntes);
+  }
+
+  // US-CAT-23B: campos desconhecidos fora dos quatro (id, ativo) seguem ignorados.
   @Test
-  void shouldIgnoreQuantityCodeAndAtivoWhenSentInPayload() throws Exception {
+  void shouldIgnoreAtivoAndIdWhenSentInPayload() throws Exception {
     String corpo =
         """
-        {"nome": "Filtro novo", "custo": 20.00, "precoVenda": 30.00, "estoqueMinimo": 2,
-         "quantidade": 500, "quantidadeEstoque": 500, "codigo": "OUTRO-999", "ativo": false}""";
+        {"id": 999, "nome": "Filtro novo", "custo": 20.00, "precoVenda": 30.00,
+         "estoqueMinimo": 2, "ativo": false}""";
 
     enviar(pecaId, corpo)
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.nome").value("Filtro novo"))
-        .andExpect(jsonPath("$.codigo").value("FO-100"))
-        .andExpect(jsonPath("$.quantidadeEstoque").value(3))
+        .andExpect(jsonPath("$.id").value(pecaId))
         .andExpect(jsonPath("$.ativo").value(true));
 
-    Map<String, Object> linha = linha(pecaId);
-    assertThat(linha.get("codigo")).isEqualTo("FO-100");
-    assertThat(linha.get("quantidade_estoque")).isEqualTo(3);
-    assertThat(linha.get("ativo")).isIn(true, 1);
+    assertThat(linha(pecaId).get("ativo")).isIn(true, 1);
   }
 
   // US-CAT-24
@@ -267,8 +292,10 @@ class PecaAtualizarIT {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.codigo").value("VALIDACAO_CAMPO"))
         .andExpect(jsonPath("$.erros.length()").value(2))
-        .andExpect(jsonPath("$.erros[?(@.campo=='nome')].chave").value("peca.form.nome.obrigatorio"))
-        .andExpect(jsonPath("$.erros[?(@.campo=='custo')].chave").value("peca.form.custo.invalido"));
+        .andExpect(
+            jsonPath("$.erros[?(@.campo=='nome')].chave").value("peca.form.nome.obrigatorio"))
+        .andExpect(
+            jsonPath("$.erros[?(@.campo=='custo')].chave").value("peca.form.custo.invalido"));
 
     assertThat(linha(pecaId).get("nome")).isEqualTo("Filtro de óleo");
   }
@@ -343,6 +370,10 @@ class PecaAtualizarIT {
 
   private static RequestPostProcessor token() {
     return jwt().jwt(j -> j.subject("3"));
+  }
+
+  private int contarMovimentacoes() {
+    return jdbcTemplate.queryForObject("SELECT COUNT(*) FROM movimentacoes_estoque", Integer.class);
   }
 
   private Map<String, Object> linha(long id) {
