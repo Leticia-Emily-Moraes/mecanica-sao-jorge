@@ -92,6 +92,19 @@ describe('estado de aprovação no doc da F27', () => {
     assert.match(designDoc, /O MCP não aciona o modo Present/);
   });
 
+  it('should state 43 as the current frame count in figma.md without a stale 36 when reading the F27 section', () => {
+    assert.match(secaoFigma, /43 frames de tela/);
+    assert.match(secaoFigma, /Contagem vigente: 43/);
+    assert.doesNotMatch(secaoFigma, /: 36 frames de alta fidelidade/);
+  });
+
+  it('should keep the gate not released and doubt 5 as an unconfirmed premise when reading the 2026-12-22 review', () => {
+    assert.match(secaoFigma, /Estado do gate \(ADR-007\): NÃO liberado/);
+    assert.match(secaoFigma, /Premissa do ESQUADRO/);
+    assert.match(secaoFigma, /Não confirmada pela pessoa/i);
+    assert.match(secaoFigma, /não existe captura anterior/);
+  });
+
   it('should link the figma.md section to the F27 doc and to the section node', () => {
     assert.match(secaoFigma, /191:4113/);
     assert.match(secaoFigma, /F27-prototipo-catalogo-estoque\.md/);
