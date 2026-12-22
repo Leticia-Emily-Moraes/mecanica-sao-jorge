@@ -15,12 +15,12 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 | Código | HTTP | Quando | Visto em execução |
 |---|---|---|---|
 | `VALIDACAO_CAMPO` | 400 | Bean Validation reprovou um ou mais campos | sim (POST /servicos) |
-| `PARAMETRO_INVALIDO` | 400 | parâmetro de rota ou query inválido | não |
+| `PARAMETRO_INVALIDO` | 400 | parâmetro de rota ou query inválido | sim (GET /pecas/{id}/movimentacoes, `size` e `page`) |
 | `CORPO_INVALIDO` | 400 | JSON malformado, corpo vazio ou tipo errado (texto em número, número em texto; ADR-051) | sim (POST /servicos) |
 | `NAO_AUTENTICADO` | 401 | token ausente, inválido ou expirado | sim (POST /servicos) |
-| `RECURSO_NAO_ENCONTRADO` | 404 | rota ou recurso sem código próprio | não |
-| `METODO_NAO_PERMITIDO` | 405 | método HTTP não aceito pela rota | não |
-| `GRAVACAO_SIMULTANEA` | 409 | disputa de gravação sem código de domínio | não |
+| `RECURSO_NAO_ENCONTRADO` | 404 | rota ou recurso sem código próprio (ex.: `DELETE /pecas/{id}/movimentacoes/{movId}`) | sim |
+| `METODO_NAO_PERMITIDO` | 405 | método HTTP não aceito pela rota (ex.: `PUT` e `DELETE` em `/pecas/{id}/movimentacoes`) | sim |
+| `GRAVACAO_SIMULTANEA` | 409 | disputa de gravação sem código de domínio, ou espera de lock esgotada (`DB_LOCK_WAIT_TIMEOUT_S`) na movimentação de estoque | não (caminho do lock não provado) |
 | `TIPO_CONTEUDO_NAO_SUPORTADO` | 415 | `Content-Type` diferente de `application/json` | sim (POST /servicos) |
 | `ERRO_INTERNO` | 500 | erro inesperado; sem detalhe interno no corpo | não |
 
@@ -36,7 +36,8 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 | `VEICULO_PLACA_DUPLICADA` | 409 | `POST` e `PUT` de veículo | — | não |
 | `SERVICO_NOME_DUPLICADO` (novo, F11) | 409 | `POST /servicos` | `nome`, chave `servico.form.nome.duplicado` | sim |
 | `PECA_CODIGO_DUPLICADO` (novo, F14) | 409 | `POST /pecas` | `codigo`, chave `peca.form.codigo.duplicado` | sim |
-
+| `PECA_NAO_ENCONTRADA` (novo, F15) | 404 | `PUT /pecas/{id}`, `POST` e `GET /pecas/{id}/movimentacoes` | — | sim (F16) |
+| `ESTOQUE_INSUFICIENTE` (novo, F16) | 400 | `POST /pecas/{id}/movimentacoes` | `quantidade`, chave `movimentacao.form.quantidade.insuficiente` | sim |
 Os campos de `erros[]` dos códigos de cliente e veículo não foram conferidos aqui. Veja `docs/api/clientes.md` e `docs/api/veiculos.md`.
 
 ## Chaves de validação de serviço (F11)
@@ -47,6 +48,27 @@ Os campos de `erros[]` dos códigos de cliente e veículo não foram conferidos 
 | `valorPadraoMaoObra` | `servico.form.valorPadraoMaoObra.invalido` |
 | `tempoEstimadoHoras` | `servico.form.tempoEstimadoHoras.invalido` |
 
+## Chaves de validação de movimentação de estoque (F16)
+
+| Campo | Chave | Quando |
+|---|---|---|
+| `quantidade` | `movimentacao.form.quantidade.invalida` | ausente, decimal, fora da faixa do tipo (ex.: `AJUSTE` negativo) |
+| `quantidade` | `movimentacao.form.quantidade.ajusteIgual` | `AJUSTE` igual ao saldo atual |
+| `quantidade` | `movimentacao.form.quantidade.insuficiente` | `SAIDA` maior que o saldo (400, `ESTOQUE_INSUFICIENTE`) |
+| `motivo` | `movimentacao.form.motivo.obrigatorio` | ausente, vazio ou só espaços |
+| `motivo` | `movimentacao.form.motivo.tamanho` | mais de 255 caracteres (chave lida no código; não rodei com `curl`) |
+
+`tipo` fora do enum devolve `CORPO_INVALIDO` com `erros[]` vazio.
+
+## Chaves de validação de peça (F14, F15)
+
+| Campo | Chave |
+|---|---|
+| `nome` | `peca.form.nome.obrigatorio` |
+| `custo` | `peca.form.custo.invalido` |
+
+Lista parcial: só as chaves que vi em resposta real. As demais estão em `PecaRequest.java`.
+
 ## Códigos reservados e fora do enum
 
-O ADR-041 reserva códigos como `SERVICO_NAO_ENCONTRADO` para features futuras (F12 em diante). Eles ainda não existem no enum e a API não os emite.
+O ADR-041 reserva códigos para features futuras. Os códigos de serviço, peça e estoque (F12, F15, F16) já estão no enum. Confira `CodigoErro.java` antes de assumir que um código reservado existe.

@@ -1,14 +1,24 @@
 package br.com.mecanicasaojorge.api.service;
 
+import br.com.mecanicasaojorge.api.dto.MovimentacaoEstoqueRequest;
+import br.com.mecanicasaojorge.api.dto.MovimentacaoEstoqueResponse;
+import br.com.mecanicasaojorge.api.dto.PaginaResponse;
 import br.com.mecanicasaojorge.api.entity.MovimentacaoEstoque;
 import br.com.mecanicasaojorge.api.entity.Peca;
 import br.com.mecanicasaojorge.api.entity.TipoMovimentacao;
+import br.com.mecanicasaojorge.api.exception.CampoInvalidoException;
+import br.com.mecanicasaojorge.api.exception.EstoqueInsuficienteException;
+import br.com.mecanicasaojorge.api.exception.PecaNaoEncontradaException;
+import br.com.mecanicasaojorge.api.mapper.MovimentacaoEstoqueMapper;
 import br.com.mecanicasaojorge.api.repository.MovimentacaoEstoqueRepository;
+import br.com.mecanicasaojorge.api.repository.PecaRepository;
 import br.com.mecanicasaojorge.api.repository.UsuarioRepository;
 import java.time.Clock;
 import java.time.Instant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,17 +32,111 @@ public class MovimentacaoEstoqueService {
 
   private static final Logger LOG = LoggerFactory.getLogger(MovimentacaoEstoqueService.class);
 
+  private static final Sort ORDEM_HISTORICO =
+      Sort.by(Sort.Order.desc("dataMovimento"), Sort.Order.desc("id"));
+
+  private static final String CAMPO_QUANTIDADE = "quantidade";
+  static final String CHAVE_AJUSTE_IGUAL = "movimentacao.form.quantidade.ajusteIgual";
+  static final String CHAVE_LIMITE = "movimentacao.form.quantidade.limite";
+
   private final MovimentacaoEstoqueRepository movimentacaoRepository;
   private final UsuarioRepository usuarioRepository;
+  private final PecaRepository pecaRepository;
+  private final MovimentacaoEstoqueMapper mapper;
   private final Clock clock;
 
   public MovimentacaoEstoqueService(
       MovimentacaoEstoqueRepository movimentacaoRepository,
       UsuarioRepository usuarioRepository,
+      PecaRepository pecaRepository,
+      MovimentacaoEstoqueMapper mapper,
       Clock clock) {
     this.movimentacaoRepository = movimentacaoRepository;
     this.usuarioRepository = usuarioRepository;
+    this.pecaRepository = pecaRepository;
+    this.mapper = mapper;
     this.clock = clock;
+  }
+
+  /**
+   * Movimentacao manual (F16). Confere o sinal da quantidade por tipo antes de tomar o lock, trava
+   * a peca (ADR-047), calcula o delta sobre o saldo lido sob lock e grava peca e movimentacao na
+   * mesma transacao. O log leva so ids, tipo e delta; nunca o motivo nem dado do usuario.
+   *
+   * @param usuarioId {@code sub} do JWT, nunca do corpo
+   * @throws CampoInvalidoException quantidade fora da faixa do tipo, ajuste igual ao saldo ou
+   *     entrada que passaria do maior inteiro (400)
+   * @throws PecaNaoEncontradaException quando nao existe peca com o id (404)
+   * @throws EstoqueInsuficienteException quando a saida passa do saldo (400, campo quantidade)
+   */
+  @Transactional
+  public MovimentacaoEstoqueResponse registrarManual(
+      Long pecaId, MovimentacaoEstoqueRequest request, String usuarioId) {
+    TipoMovimentacao tipo = request.tipo();
+    int quantidade = request.quantidade();
+    conferirFaixa(tipo, quantidade);
+    Peca peca =
+        pecaRepository
+            .buscarParaAtualizar(pecaId)
+            .orElseThrow(
+                () -> {
+                  LOG.info(
+                      "estoque.movimentar.naoEncontrado pecaId={} usuarioId={}", pecaId, usuarioId);
+                  return new PecaNaoEncontradaException();
+                });
+    int delta = calcularDelta(tipo, quantidade, peca.getQuantidadeEstoque());
+    MovimentacaoEstoque salva =
+        registrar(peca, tipo, delta, request.motivo(), Long.valueOf(usuarioId));
+    return mapper.toResponse(salva);
+  }
+
+  /**
+   * Historico da peca, do mais recente para o mais antigo. Leitura sem lock (ADR-047, F5). Peca sem
+   * movimentacao devolve pagina vazia; peca inexistente, 404.
+   */
+  @Transactional(readOnly = true)
+  public PaginaResponse<MovimentacaoEstoqueResponse> listar(Long pecaId, int page, int size) {
+    if (!pecaRepository.existsById(pecaId)) {
+      throw new PecaNaoEncontradaException();
+    }
+    Page<MovimentacaoEstoque> resultado =
+        Paginacao.paginar(
+            page,
+            size,
+            ORDEM_HISTORICO,
+            pageable -> movimentacaoRepository.findByPecaId(pecaId, pageable));
+    return PaginaResponse.de(resultado.map(mapper::toResponse));
+  }
+
+  private static void conferirFaixa(TipoMovimentacao tipo, int quantidade) {
+    int minimo = tipo == TipoMovimentacao.AJUSTE ? 0 : 1;
+    if (quantidade < minimo) {
+      throw new CampoInvalidoException(
+          CAMPO_QUANTIDADE, MovimentacaoEstoqueRequest.QUANTIDADE_INVALIDA);
+    }
+  }
+
+  private static int calcularDelta(TipoMovimentacao tipo, int quantidade, int saldo) {
+    return switch (tipo) {
+      case ENTRADA -> {
+        if ((long) saldo + quantidade > Integer.MAX_VALUE) {
+          throw new CampoInvalidoException(CAMPO_QUANTIDADE, CHAVE_LIMITE);
+        }
+        yield quantidade;
+      }
+      case SAIDA -> {
+        if (quantidade > saldo) {
+          throw new EstoqueInsuficienteException();
+        }
+        yield -quantidade;
+      }
+      case AJUSTE -> {
+        if (quantidade == saldo) {
+          throw new CampoInvalidoException(CAMPO_QUANTIDADE, CHAVE_AJUSTE_IGUAL);
+        }
+        yield quantidade - saldo;
+      }
+    };
   }
 
   /**

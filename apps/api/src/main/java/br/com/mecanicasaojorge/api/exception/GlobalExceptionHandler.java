@@ -82,6 +82,21 @@ public class GlobalExceptionHandler {
         HttpStatus.CONFLICT, CodigoErro.GRAVACAO_SIMULTANEA, MENSAGEM_GRAVACAO_SIMULTANEA, request);
   }
 
+  /**
+   * Campo invalido julgado pelo service (ex.: sinal da quantidade por tipo, saldo insuficiente):
+   * 400 sem valor, com o codigo da propria excecao.
+   */
+  @ExceptionHandler(CampoInvalidoException.class)
+  public ResponseEntity<ErrorResponse> handleCampoInvalido(
+      CampoInvalidoException ex, HttpServletRequest request) {
+    return buildResponse(
+        HttpStatus.BAD_REQUEST,
+        ex.getCodigo(),
+        ex.getMessage(),
+        request,
+        List.of(ex.getErro()));
+  }
+
   @ExceptionHandler(AppError.class)
   public ResponseEntity<ErrorResponse> handleAppError(AppError ex, HttpServletRequest request) {
     return buildResponse(HttpStatus.UNPROCESSABLE_ENTITY, ex.getCodigo(), ex.getMessage(), request);

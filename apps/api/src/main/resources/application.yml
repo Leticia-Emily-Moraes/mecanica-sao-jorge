@@ -17,6 +17,8 @@ spring:
         connectTimeout: 2000
         connectionTimeZone: UTC
         forceConnectionTimeZoneToSession: true
+        # ADR-047: espera de lock de linha limitada a 3 s; o 1205 sai como 409 GRAVACAO_SIMULTANEA.
+        sessionVariables: innodb_lock_wait_timeout=${DB_LOCK_WAIT_TIMEOUT_S:3}
   jpa:
     open-in-view: false
     hibernate:

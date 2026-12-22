@@ -14,13 +14,13 @@ import org.springframework.data.repository.Repository;
 class MovimentacaoEstoqueImutabilidadeTest {
 
   @Test
-  void shouldExposeOnlySaveAndNoDeleteInRepository() {
+  void shouldExposeOnlySaveAndHistoryQueryAndNoDeleteInRepository() {
     assertThat(MovimentacaoEstoqueRepository.class.getInterfaces())
         .containsExactly(Repository.class);
     assertThat(CrudRepository.class.isAssignableFrom(MovimentacaoEstoqueRepository.class))
         .isFalse();
     assertThat(Stream.of(MovimentacaoEstoqueRepository.class.getMethods()).map(Method::getName))
-        .containsExactly("save");
+        .containsExactlyInAnyOrder("save", "findByPecaId");
   }
 
   @Test
