@@ -24,6 +24,42 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F16 — Movimentação de estoque (API) — branch `feat/f16-f05g-movimentacao-de-estoque`
+
+Só API e contrato. As telas são da F36. Referência com exemplos:
+`docs/api/movimentacoes-estoque.md`. Sem migration nova (colunas da V13 e V14).
+
+#### Adicionado
+
+- `POST /api/v1/pecas/{id}/movimentacoes`: registra `ENTRADA`, `SAIDA` ou
+  `AJUSTE` com motivo obrigatório. Responde `201` com saldo anterior e posterior.
+  O usuário vem do token.
+- `GET /api/v1/pecas/{id}/movimentacoes`: histórico paginado (20 por página,
+  máximo 100), do mais recente ao mais antigo.
+- Saída maior que o saldo responde `400 ESTOQUE_INSUFICIENTE`. Duas saídas
+  simultâneas não deixam o saldo negativo.
+- Espera de lock esgotada responde `409 GRAVACAO_SIMULTANEA`.
+
+#### Corrigido
+
+- Token com `sub` não numérico respondia `500`; agora responde `401`
+  `NAO_AUTENTICADO` e não grava nada.
+- `"tipo": 1` (número) é rejeitado com `400`.
+
+#### Ação necessária
+
+- **Front (F36):** `quantidade` na resposta é a variação com sinal (`SAIDA` de 4
+  volta `-4`). Decida pelo `codigo`: `VALIDACAO_CAMPO` e `ESTOQUE_INSUFICIENTE`.
+- **Dona do produto:** confirmar `400` ou `409` para saldo insuficiente, `404`
+  ou `405` em `/movimentacoes/{movId}` e a retenção do nome do autor.
+
+#### Limitações conhecidas
+
+- Token de usuário inexistente responde `500` e usuário desativado ainda
+  movimenta até o token expirar (VG-F16-01, sem correção).
+- O histórico é imutável: texto digitado no motivo não pode ser apagado.
+- A anonimização do autor (P2) não existe.
+
 ### F14 — Peças: criar (API) — branch `feat/f14-pecas-criar`
 
 Só API e contrato. A tela de cadastro é da F36. Referência com exemplos reais:

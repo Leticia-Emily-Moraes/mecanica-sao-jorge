@@ -19,6 +19,7 @@ import br.com.mecanicasaojorge.api.exception.CampoInvalidoException;
 import br.com.mecanicasaojorge.api.exception.CodigoErro;
 import br.com.mecanicasaojorge.api.exception.EstoqueInsuficienteException;
 import br.com.mecanicasaojorge.api.exception.PecaNaoEncontradaException;
+import br.com.mecanicasaojorge.api.exception.TokenInvalidoException;
 import br.com.mecanicasaojorge.api.mapper.MovimentacaoEstoqueMapper;
 import br.com.mecanicasaojorge.api.repository.MovimentacaoEstoqueRepository;
 import br.com.mecanicasaojorge.api.repository.PecaRepository;
@@ -194,6 +195,16 @@ class MovimentacaoEstoqueManualServiceTest {
     }
 
     verify(pecaRepository, never()).buscarParaAtualizar(any());
+  }
+
+  @Test
+  void shouldThrowTokenInvalidoAndTouchNothingWhenSubjectIsNotNumeric() {
+    assertThatThrownBy(
+            () -> service.registrarManual(PECA_ID, pedido(TipoMovimentacao.ENTRADA, 1), "abc"))
+        .isInstanceOf(TokenInvalidoException.class);
+
+    verify(pecaRepository, never()).buscarParaAtualizar(any());
+    verify(movimentacaoRepository, never()).save(any());
   }
 
   @Test

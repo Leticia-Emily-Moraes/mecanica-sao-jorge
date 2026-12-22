@@ -11,7 +11,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -87,7 +86,8 @@ class MovimentacaoEstoqueBordasIT {
         };
     int httpStatus = mockMvc.perform(req.with(token("3"))).andReturn().getResponse().getStatus();
 
-    assertThat(httpStatus).isIn(404, 405);
+    // Decisao D3 (proposta, pendente da dona do produto): item inexistente como recurso = 404.
+    assertThat(httpStatus).isEqualTo(404);
     assertThat(contar()).isEqualTo(1);
     assertThat(saldo()).isEqualTo(11);
   }
@@ -232,9 +232,7 @@ class MovimentacaoEstoqueBordasIT {
     assertThat(contar()).isZero();
   }
 
-  // QA-01: o Jackson converte numero em enum pela posicao (1 vira SAIDA). Reabilitar ao corrigir.
   @Test
-  @Disabled("QA-01: tipo numerico e aceito como posicao do enum (esperado 400, obtido 201)")
   void shouldReturn400WhenTypeIsANumber() throws Exception {
     mockMvc
         .perform(
@@ -288,23 +286,17 @@ class MovimentacaoEstoqueBordasIT {
     assertThat(httpStatus).isIn(201, 400, 404, 409);
   }
 
-  // QA-02: sub nao numerico estoura NumberFormatException no service e vira 500. Reabilitar ao
-  // corrigir.
   @Test
-  @Disabled("QA-02: sub nao numerico responde 500 (esperado 4xx)")
-  void shouldReturn4xxWhenTokenSubjectIsNotNumericAndWriteNothing() throws Exception {
-    int httpStatus =
-        mockMvc
-            .perform(
-                post(rota())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(corpo("ENTRADA", "1", "x"))
-                    .with(token("abc")))
-            .andReturn()
-            .getResponse()
-            .getStatus();
+  void shouldReturn401WhenTokenSubjectIsNotNumericAndWriteNothing() throws Exception {
+    mockMvc
+        .perform(
+            post(rota())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(corpo("ENTRADA", "1", "x"))
+                .with(token("abc")))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.codigo").value("NAO_AUTENTICADO"));
 
-    assertThat(httpStatus).isLessThan(500);
     assertThat(contar()).isZero();
     assertThat(saldo()).isEqualTo(10);
   }

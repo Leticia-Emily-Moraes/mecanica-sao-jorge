@@ -8,7 +8,7 @@ Registra entrada, saída e ajuste manual de estoque de uma peça e consulta o hi
 - **Códigos de erro:** `docs/api/erros.md`
 - **Migrations:** nenhuma nova. As colunas vêm da V13 e da V14.
 
-> **Como os exemplos foram obtidos.** Em 2026-12-22, subi a API da branch `feat/f14-saldos-movimentacao-estoque` (working tree, sem commit da F16) com `./mvnw spring-boot:run` contra um MySQL 8.4 descartável (Docker, porta 3399), com todas as migrations aplicadas e um usuário fictício. Rodei as chamadas com `curl` e colei as respostas. Troquei a porta de teste (8089) por `8080` e tirei o token. O `timestamp` dos erros muda a cada chamada.
+> **Como os exemplos foram obtidos.** Em 2026-12-22, subi a API da branch `feat/f14-saldos-movimentacao-estoque` (working tree, antes da correção do `sub` não numérico e do `400` de saldo) com `./mvnw spring-boot:run` contra um MySQL 8.4 descartável (Docker, porta 3399), com todas as migrations aplicadas e um usuário fictício. Rodei as chamadas com `curl` e colei as respostas. Troquei a porta de teste (8089) por `8080` e tirei o token. O `timestamp` dos erros muda a cada chamada.
 
 ## Resumo
 
@@ -134,7 +134,7 @@ HTTP/1.1 400
 {"timestamp":"2026-12-22T14:01:57.513685-03:00","status":400,"erro":"Bad Request","codigo":"CORPO_INVALIDO","mensagem":"Corpo da requisicao invalido","path":"/api/v1/pecas/1/movimentacoes","erros":[]}
 ```
 
-`erros[]` vem vazio: a tela não consegue apontar o campo. Os demais casos de `400` não foram rodados com `curl`: `tipo` ausente, `quantidade` ausente, motivo de 256 caracteres, entrada que estouraria o inteiro. Estão no `MovimentacaoEstoqueIT` e no `MovimentacaoEstoqueManualServiceTest`.
+`{"tipo":1,...}` (número no lugar do texto) também responde `400`; o teste `shouldReturn400WhenTypeIsANumber` está habilitado e passa (rodado em 2026-12-22). Não conferi o `codigo` desse caso com `curl`. `erros[]` vem vazio no caso do `curl` acima: a tela não consegue apontar o campo. Os demais casos de `400` não foram rodados com `curl`: `tipo` ausente, `quantidade` ausente, motivo de 256 caracteres, entrada que estouraria o inteiro. Estão no `MovimentacaoEstoqueIT` e no `MovimentacaoEstoqueManualServiceTest`.
 
 ### Erro `404`: peça inexistente
 
@@ -152,13 +152,17 @@ HTTP/1.1 401
 {"timestamp":"2026-12-22T14:01:57.669261-03:00","status":401,"erro":"Unauthorized","codigo":"NAO_AUTENTICADO","mensagem":"Nao autenticado","path":"/api/v1/pecas/1/movimentacoes","erros":[]}
 ```
 
+Token com `sub` não numérico também responde `401 NAO_AUTENTICADO` e não grava nada (antes respondia 500). Isso está no `MovimentacaoEstoqueBordasIT` e no `MovimentacaoEstoqueManualServiceTest`; o teste de integração injeta o JWT por `MockMvc`, sem assinatura real. Não rodei com `curl`.
+
+> **Lacuna conhecida (VIGIA, VG-F16-01).** Token válido cujo `sub` é um id de usuário **inexistente** responde `500`, não `401`. A transação volta inteira e nada é gravado. Também não há conferência de usuário desativado: o token vale até expirar (7 dias). Correção ainda não feita; está com o ESPRESSO.
+
 ### Erro `415`: tipo de conteúdo
 
 Com `Content-Type: text/plain`: `415` e `codigo` `TIPO_CONTEUDO_NAO_SUPORTADO`.
 
 ### Erro `409`: `GRAVACAO_SIMULTANEA`
 
-A peça é travada durante a gravação. Se a espera pelo lock passar de `DB_LOCK_WAIT_TIMEOUT_S` (padrão 3 s), o código previsto é `409 GRAVACAO_SIMULTANEA`. **Não provei esse caminho**: nem o ESPRESSO nem eu o executamos.
+A peça é travada durante a gravação. Se a espera pelo lock passar de `DB_LOCK_WAIT_TIMEOUT_S` (padrão 3 s), a resposta é `409 GRAVACAO_SIMULTANEA`, o saldo não muda e nada é gravado. Esse caminho tem teste: `MovimentacaoEstoqueIT.shouldReturn409GravacaoSimultaneaAndWriteNothingWhenRowLockTimesOut`, que segura a linha da peça com `SELECT ... FOR UPDATE` em outra conexão até a espera esgotar. Rodei a classe em 2026-12-22 e passou. **Não reproduzi com `curl`**, então não tenho um corpo de resposta real para colar aqui. Repetir o pedido depois de alguns segundos é seguro.
 
 ## GET /pecas/{id}/movimentacoes
 
@@ -217,11 +221,32 @@ HTTP/1.1 405
 - **Finalidade:** auditoria interna de quem alterou o estoque.
 - **Base legal:** legítimo interesse (LGPD, art. 7º, IX).
 - **Retenção:** há **conflito aberto**. O card diz "enquanto a peça existir". O ADR-053 e a P20 de `docs/security/lgpd-registro-dados-pessoais.md` dizem 5 anos com expurgo. Como não existe exclusão de peça, na prática o prazo é indeterminado. Decisão com a pessoa dona do produto e o VIGIA. Não alterei o registro LGPD.
-- **Minimização:** a resposta traz só `id` e `nome`. O log da F16 leva só ids, tipo e variação (conforme o ESPRESSO; eu não li o log da API que subi).
+- **Minimização:** a resposta traz só `id` e `nome`. O log da F16 leva só ids, tipo e variação (conforme o ESPRESSO e o VIGIA; eu não li o log da API que subi). O ERROR do teste de atomicidade, visto na saída do teste em 2026-12-22, traz só a classe da exceção e o `path`.
+- **Texto livre:** `motivo` pode receber dado pessoal digitado pelo atendente (ex.: nome de cliente ou placa), e o histórico é imutável. Não há como apagar. Orientação ao usuário: não informe nome, placa ou telefone no motivo (VIGIA, VG-F16-02). A rotina de anonimização do autor (P2) não existe; o que a API devolve em `usuario.nome` depois dela está indefinido.
+
+## Decisões pendentes com a pessoa dona do produto
+
+| # | Ponto | Situação no código | Efeito se mudar |
+|---|---|---|---|
+| 1 | Saldo insuficiente: `400` ou `409` (critérios 3 e 16) | `400 ESTOQUE_INSUFICIENTE` (ADR-055). A revisão citava 409; o código não responde 409 nesse caso | só o handler e os testes dos critérios 3 e 16 |
+| 2 | `/movimentacoes/{movId}`: `404` ou `405` (critério 19) | `404 RECURSO_NAO_ENCONTRADO`; a coleção dá `405`. A asserção do IT fixa só um valor | só a asserção, ou rota nova só para devolver 405 |
+| 3 | Retenção: "enquanto a peça existir" (card) ou 5 anos (ADR-053, P20) | `fk_mov_peca` e `fk_mov_usuario` sem `ON DELETE`: a FK não apaga junto | texto do card e do registro LGPD; cascata exigiria migration |
+| 4 | Mínimo do motivo (BUSSOLA propôs 3) | mínimo 1, como no card | uma constante e o teste |
 
 ## O que não foi verificado
 
 - O `GET /v3/api-docs` gerado. Conferi só as anotações do controller.
-- Concorrência, atomicidade, `GRAVACAO_SIMULTANEA`, saída igual ao saldo, ajuste para zero e `PATCH`: só pelos testes do ESPRESSO, não por `curl`.
+- Concorrência, atomicidade, `GRAVACAO_SIMULTANEA`, saída igual ao saldo, ajuste para zero e `PATCH`: só pelos testes, não por `curl`.
 - Os logs da API que subi para esta documentação não foram inspecionados em busca de nome ou email.
-- O jar/código usado é o working tree sem commit da F16: pode mudar antes do merge.
+- Os exemplos `curl` vêm de uma rodada anterior, feita antes da correção do `sub` não numérico e do `400` de saldo (o corpo do `400` está marcado acima). Não refiz.
+- Peça inativa aceita movimentação? O IT aceita 201, 400, 404 ou 409; o comportamento real não está fixado.
+
+## Testes desta documentação
+
+Rodei em 2026-12-22, na branch `feat/f16-f05g-movimentacao-de-estoque` (working tree com os ajustes da revisão):
+
+```
+./apps/api/mvnw -f apps/api/pom.xml -o verify -Dtest='MovimentacaoEstoque*Test' -Dit.test='MovimentacaoEstoque*IT' -Dsurefire.failIfNoSpecifiedTests=false
+```
+
+Resultado: unitários 24 testes, 0 falhas; `MovimentacaoEstoqueBordasIT` 35, 0 falhas; `MovimentacaoEstoqueIT` 39, 0 falhas; `BUILD SUCCESS`. Não vi o aviso "Surefire is going to kill self fork JVM" nessa execução.

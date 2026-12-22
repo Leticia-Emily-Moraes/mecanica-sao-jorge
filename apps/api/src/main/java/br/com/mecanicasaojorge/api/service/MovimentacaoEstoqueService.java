@@ -9,6 +9,7 @@ import br.com.mecanicasaojorge.api.entity.TipoMovimentacao;
 import br.com.mecanicasaojorge.api.exception.CampoInvalidoException;
 import br.com.mecanicasaojorge.api.exception.EstoqueInsuficienteException;
 import br.com.mecanicasaojorge.api.exception.PecaNaoEncontradaException;
+import br.com.mecanicasaojorge.api.exception.TokenInvalidoException;
 import br.com.mecanicasaojorge.api.mapper.MovimentacaoEstoqueMapper;
 import br.com.mecanicasaojorge.api.repository.MovimentacaoEstoqueRepository;
 import br.com.mecanicasaojorge.api.repository.PecaRepository;
@@ -72,6 +73,7 @@ public class MovimentacaoEstoqueService {
   @Transactional
   public MovimentacaoEstoqueResponse registrarManual(
       Long pecaId, MovimentacaoEstoqueRequest request, String usuarioId) {
+    Long autor = lerUsuarioId(usuarioId);
     TipoMovimentacao tipo = request.tipo();
     int quantidade = request.quantidade();
     conferirFaixa(tipo, quantidade);
@@ -85,9 +87,16 @@ public class MovimentacaoEstoqueService {
                   return new PecaNaoEncontradaException();
                 });
     int delta = calcularDelta(tipo, quantidade, peca.getQuantidadeEstoque());
-    MovimentacaoEstoque salva =
-        registrar(peca, tipo, delta, request.motivo(), Long.valueOf(usuarioId));
+    MovimentacaoEstoque salva = registrar(peca, tipo, delta, request.motivo(), autor);
     return mapper.toResponse(salva);
+  }
+
+  private static Long lerUsuarioId(String subject) {
+    try {
+      return Long.valueOf(subject);
+    } catch (NumberFormatException ex) {
+      throw new TokenInvalidoException();
+    }
   }
 
   /**

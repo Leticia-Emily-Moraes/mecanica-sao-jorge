@@ -13,6 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -20,6 +22,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -71,6 +74,7 @@ class MovimentacaoEstoqueIT {
 
   @Autowired private MockMvc mockMvc;
   @Autowired private JdbcTemplate jdbcTemplate;
+  @Autowired private DataSource dataSource;
 
   private long pecaId;
 
@@ -191,6 +195,19 @@ class MovimentacaoEstoqueIT {
     listarPecas()
         .andExpect(jsonPath("$.itens[0].quantidadeEstoque").value(5))
         .andExpect(jsonPath("$.itens[0].estoqueBaixo").value(true));
+  }
+
+  // US-CAT-31 (caso oposto): minimo 5, quantidade 10, saida de 3 deixa 7 e nao mostra o indicador.
+  @Test
+  void shouldNotFlagLowStockInPecaListWhenExitKeepsQuantityAboveMinimum() throws Exception {
+    listarPecas().andExpect(jsonPath("$.itens[0].estoqueBaixo").value(false));
+
+    registrar(pecaId, corpo("SAIDA", "3", "Venda")).andExpect(status().isCreated());
+
+    listarPecas()
+        .andExpect(jsonPath("$.itens[0].quantidadeEstoque").value(7))
+        .andExpect(jsonPath("$.itens[0].estoqueMinimo").value(5))
+        .andExpect(jsonPath("$.itens[0].estoqueBaixo").value(false));
   }
 
   // US-CAT-33
@@ -343,9 +360,9 @@ class MovimentacaoEstoqueIT {
 
   // US-CAT-41
   @Test
-  void shouldAcceptOnlyOneOfTwoSimultaneousExitsOf3OnStockOf5AndNeverGoNegative()
+  void shouldAcceptOnlyOneOfTwoSimultaneousExitsOf8OnStockOf10AndNeverGoNegative()
       throws Exception {
-    long peca5 = inserirPeca("Correia", "CO-5", 5, 1);
+    long peca5 = inserirPeca("Correia", "CO-10", 10, 1);
     ExecutorService pool = Executors.newFixedThreadPool(2);
     CountDownLatch largada = new CountDownLatch(1);
     List<Future<Integer>> resultados = new ArrayList<>();
@@ -353,7 +370,7 @@ class MovimentacaoEstoqueIT {
       Callable<Integer> tarefa =
           () -> {
             largada.await();
-            return registrar(peca5, corpo("SAIDA", "3", "Corrida"))
+            return registrar(peca5, corpo("SAIDA", "8", "Corrida"))
                 .andReturn()
                 .getResponse()
                 .getStatus();
@@ -370,6 +387,28 @@ class MovimentacaoEstoqueIT {
     assertThat(status).containsExactlyInAnyOrder(201, 400);
     assertThat(saldo(peca5)).isEqualTo(2);
     assertThat(contarMovimentacoes(peca5)).isEqualTo(1);
+  }
+
+  // US-CAT-41b: outra transacao segura a linha da peca ate a espera de lock esgotar (erro 1205).
+  @Test
+  void shouldReturn409GravacaoSimultaneaAndWriteNothingWhenRowLockTimesOut() throws Exception {
+    try (Connection segurando = dataSource.getConnection()) {
+      segurando.setAutoCommit(false);
+      try (PreparedStatement trava =
+          segurando.prepareStatement("SELECT id FROM pecas WHERE id = ? FOR UPDATE")) {
+        trava.setLong(1, pecaId);
+        trava.executeQuery();
+
+        registrar(pecaId, corpo("SAIDA", "2", "Venda"))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.codigo").value("GRAVACAO_SIMULTANEA"));
+      } finally {
+        segurando.rollback();
+      }
+    }
+
+    assertThat(saldo(pecaId)).isEqualTo(10);
+    assertThat(contarMovimentacoes(pecaId)).isZero();
   }
 
   // US-CAT-42
@@ -446,6 +485,42 @@ class MovimentacaoEstoqueIT {
   void shouldNotWriteUserNameOrEmailToLogs(CapturedOutput saida) throws Exception {
     registrar(pecaId, corpo("SAIDA", "2", "Venda")).andExpect(status().isCreated());
     historico(pecaId, "").andExpect(status().isOk());
+
+    assertThat(saida.getAll()).doesNotContain(NOME_USUARIO).doesNotContain(EMAIL_USUARIO);
+  }
+
+  // US-CAT-45: caminhos de erro 400, 401, 404, 409 e o 500 da falha de gravacao.
+  @Test
+  void shouldNotWriteUserNameOrEmailToLogsOnErrorPaths(CapturedOutput saida) throws Exception {
+    registrar(pecaId, corpo("SAIDA", "50", "Venda")).andExpect(status().isBadRequest());
+    registrar(pecaId, corpo("AJUSTE", "10", "Contagem")).andExpect(status().isBadRequest());
+    registrar(999_999L, corpo("ENTRADA", "1", "x")).andExpect(status().isNotFound());
+    historico(999_999L, "").andExpect(status().isNotFound());
+    mockMvc
+        .perform(
+            post("/api/v1/pecas/" + pecaId + "/movimentacoes")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(corpo("ENTRADA", "5", "Falha"))
+                .with(jwt().jwt(j -> j.subject("abc"))))
+        .andExpect(status().isUnauthorized());
+    mockMvc
+        .perform(
+            post("/api/v1/pecas/" + pecaId + "/movimentacoes")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(corpo("ENTRADA", "5", "Falha"))
+                .with(jwt().jwt(j -> j.subject("999"))))
+        .andExpect(status().isInternalServerError());
+    try (Connection segurando = dataSource.getConnection()) {
+      segurando.setAutoCommit(false);
+      try (PreparedStatement trava =
+          segurando.prepareStatement("SELECT id FROM pecas WHERE id = ? FOR UPDATE")) {
+        trava.setLong(1, pecaId);
+        trava.executeQuery();
+        registrar(pecaId, corpo("SAIDA", "2", "Venda")).andExpect(status().isConflict());
+      } finally {
+        segurando.rollback();
+      }
+    }
 
     assertThat(saida.getAll()).doesNotContain(NOME_USUARIO).doesNotContain(EMAIL_USUARIO);
   }

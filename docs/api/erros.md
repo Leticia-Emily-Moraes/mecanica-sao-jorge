@@ -17,10 +17,10 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 | `VALIDACAO_CAMPO` | 400 | Bean Validation reprovou um ou mais campos | sim (POST /servicos) |
 | `PARAMETRO_INVALIDO` | 400 | parâmetro de rota ou query inválido | sim (GET /pecas/{id}/movimentacoes, `size` e `page`) |
 | `CORPO_INVALIDO` | 400 | JSON malformado, corpo vazio ou tipo errado (texto em número, número em texto; ADR-051) | sim (POST /servicos) |
-| `NAO_AUTENTICADO` | 401 | token ausente, inválido ou expirado | sim (POST /servicos) |
+| `NAO_AUTENTICADO` | 401 | token ausente, inválido, expirado ou com `sub` não numérico (F16) | sim (POST /servicos) |
 | `RECURSO_NAO_ENCONTRADO` | 404 | rota ou recurso sem código próprio (ex.: `DELETE /pecas/{id}/movimentacoes/{movId}`) | sim |
 | `METODO_NAO_PERMITIDO` | 405 | método HTTP não aceito pela rota (ex.: `PUT` e `DELETE` em `/pecas/{id}/movimentacoes`) | sim |
-| `GRAVACAO_SIMULTANEA` | 409 | disputa de gravação sem código de domínio, ou espera de lock esgotada (`DB_LOCK_WAIT_TIMEOUT_S`) na movimentação de estoque | não (caminho do lock não provado) |
+| `GRAVACAO_SIMULTANEA` | 409 | disputa de gravação sem código de domínio, ou espera de lock esgotada (`DB_LOCK_WAIT_TIMEOUT_S`) na movimentação de estoque | não (coberto só por teste de integração, sem `curl`) |
 | `TIPO_CONTEUDO_NAO_SUPORTADO` | 415 | `Content-Type` diferente de `application/json` | sim (POST /servicos) |
 | `ERRO_INTERNO` | 500 | erro inesperado; sem detalhe interno no corpo | não |
 

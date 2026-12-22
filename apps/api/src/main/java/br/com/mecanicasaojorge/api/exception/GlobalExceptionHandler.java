@@ -56,6 +56,14 @@ public class GlobalExceptionHandler {
     return buildResponse(HttpStatus.UNAUTHORIZED, ex.getCodigo(), ex.getMessage(), request);
   }
 
+  /** Token com {@code sub} que nao e id de usuario: 401 com mensagem fixa, sem log do valor. */
+  @ExceptionHandler(TokenInvalidoException.class)
+  public ResponseEntity<ErrorResponse> handleTokenInvalido(
+      TokenInvalidoException ex, HttpServletRequest request) {
+    return buildResponse(
+        HttpStatus.UNAUTHORIZED, CodigoErro.NAO_AUTENTICADO, ex.getMessage(), request);
+  }
+
   /** Recurso de dominio inexistente (ADR-019): mensagem fixa da subclasse, sem log. */
   @ExceptionHandler(RecursoNaoEncontradoException.class)
   public ResponseEntity<ErrorResponse> handleRecursoNaoEncontrado(
@@ -90,11 +98,7 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ErrorResponse> handleCampoInvalido(
       CampoInvalidoException ex, HttpServletRequest request) {
     return buildResponse(
-        HttpStatus.BAD_REQUEST,
-        ex.getCodigo(),
-        ex.getMessage(),
-        request,
-        List.of(ex.getErro()));
+        HttpStatus.BAD_REQUEST, ex.getCodigo(), ex.getMessage(), request, List.of(ex.getErro()));
   }
 
   @ExceptionHandler(AppError.class)

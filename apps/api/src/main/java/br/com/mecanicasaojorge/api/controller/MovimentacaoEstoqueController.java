@@ -79,8 +79,7 @@ public class MovimentacaoEstoqueController {
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @ApiResponse(
       responseCode = "409",
-      description =
-          "Espera de lock esgotada (GRAVACAO_SIMULTANEA)",
+      description = "Espera de lock esgotada (GRAVACAO_SIMULTANEA)",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @ApiResponse(
       responseCode = "415",
