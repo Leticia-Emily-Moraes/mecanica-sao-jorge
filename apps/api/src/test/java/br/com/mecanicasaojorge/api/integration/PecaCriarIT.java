@@ -12,6 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import br.com.mecanicasaojorge.api.entity.MovimentacaoEstoque;
 import br.com.mecanicasaojorge.api.repository.MovimentacaoEstoqueRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +38,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -69,6 +73,8 @@ class PecaCriarIT {
 
   @Autowired private MockMvc mockMvc;
   @Autowired private JdbcTemplate jdbcTemplate;
+  @Autowired private PlatformTransactionManager transactionManager;
+  @PersistenceContext private EntityManager entityManager;
   @MockitoSpyBean private MovimentacaoEstoqueRepository movimentacaoRepository;
 
   @BeforeEach
@@ -318,27 +324,168 @@ class PecaCriarIT {
     assertThat(totalMovimentos()).isZero();
   }
 
+  /** QA-1 e QA-4 (ADR-054): tipo errado ou fracionado sai em erros[] com campo e chave. */
   @ParameterizedTest
-  @CsvSource({
-    "quantidadeInicial, 1.5",
-    "quantidadeInicial, \"5\"",
-    "estoqueMinimo, true",
-    "quantidadeInicial, 2147483648"
-  })
-  void shouldReturn400WhenQuantityIsNotAnInteger(String campo, String valor) throws Exception {
-    String quantidade = campo.equals("quantidadeInicial") ? valor : "0";
-    String minimo = campo.equals("estoqueMinimo") ? valor : "0";
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "custo|\"abc\"|peca.form.custo.invalido",
+        "custo|\"18.50\"|peca.form.custo.invalido",
+        "precoVenda|true|peca.form.precoVenda.invalido",
+        "quantidadeInicial|1.5|peca.form.quantidadeInicial.invalida",
+        "quantidadeInicial|\"5\"|peca.form.quantidadeInicial.invalida",
+        "quantidadeInicial|2147483648|peca.form.quantidadeInicial.invalida",
+        "estoqueMinimo|1.5|peca.form.estoqueMinimo.invalido",
+        "estoqueMinimo|true|peca.form.estoqueMinimo.invalido",
+        "nome|123|peca.form.nome.obrigatorio",
+        "codigo|{\"a\":[1]}|peca.form.codigo.obrigatorio"
+      })
+  void shouldReturn400WithFieldAndKeyWhenTypeIsWrongOrFractional(
+      String campo, String valor, String chave) throws Exception {
+    String corpo =
+        "{\"nome\":\"N\",\"codigo\":\"C\",\"custo\":1,\"precoVenda\":1,"
+            + "\"quantidadeInicial\":0,\"estoqueMinimo\":0}";
+    corpo = corpo.replaceAll("\"" + campo + "\":(\"[^\"]*\"|[^,}]*)", "\"" + campo + "\":" + valor);
 
-    enviar(
-            "{\"nome\":\"N\",\"codigo\":\"C\",\"custo\":1,\"precoVenda\":1,\"quantidadeInicial\":"
-                + quantidade
-                + ",\"estoqueMinimo\":"
-                + minimo
-                + "}")
-        .andExpect(status().isBadRequest());
+    MvcResult resultado =
+        enviar(corpo)
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.codigo").value("VALIDACAO_CAMPO"))
+            .andExpect(jsonPath("$.erros.length()").value(1))
+            .andExpect(jsonPath("$.erros[0].campo").value(campo))
+            .andExpect(jsonPath("$.erros[0].chave").value(chave))
+            .andReturn();
 
+    assertThat(resultado.getResponse().getContentAsString()).doesNotContain("abc", "18.50");
     assertThat(totalPecas()).isZero();
     assertThat(totalMovimentos()).isZero();
+  }
+
+  @Test
+  void shouldReturnBothErrorsWhenNameIsEmptyAndCostHasWrongType() throws Exception {
+    enviar(
+            "{\"nome\":\"\",\"codigo\":\"C\",\"custo\":\"abc\",\"precoVenda\":1,"
+                + "\"quantidadeInicial\":0,\"estoqueMinimo\":0}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.erros.length()").value(2))
+        .andExpect(
+            jsonPath("$.erros[*].campo").value(org.hamcrest.Matchers.hasItems("nome", "custo")));
+
+    assertThat(totalPecas()).isZero();
+  }
+
+  @Test
+  void shouldAcceptIntegerJsonNumberAsCost() throws Exception {
+    enviar(
+            "{\"nome\":\"N\",\"codigo\":\"C-INT\",\"custo\":18,\"precoVenda\":25,"
+                + "\"quantidadeInicial\":0,\"estoqueMinimo\":0}")
+        .andExpect(status().isCreated());
+  }
+
+  @Test
+  void shouldKeepCorpoInvalidoWithEmptyErrorsWhenBodyIsNotAnObject() throws Exception {
+    enviar("[]")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.codigo").value("CORPO_INVALIDO"))
+        .andExpect(jsonPath("$.erros.length()").value(0));
+    assertThat(totalPecas()).isZero();
+  }
+
+  /** D-049-1 (sem decisao do PO): a colisao por acento fica documentada, nao alterada. */
+  @Test
+  void shouldReturn409WhenAccentedCodeCollidesWithStoredCodePerD0491() throws Exception {
+    enviar(json("N", "ABC01", "1", "1", "5", "0")).andExpect(status().isCreated());
+
+    enviar(json("N2", "ÁBC01", "1", "1", "5", "0"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.codigo").value("PECA_CODIGO_DUPLICADO"))
+        .andExpect(jsonPath("$.erros[0].campo").value("codigo"));
+
+    assertThat(totalPecas()).isEqualTo(1);
+    assertThat(totalMovimentos()).isEqualTo(1);
+  }
+
+  @Test
+  void shouldKeepMovementUnchangedInDatabaseWhenSavedAgainWithOtherReason() throws Exception {
+    long id = idDe(enviar(json("N", "IMUT-1", "1", "1", "4", "0")).andReturn());
+    long movimentoId =
+        jdbcTemplate.queryForObject(
+            "SELECT id FROM movimentacoes_estoque WHERE peca_id = ?", Long.class, id);
+
+    new TransactionTemplate(transactionManager)
+        .executeWithoutResult(
+            status -> {
+              MovimentacaoEstoque original =
+                  entityManager.find(MovimentacaoEstoque.class, movimentoId);
+              movimentacaoRepository.save(
+                  MovimentacaoEstoque.builder()
+                      .id(original.getId())
+                      .peca(original.getPeca())
+                      .usuario(original.getUsuario())
+                      .tipo(original.getTipo())
+                      .quantidade(original.getQuantidade())
+                      .quantidadeAnterior(original.getQuantidadeAnterior())
+                      .quantidadePosterior(original.getQuantidadePosterior())
+                      .dataMovimento(original.getDataMovimento())
+                      .motivo("Alterado")
+                      .build());
+              entityManager.flush();
+            });
+
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT motivo FROM movimentacoes_estoque WHERE peca_id = ?", String.class, id))
+        .isEqualTo("Estoque inicial");
+  }
+
+  @Test
+  void shouldHaveNoInconsistencyInAuditQueryAfterCreation() throws Exception {
+    long id = idDe(enviar(json("N", "AUD-1", "1", "1", "10", "0")).andReturn());
+
+    assertThat(
+            jdbcTemplate.queryForList(
+                "SELECT quantidade_anterior, quantidade_posterior FROM movimentacoes_estoque "
+                    + "WHERE peca_id = ?",
+                id))
+        .singleElement()
+        .satisfies(
+            linha -> {
+              assertThat(linha.get("quantidade_anterior")).isEqualTo(0);
+              assertThat(linha.get("quantidade_posterior")).isEqualTo(10);
+            });
+    assertThat(
+            jdbcTemplate.queryForList(
+                "SELECT p.id FROM pecas p JOIN movimentacoes_estoque m ON m.id = "
+                    + "(SELECT MAX(m2.id) FROM movimentacoes_estoque m2 WHERE m2.peca_id = p.id) "
+                    + "WHERE m.quantidade_posterior <> p.quantidade_estoque"))
+        .isEmpty();
+  }
+
+  @Test
+  void shouldRejectInDatabaseLowercaseTypeIncoherentBalanceAndNegativeBalance() {
+    jdbcTemplate.update(
+        "INSERT INTO pecas (id, nome, codigo, custo, preco_venda, quantidade_estoque, "
+            + "estoque_minimo, ativo) VALUES (600, 'N', 'DB-2', 1, 1, 0, 0, TRUE)");
+    String sql =
+        "INSERT INTO movimentacoes_estoque (peca_id, usuario_id, tipo, quantidade, "
+            + "quantidade_anterior, quantidade_posterior, data_movimento, motivo) "
+            + "VALUES (600, 3, ?, ?, ?, ?, NOW(), 'x')";
+
+    org.junit.jupiter.api.Assertions.assertThrows(
+        org.springframework.dao.DataAccessException.class,
+        () -> jdbcTemplate.update(sql, "entrada", 10, 0, 10));
+    org.junit.jupiter.api.Assertions.assertThrows(
+        org.springframework.dao.DataAccessException.class,
+        () -> jdbcTemplate.update(sql, "ENTRADA", 10, 0, 9));
+    org.junit.jupiter.api.Assertions.assertThrows(
+        org.springframework.dao.DataAccessException.class,
+        () -> jdbcTemplate.update(sql, "SAIDA", -11, 10, -1));
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE "
+                    + "TABLE_SCHEMA = DATABASE() AND CONSTRAINT_NAME = 'ck_mov_tipo'",
+                Integer.class))
+        .isZero();
   }
 
   @Test
@@ -421,7 +568,7 @@ class PecaCriarIT {
   }
 
   @Test
-  void shouldApplyMigrationV13ChecksAndKeepUniqueIndexOnPecas() {
+  void shouldApplyMigrationsV13AndV14ChecksAndKeepUniqueIndexOnPecas() {
     List<String> restricoes =
         jdbcTemplate.queryForList(
             "SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE "
@@ -434,7 +581,10 @@ class PecaCriarIT {
             "ck_pecas_codigo_sem_espaco_nas_pontas",
             "ck_pecas_nome_sem_espaco_nas_pontas",
             "fk_mov_usuario",
-            "ck_mov_quantidade_conforme_tipo",
+            "ck_mov_quantidade_conforme_tipo_estrito",
+            "ck_mov_tipo_exato",
+            "ck_mov_saldo_encadeado",
+            "ck_mov_saldos_nao_negativos",
             "ck_mov_motivo_preenchido");
   }
 
