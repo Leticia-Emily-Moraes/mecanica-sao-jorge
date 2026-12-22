@@ -1,10 +1,12 @@
 package br.com.mecanicasaojorge.api.service;
 
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
+import br.com.mecanicasaojorge.api.dto.ServicoAtualizarRequest;
 import br.com.mecanicasaojorge.api.dto.ServicoListResponse;
 import br.com.mecanicasaojorge.api.dto.ServicoRequest;
 import br.com.mecanicasaojorge.api.dto.ServicoResponse;
 import br.com.mecanicasaojorge.api.entity.Servico;
+import br.com.mecanicasaojorge.api.exception.ServicoNaoEncontradoException;
 import br.com.mecanicasaojorge.api.exception.ServicoNomeDuplicadoException;
 import br.com.mecanicasaojorge.api.mapper.ServicoMapper;
 import br.com.mecanicasaojorge.api.repository.ServicoRepository;
@@ -80,6 +82,37 @@ public class ServicoService {
     }
     Servico salvo = gravar(servicoMapper.toEntity(request), usuarioId);
     LOG.info("servicos.criar servicoId={} usuarioId={}", salvo.getId(), usuarioId);
+    return servicoMapper.toResponse(salvo);
+  }
+
+  /**
+   * Edita um servico (F12), inclusive ativar e inativar. Inativar nao apaga a linha: OS antigas
+   * guardam o valor congelado nas juncoes. A unicidade do nome ignora o proprio servico; a disputa
+   * simultanea cai no indice {@code uk_servicos_nome}.
+   *
+   * @throws ServicoNaoEncontradoException quando nao existe servico com o id (404)
+   * @throws ServicoNomeDuplicadoException quando outro servico ja tem nome equivalente (409)
+   */
+  @Transactional
+  public ServicoResponse atualizar(Long id, ServicoAtualizarRequest request, String usuarioId) {
+    Servico servico =
+        servicoRepository
+            .findById(id)
+            .orElseThrow(
+                () -> {
+                  LOG.info("servicos.editar.naoEncontrado servicoId={} usuarioId={}", id, usuarioId);
+                  return new ServicoNaoEncontradoException();
+                });
+    if (servicoRepository.existsByNomeAndIdNot(request.nome(), id)) {
+      throw conflito(usuarioId);
+    }
+    servicoMapper.atualizar(request, servico);
+    Servico salvo = gravar(servico, usuarioId);
+    LOG.info(
+        "servicos.editar servicoId={} ativo={} usuarioId={}",
+        salvo.getId(),
+        salvo.isAtivo(),
+        usuarioId);
     return servicoMapper.toResponse(salvo);
   }
 

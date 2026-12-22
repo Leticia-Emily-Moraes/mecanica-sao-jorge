@@ -17,6 +17,9 @@ public interface ServicoRepository extends JpaRepository<Servico, Long> {
    */
   boolean existsByNome(String nome);
 
+  /** Igual a {@link #existsByNome}, desconsiderando o proprio servico (edicao, F12). */
+  boolean existsByNomeAndIdNot(String nome, Long id);
+
   /**
    * Busca por trecho de nome, com filtro opcional de ativo, numa consulta so para todos os casos. O
    * padrao chega pronto do service, com {@code %} nas pontas e {@code !} como escape. Sem {@code
