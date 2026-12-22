@@ -103,3 +103,67 @@ Datas e pontos: não há estimativa em pontos nem data nos documentos que li; **
 - **Entrou:** F05a (só leitura de serviços); registro dos critérios 7 a 29; paralelismo F05a e F17 explícito.
 - **Saiu:** F13 (removida, duplicata da F17); F06 (Sprint 04); F07 (Sprint 05); POST, PUT, peças e movimentação saíram da F05 para F11, F12, F14, F15, F16 e F17.
 - **Travou:** aceite dos ADRs 017, 032, 033, 041 e 042; ordem V9 → V10 → V11; Checkstyle e Spotless; D3 antes da F14.
+
+## 8. Revisão de 22/12 (revisão 3; prevalece sobre as seções 1 a 7; verificada no repositório em 22/12)
+
+Instrução do comandante aplicada: F05 reduzida ao GET /api/v1/servicos; F06 na Sprint 04 e F07 na Sprint 05 (dependem de F04 e F21); F13 marcada como duplicata da F17 (volta a constar no quadro com esse rótulo; a seção 1 a tinha removido).
+
+| Item | Estado no quadro | Verificado em |
+|---|---|---|
+| F05a | só GET de servicos; crit. 1 a 4, 6, 7 e 15 sem ressalva da pessoa; crit. 5 segue parcial | ServicoController tem GetMapping e PostMapping, sem PUT |
+| F13 | duplicata da F17 | decisão do comandante |
+| F06 | Sprint 04 | decisão do comandante |
+| F07 | Sprint 05 | decisão do comandante |
+| F11 (POST serviço) | mergeada (#74) | git log |
+| F17 (GET peças) | mergeada (#70, #82) | PecaListagemIT existe; rodar e anexar a saída é da etapa CRIVO |
+| F14 (POST peça) | mergeada (#75); ramo feat/f14-saldos-movimentacao-estoque com alterações locais sem commit (entidade, V14, IT) | git status |
+| F12 (PUT serviço, ativar/inativar) | sem código: não existe PUT /servicos/{id} | PutMapping ausente no controller |
+| F15 (PUT peça) | sem código: não existe PUT /pecas/{id} | idem |
+| F16 (movimentação POST e GET) | sem endpoint, service e controller; só V13/V14 e entidade | PecaController só com GET e POST |
+
+Corte mantido pela pessoa: crit. 9 e 10 são da F12, 17 a 19 da F15 e F16, 20 a 29 da F16. Como não entram nesta rodada, move-se o cartão (F12, F15, F16) em vez de reprovar a F05a.
+
+Pontos da revisão com dono:
+- Crit. 8 e 16 (chave i18n ou texto em português): decisão pendente de BUSSOLA e CARTOGRAFO (ADR-023); cobrir um caso por campo e conferir que nada é gravado após o 400.
+- Crit. 5: repetir o 401 em /pecas (existe) e nas rotas de movimentação quando a F16 entregar.
+- Crit. 13 e 14: borda de estoqueBaixo (6, 5, 4) por IT ou seed; o histórico "Estoque inicial" pela API depende do GET da F16, até lá a consulta ao banco é evidência complementar.
+- Crit. 26: ADR-047 (lock pessimista) está "proposto"; a F16 não implementa saídas antes do aceite.
+
+| ID | Risco / bloqueio | Impacto na data | Dono | Registrado em |
+|---|---|---|---|---|
+| R9 | ADR-047 sem aceite | trava a F16 (crit. 26) | CARTOGRAFO / pessoa | 2026-12-22 |
+| R10 | F12, F15 e F16 (crit. 9, 10, 17 a 29) sem código e sem estimativa | a Sprint 03 não cumpre a meta "movimentação e alerta"; F36 escorrega | PRUMO / BUSSOLA | 2026-12-22 |
+| R11 | alterações da F14 sem commit | perda de trabalho | ESPRESSO | 2026-12-22 |
+
+Status curto: Entrou F11, F17 e F14 (POST) na main. Saiu F06 (Sprint 04), F07 (Sprint 05) e F13 (duplicata da F17). Travou F12, F15 e F16 sem código; ADR-047 proposto; decisão de mensagem em português nos crit. 8 e 16.
+
+Não executei testes nem curl nesta etapa; nenhuma evidência de execução é reivindicada.
+
+## 9. Revisão 4 (22/12; corrige a seção 8 com o que o repositório mostra hoje)
+
+Verificado por `git log` e por leitura dos controllers (`grep` de `*Mapping`) em 22/12. Não rodei testes nem curl: execução é da etapa CRIVO.
+
+Mudanças no quadro, uma por instrução do comandante:
+
+| Item | Seção 8 dizia | Agora | Evidência |
+|---|---|---|---|
+| F05 (F05a) | só GET de serviços | **mantida só no GET /api/v1/servicos**; POST e PUT seguem nos cartões F11 e F12 | corte da instrução |
+| F06 | Sprint 04 | **Sprint 04**, depende de F04 e F21 | decisão do comandante |
+| F07 | Sprint 05 | **Sprint 05**, depende de F04 e F21 | decisão do comandante |
+| F13 | duplicata da F17 | **duplicata da F17**, sem trabalho próprio | decisão do comandante |
+| F12 (PUT serviço, ativar/inativar) | sem código | **código commitado** (`PutMapping` em ServicoController; commit 4f2eed3) | git log, grep |
+| F15 (PUT peça) | sem código | **código commitado** (`PutMapping` em PecaController; commits ca1460f a f37fd5a) | git log, grep |
+| F16 (movimentação) | sem controller | **controller, DTOs e service existem só no working tree, sem commit** (POST e GET em `/api/v1/pecas/{pecaId}/movimentacoes`); sem prova de teste rodado por mim | git status (`??` no controller) |
+
+Correção da seção 8: F12 e F15 deixam de ser "sem código". Continuam sem aceite: falta rodar o verify no HEAD (pedido pela revisão, critérios 17 a 19) e anexar a saída.
+
+Riscos novos ou alterados:
+
+| ID | Risco / bloqueio | Impacto na data | Dono | Registrado em |
+|---|---|---|---|---|
+| R10 (revisado) | F16 só no working tree e sem teste rodado; F12 e F15 sem verify no HEAD | meta "movimentação e alerta" depende disso; F36 escorrega | ESPRESSO / CRIVO | 2026-12-22 |
+| R11 (agravado) | cerca de 24 arquivos modificados e novos sem commit na branch `feat/f14-saldos-movimentacao-estoque` | perda de trabalho e PR grande demais (> 400 linhas) | ESPRESSO | 2026-12-22 |
+| R9 | ADR-047 sem aceite, e o lock da F16 já aparece em código | implementar o lock antes do aceite contraria a revisão (crit. 26) | CARTOGRAFO / pessoa | 2026-12-22 |
+| R12 | D5 (LGPD) aberta; histórico não vai para produção antes | bloqueia gravação em produção da F16 | VIGIA / BUSSOLA | 2026-12-22 |
+
+Status curto: Entrou F11, F17, F14 (POST) na main; F12 e F15 com código commitado na branch, ainda sem verify no HEAD. Saiu F06 (Sprint 04), F07 (Sprint 05), F13 (duplicata). Travou F16 (sem commit, sem teste rodado, ADR-047 proposto), D5 e o aceite de ADR-023, 047 e 055.
