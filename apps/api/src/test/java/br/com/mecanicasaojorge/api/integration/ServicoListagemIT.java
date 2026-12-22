@@ -157,7 +157,10 @@ class ServicoListagemIT {
         .andExpect(jsonPath("$.itens[0].nome").value("Servico 21"));
   }
 
-  /** US-SRV-03 / ADR-017: nao ha campo de proxima pagina; ela existe quando pagina + 1 < totalPaginas. */
+  /**
+   * US-SRV-03 / ADR-017: nao ha campo de proxima pagina; ela existe quando pagina + 1 <
+   * totalPaginas.
+   */
   @Test
   void shouldDeriveNextPageFromPageAndTotalPagesWhenWalkingFirstMiddleAndLastPage()
       throws Exception {
