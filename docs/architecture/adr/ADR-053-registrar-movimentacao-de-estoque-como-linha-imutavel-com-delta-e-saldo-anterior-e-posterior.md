@@ -11,6 +11,7 @@ informed: [REGENTE, BUSSOLA, PRUMO, ESPRESSO, CRIVO, PERGAMINHO, ORLA]
 Histórico de status:
 
 * 2026-11-27: proposto (F14, CARTOGRAFO, a pedido do comandante depois da revisão humana de 27/11, 22:27), ramo `docs/f14-cartografo-adr049-050`. DDL provado em `mysql:8.4.13` descartável nesta data.
+* 2026-12-22: revisto, continua proposto (F14, CARTOGRAFO, pedido do comandante de registrar a tabela de movimentação e a estratégia de concorrência que a F16 reaproveita). A V13 entrou na `main` pela PR #75 sem os saldos, então a regra 1 passa a ser cumprida por uma **V14** aditiva (PR #88, ramo `feat/f14-saldos-movimentacao-estoque`, 16af699), como a própria regra 1 previa. Acrescentadas a regra 1a (backfill na V14), a seção "Revisão de 2026-12-22" com a evidência da V14 e dois riscos residuais (ano 2038 e V14 em várias instruções). A estratégia de concorrência continua no ADR-047 (lock pessimista), sem ADR novo.
 
 Vínculos: F14 (`POST /api/v1/pecas`, US-CAT-18, 18a, 18c, 18d, 19a; premissas 10, 11 e 12; tarefas 2 e 3), F16 (entrada, saída, ajuste e histórico por peça, herda este modelo sem migration nova) e Sprint 04 (baixa de peça pela OS). **Complementa** o [ADR-050](ADR-050-criar-peca-e-entrada-de-estoque-inicial-numa-transacao-unica-pelo-ponto-de-gravacao-de-movimentacao-da-f16.md) (proposto): substitui o bloco `movimentacoes_estoque` da regra 1, a regra 3 (entidade) e os passos 2 e 3 da regra 4 (`registrar`). A transação e a criação continuam no ADR-050. Usa o [ADR-045](ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md) (F14 dona da tabela), o [ADR-047](ADR-047-serializar-escrita-em-pecas-com-lock-pessimista-e-espera-de-lock-de-3-s.md) (lock na linha da peça), o ADR-039 (UTC) e o ADR-003 (migration aditiva).
 
@@ -53,6 +54,47 @@ Não verificado nesta etapa:
 * O comportamento do `@Immutable` do Hibernate 7 quando uma entidade gerenciada é alterada.
 * A leitura de `entrada` pelo Hibernate (B1).
 
+## Revisão de 2026-12-22: V13 na `main`, saldos na V14
+
+### Pedido do comandante e onde cada ponto está decidido
+
+| Ponto pedido | Regra | Onde fica no schema |
+|---|---|---|
+| `tipo` persistido como STRING | regra 2 (`EnumType.STRING`, `length = 10`) | `tipo VARCHAR` da V2; `ck_mov_tipo_exato` da V14 |
+| `quantidadeAnterior` e `quantidadePosterior` | regras 3, 4 e 6 | V14 (`quantidade_anterior`, `quantidade_posterior`, `ck_mov_saldo_encadeado`, `ck_mov_saldos_nao_negativos`) |
+| `motivo` | regra 1 e regra 7 (correção cita o `id` corrigido) | `motivo VARCHAR(255) NOT NULL` e `ck_mov_motivo_preenchido` da V13 |
+| usuário | regra 1 e seção "Dado pessoal" | `usuario_id NOT NULL` e `fk_mov_usuario` da V13 |
+| data | regra 3 (`Clock`, UTC, só exibição; a ordem é o `id`) | `data_movimento TIMESTAMP NOT NULL` da V13 |
+| sem `UPDATE` nem `DELETE` | regras 4, 5, 7 e 9 | entidade `@Immutable`; repository só com `save`; `fk_mov_peca` sem `ON DELETE` |
+| concorrência no saldo da peça (lock pessimista ou versão) | [ADR-047](ADR-047-serializar-escrita-em-pecas-com-lock-pessimista-e-espera-de-lock-de-3-s.md) (lock pessimista; `@Version` descartado, com custo) | nenhuma coluna; `buscarParaAtualizar` no `PecaRepository` chega com a F16 |
+
+### Diferenças entre a regra 1 e o que foi implementado (aceitas)
+
+1. **Arquivo**: em vez de editar a V13, a PR #88 cria a V14. A V13 da `main` não muda (ADR-003).
+2. **Nome do `CHECK` por tipo**: a V13 da `main` criou `ck_mov_quantidade_conforme_tipo` com `AJUSTE` livre. A V14 remove esse `CHECK` e cria `ck_mov_quantidade_conforme_tipo_estrito` (`AJUSTE <> 0`). O nome válido daqui em diante é o da V14.
+3. **Repartição**: `quantidade`, `data_movimento`, `usuario_id`, `motivo NOT NULL`, `fk_mov_usuario`, `ck_mov_motivo_preenchido` e `idx_mov_peca_data` vêm da V13. `quantidade_anterior`, `quantidade_posterior`, `ck_mov_tipo_exato`, `ck_mov_quantidade_conforme_tipo_estrito`, `ck_mov_saldo_encadeado` e `ck_mov_saldos_nao_negativos` vêm da V14.
+
+### Evidência da V14 (2026-12-22, `mysql:8.4.13`, contêiner descartável, cliente `mysql`, sem Flyway e sem a aplicação)
+
+V1 a V14 lidas da PR #88 (16af699) e aplicadas em ordem; todas aplicaram sem erro em banco vazio.
+
+| Id | Situação | Resultado |
+|---|---|---|
+| V14-1 | Colunas e restrições | `id, peca_id, ordem_id, usuario_id, tipo, quantidade, quantidade_anterior, quantidade_posterior, data_movimento, motivo`, todas `NOT NULL` menos `ordem_id`. `CHECK`s: `ck_mov_motivo_preenchido`, `ck_mov_quantidade_conforme_tipo_estrito`, `ck_mov_saldo_encadeado`, `ck_mov_saldos_nao_negativos`, `ck_mov_tipo_exato`. Índice `idx_mov_peca_data (peca_id, data_movimento, id)` |
+| V14-2 | `ENTRADA +10` de 0 para 10, motivo `Estoque inicial` | aceito |
+| V14-3 | `ENTRADA +10` de 0 para 9 | `3819 ck_mov_saldo_encadeado` |
+| V14-4 | `tipo = 'entrada'` | `3819 ck_mov_tipo_exato` |
+| V14-5 | `AJUSTE 0` | `3819 ck_mov_quantidade_conforme_tipo_estrito` |
+| V14-6 | `SAIDA -11` de 10 para -1 | `3819 ck_mov_saldos_nao_negativos` |
+| V14-7 | motivo só com espaços | `3819 ck_mov_motivo_preenchido` |
+| V14-8 | `data_movimento = '2038-01-19 03:14:08'` (sessão em UTC) | `1292 Incorrect datetime value`: limite do `TIMESTAMP` do MySQL |
+| V14-9 | `DELETE` de peça com movimentação | `1451` em `fk_mov_peca` |
+| V14-10 | peça com código `abc01` quando já existe `ABC01` | `1062 Duplicate entry for key 'pecas.uq_pecas_codigo'` (ADR-049) |
+| V14-11 | V14 da PR #88 sobre tabela com **uma** linha gravada pela V13 da `main` | `3819 ck_mov_saldo_encadeado`: as colunas novas entram com 0 implícito e o `CHECK` recusa. O `ALTER` é atômico: nenhuma coluna nova ficou na tabela |
+| V14-12 | Variante com backfill (regra 1a) sobre 3 linhas da V13 em 2 peças (`+10`; `+5`, `+2`) | aplicou; saldos `0→10`, `0→5`, `5→7`; os cinco `CHECK`s presentes; consulta de auditoria da Confirmação devolveu 0 linhas |
+
+Não verificado nesta revisão: Flyway e `ddl-auto: validate` sobre a V14 (ficam no `PecaCriarIT` da PR #88) e criação simultânea pela aplicação (US-CAT-19a, também no IT).
+
 ## Fatores de decisão
 
 * K1. Histórico legível: a F16 mostra o saldo antes e depois de cada linha sem soma acumulada nem função de janela. Medida: um `SELECT` por peça, sem agregação.
@@ -91,7 +133,7 @@ Opções escolhidas: "M2" com "I2", porque juntas atendem K1 a K6.
 
 ### Regras normativas
 
-1. **DDL**: a V13 provisória da F14 ainda não está na `main`, então o ESPRESSO **edita o arquivo V13 do ramo** em vez de criar uma V14. Se a V13 entrar na `main` antes disso, a mudança vira migration nova (ADR-003). O bloco de `movimentacoes_estoque` da regra 1 do ADR-050 passa a ser este:
+1. **DDL**: texto de 2026-11-27: a V13 provisória da F14 ainda não está na `main`, então o ESPRESSO **edita o arquivo V13 do ramo** em vez de criar uma V14. Se a V13 entrar na `main` antes disso, a mudança vira migration nova (ADR-003). **Revisão de 2026-12-22**: a V13 entrou na `main` (PR #75) sem parte do bloco; o restante vai na V14 (PR #88), com a repartição e o nome `ck_mov_quantidade_conforme_tipo_estrito` descritos na seção "Revisão de 2026-12-22". O bloco abaixo continua descrevendo o **estado final** depois da V13 e da V14. O bloco de `movimentacoes_estoque` da regra 1 do ADR-050 passa a ser este:
 
 ```sql
 ALTER TABLE movimentacoes_estoque
@@ -114,6 +156,12 @@ ALTER TABLE movimentacoes_estoque
 ```
 
    O bloco de `pecas` do ADR-050 não muda. A pré-checagem da regra 2 do ADR-050 continua valendo (tabela vazia).
+1a. **Backfill na V14** (2026-12-22): a V14 não pode supor tabela vazia, porque a `main` grava `ENTRADA` "Estoque inicial" desde a PR #75 e qualquer banco de desenvolvimento que criou peça tem linhas sem saldo (V14-11). A V14 da PR #88 passa a ter três instruções, provadas em V14-12:
+   1. `ADD COLUMN quantidade_anterior INT NULL` e `quantidade_posterior INT NULL`;
+   2. `UPDATE` por `JOIN` com tabela derivada: `anterior = COALESCE(SUM(quantidade) OVER (PARTITION BY peca_id ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0)` e `posterior = anterior + quantidade`;
+   3. `MODIFY COLUMN ... INT NOT NULL` nas duas e os `DROP CHECK`/`ADD CONSTRAINT` que a PR #88 já tem.
+
+   Peça que já tinha saldo sem `ENTRADA` (criada por SQL manual antes da V13) fica com a última linha diferente do `quantidade_estoque`; a consulta de auditoria aponta o caso e a correção é um `AJUSTE` (regra 7), nunca `UPDATE`.
 2. **Tipo**: `entity.TipoMovimentacao` (`ENTRADA`, `SAIDA`, `AJUSTE`) usa `@Enumerated(EnumType.STRING)` e `length = 10`, nunca `ORDINAL`. O banco aceita só o nome exato (S8). Cada valor novo no enum exige, no mesmo PR, uma migration que troque o `ck_mov_tipo_exato`.
 3. **Semântica das colunas**:
    * `quantidade`: delta com sinal (`ENTRADA` > 0, `SAIDA` < 0, `AJUSTE` ≠ 0).
@@ -201,6 +249,8 @@ A linha guarda `usuario_id` (ADR-050). A decisão foi fechada com o VIGIA em 202
 * Pelo que se supõe (não executado), o `@Immutable` do Hibernate 7 ignora a alteração em vez de falhar: um bug que altere a entidade passaria calado. O IT de imutabilidade mostra que o banco não muda.
 * A rotina de expurgo não existe. Até existir, as linhas ficam além dos 5 anos, na mesma situação da P2.
 * A dúvida 1 (fracionado) está aberta. Se a resposta mudar, todas as colunas de quantidade mudam por migration nova (regra 10).
+* **Ano 2038** (V14-8): `data_movimento` é `TIMESTAMP`, que no MySQL não aceita instante depois de `2038-01-19 03:14:07` UTC. A partir dessa data o `INSERT` da movimentação falha, e com ele a criação de peça com estoque e toda movimentação. O mesmo limite vale para as outras colunas `TIMESTAMP` do schema (`created_at` da V2 e datas da V11), então a troca para `DATETIME` em UTC é decisão transversal, para um ADR próprio. Prazo para decidir: antes de 2033, ou antes se a retenção de 5 anos ou um agendamento passar a gravar datas futuras. Custo estimado da troca: um `MODIFY COLUMN` por coluna, com sessão em UTC (ADR-039).
+* A V14 com backfill tem três instruções, e o MySQL não desfaz DDL em transação. Se a segunda ou a terceira falhar, o Flyway marca a V14 como falha com as colunas já criadas, e é preciso `flyway repair` mais conserto manual. Mitigação: o backfill foi provado (V14-12) e o `PecaCriarIT` roda a V14 a cada build.
 
 ### Confirmação
 
@@ -216,9 +266,10 @@ A linha guarda `usuario_id` (ADR-050). A decisão foi fechada com o VIGIA em 202
   3. dar `flush`;
   4. conferir pelo `JdbcTemplate` que o `motivo` no banco continua o original.
 * IT de migration:
-  * o `information_schema` tem as colunas de S1 e os cinco `CHECK`s;
+  * o `information_schema` tem as colunas de V14-1 e os cinco `CHECK`s com os nomes de V14-1;
   * `INSERT` com `tipo = 'entrada'` falha com 3819;
-  * o `ck_mov_tipo` não existe mais.
+  * `ck_mov_tipo` e `ck_mov_quantidade_conforme_tipo` não existem mais.
+* Revisão da PR #88: a V14 segue a regra 1a (três instruções) e o `PecaCriarIT` aplica as migrations do zero com `ddl-auto: validate`.
 * Teste de reflexão:
   * `MovimentacaoEstoqueRepository` não declara nem herda método cujo nome comece com `delete`;
   * a interface não estende `CrudRepository` nem `JpaRepository`;
@@ -292,6 +343,8 @@ WHERE m.quantidade_anterior <> ant.quantidade_posterior;
 
 * Pendências:
   * aceite da pessoa;
+  * ESPRESSO: acrescentar à V14 da PR #88 o backfill da regra 1a e ajustar o Javadoc de `MovimentacaoEstoque` (cita "V2 e V13"; passa a citar a V14);
+  * ADR transversal sobre `TIMESTAMP` e o ano 2038 (risco residual);
   * resposta da pessoa dona do produto à dúvida 1 (fracionado);
   * aprovação da pessoa para a retenção de 5 anos e para a rotina de expurgo (P20 do registro LGPD);
   * a F16 define a exceção de saldo insuficiente e o contrato do `AJUSTE` (delta ou contagem; o modelo suporta os dois).

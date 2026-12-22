@@ -11,6 +11,7 @@ informed: [REGENTE, BUSSOLA, PRUMO, ESPRESSO, CRIVO, VIGIA, ANCORA, PERGAMINHO]
 Histórico de status:
 
 * 2026-11-27: proposto (pedido do comandante na etapa do CARTOGRAFO da F05a), ramo `docs/f05a-cartografo-adr047-lock-estoque`, a partir de `docs/f05a-cartografo-adr045-046-catalogo` (1b55c80). Evidência em `mysql:8.4` (8.4.13) nesta data. VIGIA e ANCORA ainda não revisaram.
+* 2026-12-22: revisto, continua proposto (F14, CARTOGRAFO, pedido do comandante: "definir a estratégia de concorrência no saldo da peça, lock pessimista ou versão, que a F16 reaproveita"). A escolha não muda (opção C). Correções de referência e estado de implementação na seção "Revisão de 2026-12-22".
 
 Vínculos: F16 (movimentação de estoque, US-EST-01 a US-EST-07), F15 (editar peça, US-PEC-07), F14 (criar peça com `ENTRADA` inicial, US-PEC-04) e a baixa de estoque da OS na Sprint 04 (F19 e F20). Critérios de origem: `docs/product/F05a-criterios-redistribuidos.md` (critérios 20 a 26, redistribuídos para a F16). **Complementa** o [ADR-045](ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md) (proposto): troca a mitigação "atualização condicional no service" da F16 pelo lock deste ADR e mantém o `ck_pecas_quantidade_nao_negativa` da V12 como última barreira. Usa sem mudar o [ADR-027](ADR-027-responder-409-a-deadlock-na-gravacao-sem-nova-tentativa.md) (409 para deadlock e espera de lock), o [ADR-041](ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md) (`GRAVACAO_SIMULTANEA`), o [ADR-046](ADR-046-limitar-espera-por-conexao-com-o-banco-a-3-s-no-pool-hikaricp.md) (espera por conexão de 3 s), o [ADR-009](ADR-009-configuracao-por-variavel-de-ambiente-e-segredos-fora-do-codigo.md) (configuração por variável de ambiente) e o [ADR-001](ADR-001-organizar-pacotes-por-camada.md) (regra só no `service`).
 
@@ -23,6 +24,31 @@ O comandante pediu um ADR do Catálogo com três pontos. A regra da casa é uma 
 | Envelope de paginação (20 por página, máximo 100, 400 acima) reutilizado pela F17 | [ADR-017](ADR-017-padronizar-listagem-com-busca-e-paginacao.md) (contrato), [ADR-032](ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md) (`service.Paginacao` e regras para a F17), ADR-040 (contrato único, casos P1 a P11, ramo `docs/f17-adr040-contrato-paginacao`) e ADR-043 (contrato compartilhado entre serviços e peças, ramo `docs/f17-cartografo-adr043-044`) | 017 e 032 aceitos; 040 e 043 propostos | nenhuma regra nova. Falta o aceite do 040 e do 043, que repetem os valores do 017 |
 | Collation `utf8mb4` sem acento e sem caixa para unicidade de nome e código | [ADR-042](ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md) (`servicos.nome`, `utf8mb4_0900_ai_ci`, aparo das pontas), ADR-036 (`pecas` inteira, inclusive `codigo` e o índice `uq_pecas_codigo`, ramo `docs/f17-adr-pecas-listar`) e ADR-045 (`CHECK` de pontas em `pecas.codigo` na V12) | 042 aceito; 036 e 045 propostos | a **unicidade de `servicos.nome`** depende da D4 (BUSSOLA e pessoa), ainda aberta. Se a D4 for sim, a V13 da F11 cria o `UNIQUE` sobre a collation já fixada pela V9, sem decisão nova de collation |
 | Lock pessimista na movimentação de estoque | **este ADR** | proposto | — |
+
+## Revisão de 2026-12-22
+
+**Decisão reafirmada: lock pessimista (C), não versão (B).** O pedido do comandante deixa as duas abertas; o comparativo continua o da seção "Resultado da decisão" e a evidência L1 a L7 vale sem mudança. O que mudou desde 27/11 e não altera a escolha:
+
+* O custo de B ficou maior, não menor: com a V13 na `main` e a V14 na PR #88, a coluna `versao` seria a terceira migration em `pecas` dentro da Sprint 03 e ainda exigiria nova tentativa no service para responder pela regra de saldo (F1 e F7).
+* O ADR-053 trouxe `quantidade_anterior` e `quantidade_posterior`. Com eles, o lock passa a proteger também o encadeamento `anterior(n) = posterior(n - 1)`, que nenhum `CHECK` consegue garantir. Sem lock, duas movimentações concorrentes gravariam o mesmo `quantidade_anterior` (o mesmo efeito de L1).
+
+Correções de referência (o texto original fica como foi proposto; vale o que está aqui):
+
+| Onde se lê | Leia | Motivo |
+|---|---|---|
+| `ck_pecas_quantidade_nao_negativa` "da V12" (vínculos, regra 7, tabela de ameaças, risco residual, pendências) | da **V13** | a V12 da `main` ficou com `servicos` (F11); o `CHECK` de `pecas` entrou na V13 pela PR #75 (linha 15 do arquivo) |
+| F2: `SUM(movimentacoes_estoque.quantidade)` igual a `pecas.quantidade_estoque` | a **consulta de auditoria do ADR-053** devolve 0 linhas | com o expurgo por retenção (regra 8 do ADR-053) a soma deixa de fechar; o encadeamento continua valendo. A soma vale enquanto não houver expurgo |
+| Dado pessoal: retenção "permanente (premissa 9 e D1)" | conflito em aberto entre o ADR-045 (permanente) e o ADR-053 e a P20 do registro LGPD (5 anos) | decisão da pessoa com o VIGIA, já registrada no `overview.md`; este ADR não decide retenção |
+
+Estado da implementação, conferido na `main` (ba747a6) em 2026-12-22:
+
+* `application.yml` tem só o `connection-timeout` do ADR-046. O `sessionVariables: innodb_lock_wait_timeout=${DB_LOCK_WAIT_TIMEOUT_S:3}` da regra 6 **não está aplicado**. A F14 não precisa dele (não há lock na criação); é a primeira tarefa de infraestrutura da F16, junto com o IT de configuração da Confirmação.
+* `PecaRepository.buscarParaAtualizar` ainda não existe. Entra com a F16 (ou com a F15, se ela chegar antes).
+* `MovimentacaoEstoqueService.registrar` (PR #88) já calcula os dois saldos a partir da peça recebida e é o ponto único de escrita. Contrato para a F16: quem chama passa uma `Peca` **obtida por `buscarParaAtualizar` na mesma transação**; na F14, a peça recém-inserida.
+
+Concorrência na criação (F14, US-CAT-19a), sem lock de linha:
+
+* Duas criações com o mesmo código disputam o `uq_pecas_codigo`. A segunda transação ou recebe `1062` (V14-10 do ADR-053, provado em sessão única) ou espera o lock do índice da primeira. Os dois caminhos acabam em 409: `PECA_CODIGO_DUPLICADO` pelo ADR-049 ou `GRAVACAO_SIMULTANEA` pelo ADR-027, se o InnoDB escolher deadlock. A `ENTRADA` inicial vai na mesma transação e cai junto. A prova concorrente pela aplicação está no `PecaCriarIT` da PR #88 (`shouldCreateExactlyOnePecaAndOneMovementWhenTwoRequestsRunConcurrently` e o de dez requisições); não executei esses testes nesta revisão.
 
 ## Contexto e problema
 
@@ -216,6 +242,6 @@ Dado pessoal: o lock não cria, não lê e não expõe dado pessoal novo. O flux
 ## Mais informações
 
 * Reprodução da evidência: num `mysql:8.4` descartável, abrir duas sessões; na primeira, `START TRANSACTION; SELECT quantidade_estoque FROM pecas WHERE id=1 FOR UPDATE; DO SLEEP(6); COMMIT;`; na segunda, 0,5 s depois, `SET SESSION innodb_lock_wait_timeout=3; START TRANSACTION; SELECT quantidade_estoque FROM pecas WHERE id=1 FOR UPDATE;`, que deve dar 1205 em cerca de 3 s (L5). L1 a L4 seguem o mesmo molde, com os comandos da tabela de evidência.
-* Pendências: aceite da pessoa; revisão do VIGIA (ameaças) e do ANCORA (variável `DB_LOCK_WAIT_TIMEOUT_S`); status de `ESTOQUE_INSUFICIENTE` no ADR da F16; aceite do ADR-045 (V12 com o `CHECK`); variável no README e no `.env.example` (PERGAMINHO).
+* Pendências (revisão de 2026-12-22): aplicar o `sessionVariables` da regra 6 na F16 (ver "Revisão de 2026-12-22"); aceite da pessoa; revisão do VIGIA (ameaças) e do ANCORA (variável `DB_LOCK_WAIT_TIMEOUT_S`); status de `ESTOQUE_INSUFICIENTE` no ADR da F16; aceite do ADR-045 (V12 com o `CHECK`); variável no README e no `.env.example` (PERGAMINHO).
 * Pela regra da casa, a F15, a F16 e a baixa de estoque da Sprint 04 só começam depois do aceite deste ADR. A F05a não implementa nada dele.
 * Revisitar se a oficina passar a ter integração automática de estoque (compra, leitor de código de barras) com muitas escritas por segundo na mesma peça.
