@@ -1,11 +1,13 @@
 # Registro — critérios da F05 redistribuídos (7 a 29)
 
 - Autora: BUSSOLA (Product Owner)
-- Data: 2026-11-30 (**revisão 3 do registro**, junto do PRD revisão 5; a revisão 2 era de 2026-11-26 e a 1 de 2026-11-25)
+- Data: 2026-12-22 (**revisão 4 do registro**, junto do PRD revisão 6; a revisão 3 era de 2026-11-30, a 2 de 2026-11-26 e a 1 de 2026-11-25)
 - Origem: card F05 (29 critérios, 10 tarefas), cortado para `GET /api/v1/servicos` por instrução do comandante e pela revisão humana.
 - PRD que ficou na F05a: `docs/product/F05a-servicos-listar.md` (critérios 1 a 6).
 - Estado: **registro de produto, sem código nem teste nesta etapa.** Os destinos F11, F12, F14, F15, F16 e F17 estão `Bloqueada` ou `Pronta` no panorama; F11, F12, F14, F15 e F16 **não têm PRD próprio** no repositório (a F17 tem, no ramo `docs/f17-bussola-prd-pecas-listar`). Este documento é o que impede os critérios de ficarem órfãos.
 
+> **O que mudou na revisão 4 (22/12), após a revisão humana de 22/12 às 15:06.** Os comentários dos critérios 10, 19 e 29 chegaram ao cartão da F05a, mas **os três critérios são de outras features** (corte mantido pela pessoa: 9 e 10 da F12, 17 a 19 da F15 e F16, 20 a 29 da F16). Não os reabri na F05a: cada comentário foi anexado ao critério do dono, abaixo, em "Acréscimo da revisão humana de 22/12". O critério 5 ficou na F05a (PRD, seção 7). Se F15 e F16 não entrarem nesta rodada, a pessoa pediu **mover o cartão em vez de reprovar a F05a**.
+>
 > **O que mudou na revisão 3 (30/11).** A **D4 do card (nome de serviço único) está fechada** e a regra entrou nos critérios 7 a 9 (seção 2, bloco "Regra de unicidade do nome de serviço") e na seção 3. F11 e F12 deixam de se contradizer: **todos os serviços, ativos e inativos, contam**. Fonte e custo no próprio bloco.
 >
 > **O que mudou na revisão 2.** (1) Cada critério agora traz o **texto completo do card**, para o card poder ser cortado sem perda. (2) D2 e D3 do card foram **respondidas** (seção 3). (3) Dois achados mudam a ordem entre F14 e F16: a F14 precisa gravar movimentação se a D3 for "sim", e a `movimentacoes_estoque` da V2 não tem coluna de usuário nem de data (seção 5).
@@ -42,6 +44,8 @@ Provar: 200 com dados novos; **id inexistente responde 404**. Herda a regra de u
 > Cenário inativação de serviço: Dado um serviço ativo usado em OS, Quando chamo PUT /api/v1/servicos/{id} com ativo=false, Então ele deixa de aparecer em GET /api/v1/servicos?ativo=true e as OS existentes mantêm o valor congelado
 
 Provar: o serviço some do filtro de ativos **e a OS antiga mantém o valor congelado** (ler o valor da junção antes e depois da inativação). Premissa 3. Depende de existir OS com serviço (Sprint 04): se ainda não existir, a F12 prova com linha inserida na junção e diz isso. Como a F05a fixou `ativo` em só `true` e `false`, o `PUT` com `ativo` fora de booleano também responde 400 (a F12 escreve o cenário).
+
+**Acréscimo da revisão humana de 22/12 (dono F12).** (a) Anexar o **curl real** do `PUT` com `ativo=false`, mostrando o serviço sumindo de `GET /servicos?ativo=true` e continuando em `GET /servicos` sem filtro; se a API não puder subir, registrar que a evidência é o IT por MockMvc e **por que** ela não subiu. (b) Escrever no critério que **o valor congelado na OS só é testável na Sprint 04**, porque não existe OS com serviço antes disso. Destino rastreado: **F19** (OS detalhe com itens de serviço de valor congelado) herda a prova "inativar o serviço não muda o valor da junção". Até a F19, a F12 prova só o desaparecimento do filtro, e o trecho do valor congelado fica **declarado como não provado**, não como passado. Estado que conferi por Git: o `CatalogoFluxosCriticosIT` (commit `4c43e45`, fora desta branch) tem o teste do desaparecimento por MockMvc; **não vi curl real e não executei o teste**.
 
 #### Regra de unicidade do nome de serviço (D4 do card, **fechada em 27/11**)
 
@@ -137,6 +141,8 @@ Provar: **dois testes**, um com `quantidade` no corpo e outro com `codigo`; ambo
 
 Provar: **teste dividido**: o 404 do `PUT` na F15; o 404 de `POST` e `GET /api/v1/pecas/{id}/movimentacoes` na F16. Sem token, 401 antes do 404.
 
+**Acréscimo da revisão humana de 22/12 (donos F15 e F16).** A prova passa a ser **um IT por rota**: `PUT /pecas/{id}` (F15), `GET /pecas/{id}/movimentacoes` e `POST /pecas/{id}/movimentacoes` (F16), cada um com **404 e `codigo` `PECA_NAO_ENCONTRADA`** e uma **peça existente como contraponto** (a mesma rota com id válido não dá 404). Hoje GET e POST de movimentação dividem o mesmo teste (US-CAT-38); separar para que a falha de uma rota não esconda a outra.
+
 ### Movimentação de estoque (F16)
 
 **Critério 20 · US-EST-01 · dono F16**
@@ -189,6 +195,8 @@ Provar: **ordem do mais recente ao mais antigo** e paginação (intermediária, 
 
 Provar: 200 vazio; e **prova da máscara do e-mail com log real capturado, não por inspeção do código**. Junto vão o registro LGPD e a retenção permanente (seção 3). Herda P9, D1, D5. A tarefa 10 do card (máscara) é desta feature.
 
+**Acréscimo da revisão humana de 22/12 (dono F16), com recomendação do VIGIA, a confirmar pela pessoa: opção A.** Reescrever o critério para: *"Dado uma peça sem movimentações, Quando abro o histórico, Então a API responde 200 com lista vazia; e nenhum log da operação (registrar e listar, inclusive respostas 4xx e 5xx) contém e-mail nem nome do usuário"*. Motivo: o VIGIA leu o código do commit `c13343a` e os logs só levam `usuarioId`, tipo, quantidade e `pecaId`; **não existe linha com e-mail para mascarar**. A opção B (anexar linha com e-mail mascarado) obrigaria a **criar** um log com dado pessoal só para provar o critério, contra a coleta mínima. A resposta do histórico traz só `id` e `nome` do usuário, sem e-mail (o IT confere `$.usuario.email` ausente). **Falta para a prova:** o US-CAT-45 captura a saída só para SAIDA seguida de histórico; é preciso um IT que capture a saída do **histórico vazio**, de **peça inexistente (404)** e de **`size=0` (400)** e aplique `doesNotContain` para e-mail e nome. Suposição do VIGIA, não verificada: nenhum appender ou access log externo ao repositório em produção. **A tarefa 10 fecha por esta decisão** ("mascarar" vira "não logar"); a F16 só a marca depois que o IT existir e passar. Isto altera o texto do critério 29 do cartão, então depende do aceite da pessoa.
+
 ## 3. Premissas e dúvidas do card, com dono
 
 | Item do card | Assunto | Dono agora | Estado |
@@ -232,7 +240,7 @@ O card marcava a premissa 7 como "a confirmar"; a resposta é minha, de produto.
 - **Finalidade:** rastreabilidade de quem alterou o estoque.
 - **Base legal:** legítimo interesse do controle interno da oficina (LGPD art. 7, IX), acesso restrito ao time interno.
 - **Retenção:** sem prazo, histórico permanente (decisão de 12/11/2026, D1). Ressalva: o tratamento do dado pessoal depois do desligamento depende da D5.
-- **Logs e ambientes de teste:** e-mail do usuário mascarado, provado com log real (critério 29); ambientes de teste sem dado real.
+- **Logs e ambientes de teste:** pela opção A proposta no critério 29, **nenhum log contém e-mail nem nome do usuário**, provado com log capturado (se a pessoa preferir a opção B, volta a ser "e-mail mascarado"); ambientes de teste sem dado real.
 - **Coleta mínima:** gravar só o id do usuário na movimentação e ler nome e e-mail da tabela `usuarios` ao exibir o histórico, para que anonimizar o desligado não exija reescrever o histórico. Decisão da pessoa com o VIGIA (D5).
 - Esta etapa não grava nada disso: a F05a não tem movimentação.
 

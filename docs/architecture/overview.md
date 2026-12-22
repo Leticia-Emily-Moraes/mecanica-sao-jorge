@@ -225,12 +225,12 @@ coluna a coluna por CARTOGRAFO em 2026-11-12, lendo os três arquivos SQL.
 |---|---|---|
 | `clientes` | nenhuma (só nomes divergem, ver abaixo) | n/a |
 | `veiculos` | `data_cadastro` — **fechada na F04: não adotada** (nenhuma tela ou regra da F04 usa; coluna nova só quando a feature de histórico pedir). Linha `veiculos.placa` (UNIQUE + CHECK) fechada pela V7 | F04 |
-| `servicos` | `nome VARCHAR(150) NOT NULL` — **fechada na F05a pela V9** ([ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md); `ServicoNomeMigrationIT` verde em 2026-11-27). Resta `descricao VARCHAR(255)` | F12 ou fatia seguinte (`descricao`; a F11 não a pede) |
+| `servicos` | `nome VARCHAR(150) NOT NULL` — **fechada na F05a pela V9** ([ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md); `ServicoNomeMigrationIT` verde em 2026-11-27). **Conferido em 2026-12-22 (F05a, CARTOGRAFO), lendo V2, V9 e V12 no HEAD `d6e4e7f`: nenhuma coluna nova é necessária para F05a, F11 ou F12.** `valor_padrao_mao_obra` (`NOT NULL`), `tempo_estimado_horas` (`NULL`) e `ativo` vêm da V2, `nome` da V9, `uk_servicos_nome` e o `CHECK` de pontas da V12. Recomendado para a F12, sem coluna nova: `ck_servicos_valor_padrao_mao_obra_positivo CHECK (valor_padrao_mao_obra > 0)` e `ck_servicos_tempo_estimado_horas_positivo CHECK (tempo_estimado_horas > 0)`, com `NULL` ainda aceito em `tempo_estimado_horas` e contagem prévia de linhas que violariam. Isso é defesa em profundidade do `@Positive` dos DTOs; nenhum critério exige. Resta `descricao VARCHAR(255)`, que nenhum critério pede. Sem coluna de versão, `PUT` concorrente de serviço é last-write-wins | F12 (V15 provisória, só os dois `CHECK`s); `descricao` só quando uma tela pedir |
 | `pecas` | `nome VARCHAR(150) NOT NULL` (especificada na V10 da F17 pelo [ADR-036](adr/ADR-036-acrescentar-pecas-nome-por-v10-e-fixar-collation-ai-ci-em-toda-a-tabela.md); **fechada**: V10 na `main` (86c9bbc), provada pelo `PecaNomeMigrationIT` em 2026-11-24; conferido com `git ls-tree origin/main` em 2026-11-30. `codigo`, `preco_venda`, `quantidade_estoque` e `estoque_minimo`, que a listagem também usa, já estão na V2), `categoria VARCHAR(80)`, `fabricante VARCHAR(100)`, `unidade VARCHAR(20) NOT NULL DEFAULT 'UN'` | F17 (`nome`) / F14 / F15 (`categoria`, `fabricante`, `unidade`, se o formulário pedir) |
 | `ordens_servico` | `data_abertura TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP` e `data_previsao_entrega DATE NULL` (especificadas na V11 da F06a pelo [ADR-038](adr/ADR-038-criar-data-abertura-e-data-previsao-entrega-da-os-pela-migration-v11-da-f06a.md); a parte fecha quando a V11 entrar), `descricao_problema TEXT`, `diagnostico TEXT`, `data_fechamento` | F06a (`data_abertura`, `data_previsao_entrega`; antes F18) / F18 / F19 / F20 |
 | `ordens_servico_servicos` | nenhuma | n/a |
 | `ordens_servico_pecas` | nenhuma | n/a |
-| `movimentacoes_estoque` | `quantidade INT NOT NULL` (delta com sinal), `data_movimento TIMESTAMP NOT NULL`, `usuario_id` (FK sem `ON DELETE`, fora do script), `motivo NOT NULL` com `CHECK` ([ADR-045](adr/ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md); DDL normativo no [ADR-050](adr/ADR-050-criar-peca-e-entrada-de-estoque-inicial-numa-transacao-unica-pelo-ponto-de-gravacao-de-movimentacao-da-f16.md), V13 provisória, provado em MySQL 8.4 em 2026-11-27) | F14 (era F16 até 2026-11-27) |
+| `movimentacoes_estoque` | `quantidade INT NOT NULL` (delta com sinal), `data_movimento TIMESTAMP NOT NULL`, `usuario_id` (FK sem `ON DELETE`, fora do script), `motivo NOT NULL` com `CHECK` ([ADR-045](adr/ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md); DDL normativo no [ADR-050](adr/ADR-050-criar-peca-e-entrada-de-estoque-inicial-numa-transacao-unica-pelo-ponto-de-gravacao-de-movimentacao-da-f16.md), provado em MySQL 8.4 em 2026-11-27). **Fechada**: conferido em 2026-12-22 (F05a, CARTOGRAFO) nos arquivos do HEAD `d6e4e7f`, que está na `origin/main`. `quantidade`, `data_movimento`, `usuario_id` e `motivo NOT NULL` vêm da V13; `quantidade_anterior` e `quantidade_posterior` vêm da V14 (PR #88) | F14 (era F16 até 2026-11-27); F15 e F16 sem migration |
 | `parcelas` | nenhuma (`numero` corresponde a `numero_parcela`) | n/a |
 | `pagamentos` | `data_pagamento` | F22 |
 | `financeiro` | `valor DECIMAL(10,2) NOT NULL`, `descricao VARCHAR(200)`, `forma_pagamento VARCHAR(30)`, `data_movimento` | F22 / F23 / F31 / F32 |
@@ -260,7 +260,7 @@ copiadas do script às cegas: `CASCADE` apaga histórico.
 | `clientes.cpf`, `clientes.endereco` | ausentes (não estão no script, ver "Fora do script") | ausentes; a V4 da F08 cria `cpf VARCHAR(11) NULL` com `CHECK` de 11 dígitos e `endereco VARCHAR(255) NULL` ([ADR-018](adr/ADR-018-guardar-cpf-e-endereco-do-cliente-como-colunas-opcionais.md)) | F08 (F03b) cria. `UNIQUE` em `cpf`: índice `uk_clientes_cpf` em migration própria (hoje V6), conforme o [ADR-020](adr/ADR-020-garantir-cpf-unico-por-indice-no-banco-com-409-no-service.md); entra quando D2/P10 decidir o momento, junto com o código do 409 |
 | `clientes.email` (unicidade) | sem índice | sem índice; nenhuma restrição sobre `email` da V2 à V7 (conferido no `information_schema` em 2026-11-18) | F03d (F10): `V8__adicionar_indice_unico_email_em_clientes.sql` com `ADD CONSTRAINT uk_clientes_email UNIQUE (email)`, vários `NULL` aceitos, contagem prévia sem `SELECT email` ([ADR-026](adr/ADR-026-garantir-email-unico-por-indice-na-v8-com-409-no-ponto-unico-de-gravacao.md), DDL provado em MySQL 8.4). Depende da P16 |
 | `ordens_servico.data_abertura`, `pagamentos.data_pagamento` | `TIMESTAMP DEFAULT CURRENT_TIMESTAMP` | ausentes | F06a (`data_abertura`, pela V11 do [ADR-038](adr/ADR-038-criar-data-abertura-e-data-previsao-entrega-da-os-pela-migration-v11-da-f06a.md); antes F18) e F22 (`data_pagamento`): entram como `NOT NULL DEFAULT CURRENT_TIMESTAMP`, porque sustentam o prazo R1 da política de dados de cliente (achado A6). A `data_fechamento` da OS (F20) entra no cálculo quando existir |
-| `movimentacoes_estoque.quantidade`, `quantidade_anterior`, `quantidade_posterior`, `data_movimento`, `usuario_id`, `motivo` e o `CHECK` de `tipo` | `quantidade` e data previstas no script (o script fica fora do git; não reconferido em 2026-11-27); `quantidade_anterior`, `quantidade_posterior` e `usuario_id` não estão no script | V2 sem `quantidade`, sem data e sem usuário; `motivo` `NULL`; `ck_mov_tipo` aceita `'entrada'` em minúsculas pela collation `ai_ci` (achado B1 do ADR-053, provado em `mysql:8.4.13` em 2026-11-27) | F14: V13 provisória com as seis colunas `NOT NULL` (menos `ordem_id`), `fk_mov_usuario`, `ck_mov_tipo_exato` (`CAST(tipo AS BINARY)`), `ck_mov_quantidade_conforme_tipo`, `ck_mov_saldo_encadeado`, `ck_mov_saldos_nao_negativos`, `ck_mov_motivo_preenchido` e `idx_mov_peca_data` ([ADR-053](adr/ADR-053-registrar-movimentacao-de-estoque-como-linha-imutavel-com-delta-e-saldo-anterior-e-posterior.md)); a F16 só grava, sem migration |
+| `movimentacoes_estoque.quantidade`, `quantidade_anterior`, `quantidade_posterior`, `data_movimento`, `usuario_id`, `motivo` e o `CHECK` de `tipo` | `quantidade` e data previstas no script (o script fica fora do git; não reconferido em 2026-11-27); `quantidade_anterior`, `quantidade_posterior` e `usuario_id` não estão no script | V2 sem `quantidade`, sem data e sem usuário; `motivo` `NULL`; `ck_mov_tipo` aceita `'entrada'` em minúsculas pela collation `ai_ci` (achado B1 do ADR-053, provado em `mysql:8.4.13` em 2026-11-27) | F14, **na `main`** (conferido em 2026-12-22). A V13 cria `quantidade`, `data_movimento`, `usuario_id`, `motivo NOT NULL`, `fk_mov_usuario`, `ck_mov_motivo_preenchido`, `ck_mov_quantidade_conforme_tipo` e `idx_mov_peca_data`. A V14 cria `quantidade_anterior` e `quantidade_posterior` (`NOT NULL`), troca o `CHECK` de tipo por `ck_mov_tipo_exato` (`CAST(tipo AS BINARY)`) e o de quantidade por `ck_mov_quantidade_conforme_tipo_estrito`, e acrescenta `ck_mov_saldo_encadeado` e `ck_mov_saldos_nao_negativos` ([ADR-053](adr/ADR-053-registrar-movimentacao-de-estoque-como-linha-imutavel-com-delta-e-saldo-anterior-e-posterior.md)); a F16 só grava, sem migration |
 
 Os 8 índices do script que ficam sobre colunas de FK são cobertos pelo índice
 que o InnoDB cria sozinho para cada FK. Isso é o comportamento documentado do
@@ -311,10 +311,79 @@ Regra do ADR-044 (ramo da F17), aplicada ao Catálogo pelo [ADR-045](adr/ADR-045
 | V9 | F05a | `servicos` | `nome` e collation ([ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md)); sem o `CHECK` de pontas que o ADR-042 previa | na `main` |
 | V10 | F17 | `pecas` | `nome` e collation ([ADR-036](adr/ADR-036-acrescentar-pecas-nome-por-v10-e-fixar-collation-ai-ci-em-toda-a-tabela.md)); sem o `CHECK` de pontas de `nome`, que vai para a V13 da F14 | na `main` |
 | V11 | F06a | `ordens_servico` | datas da OS ([ADR-038](adr/ADR-038-criar-data-abertura-e-data-previsao-entrega-da-os-pela-migration-v11-da-f06a.md)) | na `main` |
-| V12 | F11 | `servicos` | aparo prévio, `ck_servicos_nome_sem_espaco_nas_pontas` e `uk_servicos_nome` ([ADR-048](adr/ADR-048-garantir-nome-de-servico-unico-entre-ativos-e-inativos-com-indice-uk-servicos-nome-na-collation-ai-ci.md), aceito); `descricao` fica livre, a F11 não a pede | definitiva pela regra "maior da `main` + 1" (V11 + 1), escrita em `feat/f11-servicos-criar-main` (fc27159), fora da `main` |
-| V13 | F14 | `pecas`, `movimentacoes_estoque` | `CHECK`s de `pecas` (ADR-049) e colunas de movimentação (ADR-045; modelo do ADR-053, que substitui o bloco de `movimentacoes_estoque` do ADR-050) | DDL normativo no ADR-053, provado em MySQL 8.4 em 2026-11-27; o arquivo do ramo `feat/f14-pecas-criar` (`26eebe9`) ainda não tem `quantidade_anterior`, `quantidade_posterior` nem `ck_mov_tipo_exato`; aguardando aceite |
+| V12 | F11 | `servicos` | aparo prévio, `ck_servicos_nome_sem_espaco_nas_pontas` e `uk_servicos_nome` ([ADR-048](adr/ADR-048-garantir-nome-de-servico-unico-entre-ativos-e-inativos-com-indice-uk-servicos-nome-na-collation-ai-ci.md), aceito); `descricao` fica livre, a F11 não a pede | definitiva pela regra "maior da `main` + 1" (V11 + 1), escrita em `feat/f11-servicos-criar-main` (fc27159); **na `main`** (conferido em 2026-12-22) |
+| V13 | F14 | `pecas`, `movimentacoes_estoque` | `CHECK`s de `pecas` (ADR-049) e colunas de movimentação (ADR-045; modelo do ADR-053, que substitui o bloco de `movimentacoes_estoque` do ADR-050) | DDL normativo no ADR-053, provado em MySQL 8.4 em 2026-11-27; o arquivo do ramo `feat/f14-pecas-criar` (`26eebe9`) ainda não tem `quantidade_anterior`, `quantidade_posterior` nem `ck_mov_tipo_exato`; **na `main`** (conferido em 2026-12-22), e o que faltava veio pela V14 |
+| V14 | F14 | `movimentacoes_estoque` | `quantidade_anterior`, `quantidade_posterior`, `ck_mov_tipo_exato`, `ck_mov_quantidade_conforme_tipo_estrito`, `ck_mov_saldo_encadeado` e `ck_mov_saldos_nao_negativos` ([ADR-053](adr/ADR-053-registrar-movimentacao-de-estoque-como-linha-imutavel-com-delta-e-saldo-anterior-e-posterior.md)), com pré-condição de tabela vazia | **na `main`** pelo PR #88 (`d6e4e7f`) e imutável desde então (ADR-003); ver o achado V14 na seção "Conferência da F05a em 2026-12-22" |
+| V15 | F12 | `servicos` | só `ck_servicos_valor_padrao_mao_obra_positivo` e `ck_servicos_tempo_estimado_horas_positivo`, sem coluna nova (recomendação da F05a na matriz de reconciliação) | provisória; o número definitivo é o maior da `main` + 1 no rebase da F12 |
 
 Ordem de merge fechada em 2026-11-27 com o aceite do ADR-048: V12 (F11) antes da V13 (F14), conforme a seção "Ordem de integração dos ADR-041 a 052 na main".
+
+## Conferência da F05a em 2026-12-22: matriz, ADR-055 e corte da F12
+
+Feita por CARTOGRAFO a pedido do comandante sobre dois pontos: o HEAD `d6e4e7f` desta branch (`feat/f05-f05a-servicos-listar-com-busca`), que está na `origin/main`, e o commit `c13343a`. Esse commit está nos ramos `feat/f14-saldos-movimentacao-estoque` e `feat/f05a-servicos-listar-verificacao`, fora da `main`. A leitura foi por `git show`, `git grep` e `git merge-tree`, sem rodar teste.
+
+### Linhas da matriz que a "migration aditiva" da F05a precisa fechar
+
+Nenhuma. As três linhas da tarefa 1 do cartão já estão fechadas por migrations na `main`, e a F05a não escreve migration nova.
+
+| Linha da tarefa 1 | Migration que fecha | Onde conferir | Estado |
+|---|---|---|---|
+| `servicos.nome` | V9 (F05a) | `V9__adicionar_nome_em_servicos.sql:5-9` | na `main`, fechada |
+| `pecas.nome` | V10 (F17) | `V10__adicionar_nome_em_pecas.sql:6-10` | na `main`, fechada |
+| `movimentacoes_estoque.quantidade` | V13 (F14), com os saldos da V14 (F14) | `V13__...:17-25`, `V14__...:6-15` | na `main`, fechada |
+
+O enum de tipo é persistido como `STRING`: `MovimentacaoEstoque.java:52` tem `@Enumerated(EnumType.STRING)`, e a V14 acrescenta `ck_mov_tipo_exato`. Mappers MapStruct no HEAD: `ServicoMapper` e `PecaMapper`. O `MovimentacaoEstoqueMapper` só existe em `c13343a` (F16).
+
+### Achado V14: arquivo alterado depois de entrar na `main`
+
+O commit `509f85c` ("backfill de saldos na V14") está em `c13343a`, fora da `main`. Ele reescreve a `V14__registrar_saldos_e_endurecer_checks_em_movimentacoes_estoque.sql`, que já entrou na `main` pelo PR #88. Isso viola o ADR-003 e o ADR-013. Se o ramo for mergeado, o `validate` do Flyway falha por checksum em todo banco que já aplicou a V14 da `main`.
+
+| Opção | Custo |
+|---|---|
+| A. Reverter a mudança da V14 no ramo da F16 e manter a pré-condição "tabela vazia" da V14 da `main` (**recomendada**) | Um banco que ficou na V13 com movimentações gravadas não sobe para a V14 sem intervenção manual. O uso é interno e não há produção conhecida, mas isso não foi verificado |
+| B. Manter a reescrita e rodar `flyway repair` em cada banco que já aplicou a V14 | Quebra a regra de migration imutável, pede ação manual em cada ambiente e tira a divergência do histórico |
+| C. Fazer o backfill numa V15 nova | Não resolve: num banco com linhas na V13, a V14 da `main` falha antes de a V15 rodar |
+
+Dono: ESPRESSO, no ramo da F16. O `MovimentacaoEstoqueSaldosMigrationIT` do mesmo commit passa a provar a V14 da `main` ou sai.
+
+### ADR-055 contra o código
+
+O ADR-055 (proposto, 2026-12-22) só existe em `c13343a`. Nesta branch não há o arquivo nem a linha na tabela "Decisões". Ele entra na `main` com o PR que trouxer F12, F15 e F16, e não com a F05a, que só lista serviços. Divergências conferidas em `c13343a`:
+
+| # | Ponto | Código em `c13343a` | ADR-055 | Encaminhamento |
+|---|---|---|---|---|
+| DC1 a DC3 | saldo insuficiente, `tipo` fora do enum e campo não editável no `PUT` de peça | resolvidas: `EstoqueInsuficienteException` estende `CampoInvalidoException`, `tipo` usa `TipoMovimentacaoEstritoOuNuloDeserializer` e `PecaAtualizarRequest` tem 4 componentes `JsonNode` com `@Null` | regras 4, 6 e 7 | nenhum |
+| DC5 | desserializador estrito nos DTOs de serviço | `ServicoRequest` e `ServicoAtualizarRequest` sem nenhum `@JsonDeserialize`; `ativo` é `Boolean` simples | regra 3: todo componente escalar com desserializador estrito e `ativo` com `BooleanoEstritoOuNuloDeserializer`, migrados no PR da F12 | ESPRESSO, no PR da F12, troca as 2 asserções do `ServicoCriarIT` de `CORPO_INVALIDO` para `VALIDACAO_CAMPO`. Se a F12 sair sem isso, CARTOGRAFO corrige o ADR enquanto ele estiver proposto |
+| DC6 | nome do desserializador de enum | `TipoMovimentacaoEstritoOuNuloDeserializer` (específico) | `EnumEstritoOuNuloDeserializer` (genérico) | muda só o texto do ADR; o comportamento é o mesmo |
+| DC7 | `GET /servicos/{id}` | não existe em nenhum ramo | a regra 8 cita `GET/PUT /servicos/{id}` | tirar o `GET` da regra 8, porque nenhum critério o pede |
+| DC8 | retenção do usuário da movimentação | não se aplica | o parágrafo de dado pessoal diz "anonimização em até 90 dias após o desligamento" | conflita com a premissa 9 (histórico permanente) e com a D5, que está aberta. VIGIA e a pessoa decidem, e o ADR perdedor é corrigido antes do aceite |
+| DC9 | numeração das regras | não se aplica | ordem 9, 11, 10 | renumerar para 9, 10 e 11 |
+
+### Critério 5 nesta branch
+
+Nesta branch não existem `PUT /pecas/{id}` nem as rotas de movimentação, que vêm com F15 e F16. O `SecurityConfig.java:38` tem `anyRequest().authenticated()`, então uma requisição sem token responde 401 antes do roteamento, mesmo em rota que não existe. Por isso a parte "401 sem token" das três famílias de rota pode ser provada aqui. Com token, `GET /pecas/{id}/movimentacoes` responde 404 `RECURSO_NAO_ENCONTRADO`, porque a rota não existe nesta branch. Não sai 2xx nem `PECA_NAO_ENCONTRADA`, e essa parte só se prova no ramo que tiver o código da F16. O `CatalogoFluxosCriticosIT` (`4c43e45`) está só nos ramos `feat/f05a-servicos-listar-verificacao` e `feat/f14-saldos-movimentacao-estoque`. Esta conclusão vem da leitura da configuração, sem teste rodado.
+
+### Corte F05a × F12 em `ServicoService` e `ServicoAtualizarRequest`
+
+O `PUT /servicos/{id}` está inteiro e isolado no commit `4f2eed3` ("editar e inativar servico", 10 arquivos, +332):
+
+* Nenhum commit seguinte até `c13343a` altera esses arquivos: `git diff 4f2eed3 c13343a` sai vazio nos cinco arquivos de `main/java`.
+* `git merge-tree --write-tree --merge-base 4f2eed3^ HEAD 4f2eed3` não mostra conflito sobre o HEAD desta branch.
+* As dependências já estão no HEAD: `AparoUnicode`, `RecursoNaoEncontradoException(CodigoErro, String)`, `ServicoService.gravar` e `conflito`.
+
+| Arquivo (pacote `br.com.mecanicasaojorge.api`) | Pertence a | O que é |
+|---|---|---|
+| `dto/ServicoAtualizarRequest` | F12 (inteiro) | record de edição com `ativo` obrigatório |
+| `service/ServicoService.atualizar` | F12 | 404, unicidade que ignora o próprio id, gravação pelo `gravar` que já existe |
+| `service/ServicoService.listar` | F05a | já está no HEAD, sem mudança |
+| `service/ServicoService.criar`, `gravar` e `conflito` | F11 | já estão no HEAD; a F12 reusa sem alterar |
+| `controller/ServicoController.atualizar` (`@PutMapping("/{id}")`) | F12 | rota de edição |
+| `mapper/ServicoMapper.atualizar` (`@MappingTarget`) | F12 | cópia dos 4 campos editáveis |
+| `repository/ServicoRepository.existsByNomeAndIdNot` | F12 | unicidade na edição |
+| `exception/ServicoNaoEncontradoException`, `CodigoErro.SERVICO_NAO_ENCONTRADO` e as linhas no `CodigoErroTest` e em `docs/api/erros.md` | F12 | código novo da regra 9 do ADR-055 |
+| `integration/ServicoAtualizarIT` | F12 | critérios 9 e 10 |
+
+Recomendação: a F05a não recebe nada do `4f2eed3`. A F12 nasce da `main` com `git cherry-pick 4f2eed3` e, no mesmo PR, recebe a DC5 do ADR-055 e a V15 provisória da matriz.
 
 ## Contrato de API — Login (F02)
 
