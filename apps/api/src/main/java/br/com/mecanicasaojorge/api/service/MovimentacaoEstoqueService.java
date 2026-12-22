@@ -48,13 +48,20 @@ public class MovimentacaoEstoqueService {
     if (motivo == null || motivo.isBlank()) {
       throw new IllegalArgumentException("Motivo da movimentacao e obrigatorio");
     }
-    peca.setQuantidadeEstoque(Math.addExact(peca.getQuantidadeEstoque(), quantidade));
+    int anterior = peca.getQuantidadeEstoque();
+    int posterior = Math.addExact(anterior, quantidade);
+    if (posterior < 0) {
+      throw new IllegalStateException("Saldo da peca ficaria negativo");
+    }
+    peca.setQuantidadeEstoque(posterior);
     MovimentacaoEstoque movimentacao =
         MovimentacaoEstoque.builder()
             .peca(peca)
             .usuario(usuarioRepository.getReferenceById(usuarioId))
             .tipo(tipo)
             .quantidade(quantidade)
+            .quantidadeAnterior(anterior)
+            .quantidadePosterior(posterior)
             .dataMovimento(Instant.now(clock))
             .motivo(motivo)
             .build();

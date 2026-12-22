@@ -25,6 +25,7 @@ public record PecaRequest(
             example = "Filtro de óleo")
         @NotBlank(message = NOME_OBRIGATORIO)
         @Size(max = NOME_MAX, message = NOME_TAMANHO)
+        @JsonDeserialize(using = TextoEstritoOuNuloDeserializer.class)
         String nome,
     @Schema(
             description =
@@ -33,6 +34,7 @@ public record PecaRequest(
             example = "FO-100")
         @NotBlank(message = CODIGO_OBRIGATORIO)
         @Size(max = CODIGO_MAX, message = CODIGO_TAMANHO)
+        @JsonDeserialize(using = TextoEstritoOuNuloDeserializer.class)
         String codigo,
     @Schema(
             description = "Custo: maior que zero, ate 99999999.99, no maximo 2 casas decimais",
@@ -41,6 +43,7 @@ public record PecaRequest(
         @Positive(message = CUSTO_INVALIDO)
         @DecimalMax(value = VALOR_MAXIMO, message = CUSTO_INVALIDO)
         @Digits(integer = 8, fraction = 2, message = CUSTO_INVALIDO)
+        @JsonDeserialize(using = DecimalEstritoOuNuloDeserializer.class)
         BigDecimal custo,
     @Schema(
             description =
@@ -51,6 +54,7 @@ public record PecaRequest(
         @Positive(message = PRECO_VENDA_INVALIDO)
         @DecimalMax(value = VALOR_MAXIMO, message = PRECO_VENDA_INVALIDO)
         @Digits(integer = 8, fraction = 2, message = PRECO_VENDA_INVALIDO)
+        @JsonDeserialize(using = DecimalEstritoOuNuloDeserializer.class)
         BigDecimal precoVenda,
     @Schema(
             description =
@@ -59,12 +63,12 @@ public record PecaRequest(
             example = "10")
         @NotNull(message = QUANTIDADE_INICIAL_INVALIDA)
         @PositiveOrZero(message = QUANTIDADE_INICIAL_INVALIDA)
-        @JsonDeserialize(using = AnoInteiroDeserializer.class)
+        @JsonDeserialize(using = InteiroEstritoOuNuloDeserializer.class)
         Integer quantidadeInicial,
     @Schema(description = "Estoque minimo, inteiro maior ou igual a zero", example = "5")
         @NotNull(message = ESTOQUE_MINIMO_INVALIDO)
         @PositiveOrZero(message = ESTOQUE_MINIMO_INVALIDO)
-        @JsonDeserialize(using = AnoInteiroDeserializer.class)
+        @JsonDeserialize(using = InteiroEstritoOuNuloDeserializer.class)
         Integer estoqueMinimo) {
 
   public static final int NOME_MAX = 120;
