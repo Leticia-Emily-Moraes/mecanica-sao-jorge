@@ -1,13 +1,17 @@
 package br.com.mecanicasaojorge.api.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -66,6 +70,10 @@ class PecaAtualizarIT {
     jdbcTemplate.update("DELETE FROM clientes");
     jdbcTemplate.update("DELETE FROM movimentacoes_estoque");
     jdbcTemplate.update("DELETE FROM pecas");
+    jdbcTemplate.update("DELETE FROM usuarios");
+    jdbcTemplate.update(
+        "INSERT INTO usuarios (id, nome, email, senha_hash, perfil) "
+            + "VALUES (3, 'Teste', 'it@oficina.test', 'x', 'FUNCIONARIO')");
     pecaId = inserirPeca("Filtro de óleo", "FO-100", "18.50", "25.00", 3, 2);
   }
 
@@ -210,6 +218,118 @@ class PecaAtualizarIT {
         .andExpect(status().isUnauthorized());
 
     assertThat(linha(pecaId).get("nome")).isEqualTo("Filtro de óleo");
+  }
+
+  // Instrucao do comandante: saldo e historico de movimentacao nao mudam na edicao.
+  @Test
+  void shouldKeepBalanceAndMovementHistoryUntouchedWhenPecaIsEdited() throws Exception {
+    jdbcTemplate.update(
+        "INSERT INTO movimentacoes_estoque (peca_id, usuario_id, tipo, quantidade, "
+            + "quantidade_anterior, quantidade_posterior, data_movimento, motivo) "
+            + "VALUES (?, 3, 'ENTRADA', 3, 0, 3, NOW(), 'Estoque inicial')",
+        pecaId);
+    List<Map<String, Object>> antes =
+        jdbcTemplate.queryForList("SELECT * FROM movimentacoes_estoque ORDER BY id");
+
+    enviar(pecaId, json("Filtro de óleo", "20.00", "30.00", "9")).andExpect(status().isOk());
+
+    assertThat(jdbcTemplate.queryForList("SELECT * FROM movimentacoes_estoque ORDER BY id"))
+        .isEqualTo(antes)
+        .hasSize(1);
+    assertThat(linha(pecaId).get("quantidade_estoque")).isEqualTo(3);
+  }
+
+  @Test
+  void shouldReturn400WithEveryInvalidFieldAndLeaveRowUnchangedWhenSeveralFieldsAreInvalid()
+      throws Exception {
+    enviar(pecaId, json("   ", "-1.00", "-2.00", "-3"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.codigo").value("VALIDACAO_CAMPO"))
+        .andExpect(jsonPath("$.erros.length()").value(4));
+
+    assertThat(linha(pecaId).get("nome")).isEqualTo("Filtro de óleo");
+    assertThat(linha(pecaId).get("estoque_minimo")).isEqualTo(2);
+  }
+
+  @Test
+  void shouldReturn400CorpoInvalidoWithoutEchoingValueWhenJsonIsMalformed() throws Exception {
+    enviar(pecaId, "{\"nome\": \"Segredo-XYZ\", ")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.codigo").value("CORPO_INVALIDO"))
+        .andExpect(content().string(not(containsString("Segredo-XYZ"))));
+
+    assertThat(linha(pecaId).get("nome")).isEqualTo("Filtro de óleo");
+  }
+
+  @Test
+  void shouldReturn400ValidationPerFieldWhenDeclaredFieldHasWrongType() throws Exception {
+    enviar(pecaId, "{\"nome\": 123, \"custo\": \"abc\", \"precoVenda\": 1, \"estoqueMinimo\": 1}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.codigo").value("VALIDACAO_CAMPO"))
+        .andExpect(jsonPath("$.erros.length()").value(2))
+        .andExpect(jsonPath("$.erros[?(@.campo=='nome')].chave").value("peca.form.nome.obrigatorio"))
+        .andExpect(jsonPath("$.erros[?(@.campo=='custo')].chave").value("peca.form.custo.invalido"));
+
+    assertThat(linha(pecaId).get("nome")).isEqualTo("Filtro de óleo");
+  }
+
+  @Test
+  void shouldReturn400WhenMinimumStockIsFractional() throws Exception {
+    enviar(pecaId, json("Filtro", "18.50", "25.00", "2.5")).andExpect(status().isBadRequest());
+
+    assertThat(linha(pecaId).get("estoque_minimo")).isEqualTo(2);
+  }
+
+  @Test
+  void shouldReturn400WhenCostIsZero() throws Exception {
+    enviar(pecaId, json("Filtro", "0.00", "25.00", "2"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.erros[0].campo").value("custo"));
+  }
+
+  @Test
+  void shouldReturn415AndLeaveRowUnchangedWhenContentTypeIsNotJson() throws Exception {
+    mockMvc
+        .perform(
+            put(URL + pecaId).contentType(MediaType.TEXT_PLAIN).content("nome=x").with(token()))
+        .andExpect(status().isUnsupportedMediaType())
+        .andExpect(jsonPath("$.codigo").value("TIPO_CONTEUDO_NAO_SUPORTADO"));
+
+    assertThat(linha(pecaId).get("nome")).isEqualTo("Filtro de óleo");
+  }
+
+  @Test
+  void shouldReturn400WhenIdIsNotNumeric() throws Exception {
+    mockMvc
+        .perform(
+            put(URL + "abc")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json("Filtro", "1.00", "1.00", "1"))
+                .with(token()))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void shouldReturn401WhenTokenIsInvalid() throws Exception {
+    mockMvc
+        .perform(
+            put(URL + pecaId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json("Hackeado", "1.00", "1.00", "9"))
+                .header("Authorization", "Bearer token.invalido.aqui"))
+        .andExpect(status().isUnauthorized());
+
+    assertThat(linha(pecaId).get("nome")).isEqualTo("Filtro de óleo");
+  }
+
+  @Test
+  void shouldReturn401BeforeValidationWhenTokenIsMissingAndPayloadIsInvalid() throws Exception {
+    mockMvc
+        .perform(
+            put(URL + pecaId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json("   ", "-1", "-1", "-1")))
+        .andExpect(status().isUnauthorized());
   }
 
   private ResultActions enviar(long id, String corpo) throws Exception {
