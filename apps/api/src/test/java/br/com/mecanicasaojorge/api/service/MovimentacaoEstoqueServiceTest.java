@@ -58,6 +58,8 @@ class MovimentacaoEstoqueServiceTest {
     assertThat(mov.getUsuario()).isSameAs(usuario);
     assertThat(mov.getTipo()).isEqualTo(TipoMovimentacao.ENTRADA);
     assertThat(mov.getQuantidade()).isEqualTo(10);
+    assertThat(mov.getQuantidadeAnterior()).isZero();
+    assertThat(mov.getQuantidadePosterior()).isEqualTo(10);
     assertThat(mov.getMotivo()).isEqualTo("Estoque inicial");
     assertThat(mov.getDataMovimento()).isEqualTo(AGORA);
     assertThat(mov.getOrdem()).isNull();
@@ -87,6 +89,31 @@ class MovimentacaoEstoqueServiceTest {
     assertThatThrownBy(() -> service.registrar(peca, TipoMovimentacao.ENTRADA, 1, "   ", 3L))
         .isInstanceOf(IllegalArgumentException.class);
 
+    verify(movimentacaoRepository, never()).save(any());
+  }
+
+  @Test
+  void shouldChainBalancesWhenEntryFollowsExistingBalance() {
+    Peca peca = Peca.builder().id(7L).quantidadeEstoque(5).build();
+    given(usuarioRepository.getReferenceById(3L)).willReturn(new Usuario());
+    given(movimentacaoRepository.save(any(MovimentacaoEstoque.class)))
+        .willAnswer(inv -> inv.getArgument(0));
+
+    MovimentacaoEstoque mov = service.registrar(peca, TipoMovimentacao.ENTRADA, 3, "x", 3L);
+
+    assertThat(mov.getQuantidadeAnterior()).isEqualTo(5);
+    assertThat(mov.getQuantidadePosterior()).isEqualTo(8);
+    assertThat(peca.getQuantidadeEstoque()).isEqualTo(8);
+  }
+
+  @Test
+  void shouldThrowWithoutSavingWhenBalanceWouldBeNegative() {
+    Peca peca = Peca.builder().id(7L).quantidadeEstoque(2).build();
+
+    assertThatThrownBy(() -> service.registrar(peca, TipoMovimentacao.SAIDA, -3, "x", 3L))
+        .isInstanceOf(IllegalStateException.class);
+
+    assertThat(peca.getQuantidadeEstoque()).isEqualTo(2);
     verify(movimentacaoRepository, never()).save(any());
   }
 

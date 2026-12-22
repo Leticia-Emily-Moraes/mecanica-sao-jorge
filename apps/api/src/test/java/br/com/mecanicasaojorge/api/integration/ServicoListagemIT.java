@@ -157,6 +157,40 @@ class ServicoListagemIT {
         .andExpect(jsonPath("$.itens[0].nome").value("Servico 21"));
   }
 
+  /**
+   * US-SRV-03 / ADR-017: nao ha campo de proxima pagina; ela existe quando pagina + 1 <
+   * totalPaginas.
+   */
+  @Test
+  void shouldDeriveNextPageFromPageAndTotalPagesWhenWalkingFirstMiddleAndLastPage()
+      throws Exception {
+    for (int i = 1; i <= 25; i++) {
+      inserir("Servico %02d".formatted(i), true);
+    }
+
+    int[] temProxima = {1, 1, 0};
+    int[] tamanhos = {10, 10, 5};
+    for (int pagina = 0; pagina < 3; pagina++) {
+      String json =
+          mockMvc
+              .perform(
+                  get(URL).param("size", "10").param("page", String.valueOf(pagina)).with(jwt()))
+              .andExpect(status().isOk())
+              .andExpect(jsonPath("$.itens.length()").value(tamanhos[pagina]))
+              .andExpect(jsonPath("$.totalPaginas").value(3))
+              .andReturn()
+              .getResponse()
+              .getContentAsString();
+
+      int totalPaginas = JsonPath.read(json, "$.totalPaginas");
+      int paginaAtual = JsonPath.read(json, "$.pagina");
+      assertThat(paginaAtual + 1 < totalPaginas).isEqualTo(temProxima[pagina] == 1);
+      assertThat(JsonPath.<Object>read(json, "$"))
+          .asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.MAP)
+          .doesNotContainKeys("proxima", "temProxima", "next");
+    }
+  }
+
   @Test
   void shouldReturnEmptyItemsWithRealTotalWhenPageIsBeyondTheEnd() throws Exception {
     for (int i = 1; i <= 25; i++) {
