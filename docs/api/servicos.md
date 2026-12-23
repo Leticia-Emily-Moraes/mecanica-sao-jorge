@@ -2,7 +2,7 @@
 
 Rotas do catálogo de serviços: listagem com busca, filtro de ativo e paginação (`GET`, F05a) e cadastro (`POST`, F11). Exigem usuário autenticado; ADMIN e FUNCIONARIO têm o mesmo acesso.
 
-`PUT /servicos/{id}` (F12) edita, inativa e reativa serviço. A seção [PUT /servicos/{id}](#put-servicosid) traz os exemplos. **O card da F12 diverge do que está implementado** (ADR-048 e ADR-057, este ainda "Proposto"): veja [Divergência do card](#divergência-do-card-da-f12).
+`PUT /servicos/{id}` (F12) edita, inativa e reativa serviço. A seção [PUT /servicos/{id}](#put-servicosid) traz os exemplos. A regra do nome vale para ativos e inativos (ADR-048 e ADR-057, aceitos): veja [Regra do nome na edição](#regra-do-nome-na-edição).
 
 - **Base:** `/api/v1`
 - **Contrato gerado:** `GET /v3/api-docs` (OpenAPI) e `/swagger-ui.html`
@@ -387,19 +387,19 @@ Sem token, ou com token inválido: `401` com `codigo` `NAO_AUTENTICADO`, igual a
 
 Sucesso registra só `servicoId`, `ativo` e `usuarioId`. Conflito de nome registra `servicos.editar.conflito servicoId=… campo=nome usuarioId=…` (antes saía como `servicos.criar.conflito`). O teste unitário `ServicoAtualizarServiceTest` confere o log de sucesso e o do conflito. Não li o log de uma API em execução.
 
-## Divergência do card da F12
+## Regra do nome na edição
 
-O card pede unicidade só entre serviços **ativos** e o código `SERVICO_NOME_EM_USO`. O sistema faz diferente, por decisão já aceita (ADR-048) que o ADR-057 mantém, ainda "Proposto" e sem aceite da pessoa dona do produto:
+O nome é único entre todos os serviços, ativos e inativos (ADR-048). A pessoa dona do produto confirmou a regra para a edição em 2026-12-23 (ADR-057), e o card da F12 foi ajustado:
 
-| Card | Implementado |
+| Situação | Comportamento |
 |---|---|
-| Nome repetido de serviço inativo é permitido (US-SRV-ED-05, `200`) | `409`: o índice `uk_servicos_nome` vale para ativos e inativos |
-| Reativar com nome em uso dá `409` (US-SRV-ED-02) | Não acontece: o estado de partida não existe no banco. Reativar dá `200` |
-| Código `SERVICO_NOME_EM_USO` | `SERVICO_NOME_DUPLICADO`, o mesmo do `POST` |
-| Erro com `mensagem` de serviço não encontrado | `codigo` `SERVICO_NAO_ENCONTRADO` e `mensagem` `Servico nao encontrado` |
+| Usar o nome de um serviço inativo (US-SRV-ED-05) | `409`: o índice `uk_servicos_nome` vale para ativos e inativos |
+| Reativar mantendo o nome (US-SRV-ED-02) | `200`: nenhum outro serviço pode ter o mesmo nome |
+| Código do `409` de nome | `SERVICO_NOME_DUPLICADO`, o mesmo do `POST` |
+| Serviço não encontrado | `codigo` `SERVICO_NAO_ENCONTRADO` e `mensagem` `Servico nao encontrado` |
 | Valor de mão de obra zero a confirmar (dúvida 3) | Recusado (`@Positive`) |
 
-Não escrevi teste nem exemplo de "nome de inativo dá `409`" como definitivo: se a escolha do ADR-057 for outra, esses comportamentos se invertem e esta seção muda.
+Os dois primeiros casos estão cobertos por teste em `ServicoAtualizarIT`.
 
 ## O que não foi verificado
 
