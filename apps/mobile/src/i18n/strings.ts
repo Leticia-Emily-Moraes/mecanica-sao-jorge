@@ -1,3 +1,5 @@
+import { catalogStrings } from './catalog-strings';
+
 /**
  * Dicionário de textos de interface, por chave `area.componente.texto`
  * (convenção fixada em docs/product/F25-prototipo-login-perfil.md, seção 9).
@@ -9,6 +11,7 @@
  * nome porque o campo continua enviando o e-mail (D-03); só o rótulo mudou.
  */
 const strings = {
+  ...catalogStrings,
   'login.titulo': 'MECÂNICA SÃO JORGE',
   'login.subtitulo': 'Gestão da oficina',
   'login.campoEmail.rotulo': 'Usuário',
@@ -62,7 +65,7 @@ const strings = {
   /** Aba habilitada pela F35: o papel `tab` e `selected` já dizem o estado. */
   'menu.tabbar.clientes.acessivel': 'Clientes',
   'menu.tabbar.catalogo.rotulo': 'Catálogo',
-  'menu.tabbar.catalogo.indisponivel': 'Catálogo, indisponível nesta versão',
+  'menu.tabbar.catalogo.acessivel': 'Catálogo',
   'menu.tabbar.financeiro.rotulo': 'Financeiro',
   'menu.tabbar.financeiro.indisponivel': 'Financeiro, indisponível nesta versão',
 

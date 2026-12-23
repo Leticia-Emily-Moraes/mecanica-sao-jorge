@@ -190,6 +190,10 @@ export const minTouchTarget = 48;
 export const size = {
   field: 46,
   button: 50,
+  /** Botão dentro do cartão de peça (F36, P1). */
+  buttonCompact: 44,
+  /** Linha com interruptor (F36, S10). */
+  toggleRow: 56,
   appBar: 56,
   tabBar: 62,
   avatar: 84,

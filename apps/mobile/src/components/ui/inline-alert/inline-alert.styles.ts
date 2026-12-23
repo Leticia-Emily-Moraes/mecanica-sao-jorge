@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderWidth, color, radius, spacing, typography } from '@/theme/tokens';
+import { borderWidth, color, iconSize, radius, spacing, typography } from '@/theme/tokens';
 
 export const styles = StyleSheet.create({
   container: {
@@ -21,4 +21,17 @@ export const styles = StyleSheet.create({
     fontSize: typography.banner.fontSize,
     lineHeight: typography.banner.lineHeight,
   },
+  info: {
+    backgroundColor: color.surface.neutral,
+    borderColor: color.border.divider,
+  },
+  messageInfo: {
+    color: color.text.primary,
+  },
 });
+
+export const visual = {
+  iconSize: iconSize.banner,
+  warning: color.text.errorOnBanner,
+  info: color.text.primary,
+} as const;

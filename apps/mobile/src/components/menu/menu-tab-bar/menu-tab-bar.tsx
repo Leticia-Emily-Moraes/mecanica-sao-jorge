@@ -22,7 +22,7 @@ interface TabBarEntry {
 
 /**
  * Os 4 itens do Figma, na ordem dele (Ordens, Clientes, Catálogo, Financeiro).
- * Só Clientes tem módulo (F35); os outros três seguem desabilitados e sem
+ * Clientes (F35) e Catálogo (F36) têm módulo; os outros dois seguem desabilitados e sem
  * navegação (F41, P-01 do PRD, opção A). Os ícones são Ionicons parecidos com
  * os do arquivo (P-10 da planilha F41: a diferença de desenho segue aberta).
  */
@@ -45,8 +45,8 @@ const ENTRIES: readonly TabBarEntry[] = [
     key: 'catalogo',
     icon: 'cube-outline',
     label: t('menu.tabbar.catalogo.rotulo'),
-    accessibilityLabel: t('menu.tabbar.catalogo.indisponivel'),
-    available: false,
+    accessibilityLabel: t('menu.tabbar.catalogo.acessivel'),
+    available: true,
   },
   {
     key: 'financeiro',
