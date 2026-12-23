@@ -56,6 +56,10 @@ class ServicoAtualizarIT {
 
   @BeforeEach
   void setUp() {
+    jdbcTemplate.update("DELETE FROM ordens_servico_servicos");
+    jdbcTemplate.update("DELETE FROM ordens_servico");
+    jdbcTemplate.update("DELETE FROM veiculos");
+    jdbcTemplate.update("DELETE FROM clientes");
     jdbcTemplate.update("DELETE FROM servicos");
     idTroca = inserir("Troca de óleo", "60.00", "1.50");
     idAlinhamento = inserir("Alinhamento", "80.00", "1.00");
@@ -121,6 +125,109 @@ class ServicoAtualizarIT {
             jdbcTemplate.queryForObject(
                 "SELECT nome FROM servicos WHERE id = ?", String.class, idTroca))
         .isEqualTo("Troca de óleo");
+  }
+
+  @Test
+  void shouldReturn409WhenNameDiffersOnlyByAccent() throws Exception {
+    enviar(idAlinhamento, json("Troca de oleo", "80.00", "1.0", "true"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.codigo").value("SERVICO_NOME_DUPLICADO"));
+    assertThat(nomeNoBanco(idAlinhamento)).isEqualTo("Alinhamento");
+  }
+
+  @Test
+  void shouldReturn409WhenNameDiffersOnlyByCaseAndSurroundingSpaces() throws Exception {
+    enviar(idAlinhamento, json("  troca de ÓLEO ", "80.00", "1.0", "true"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.codigo").value("SERVICO_NOME_DUPLICADO"))
+        .andExpect(jsonPath("$.erros[0].campo").value("nome"));
+    assertThat(nomeNoBanco(idAlinhamento)).isEqualTo("Alinhamento");
+  }
+
+  @Test
+  void shouldKeepOwnNameTrimmedAndChangeValueWhenSavingSameServiceWithSameName() throws Exception {
+    enviar(idTroca, json("  Troca de óleo  ", "99.90", "1.5", "true"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.nome").value("Troca de óleo"))
+        .andExpect(jsonPath("$.valorPadraoMaoObra").value(99.9));
+    assertThat(nomeNoBanco(idTroca)).isEqualTo("Troca de óleo");
+  }
+
+  @Test
+  void shouldKeepFrozenOsItemUntouchedWhenServiceIsInactivatedAndDefaultValueChanges()
+      throws Exception {
+    long ordem = semearOrdem();
+    jdbcTemplate.update(
+        "INSERT INTO ordens_servico_servicos (ordem_id, servico_id, valor_cobrado, quantidade) "
+            + "VALUES (?, ?, 55.00, 2)",
+        ordem,
+        idTroca);
+
+    enviar(idTroca, json("Troca de óleo", "999.00", "1.5", "false"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.ativo").value(false))
+        .andExpect(jsonPath("$.valorPadraoMaoObra").value(999.0));
+
+    java.util.Map<String, Object> item =
+        jdbcTemplate.queryForMap(
+            "SELECT servico_id, valor_cobrado, quantidade, subtotal "
+                + "FROM ordens_servico_servicos WHERE ordem_id = ?",
+            ordem);
+    assertThat(((Number) item.get("servico_id")).longValue()).isEqualTo(idTroca);
+    assertThat((java.math.BigDecimal) item.get("valor_cobrado")).isEqualByComparingTo("55.00");
+    assertThat(((Number) item.get("quantidade")).intValue()).isEqualTo(2);
+    assertThat((java.math.BigDecimal) item.get("subtotal")).isEqualByComparingTo("110.00");
+  }
+
+  @Test
+  void shouldAcceptOnlyOneWhenTwoServicesAreRenamedToTheSameNameSimultaneously() throws Exception {
+    var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+    var largada = new java.util.concurrent.CountDownLatch(1);
+    try {
+      java.util.List<java.util.concurrent.Future<Integer>> resultados =
+          java.util.List.of(
+              pool.submit(() -> statusAposLargada(largada, idTroca)),
+              pool.submit(() -> statusAposLargada(largada, idAlinhamento)));
+      largada.countDown();
+      java.util.List<Integer> codigos = new java.util.ArrayList<>();
+      for (var resultado : resultados) {
+        codigos.add(resultado.get(30, java.util.concurrent.TimeUnit.SECONDS));
+      }
+      assertThat(codigos).containsExactlyInAnyOrder(200, 409);
+    } finally {
+      pool.shutdownNow();
+    }
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM servicos WHERE nome = 'Balanceamento'", Long.class))
+        .isEqualTo(1L);
+  }
+
+  private int statusAposLargada(java.util.concurrent.CountDownLatch largada, long id)
+      throws Exception {
+    largada.await();
+    return enviar(id, json("Balanceamento", "50.00", "1.0", "true"))
+        .andReturn()
+        .getResponse()
+        .getStatus();
+  }
+
+  private String nomeNoBanco(long id) {
+    return jdbcTemplate.queryForObject("SELECT nome FROM servicos WHERE id = ?", String.class, id);
+  }
+
+  private long semearOrdem() {
+    jdbcTemplate.update("INSERT INTO clientes (nome) VALUES ('Cliente IT')");
+    long cliente = jdbcTemplate.queryForObject("SELECT MAX(id) FROM clientes", Long.class);
+    jdbcTemplate.update(
+        "INSERT INTO veiculos (cliente_id, placa, modelo, marca) VALUES (?, 'ABC1D23', 'Gol', 'VW')",
+        cliente);
+    long veiculo = jdbcTemplate.queryForObject("SELECT MAX(id) FROM veiculos", Long.class);
+    jdbcTemplate.update(
+        "INSERT INTO ordens_servico (cliente_id, veiculo_id, status) VALUES (?, ?, 'ABERTA')",
+        cliente,
+        veiculo);
+    return jdbcTemplate.queryForObject("SELECT MAX(id) FROM ordens_servico", Long.class);
   }
 
   @Test
