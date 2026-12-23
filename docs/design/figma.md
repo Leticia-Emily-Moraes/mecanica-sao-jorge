@@ -868,10 +868,28 @@ Sessão Figma `90c2976e-d677-4fd9-96ae-58dfa2ad77cd`, arquivo `FPdB8RymAnN81pbKf
 | **Link da seção aprovada** | `https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=191-4113` |
 | **Link da versão do arquivo** | **Não consigo gerar:** o MCP do Figma não cria versão nomeada no histórico. **Pendente, dono: a pessoa** (no Figma, menu do arquivo > "Salvar no histórico de versões", com o nome "F27 aprovada com ressalvas 2026-11-24") e colar o link aqui. Até lá, o link da seção acima é a referência, e ele muda se alguém editar |
 | **Exceção da F39 (crit. 8)** | Aceita em 2026-11-24: o protótipo foi desenhado **sem wireframe de Catálogo aprovado**, sobre a base `FPdB8` (mesma escolha da F26). Se a F39 mudar a estrutura de alguma tela, **os frames afetados são refeitos e a F36 usa a versão revisada** |
-| **Premissas confirmadas** | (1) histórico como tela própria (P12 a P15); (2) Catálogo como 3ª aba de 4; (3) **saída maior que o saldo bloqueia** (409 em M5); (4) edição de peça sem campo de quantidade; (5) "Saldo após a saída" calculado no cliente. Textos de erro 400/409 seguem **suposição até a F16**; a F36 ajusta ao contrato real |
+| **Premissas confirmadas** | (1) histórico como tela própria (P12 a P15); (2) Catálogo como 3ª aba de 4; (3) **saída maior que o saldo bloqueia** (hoje **400 `ESTOQUE_INSUFICIENTE` em M5**, alinhado à F16 em 2026-12-23; o 409 ficou para `GRAVACAO_SIMULTANEA` em M10); (4) edição de peça sem campo de quantidade e sem interruptor de situação; (5) "Saldo após a saída" calculado no cliente. A redação final dos textos de erro é aprovada pela pessoa |
 | **Ajustes tratados em 2026-11-26** | Crit. 2, 4, 5, 6, 8, 9, 10, 13, 15: um a um na seção 0 de `F27-prototipo-catalogo-estoque.md` |
 | **Reconferência de 2026-11-30** | Só leitura, sessão `55293af1-c417-4189-b1db-eefb7bbcbd51`: 43 frames + folha `F27-F`; 164 reações, 43 alcançáveis a partir de S3, 0 órfãos, 0 sem saída; retornos de P12 (→ M1 → P1), S5 (→ S1) e P5 (→ P1) confirmados no grafo. O clique real em modo Present segue pendente com a pessoa |
 | **Frames novos bloqueiam a F36?** | **Não.** S14 a S17 e P16 a P18 só acrescentam estados de carregamento e erro com os mesmos componentes; não mudam estrutura de tela nem contrato. A F36 pode implementá-los junto com as telas que já existiam |
+
+#### F27 · Registro de aprovação: rodada da revisão de 22/12 (2026-12-23, ESQUADRO)
+
+Sessão Figma `e418ef52-8eb3-47fa-b623-59ce2fb36a27`, arquivo `FPdB8RymAnN81pbKfizdzE`, seção `191:4113` (agora 2400 × 15400), página `20:2132`. Detalhe de cada critério e ids: seção 0A de `docs/design/F27-prototipo-catalogo-estoque.md`. Capturas: `docs/design/f27-capturas-r22-12/`.
+
+| Item | Registro |
+|---|---|
+| **Frames** | 43 telas + folha `F27-F` antes; **+5 telas: M9 `294:5758`, M10 `294:5839`, S18 `294:5907`, P19 `294:6031`, P20 `294:6130`** → 48 telas + folha. Cruzado com a seção 6 de `docs/product/ux-ui-mapeamento.md`: as 6 telas estão cobertas. Divergência: o mapeamento cita "descrição" do serviço; frames e API da F11 não têm. Decisão da pessoa |
+| **Estado da aprovação** | **Não aprovada nesta rodada.** A aprovação da versão é humana; nenhuma linha abaixo a marca como feita |
+| **Versão nomeada (ADR-056)** | **Pendente, dono: a pessoa.** Salvar a versão (menu do arquivo > "Salvar no histórico de versões") e passar **link e data** para esta linha: `link: ______ · data: ______ · quem aprovou: ______` |
+| **Present a partir de S3** | **Pendente, dono: a pessoa.** O MCP não aciona o Present. Registrar aqui o resultado: `percorrido em ______ por ______; observações: ______` |
+| **Distância da `main`** | A revisão mediu **307 e 3** (à frente e atrás). O **"91" do briefing não se reproduz**: a BUSSOLA mediu **0 e 0 contra `origin/main`** e **0 e 325 contra a `main` local**. Não medi de novo nesta rodada |
+| **Exceção da F39 (crit. 8)** | Mantida: protótipo sem wireframe de Catálogo aprovado. Se a F39 mudar a estrutura, refaz-se os frames afetados. O ADR que fixa a regra (ADR-056, proposto) é do CARTOGRAFO |
+| **Contrato da F16/F15 (crit. 10)** | M3, M4, M5, M9, M10, P10, P11, P18 alinhados: motivo obrigatório; ajuste por contagem final (negativo e igual ao saldo = 400); saída maior que o saldo = **400 `ESTOQUE_INSUFICIENTE`**; 409 só `GRAVACAO_SIMULTANEA`; PUT de peça ignora `ativo` (sem interruptor). Texto e chave i18n de P10: **a pessoa aprova** |
+| **Selo Inativo (crit. 12)** | Ícone de pausa adicionado (`294:712`); **sugestão, a pessoa decide**. Contraste: texto e ícone 10,03:1; traço 4,44:1 (exige 3:1) |
+| **Comentários (crit. 14)** | `get_comments` **negado** de novo; **não li** os comentários do arquivo. Pendente: conceder a permissão ou ler à mão |
+| **Banner de erro (crit. 15)** | F27 e F28 = componente OP-002 Banner (triângulo); F26 = quadro local "Aviso de erro" (círculo, padding 13, 328 de largura); F41 = círculo. Nada editado fora da F27. **A pessoa escolhe o ícone** |
+| **Aprovações pendentes** | `color/text/placeholderError` (`209:2039`); botão 44 × 44 em `20:1516` e `20:1592` |
 
 **Pendências com dono** (sem estas, a F36 não inicia, segundo o ADR-007 do briefing):
 

@@ -1,70 +1,77 @@
-# F27 · Conferência dos componentes do protótipo contra o código da F40
+# F27 · Mapeamento dos componentes do Figma para os componentes base da F40
 
-- Autora da conferência: ORLA (etapa 2 de 3: ESQUADRO → ORLA → CRIVO), 2026-11-24
-- Pedido do comandante: conferir cada componente do protótipo contra os componentes base da F40 e apontar **o que já existe no código, o que pede variante e o que seria novo. Nada foi implementado.**
-- Estado do protótipo: **não aprovado** (ver `F27-prototipo-catalogo-estoque.md`). Esta conferência não libera a F36.
+- Autora: ORLA (etapa 3 de 4: BUSSOLA → ESQUADRO → ORLA → CRIVO)
+- Primeira versão: 2026-11-24. **Refeita em 2026-12-23**, porque o código mudou desde então (F35, F41, ADR-015): `SearchField`, `ReadOnlyField`, `StatusBadge`, `ListRow`, `InlineNotice`, `helperText` e `multiline` do `TextField` e `icon` do `StateView` passaram a existir.
+- Pedido do comandante: dizer, para cada componente do Figma, se ele mapeia para um componente base existente da F40 ou exige componente novo, e listar os novos para a F36. **Nada foi implementado.**
+- Estado do protótipo: **sem versão nomeada nem aprovação registrada** (`figma.md`). Este documento não libera a F36 (ADR-056).
 
 ## 1. Como li e o que não li
 
-- **Código lido por inteiro** (`apps/mobile/`): `src/components/ui/{button,text-field,state-view,error-state,state-illustration,inline-alert,alert-icon,confirm-dialog,screen-header,header-icon-button,screen-container,tab-bar-item,inline-action-button,info-card}`, `src/components/perfil/{access-profile-badge}`, `src/components/menu/{menu-tab-bar,menu-shell}`, `src/theme/{tokens,use-focus-ring}.ts`, `src/i18n/strings.ts` (só as chaves `menu.tabbar.*`).
-- **Caminhos atualizados na integração com a `main` (2026-11-25).** A leitura acima foi feita antes da reorganização do ADR-015 (#44) e da F35 (#34). Os caminhos citados passaram para a estrutura atual: cada componente em `<grupo>/<nome>/<nome>.tsx`, e o `InfoCard` saiu de `perfil/` para `ui/`; as propostas novas seguem o mesmo padrão. **O conteúdo não foi relido** depois da reorganização: a F38 (#38) acrescentou `triggerRef` ao `Button` e o X de fechar ao `ConfirmDialog`, e a F35 acrescentou `icon` ao `Button`, `stacked` ao `ConfirmDialog` e outras variantes, que esta conferência não considera.
-- **Protótipo:** li só a descrição em `F27-prototipo-catalogo-estoque.md` (seções 5 e 6). **Não abri o Figma**: esta sessão não tem ferramenta de Figma. Por isso nada abaixo foi comparado com o desenho pixel a pixel; onde a decisão depende de como o frame foi desenhado, está marcado **a confirmar no frame**.
-- **Não rodei o app nem teste de componente.** Não há verificação em simulador ou aparelho nesta etapa.
-- **A F40 do papel difere do código de hoje.** `F40-componentes-base-especificacao.md` descreve `ErrorRetryModal`, `ReadOnlyField` e `ScreenHeader` só com `title`/`align`. O código que a F41 deixou tem `ErrorState` de tela cheia, `InfoCard` e `ScreenHeader` petro com `back`/`user`; `ReadOnlyField` não existe. **Usei o código como verdade.**
-- **O repositório não tem nenhuma lista**: não há `FlatList`, busca, seletor, `Switch` nem `Intl` em `apps/mobile/{app,src}`. A F36 será a primeira tela de lista do app.
+- **Código lido** (`apps/mobile/src/components/ui/`): `button`, `text-field`, `search-field`, `read-only-field`, `status-badge`, `list-row`, `inline-alert`, `alert-icon`, `inline-notice`, `state-view`, `error-state`, `confirm-dialog`, `screen-header`, `header-icon-button`, `tab-bar-item`, mais `menu/menu-tab-bar`, `formatters/currency.ts` e `theme/tokens.ts` (só as linhas citadas). Li as props de todos os outros componentes de `ui/`.
+- **Protótipo:** li a descrição em `F27-prototipo-catalogo-estoque.md` (seções 0A, 4, 5 e 6). **Não abri o Figma**: esta sessão não tem ferramenta de Figma. Nenhuma comparação abaixo foi feita contra o desenho; onde a decisão depende de como o frame foi desenhado, está marcado **a confirmar no frame**.
+- **Instâncias contra aparência:** o pedido da revisão de 22/12 (critério 15) é conferir instâncias do mesmo componente no Figma, não só a aparência. Isso exige o arquivo aberto e **não foi feito aqui**. Os ids de componente citados vêm do documento do ESQUADRO.
+- **Não rodei o app, nem simulador, nem aparelho.** Não rodei teste de componente: não mudei código.
 
-## 2. Componentes reaproveitados no protótipo (6)
+## 2. Mapeamento: um a um
 
-| Protótipo | Código hoje | Veredito | O que muda |
+Legenda: **Existe** = serve como está. **Variante** = o componente existe e ganha prop. **Novo** = vai para a lista da F36.
+
+### 2.1 Componentes reaproveitados no Figma (6)
+
+| Figma | Componente de código | Veredito | O que muda |
 |---|---|---|---|
-| Botão `174:3037` | `ui/button/button.tsx` (`primary`, `secondary`, `outlineAccent`; `loading`, `disabled`) | **Existe** | Estados "salvando" e "registrando" (S9, P9, M6) já são `loading` + `loadingLabel`. **A confirmar no frame:** os "botões compactos" de P10 e a ação "Movimentar estoque" do cartão. O `Button` tem altura fixa de 50 (`size.button`); se o compacto for menor, pede `size: 'default' \| 'compact'`, com alvo de toque mantido em 44/48 por `hitSlop`. |
-| Campo de texto `174:3063` | `ui/text-field/text-field.tsx` (`errorMessage`, `invalid`, `editable`, `rightAccessory`, `keyboardType`) | **Pede variante** | (a) **Obrigatório com `*`**: hoje só dá para pôr o `*` dentro do `label`, o que o leitor de tela leria como "asterisco"; pede `required` que mostre `*` e exponha o estado. (b) **Ícone no erro**: o protótipo usa erro com ícone e texto; o `TextField` mostra só texto e borda. (c) **Texto de apoio** ("o saldo muda por movimentação", P10): não há `hint`. (d) **Campo só de leitura** ("Estoque atual", P10): `editable={false}` dá o fundo `surface.skeleton`; confirmar no frame se é isso ou uma linha de `InfoCard`. (e) **Máscara de moeda e horas decimais**: não é do componente; vai num formatador (seção 5). (f) O token proposto `color/text/placeholderError` só importa se o fundo do campo em erro mudar; no código o fundo é sempre `surface.default` e o placeholder é Flint 5,36:1. **A confirmar no frame antes de criar token.** |
-| Banner | `ui/inline-alert/inline-alert.tsx` + `ui/alert-icon/alert-icon.tsx` | **Existe** (erro) · **pede variante** (sucesso) | Erro 400, 409 e conexão no topo do formulário cabem no `InlineAlert` atual. Os frames de sucesso (S13, M7) pedem tom de sucesso: ver seção 4. |
-| Busca `20:1532` | nenhum | **Novo** | `SearchField` em `ui/`. O `TextField` não serve: tem rótulo visível acima e caixa de 46 sem ícone à esquerda; a busca tem ícone de lupa, botão de limpar e só nome acessível. Reaproveita `useFocusRing` e os tokens. O debounce e a consulta ficam em hook, não no componente. |
-| Navegação inferior | `ui/tab-bar-item/tab-bar-item.tsx` + `menu/menu-tab-bar/menu-tab-bar.tsx` | **Existe** (item) · **ligação pendente** (barra) | O `TabBarItem` já aceita `selected`, `unavailable` e `onPress`. O `MenuTabBar` hoje é estático: os 4 itens são `unavailable` e `selected={false}`. A ordem Ordens, Clientes, Catálogo, Financeiro **já coincide** com o protótipo (Catálogo é o 3º). Para a F36, Catálogo precisa ficar habilitado e navegar; as chaves `menu.tabbar.catalogo.indisponivel` e `.rotulo` ganham a forma "selecionada". Não é componente novo. |
-| Cabeçalhos `20:1592` e `20:1516` | `ui/screen-header/screen-header.tsx` + `ui/header-icon-button/header-icon-button.tsx` | **Existe** | `title`, `back` e `user` cobrem lista (usuário) e formulário (voltar). **Divergência a medir:** o protótipo levou o botão a 44 × 44 pt; o código tem 36 visíveis com área de toque de 48 por `hitSlop`. Se o 44 do frame for tamanho visível, é diferença de paridade, não de toque. |
+| Botão `174:3037` | `ui/button` (`primary`, `secondary`, `outlineAccent`, `loading`, `loadingLabel`, `disabled`, `icon`, `triggerRef`) | **Existe** | "Salvando" e "registrando" (S9, P9, M6) são `loading` + `loadingLabel`. **A confirmar no frame:** os "botões compactos" de P10 e a ação "Movimentar estoque" do cartão. O `Button` tem altura fixa (`size.button` = 50); se o compacto for menor, vira `size: 'default' \| 'compact'`, mantendo o alvo de 44 por `hitSlop`. |
+| Campo de texto `174:3063` | `ui/text-field` (`errorMessage`, `invalid`, `helperText`, `multiline`, `maxLength`, `keyboardType`, `editable`, `rightAccessory`) | **Variante** | (a) **Obrigatório com `*`:** não há prop; hoje o `*` iria dentro do `label` e o leitor leria "asterisco". Pede `required` (mostra `*` e expõe o estado). (b) **Ícone no erro:** o Figma usa ícone e texto (US-PROTO-CAT-09); o código mostra só texto e borda. (c) Texto de apoio (P10, M4): **já resolvido** por `helperText`. (d) `placeholderError` (`209:2039`) só importa se o fundo do campo em erro mudar; no código o placeholder é um só. **Não crio token sem a pessoa aprovar.** (e) Máscara de moeda e horas: não é do componente (seção 4). |
+| Banner de erro `174:3064` | `ui/inline-alert` + `ui/alert-icon` | **Existe, com divergência de ícone** | O código desenha **círculo com "!"** (`alert-icon.tsx`); o banner da F27 e da F28 no Figma é **triângulo**, e F26 e F41 usam círculo. O código espelha F26 e F41. **A pessoa escolhe o ícone** (critério 15); o código muda junto com o Figma, em `AlertIcon`, num só lugar. |
+| Banner de sucesso | `ui/inline-notice` (faixa verde 44, ícone, texto, fechar, anúncio ao leitor) | **Existe** | Cobre S13, S18, P19, P20, M7. **A confirmar no frame:** a cor. O código usa `color.feedback.success` (`moss`); o Figma usa a primitiva `spring green/34` sem token semântico (F27 §6). Se divergirem, o ajuste é de token, nos dois lados juntos. |
+| Busca `20:1532` | `ui/search-field` (`value`, `onChangeText`, `onSubmit`, `onClear`, `placeholder`, `label`, `clearLabel`, `maxLength`) | **Existe** | Já tem lupa, limpar e nome acessível. A conferência de 24/11 dizia "novo"; estava errada para o código de hoje. Debounce e consulta ficam em hook. |
+| Navegação inferior | `ui/tab-bar-item` + `menu/menu-tab-bar` | **Existe** (item), **ligação pendente** (barra) | Catálogo é o 3º item, como no Figma, mas hoje `available: false` com chave `menu.tabbar.catalogo.indisponivel`. A F36 liga o item, passa `selectedKey` e troca a chave por `.acessivel`. Não é componente novo. |
+| Cabeçalhos `20:1592` e `20:1516` | `ui/screen-header` (`title`, `back`, `user`, `action`) + `ui/header-icon-button` | **Existe, com divergência a medir** | `title`, `back`, `user` e `action` cobrem lista e formulário. O botão de cabeçalho tem `size.iconButton = 36` no código; o Figma foi levado a 44 × 44 (`20:1516`, `20:1592`), **sem aprovação da pessoa**. Se a pessoa aprovar 44, muda o token e o `HeaderIconButton` junto. **Não medi o `hitSlop` de hoje.** |
 
-## 3. Componentes novos do protótipo (7)
+### 2.2 Componentes que a F27 criou no Figma (7)
 
-| Protótipo | Código hoje | Veredito | Proposta |
+| Figma | Componente de código | Veredito | Proposta para a F36 |
 |---|---|---|---|
-| Badge de catálogo `191:4124` | `perfil/access-profile-badge/access-profile-badge.tsx` (pílula petro, só texto, sem ícone) | **Novo, genérico** | `ui/badge/badge.tsx` com `tone` (alerta primary, ativo, inativo) e `icon` opcional. O próprio `AccessProfileBadge` registra que deve ser trocado quando nascer o badge genérico: a F36 fecha essa dívida. Texto e ícone sempre juntos (US-PROTO-CAT-03 e 12). **Contraste do texto sobre o fundo do selo: medir** (não medi). |
-| Card de serviço `192:4154` | `ui/info-card/info-card.tsx` (cartão de leitura, sem toque) | **Novo** | `ui/list-card/list-card.tsx` (base pressionável: borda `border.divider`, `shadow.card`, `radius.sm`, anel de foco) + `catalogo/service-card.tsx` (nome, valor, tempo, badge). Reaproveita só tokens do `InfoCard`. |
-| Card de peça `192:4185` | idem | **Novo** | `catalogo/part-card.tsx` sobre o mesmo `ListCard`. **Regra do handoff:** "Movimentar estoque" é **irmã** do corpo pressionável, nunca botão dentro de botão. Ou seja, o contêiner não é `Pressable`; são dois controles com dois pontos de foco. |
-| Seletor segmentado `193:4158` | nenhum | **Novo** | `ui/segmented-control/segmented-control.tsx`. Dois usos com papéis diferentes: aba Serviços/Peças (papel `tab`, `selected`) e Tipo da movimentação (grupo de `radio`, `checked`). Uma peça visual, prop `kind`. Evitar biblioteca nativa (preferir o que o Expo já traz). Estado selecionado por texto/peso, além da cor. |
-| Alternância Ativo-Inativo `198:4357` | nenhum (RN tem `Switch`, não usado) | **Novo** | **Decisão a tomar:** `Switch` do RN dá o papel e o estado certos, mas renderiza diferente em iOS e Android e não casa com o desenho; a regra de paridade pede idêntico. Recomendo `ui/toggle-row/toggle-row.tsx` sobre `Pressable` com `accessibilityRole="switch"` e `checked`, texto "Ativo/Inativo" visível, anel de foco e alvo mínimo. O toque **não muda o valor sozinho**: abre o diálogo (S12) e o valor muda após confirmar. |
-| Diálogo de confirmação `198:4358` | `ui/confirm-dialog/confirm-dialog.tsx` (`title`, `message`, `cancelLabel`, `confirmLabel`) | **Existe** | O código já trata o diálogo como genérico (o doc da F27 o descreve como específico da F26). "Inativar" e "Voltar" cabem nas props de hoje. Nenhuma mudança prevista. Mapear o `198:4358` para o `ConfirmDialog` no Figma evita duplicar. |
-| Linha de movimentação `202:5048` | `info-card` (linha rótulo/valor) | **Novo** | `catalogo/movement-row.tsx`: tipo, quantidade com sinal, motivo e data. Lida como um item só no leitor ("Entrada, mais 10 unidades, motivo, data"). O sinal `+`/`−` vai no texto, não só na cor. Vai dentro de `FlatList` (histórico pode crescer). |
+| Badge de catálogo `191:4124` ("Estoque baixo", "Ativo", "Inativo", com ícone) | `ui/status-badge` (`label`, `tone: inProgress \| success \| neutral`; sem ícone; texto claro sobre fundo cheio) | **Variante** | **Estender o `StatusBadge`**, não criar `Badge`: `tone` ganha `lowStock`, `active`, `inactive`, e entra `icon?`. Os três novos são selos claros (texto e ícone primary ou petro sobre fundo claro), então pedem estilo próprio por tom. Ícone sempre junto do texto (US-PROTO-CAT-03 e 12). **Contraste do texto sobre o fundo de cada selo: medir ao implementar; não medi.** O ícone do Inativo (pausa) é sugestão do ESQUADRO e **a pessoa decide**. |
+| Card de serviço `192:4154` | `ui/list-row` (avatar, 2 linhas, seta) | **Novo** | `catalogo/service-card`: nome, valor (`R$ 1.234,50`), tempo (`1,5 hora`), badge. O `ListRow` tem só título e subtítulo e nenhum espaço para badge. |
+| Card de peça `192:4185` | `ui/list-row` | **Novo** | `catalogo/part-card`: código, saldo, mínimo, preço, badge de estoque baixo e a ação "Movimentar estoque". **Regra do handoff:** a ação é irmã do corpo pressionável, nunca botão dentro de botão: dois controles, dois pontos de foco. |
+| Base dos dois cartões | `ui/list-row` (anel de foco + `Pressable`) | **Novo, pequeno** | `ui/list-card`: contêiner com slot (`children`), borda, sombra e anel de foco por `useFocusRing`. `ServiceCard` e `PartCard` compõem sobre ele. Não generalizar o `ListRow` agora: ele tem dois consumidores estáveis (cliente e veículo). |
+| Seletor segmentado `193:4158` | nenhum | **Novo** | `ui/segmented-control`. Dois usos com papéis de acessibilidade diferentes: aba Serviços/Peças (`tab`, `selected`) e Tipo da movimentação (`radio`, `checked`). Uma peça visual, prop `kind`. Estado selecionado por peso e texto, além da cor. Alvo de 44 (o Figma ajustou o espaçamento). |
+| Alternância Ativo-Inativo `198:4357` | nenhum (`Switch` do RN existe e não é usado no app) | **Novo** | `ui/toggle-row` sobre `Pressable` com `accessibilityRole="switch"` e `checked`, texto "Ativo/Inativo" visível. O toque **não muda o valor**: abre o diálogo (S12) e o valor muda depois de confirmar. **Decisão da pessoa:** `Switch` nativo ou próprio. Recomendo o próprio, porque o `Switch` renderiza diferente em iOS e Android e a regra de paridade pede idêntico. Só serviço usa (S10, S11); **peça não tem interruptor** (o PUT ignora `ativo`). |
+| Diálogo de confirmação `198:4358` | `ui/confirm-dialog` (`title`, `message`, `cancelLabel`, `confirmLabel`, `closeLabel`, `stacked`) | **Existe** | "Inativar" e "Voltar" cabem nas props de hoje. No Figma, o `198:4358` deve ser instância do mesmo componente que o diálogo da F26; **conferir no arquivo**. |
+| Linha de movimentação `202:5048` | `ui/info-card` (rótulo e valor) | **Novo** | `catalogo/movement-row`: tipo, quantidade com sinal, motivo, data; um item só para o leitor ("Entrada, mais 10 unidades, motivo, data"). O sinal `+` ou `−` vai no texto. Dentro de `FlatList` (já usada em `clientes/client-list`). |
 
-## 4. Estados de tela e itens que o protótipo pede além da lista
+### 2.3 Estados e itens de tela
 
 | Item | Código hoje | Veredito | Observação |
 |---|---|---|---|
-| Vazio (S2, P2, P13) | `ui/state-view/state-view.tsx`, `state="empty"`, ícone fixo `document-text-outline` | **Pede variante** | Falta `icon` por prop. Busca sem resultado (S5, P5) é outro vazio: texto e ação diferentes ("limpar busca"); cabe no mesmo componente com o `icon` e as strings por prop. |
-| Carregando (S3, P3, P14) | `state="loading"`: spinner e texto centrados, anuncia ao leitor | **Existe** · **a confirmar no frame** | Se os frames mostram esqueleto de lista (e não spinner), há `color.surface.skeleton` e `border.skeleton`, mas **nenhum componente** `ListSkeleton`: seria novo. |
-| Erro de carregamento (S4, P4, P15) | `ui/error-state/error-state.tsx` (tela cheia, ícone sem conexão, tentar de novo e secundária) | **Existe** | P15 "Tentar novamente / Voltar" casa com `retryLabel` e `secondaryLabel`. Ícone fixo de sem conexão serve a falha de rede; para erro de servidor, `icon` por prop. |
-| Sucesso (S13, M7) | nada | **Novo (variante)** | O `InlineAlert` é só de erro (fundo `errorTint`, ícone `!`). Pede `tone: 'error' \| 'success'` ou componente à parte. **Não existe token de sucesso** no código; o Figma usa a primitiva `color/spring green/34` sem token semântico (F27 §6). Cor, texto e ícone entram nos dois lados juntos. |
-| Campo só de leitura "Estoque atual" | `InfoCard`, ou `TextField editable={false}` | **Existe** | `ReadOnlyField` da especificação F40 **não foi criado**. |
-| Contêiner de tela | `ui/screen-container/screen-container.tsx` | **Existe** | Fundo Pampas e margem de 16. |
+| Vazio (S2, P2, P13) e busca sem resultado (S5, P5) | `ui/state-view` `state="empty"` com `icon`, `title`, `message` e ação; `ui/empty-card` | **Existe** | O ícone por prop já existe. Busca sem resultado é o mesmo componente com outro texto e a ação "limpar busca". |
+| Carregando (S3, P3, P14, S14, P16) | `state-view` `state="loading"` (spinner, anuncia ao leitor) | **Existe, a confirmar no frame** | Se os frames mostram esqueleto de lista em vez de spinner, não há `ListSkeleton`: seria novo. Não vi o desenho. |
+| Erro de carregamento (S4, P4, P15) | `ui/error-state` (`retryLabel`, `secondaryLabel`) | **Existe** | "Tentar novamente / Voltar" casa com `retryLabel` e `secondaryLabel`. |
+| Erro no topo do formulário (400, 409, conexão) | `ui/inline-alert` | **Existe** | Só `message`. O banner não apaga o que a pessoa digitou: regra do hook, não do componente. |
+| "Estoque atual" em P10 | `ui/read-only-field` (`label`, `value`) | **Existe** | A conferência anterior dizia que não existia. **A confirmar no frame** se o desenho é campo desabilitado ou par rótulo-valor. |
+| Contêiner, rodapé e ações de formulário | `ui/screen-container`, `ui/screen-footer`, `ui/form-actions`, `ui/detail-scroll`, `ui/section-title` | **Existe** | Sem mudança. |
 
-## 5. O que não é componente, mas a F36 vai precisar
-
-- **Formatação pt-BR:** não há `Intl` no app. `R$ 1.234,50`, `1,5 hora` e quantidades precisam de `format-currency`/`format-hours` em `src/i18n/` (funções puras, com teste) e do caminho inverso para ler o que a pessoa digita. **Não verifiquei** se o `Intl.NumberFormat` do Hermes traz `pt-BR` completo em iOS e Android; verificar em aparelho antes de depender dele.
-- **Chaves de texto:** `strings.ts` só tem `menu.tabbar.*` de catálogo. As `catalogo.<componente>.<texto>` propostas pelo ESQUADRO não existem ainda.
-- **Camada de serviço e hooks** de serviços, peças e movimentação: nada existe além de `http-client.ts` e `auth-service.ts`.
-- **Lista virtualizada** e regras de rede ruim (gravar local, fila idempotente): primeira lista do app; decisão de arquitetura fora desta conferência.
-
-## 6. Resumo
+## 3. Resumo
 
 | Veredito | Itens |
 |---|---|
-| **Existe, sem mudança** | `ConfirmDialog`, `ScreenHeader`, `ErrorState`, `ScreenContainer`, `TabBarItem`, `InlineAlert` (erro) |
-| **Pede variante** | `TextField` (obrigatório, ícone no erro, apoio), `StateView` vazio (`icon`), `InlineAlert` (sucesso), `Button` (compacto, a confirmar), `MenuTabBar` (ligar Catálogo, não é componente) |
-| **Novo** | `Badge` (generaliza `AccessProfileBadge`), `ListCard` + `ServiceCard` + `PartCard`, `SegmentedControl`, `ToggleRow`, `MovementRow`, `SearchField`; `ListSkeleton` só se o frame for esqueleto |
-| **Token novo, nos dois lados** | cor de sucesso; `placeholderError` só se o fundo do campo em erro mudar |
+| **Existe, sem mudança** | `Button`, `SearchField`, `InlineAlert`, `InlineNotice`, `ConfirmDialog`, `ScreenHeader`, `ErrorState`, `StateView` (vazio e carregando), `ReadOnlyField`, `ScreenContainer`, `TabBarItem` |
+| **Variante (4)** | `TextField` (`required`, ícone no erro), `StatusBadge` (tons `lowStock`, `active`, `inactive` e `icon`), `Button` (`size: compact`, só se o frame confirmar), `HeaderIconButton` e token `iconButton` (só se a pessoa aprovar 44) |
+| **Componente novo, lista da F36 (6)** | `ui/list-card`, `catalogo/service-card`, `catalogo/part-card`, `ui/segmented-control`, `ui/toggle-row`, `catalogo/movement-row`; `ListSkeleton` só se o frame for esqueleto |
+| **Não é componente** | Ligar o Catálogo no `MenuTabBar`; formatadores e chaves de texto (seção 4) |
 
-## 7. Pendências para decidir
+Cada componente novo ou alterado sai com teste de componente, como pede o briefing.
 
-1. Confirmar no Figma (ESQUADRO): botão compacto, carregando (spinner ou esqueleto), "Estoque atual" (campo ou linha), ícone no erro do campo, tamanho visível do botão de cabeçalho.
-2. A pessoa decide `Switch` nativo ou `ToggleRow` próprio (recomendo o próprio, pela paridade).
-3. A F36 só começa com a aprovação do protótipo (ADR-007); esta conferência não a substitui.
+## 4. O que não é componente, mas a F36 precisa
+
+- **pt-BR:** `formatters/currency.ts` já formata moeda com `Intl.NumberFormat('pt-BR')`. **Não existe formatador de horas** (`1,5 hora`) nem leitura do que a pessoa digita (`1.234,50` e `1,5` para número). **Não verifiquei** se o Hermes traz `pt-BR` completo em iOS e Android; confirmar em simulador e aparelho antes de depender dele. Sem isso, não afirmo nada sobre o Hermes.
+- **Chaves de texto:** `i18n/strings.ts` só tem `menu.tabbar.*` para catálogo. As `catalogo.<componente>.<texto>` do ESQUADRO (seção 0A do doc do protótipo) não existem; a ORLA segue os nomes do código da F16 onde o ADR-055 diverge.
+- **Camada de serviço e hooks** de serviços, peças e movimentação: nada existe além de `http-client` e `auth-service`. Gravar local primeiro e fila idempotente para movimentação de estoque são decisão de arquitetura fora desta conferência.
+- **Contrato da F16** (vale para os erros dos formulários): motivo obrigatório; ajuste por contagem final; 400 `ESTOQUE_INSUFICIENTE` no campo `quantidade`; 409 `GRAVACAO_SIMULTANEA` só para lock; PUT de peça ignora `ativo`. Li em documento, **não testei contra a API**.
+
+## 5. Pendências que bloqueiam a decisão final
+
+1. **Abrir o Figma** (ESQUADRO ou a pessoa): confirmar botão compacto, spinner ou esqueleto, "Estoque atual" (campo ou linha), ícone no erro do campo, e que os 7 componentes estão como **instâncias** nas telas.
+2. A pessoa decide: ícone do banner de erro (triângulo ou círculo), ícone do selo Inativo, `placeholderError` (`209:2039`), botão 44 × 44, `Switch` ou `ToggleRow`.
+3. A F36 só começa com a versão nomeada e o registro de aprovação (ADR-056); este mapeamento não os substitui.
