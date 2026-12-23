@@ -1,4 +1,7 @@
-import { isId, isListaDe, isRecord, isTextoOuNulo } from './type-guards';
+import { isPaginaDe, type Pagina } from './pagination';
+import { isId, isRecord, isTextoOuNulo } from './type-guards';
+
+export type { Pagina };
 
 /** Item da lista de clientes (`GET /clientes`): sem CPF nem endereço. */
 export interface ClienteResumo {
@@ -16,14 +19,6 @@ export interface ClienteDetalhe {
   readonly telefone: string | null;
   readonly email: string | null;
   readonly endereco: string | null;
-}
-
-export interface Pagina<T> {
-  readonly itens: ReadonlyArray<T>;
-  readonly pagina: number;
-  readonly tamanho: number;
-  readonly totalItens: number;
-  readonly totalPaginas: number;
 }
 
 export function isClienteResumo(valor: unknown): valor is ClienteResumo {
@@ -48,17 +43,6 @@ export function isClienteDetalhe(valor: unknown): valor is ClienteDetalhe {
   );
 }
 
-function isContagem(valor: unknown): valor is number {
-  return typeof valor === 'number' && Number.isInteger(valor) && valor >= 0;
-}
-
 export function isPaginaDeClientes(valor: unknown): valor is Pagina<ClienteResumo> {
-  return (
-    isRecord(valor) &&
-    isListaDe(valor.itens, isClienteResumo) &&
-    isContagem(valor.pagina) &&
-    isContagem(valor.tamanho) &&
-    isContagem(valor.totalItens) &&
-    isContagem(valor.totalPaginas)
-  );
+  return isPaginaDe(valor, isClienteResumo);
 }
