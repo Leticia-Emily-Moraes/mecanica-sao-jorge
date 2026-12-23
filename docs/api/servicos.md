@@ -2,7 +2,7 @@
 
 Rotas do catálogo de serviços: listagem com busca, filtro de ativo e paginação (`GET`, F05a) e cadastro (`POST`, F11). Exigem usuário autenticado; ADMIN e FUNCIONARIO têm o mesmo acesso.
 
-`PUT` de serviço **não existe ainda** (F12).
+`PUT` de serviço **não existe ainda** (F12). Na API de 2026-12-22, `PUT /api/v1/servicos/1` com token responde `404` com `codigo` `RECURSO_NAO_ENCONTRADO`: a rota não está mapeada. Não há exemplo de edição nem de inativação neste documento.
 
 - **Base:** `/api/v1`
 - **Contrato gerado:** `GET /v3/api-docs` (OpenAPI) e `/swagger-ui.html`
@@ -11,7 +11,7 @@ Rotas do catálogo de serviços: listagem com busca, filtro de ativo e paginaç�
 - **Códigos de erro:** `docs/api/erros.md`
 - **Migrations:** `V9__adicionar_nome_em_servicos.sql` (F05a) e V12 (F11)
 
-> **Como os exemplos do `GET` foram obtidos.** Em 2026-11-27, compilei `apps/api/target/api.jar` da branch `feat/f05a-ativo-estrito-timeout-lint` (commit `7b1a6d1`) e subi contra um MySQL 8.4 descartável (Docker, removido ao fim). Inseri à mão um usuário e quatro serviços fictícios. Rodei as chamadas com `curl` e colei as respostas. O que mudei: tirei o token, recortei cabeçalhos irrelevantes e troquei a porta de teste (8089) por `8080`. O `timestamp` dos erros muda a cada chamada.
+> **Como os exemplos do `GET` foram obtidos.** Em 2026-12-22, compilei `apps/api/target/api.jar` do HEAD `d6e4e7f` da branch `feat/f05-f05a-servicos-listar-com-busca` (`mvnw -DskipTests package`) e subi contra um MySQL 8.4 descartável (Docker, parado ao fim), com as migrations aplicadas pela própria API. Inseri à mão um usuário e quatro serviços fictícios, fiz login em `POST /auth/login` e rodei as chamadas com `curl`. As respostas abaixo são essas, coladas. O que mudei: tirei o token, recortei cabeçalhos irrelevantes e troquei a porta de teste (8089) por `8080`. O `timestamp` dos erros muda a cada chamada. A captura de 2026-11-27 foi substituída; a diferença é o campo `codigo` nos erros do `GET`. A branch está hoje em `6893f53`; `git diff --name-only d6e4e7f HEAD` mostra só um teste de integração e documentos, nenhum código de produção. Por isso as respostas valem para o `HEAD`, mas **não refiz a captura** nele.
 
 > **Como os exemplos do `POST` foram obtidos.** Em 2026-11-27, compilei `apps/api/target/api.jar` do ramo `feat/f11-servicos-criar-main` (commit `bb0e12c`) e o subi contra um MySQL 8.4 descartável (Docker, removido ao fim), com as 12 migrations aplicadas e um usuário fictício. Rodei as chamadas com `curl` e colei as respostas. Tirei só o token e os cabeçalhos irrelevantes. O `timestamp` muda a cada chamada.
 
@@ -22,7 +22,7 @@ Rotas do catálogo de serviços: listagem com busca, filtro de ativo e paginaç�
 | `GET` | `/servicos` | `200` | 400, 401, 500 |
 | `POST` | `/servicos` | `201` + `Location` | 400, 401, 409, 415 |
 
-No `GET`, os códigos batem com o `/v3/api-docs` da API que subi (`200`, `400`, `401`, `500`).
+No `GET`, os códigos vêm das anotações `@ApiResponse` do `ServicoController` (`200`, `400`, `401`, `500`). Não consultei o `/v3/api-docs` na captura de 2026-12-22.
 
 ## Autenticação
 
@@ -112,25 +112,29 @@ Página além do fim (`size=2&page=9`) responde `200`, sem erro, com lista vazia
 
 ## Erros do `GET`
 
-Todo erro vem no formato do handler global: `timestamp`, `status`, `erro`, `mensagem`, `path` e `erros[]`.
+Todo erro vem no formato do handler global: `timestamp`, `status`, `erro`, `codigo`, `mensagem`, `path` e `erros[]`.
 
 ### `400` — parâmetro inválido
 
 `size=101`:
 
-```json
-{"timestamp":"2026-11-27T00:33:45.311452-03:00","status":400,"erro":"Bad Request","mensagem":"Parametro invalido: size","path":"/api/v1/servicos","erros":[]}
+```
+HTTP/1.1 400
+Content-Type: application/json
+
+{"timestamp":"2026-12-22T15:32:34.033238-03:00","status":400,"erro":"Bad Request","codigo":"PARAMETRO_INVALIDO","mensagem":"Parametro invalido: size","path":"/api/v1/servicos","erros":[]}
 ```
 
-A `mensagem` muda só o nome do parâmetro. Respondem `400`, vistos no teste:
+A `mensagem` muda só o nome do parâmetro. Respondem `400` com `codigo` `PARAMETRO_INVALIDO`, todos rodados com `curl` em 2026-12-22:
 
 | Entrada | `mensagem` |
 |---|---|
-| `size=101` | `Parametro invalido: size` |
+| `size=101` ou `size=0` | `Parametro invalido: size` |
 | `page=-1` | `Parametro invalido: page` |
-| `ativo=1`, `ativo=yes`, `ativo=TRUE`, `ativo=` (vazio) | `Parametro invalido: ativo` |
+| `ativo=1` ou `ativo=TRUE` | `Parametro invalido: ativo` |
+| `q` com 101 caracteres | `Parametro invalido: q` |
 
-Também deve dar `400` com `size=0` e com `q` acima de 100 caracteres, pelas anotações `@Min(1)` e `@Size(max = 100)` do controller. Não rodei esses dois casos com `curl`; só li a anotação. `ativo=0`, `on`, `off`, `no` e `False` aparecem como `400` nos testes do ESPRESSO (`ServicoListagemIT`), não nos meus `curl`.
+`ativo=yes`, `ativo=` (vazio), `ativo=0`, `on`, `off`, `no` e `False` também aparecem como `400` nos testes do ESPRESSO (`ServicoListagemIT`); não os repeti com `curl`.
 
 `erros[]` vem vazio nesta rota: o aviso é só a `mensagem`.
 
@@ -138,9 +142,14 @@ Também deve dar `400` com `size=0` e com `q` acima de 100 caracteres, pelas ano
 
 Sem o cabeçalho, ou com `Authorization: Bearer abc`:
 
-```json
-{"timestamp":"2026-11-27T00:33:45.364385-03:00","status":401,"erro":"Unauthorized","mensagem":"Nao autenticado","path":"/api/v1/servicos","erros":[]}
 ```
+HTTP/1.1 401
+Content-Type: application/json;charset=UTF-8
+
+{"timestamp":"2026-12-22T15:32:34.096185-03:00","status":401,"erro":"Unauthorized","codigo":"NAO_AUTENTICADO","mensagem":"Nao autenticado","path":"/api/v1/servicos","erros":[]}
+```
+
+`403` não se aplica: não há permissão por perfil.
 
 ### `500` — falha interna
 
@@ -279,6 +288,8 @@ HTTP/1.1 415
 
 ## O que não foi verificado
 
+- Autenticação nas três famílias de rota: `CatalogoFluxosCriticosIT` (ESPRESSO, 5 testes, passou segundo o relato dele; eu não o rodei) prova 401 em `/servicos`, `/pecas` e `/pecas/{id}/movimentacoes` e 200 com token em `/servicos` e `/pecas`. O 2xx ou 404 `PECA_NAO_ENCONTRADA` de movimentações depende da F16: nesta branch a rota não existe.
+- A captura de 2026-12-22 cobre só o `GET`. Os exemplos do `POST` abaixo continuam os de 2026-11-27 (ramo `feat/f11-servicos-criar-main`) e não foram refeitos.
 - O `GET /v3/api-docs` completo, em particular a lista de valores de `codigo`. Conferi só a anotação no código (`ServicoController.criar`), que declara 201, 400, 401, 409, 415 e 500.
 - Número como texto (`"valorPadraoMaoObra":"150.00"`). Só testei `"abc"`.
 - Dados pessoais: serviço de catálogo não guarda dado pessoal. Os logs da operação levam só o id.

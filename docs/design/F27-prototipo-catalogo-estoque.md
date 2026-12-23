@@ -47,6 +47,8 @@ Sessão Figma `e418ef52-8eb3-47fa-b623-59ce2fb36a27`, arquivo `FPdB8RymAnN81pbKf
 - **Continua sem fazer:** o modo Present (o MCP não o aciona), a versão nomeada do arquivo, o leitor de tela real, e o "antes" dos frames da F41/F28. Esses itens seguem com a pessoa, como em `figma.md`.
 - Não li as instruções de ferramenta do Figma (`get_figma_skill` não está disponível nesta sessão); usei só leitura.
 
+**Revisão de 2026-12-22 (ESQUADRO, só leitura no Figma, nada editado):** a pessoa manteve a aprovação com ressalvas e **não liberou o gate do ADR-007**. Conferi P1, P10, S10 a S12 e o texto de S1 por imagem e por leitura de nós, e varri os 43 frames e a folha `F27-F` atrás de dado pessoal (0 ocorrências). Achado: P10 não tem campo de quantidade, mas **não tem frase** dizendo que o saldo muda por movimentação (só o botão "Movimentar estoque"); a pessoa decide. Resultado completo, método da conferência de F26, F41 e F28 (sem captura anterior) e pendências com dono: `figma.md`, seção "F27 · Revisão de 2026-12-22". As dúvidas 1 a 5 e a origem de cada resposta estão na seção 3 e em `figma.md`; **a 5 (histórico sem usuário) é premissa minha, não confirmada.**
+
 ## 1. Base dos frames: a F39 continua sem wireframe aprovado
 
 O wireframe aprovado da F39 não existe (`docs/design/F39-redesenho-wireframes-navegacao.md` segue "BLOQUEADO"). A base foi a referência `FPdB8RymAnN81pbKfizdzE`, como na F26. **Foi escolha minha, não decisão da pessoa.** Se a F39 mudar a estrutura de alguma tela, os frames afetados precisam ser refeitos. Quem decide: a pessoa.

@@ -856,7 +856,7 @@ Sessão Figma `ef6ffe52-b6cb-4939-b5cc-d5749cdf43b4`, arquivo `FPdB8RymAnN81pbKf
 
 ### F27 · Protótipo de alta fidelidade de Catálogo e Estoque (2026-11-24, ESQUADRO)
 
-Seção nova `191:4113` na página `20:2132` do arquivo de referência `FPdB8RymAnN81pbKfizdzE`: 36 frames de alta fidelidade (Serviços S1 a S13, Peças P1 a P11, Histórico P12 a P15 e Movimentação M1 a M8), fluxo iniciado em S3 (`197:4263`). Cada frame tem a camada de foco por controle e a anotação de acessibilidade. 7 componentes novos (justificados no documento) e edições em componentes compartilhados (Campo de texto/Erro, cabeçalhos `20:1592` e `20:1516`, Seletor segmentado, Busca `20:1532`). **Aprovado com ressalvas em 2026-11-24; ver o registro abaixo (2026-11-26). A F39 segue sem wireframe aprovado (exceção registrada).** Detalhe, ids, premissas e o que não foi verificado: `docs/design/F27-prototipo-catalogo-estoque.md`. Em 2026-11-26 a seção passou de 36 para 43 frames (S14 a S17, P16 a P18) e ganhou a folha de foco `F27-F` (`251:921`).
+Seção nova `191:4113` na página `20:2132` do arquivo de referência `FPdB8RymAnN81pbKfizdzE`: **43 frames de tela** de alta fidelidade (Serviços S1 a S17, Peças P1 a P18, com o Histórico em P12 a P15, e Movimentação M1 a M8; 17 + 18 + 8), mais a folha de foco `F27-F` (`251:921`), que é especificação e não conta como tela. Fluxo iniciado em S3 (`197:4263`). Cada frame tem a camada de foco por controle e a anotação de acessibilidade. 7 componentes novos (justificados no documento) e edições em componentes compartilhados (Campo de texto/Erro, cabeçalhos `20:1592` e `20:1516`, Seletor segmentado, Busca `20:1532`). **Aprovado com ressalvas em 2026-11-24; ver o registro abaixo (2026-11-26). A F39 segue sem wireframe aprovado (exceção registrada).** Detalhe, ids, premissas e o que não foi verificado: `docs/design/F27-prototipo-catalogo-estoque.md`. **Histórico da contagem:** a entrega de 2026-11-24 tinha 36 frames (S1 a S13, P1 a P15 e M1 a M8); em 2026-11-26 entraram 7 (S14 a S17, P16 a P18) e a folha `F27-F`. **Contagem vigente: 43.** Onde este arquivo ou os documentos da F27 falam em 36, é a medição de 2026-11-24, que não foi refeita para os 43 (ver seção 8 do documento da F27).
 
 #### F27 · Registro de aprovação e ajustes da revisão (2026-11-26, ESQUADRO)
 
@@ -905,6 +905,62 @@ Sessão Figma `e418ef52-8eb3-47fa-b623-59ce2fb36a27`, arquivo `FPdB8RymAnN81pbKf
 | Quando a F39 tiver wireframe aprovado: comparar e refazer os frames afetados | ESQUADRO, com a pessoa |
 
 Divergência do repositório: no repositório, `docs/architecture/adr/ADR-007-…` trata de DTO e nomes, não de "front só depois do protótipo aprovado". A regra que cito vem do briefing; **não achei o ADR que a escreve.** Pendência de registro para o CARTOGRAFO.
+
+#### F27 · Revisão de 2026-12-22 (ESQUADRO)
+
+Sessão Figma `d701db45-4238-4f0c-ac0a-8a0b37457d9e`, arquivo `FPdB8RymAnN81pbKfizdzE`. **Somente leitura** (`use_figma` sem escrita e `get_screenshot`): nenhum nó foi criado, movido ou alterado. Não li as instruções de ferramenta (`get_figma_skill` não está disponível nesta sessão); por isso só li, não editei.
+
+**Estado do gate (ADR-007): NÃO liberado.** A pessoa manteve, em 2026-12-22, a aprovação com ressalvas de 2026-11-24, sem liberar o gate. Falta o link da versão nomeada do arquivo (só a pessoa gera; o MCP não cria versão aprovada e eu **não** salvei versão, porque isso não seria a aprovação dela). A F36 não inicia.
+
+**De onde vêm as respostas das dúvidas 1 a 5.** Não vi o registro original da pessoa; todas vêm do briefing das revisões humanas (2026-11-24 e 2026-12-22) e do briefing da feature. Quem lê isto não deve tratá-las como mais fortes do que isso.
+
+| # | Dúvida | Resposta | Origem | Situação |
+|---|---|---|---|---|
+| 1 | Depende da F39? | Sim, como a F26 | Briefing da feature (premissa 8: decidido pela pessoa em 2026-11-12) | Decidida. O wireframe de Catálogo **segue sem aprovação**; a exceção de 2026-11-24 permite desenhar sobre a base `FPdB8` e vale até a F39 ter wireframe aprovado |
+| 2 | Histórico: tela própria ou seção? | Tela própria (P12 a P15) | Revisão de 2026-11-24 | Confirmada pela pessoa |
+| 3 | Posição do Catálogo na barra | 3ª aba de **4** (o arquivo tem 4 abas, não as 5 da F34) | Revisão de 2026-11-24 | Confirmada pela pessoa |
+| 4 | Saída maior que o saldo bloqueia? | Bloqueia (400 `ESTOQUE_INSUFICIENTE` em M5, contrato da F16; 409 só para lock) | Revisões de 2026-11-24 e de 2026-12-22 | Confirmada pela pessoa. Textos de erro seguem suposição até a F16 existir |
+| 5 | O histórico mostra o usuário? | **Não mostra** (P12 a P15 sem usuário) | **Premissa do ESQUADRO** | **Não confirmada pela pessoa.** Se ela quiser o usuário, os frames P12 a P15 mudam, e o desenho usa só nome fictício |
+
+(A linha "Premissas confirmadas" do quadro de 2026-11-26 lista também a edição de peça sem quantidade e o saldo calculado no cliente: são escolhas minhas, confirmadas na revisão, e não respostas às dúvidas 1 a 5.)
+
+**Conferência no Figma (2026-12-22), para os critérios que dependiam de alguém com acesso ao arquivo.**
+
+| Critério | O que conferi | Resultado |
+|---|---|---|
+| 1 | A seção `191:4113` tem 43 frames de tela `F27-S/P/M…` (17 + 18 + 8) e a folha `F27-F`, nos ids do documento da F27 | Confere |
+| 3 | P1 (`198:4976`) por imagem: "Pastilha de freio" (3 un., mínimo 5) e "Vela de ignição" (4 un., mínimo 4) mostram o selo "Estoque baixo" com ícone de alerta, texto e contorno primary; "Filtro de óleo" (12 un.) não mostra | Confere. Não medi o contraste do selo nesta rodada (é do CRIVO) |
+| 11 | P10 (`199:5169`): lista de textos e imagem. **Nenhum campo de quantidade**; "Estoque atual: 12 un. · mínimo 5 un." é texto de leitura, com o botão "Movimentar estoque" logo abaixo | **Confere em parte.** Não existe campo de quantidade, mas **não há frase que diga que o saldo muda por movimentação**: a indicação é só o botão. A pessoa decide se isso basta ou se entra uma linha de apoio (sugestão de texto: "O saldo só muda por movimentação."). Não editei |
+| 12 | S10 (ativo) e S11 (inativo) por imagem; S12 por imagem; texto de S1 | Confere. S11 mostra aviso com ícone e texto "Este serviço está inativo." e a chave com a palavra "Inativo"; S10 mostra "Ativo"; S12 abre "Inativar este serviço?" com "Inativar serviço" e "Voltar". Em S1 há "Ativo" e "Inativo" como texto; **não abri a imagem de S1 para ver o selo**, só li o texto |
+| 13 | Texto de S1 | **R$ 1.234,50** ("Revisão completa") e **Tempo estimado: 1,5 hora** ("Alinhamento e balanceamento") estão escritos assim nos frames |
+| 14 | Varredura de **todos** os nós de texto (visíveis e ocultos) nos 43 frames e na folha `F27-F` com expressões para CPF, e-mail, telefone e placa; busca de preenchimento por imagem | **0 ocorrências** e 0 imagens. Os 182 textos únicos são peças, serviços, valores, `OS-0001` a `OS-0004` e datas inventadas. **Limites:** não varri nomes de camada, comentários do arquivo nem outras seções do arquivo (F26, F28 e demais) |
+
+**Critério 15 · conferência de F26, F41 e F28 depois da edição do Campo de texto e dos cabeçalhos.** Método: **não existe captura anterior** à edição, então não há "antes" para comparar. Comparei o estado atual por medição de nós no Figma (posição, tamanho, texto dentro da caixa). Isto prova que não há quebra de layout hoje; **não prova** que cada pixel é igual ao que foi aprovado antes. Onde cada componente é usado (varredura por instância, em todas as páginas do arquivo):
+
+| Tela de referência | Usa | Resultado |
+|---|---|---|
+| **F41** (`20:1065`, instâncias `20:1517`, `20:1593`, `20:1599`, `20:1524`) | Cabeçalhos `20:1516` e `20:1592` (4 instâncias) | Cada cabeçalho mede 360 × 56; botão 44 × 44 a 6 pt do topo (à esquerda a 6 pt da borda no "Novo serviço", à direita a 8 pt no "Catálogo"); o título não encosta no botão nos 4 (sem sobreposição). A mudança de 36 para 44 **segue sem aprovação da pessoa** |
+| **F28** (17 frames, 34 instâncias de Campo; 6 em erro) | Campo de texto, variante Erro | Nos 4 frames com erro (N2 `177:3549`, P7 `185:4342`, D12 `226:5437`, P13 `227:5437`; 6 campos) todo texto fica dentro da caixa do campo, sem corte (nenhum texto passa da largura do frame). O token `placeholderError` segue **sem aprovação** |
+| **F26** | Nenhuma instância do Campo de texto nem dos dois cabeçalhos (pelo nome do componente) | Não afetada pela edição. Limite: a busca foi por nome do componente |
+
+**Navegação (critério 4) e aprovação (critério 6), o que continua com a pessoa.**
+
+- O modo Present não foi percorrido: o MCP não o aciona. Resultado do clique real a partir de S3, com retorno em P12, S5 e P5: **a registrar aqui quando a pessoa percorrer**. Hoje só vale a leitura do grafo (164 reações, 0 órfãos, 0 sem saída).
+- O registro de aprovação segue **sem o link da versão**. O campo da tabela de 2026-11-26 continua pendente.
+- **Conflito com a `main`: resolvido em 2026-12-23, a pedido da pessoa.** A revisão de 2026-12-22 foi reaplicada sobre a `origin/main` atual; o commit de atualização da conferência F27 x F40 foi descartado porque a `main` já traz a versão refeita em 2026-12-23.
+
+**Pendências com dono depois desta rodada**
+
+| Pendência | Dono |
+|---|---|
+| Percorrer S3 → … em modo Present e dizer o resultado | A pessoa; ESQUADRO registra |
+| Salvar a versão nomeada e passar o link | A pessoa; ESQUADRO cola aqui |
+| Aprovar `placeholderError` (`209:2039`) e o botão 44 × 44 da F41 | A pessoa |
+| Decidir se P10 precisa de linha "o saldo só muda por movimentação" | A pessoa |
+| Confirmar (ou refutar) a premissa 5: histórico sem usuário | A pessoa |
+| Reproduzir as 527 medições de texto, as 267 de ícone e o foco visível por frame na folha `F27-F`; conferir vazio/carregando/erro/preenchido de S14 a S16 e P16, e M3 a M5, S15 a S17, P17, P18 | CRIVO |
+| `Intl.NumberFormat` pt-BR no Hermes (iOS e Android) | ORLA |
+| Registrar o ADR "protótipo aprovado antes do front" | CARTOGRAFO |
 
 ### F28 · Protótipo de alta fidelidade das Ordens de Serviço (2026-11-24, ESQUADRO)
 
