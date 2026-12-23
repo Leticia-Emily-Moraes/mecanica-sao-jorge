@@ -20,8 +20,8 @@ describe('tabela de frames do doc da F27', () => {
   const linhas = secao4.split('\n').filter((l) => /^\|/.test(l) && /`\d+:\d+`/.test(l));
   const codigos = linhas.map((l) => l.match(/^\|\s*([SPM]\d+)\s*\|/)?.[1]);
 
-  it('should list 43 screen frames when counting the table rows', () => {
-    assert.equal(linhas.length, 43);
+  it('should list 48 screen frames when counting the table rows', () => {
+    assert.equal(linhas.length, 48);
     assert.ok(codigos.every(Boolean), 'toda linha precisa de código S, P ou M');
   });
 
@@ -31,11 +31,24 @@ describe('tabela de frames do doc da F27', () => {
     assert.equal(new Set(codigos).size, codigos.length);
   });
 
-  it('should split the frames into 17 services, 18 parts and 8 movements when grouping by code', () => {
+  it('should split the frames into 18 services, 20 parts and 10 movements when grouping by code', () => {
     const conta = (p) => codigos.filter((c) => c.startsWith(p)).length;
-    assert.equal(conta('S'), 17);
-    assert.equal(conta('P'), 18);
-    assert.equal(conta('M'), 8);
+    assert.equal(conta('S'), 18);
+    assert.equal(conta('P'), 20);
+    assert.equal(conta('M'), 10);
+  });
+
+  it('should list the 5 frames added in the 22/12 round when reading the table', () => {
+    for (const novo of ['M9', 'M10', 'S18', 'P19', 'P20']) {
+      assert.ok(codigos.includes(novo), `falta o frame ${novo}`);
+    }
+  });
+
+  it('should align M5 to the F16 contract (400 ESTOQUE_INSUFICIENTE, 409 only for lock) when reading the docs', () => {
+    assert.match(designDoc, /400 `ESTOQUE_INSUFICIENTE`/);
+    assert.match(designDoc, /409 `GRAVACAO_SIMULTANEA`/);
+    assert.doesNotMatch(designDoc, /saída maior que o saldo \(409\)/);
+    assert.doesNotMatch(secaoFigma, /409 em M5/);
   });
 
   it('should list the 7 frames added after the review when reading the table', () => {
