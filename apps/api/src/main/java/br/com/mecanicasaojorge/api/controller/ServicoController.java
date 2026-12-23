@@ -171,8 +171,8 @@ public class ServicoController {
           "Substituicao completa: nome, valorPadraoMaoObra, tempoEstimadoHoras e ativo sao "
               + "obrigatorios. ativo=false inativa sem excluir; true reativa. O nome e gravado "
               + "sem espacos nas pontas e e unico entre ativos e inativos (ADR-048), sem "
-              + "diferenciar caixa nem acento; o proprio servico nao conta. Codigos de erro estaveis: "
-              + "VALIDACAO_CAMPO (400), CORPO_INVALIDO (400), NAO_AUTENTICADO (401), "
+              + "diferenciar caixa nem acento; o proprio servico nao conta. Codigos de erro "
+              + "estaveis: VALIDACAO_CAMPO (400), CORPO_INVALIDO (400), NAO_AUTENTICADO (401), "
               + "SERVICO_NAO_ENCONTRADO (404), SERVICO_NOME_DUPLICADO (409, campo nome), "
               + "GRAVACAO_SIMULTANEA (409), TIPO_CONTEUDO_NAO_SUPORTADO (415), ERRO_INTERNO (500).")
   @ApiResponse(
