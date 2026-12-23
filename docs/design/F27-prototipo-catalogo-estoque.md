@@ -6,6 +6,27 @@
 - Estado: **aprovado com ressalvas pela pessoa em 2026-11-24** (informação do briefing da revisão; o registro formal está em `docs/design/figma.md`, seção "F27 · Registro de aprovação"). Os ajustes pedidos estão tratados na seção 0; os que dependem da pessoa estão marcados. A F27 é o gate do ADR-007: a F36 (front) só começa com este registro feito (ver `figma.md`).
 - Não avalio critérios nem escrevo cenários de teste: isso é da etapa do CRIVO.
 
+## 0A. Ajustes da revisão humana de 22/12 (feitos em 2026-12-23, ESQUADRO)
+
+Sessão Figma `e418ef52-8eb3-47fa-b623-59ce2fb36a27`, arquivo `FPdB8RymAnN81pbKfizdzE`, seção `191:4113`. Capturas "antes" e "depois" em `docs/design/f27-capturas-r22-12/`. **A aprovação da versão é da pessoa; nada aqui marca aprovação.**
+
+| Crit. | Como foi resolvido | Estado |
+|---|---|---|
+| 1 | Seção aberta: 44 frames de 362 pt (43 telas + folha `F27-F`) antes desta rodada; as 6 telas da seção 6 de `docs/product/ux-ui-mapeamento.md` (lista e criar/editar serviço, lista e criar/editar peça, movimentação) estão cobertas. Esta rodada somou 5 telas: **M9, M10, S18, P19, P20** → **48 telas + folha**. **Divergência:** o mapeamento cita "descrição" no serviço; os frames e a API da F11 não têm esse campo (não inventei). Decisão da pessoa | Feito; divergência aberta |
+| 2 | P16 `246:874` conferido por imagem (`depois-P16.png`). Frames de sucesso criados: **S18** `294:5907` (serviço atualizado), **P19** `294:6031` (peça cadastrada), **P20** `294:6130` (peça atualizada), com o Banner Sucesso reaproveitado. Religados: S16 "Tentar novamente" → S18, P9 (1,5 s) → P19, P18 "Tentar novamente" → P20 | Feito |
+| 4 | **Present não acionável pelo MCP; a pessoa percorre a partir de S3** e o registro vai a `figma.md`. Voltar de P12: só se chega a P12 por M1 ("Ver histórico desta peça") e por M7, então voltar a M1 segue a pilha de navegação. Parece intencional, mas **a decisão é da pessoa (D4)**; se não for, aponta para P1 | Pendente da pessoa |
+| 5 | **Não refiz a medição de texto e ícone por script** nos frames alterados e novos (a medição da seção 8 vale para os 36 + 7 frames anteriores). Conferi por imagem o anel de foco em M3, M4, M5, M9, M10, P10, P19 e S18 e realinhei os anéis onde o layout mudou (M3, M4, M5, M9, M10, P10, P11, P18, P19, P20). **P11, P18, P20 e M10 só têm o anel conferido por posição, não por imagem** (P11 e P18 não revistos; P20 clone de P19; M10 visto na rodada anterior). O contraste do selo Inativo foi recalculado e testado | Parcial; o CRIVO reproduz as medições |
+| 6 | Versão nomeada e link: **só a pessoa gera** (o MCP não cria versão). Distância da `main` revisada: 307 e 3; o "91" do briefing **não se reproduz** (a BUSSOLA mediu 0 e 0 contra `origin/main` e 0 e 325 contra a `main` local). Registro em `figma.md` | Pendente da pessoa |
+| 8 | Exceção da F39 mantida em `figma.md`; o ADR-056 (proposto) é do CARTOGRAFO | Registrado |
+| 10 | Alinhado à F16/F15: **M3** motivo obrigatório (erro "Informe o motivo da movimentação."); **M4** ajuste por **contagem final** (rótulo "Contagem final (un.) *", ajuda "Informe quantas unidades existem agora. O sistema calcula a diferença.", erro "A contagem é igual ao estoque atual. Informe um valor diferente."); **M9** novo, contagem negativa = 400; **M5** saída maior que o saldo = **400 `ESTOQUE_INSUFICIENTE`** (não 409); **M10** novo, **409 `GRAVACAO_SIMULTANEA`** só para espera de lock; "Motivo *" obrigatório em M1 a M8; **P10, P11 e P18 sem o interruptor de situação** (o PUT ignora `ativo`; não há tela de inativar peça nesta feature) | Feito; a pessoa aprova texto e chave i18n de P10 |
+| 12 | Selo Inativo ganhou ícone de pausa (`294:712`, petro, 14 × 14) além do texto; **sugestão minha, a pessoa decide**. Contraste: texto e ícone petro sobre `#EDE9E4` = 10,03:1; o 4,44:1 citado na revisão é o **traço** cinza `#6E6A66` do selo, que exige 3:1 e passa; texto secundário cinza sobre `#F7F5F2` e sobre branco ≥ 4,5:1 (teste em `contraste-f27.test.mjs`) | Feito; ícone a decidir |
+| 14 | `get_comments` foi **negado** (permissão não concedida); **não li os comentários do arquivo**. Os textos dos frames alterados foram relidos; nomes de camada com "409" corrigidos nos frames afetados. A pessoa precisa conceder a permissão ou ler os comentários | Parcial |
+| 15 | Banner de erro: F27 e F28 usam o componente OP-002 Banner (triângulo); **F26 usa quadro local "Aviso de erro" (círculo, padding 13, largura 328)** e a F41 também usa círculo. Não editei F26, F28 nem F41. **A pessoa escolhe o ícone** e a F26 deve virar instância do componente. `placeholderError` (`209:2039`) e botão 44 × 44 (`20:1516`, `20:1592`) seguem **sem aprovação** | Parcial; decisões da pessoa |
+
+**Chaves de texto novas (propostas para a ORLA):** `catalogo.movimentacao.erro.motivoObrigatorio`, `catalogo.movimentacao.erro.quantidadeInvalida.ajuste`, `catalogo.movimentacao.erro.ajusteIgual`, `catalogo.movimentacao.erro.estoqueInsuficiente`, `catalogo.movimentacao.erro.gravacaoSimultanea`, `catalogo.movimentacao.motivo.ajuda`, `catalogo.servicos.atualizado`, `catalogo.pecas.cadastrada`, `catalogo.pecas.atualizada`, `catalogo.pecas.editar.codigoNaoEditavel`, `catalogo.pecas.editar.saldoPorMovimentacao`. Divergência de nome entre o ADR-055 e o código da F16 (`quantidade.insuficiente`, `quantidade.invalida`, `tipo.obrigatorio`): a ORLA segue o código.
+
+**Observações de layout:** em M3 e M4 as mensagens de erro alongam o conteúdo (em M4 cerca de 15 px além da área de rolagem); o conteúdo rola e o anel de foco do link "Ver histórico" foi desenhado no ponto visível.
+
 ## 0. Ajustes da revisão humana (2026-11-26)
 
 | Crit. | Pedido | Como resolvi | Estado |
@@ -15,7 +36,7 @@
 | 5 | Folha de foco da F27 e anel revisado por imagem além de P1 e M5 | Folha **F27-F** `251:921` criada (362 × 1.905; 12 controles, com contraste medido). Revisei por imagem os anéis dos frames da seção, além de P1 e M5; achei **a lacuna do seletor Serviços/Peças sem anel em 11 frames** (S1 a S5, S13 e P1 a P5) e corrigi, renumerando a ordem de foco | Feito. O CRIVO reproduz o contraste (seção 8) |
 | 6 e 8 | Registro por escrito da aprovação com ressalvas e da exceção da F39 | `docs/design/figma.md`, seção "F27 · Registro de aprovação" | Feito |
 | 9 | Falha de rede nos formulários de serviço e de peça, e erro na edição de serviço | **S16** (editar serviço), **S17** `247:1040` (novo serviço), **P17** `248:1220` (nova peça), **P18** `248:1332` (editar peça), mais **S15** (erro 400 na edição de serviço). O banner de erro não apaga o que a pessoa digitou | Feito |
-| 10 | Registrar a premissa "saída maior que o saldo bloqueia" | Registrada em `figma.md` como premissa confirmada: M5 mostra o 409. Os textos de erro seguem suposição até a F16; a F36 ajusta ao contrato real | Feito |
+| 10 | Registrar a premissa "saída maior que o saldo bloqueia" | Registrada em `figma.md` como premissa confirmada: M5 mostrava o 409 e os textos eram suposição até a F16. **Substituído em 2026-12-23:** M5 mostra 400 `ESTOQUE_INSUFICIENTE`, conforme o contrato da F16 (seção 0A) | Feito |
 | 13 | `Intl.NumberFormat` pt-BR | Dono: ORLA, verificar no Hermes (iOS e Android). Eu conferi nos frames **R$ 1.234,50** (cartão "Revisão completa" na S1) e **1,5 hora** (cartão "Alinhamento e balanceamento" na S1) | Frames conferidos; verificação no Hermes é da ORLA |
 | 15 | Paridade visual da F26/F41 depois da edição de componentes compartilhados | Seção 6. Conferi por imagem 2 cabeçalhos da referência F41 e um frame da F28 com campo em erro; sem quebra de layout. **Não tenho captura "antes" desses frames**, então não provo pixel a pixel. O token `placeholderError` segue **sem aprovação** | Parcial |
 
@@ -32,7 +53,7 @@ O wireframe aprovado da F39 não existe (`docs/design/F39-redesenho-wireframes-n
 
 ## 2. Onde está o trabalho
 
-- Arquivo `FPdB8RymAnN81pbKfizdzE`, página `20:2132` "02 — Alta fidelidade", **seção `191:4113`** "F27 — Catálogo e Estoque", com **43 frames de telas** de nível superior (362 pt de largura; 742 de altura na maioria, P10 e P11 mais altos, P18 com 932), nomeados `F27-<código> …`, mais a folha de foco `F27-F` (`251:921`). A seção deixou de se chamar "aguardando aprovação".
+- Arquivo `FPdB8RymAnN81pbKfizdzE`, página `20:2132` "02 — Alta fidelidade", **seção `191:4113`** "F27 — Catálogo e Estoque", com **48 frames de telas** de nível superior desde 2026-12-23 (eram 43; somam-se M9, M10, S18, P19 e P20; 362 pt de largura; 742 de altura na maioria, P10 com 817, P11 com 937 e P18 com 889), nomeados `F27-<código> …`, mais a folha de foco `F27-F` (`251:921`). A seção deixou de se chamar "aguardando aprovação".
 - Cada frame tem a camada "Foco por controle (sobreposição de especificação; ocultar para paridade)" e, abaixo dele, a "Anotação de acessibilidade" (ordem de foco, rótulo, o que o leitor anuncia).
 - Ponto de partida do fluxo: **S3** (`197:4263`, carregando), que abre a lista de serviços (S1) depois de 1,5 s.
 - Nada fora da seção foi alterado, exceto os componentes compartilhados listados na seção 6.
@@ -44,7 +65,7 @@ O wireframe aprovado da F39 não existe (`docs/design/F39-redesenho-wireframes-n
 | 1 | Depende da F39 | Ver seção 1 | Exceção aceita em 2026-11-24 (ver `figma.md`); segue aberta até a F39 ter wireframe aprovado |
 | 2 | Histórico: tela própria ou seção do detalhe? | **Tela própria** (P12 a P15), aberta por "Ver histórico desta peça" | **Confirmada** |
 | 3 | Posição do Catálogo na barra inferior | Terceira aba, entre Clientes e Financeiro. **A barra do arquivo tem 4 abas**, não as 5 da F34; não inventei a quinta | **Confirmada** (3ª aba de 4) |
-| 4 | Saída maior que o saldo bloqueia? | **Bloqueia**, com erro 409 desenhado (M5): "Saída maior que o estoque atual." A F16 não está implementada | **Confirmada** (bloqueia). Texto e código de erro seguem suposição até a F16; a F36 ajusta ao contrato real |
+| 4 | Saída maior que o saldo bloqueia? | **Bloqueia**, agora com o contrato da F16: **400 `ESTOQUE_INSUFICIENTE`** (campo `quantidade`), mensagem "O estoque atual é 12 un. Informe até 12." (M5). O 409 ficou só para `GRAVACAO_SIMULTANEA` (M10) | **Confirmada** (bloqueia). Código e campo alinhados à F16 em 2026-12-23 (seção 0A); a redação final do texto é aprovada pela pessoa |
 | 5 | Histórico mostra o usuário? | **Não mostra** (sem dado pessoal no arquivo) | Premissa; não consta entre as confirmadas na revisão |
 
 Outras escolhas minhas, sem pergunta no briefing:
@@ -87,9 +108,9 @@ Outras escolhas minhas, sem pergunta no briefing:
 | P15 | Histórico da peça, erro | `202:5246` |
 | M1 | Movimentar estoque, vazio | `203:5082` |
 | M2 | Movimentar estoque, preenchido | `203:5146` |
-| M3 | Movimentar estoque, erro de tipo e quantidade (400) | `203:5217` |
-| M4 | Movimentar estoque, ajuste sem motivo | `203:5299` |
-| M5 | Movimentar estoque, saída maior que o saldo (409) | `203:5380` |
+| M3 | Movimentar estoque, erro 400 (tipo, quantidade e motivo) | `203:5217` |
+| M4 | Movimentar estoque, ajuste com contagem igual ao saldo e sem motivo (400) | `203:5299` |
+| M5 | Movimentar estoque, saída maior que o saldo (400 `ESTOQUE_INSUFICIENTE`) | `203:5380` |
 | M6 | Movimentar estoque, registrando | `204:5214` |
 | M8 | Movimentar estoque, erro de conexão | `204:5245` |
 | M7 | Movimentação registrada, com estoque baixo | `204:5275` |
@@ -99,11 +120,16 @@ Outras escolhas minhas, sem pergunta no briefing:
 | S16 | Editar serviço, falha de conexão ao salvar (novo) | `247:980` |
 | S17 | Novo serviço, falha de conexão ao salvar (novo) | `247:1040` |
 | P17 | Nova peça, falha de conexão ao salvar (novo) | `248:1220` |
-| P18 | Editar peça, falha de conexão ao salvar (novo, 362 × 932) | `248:1332` |
+| P18 | Editar peça, falha de conexão ao salvar (novo, 362 × 889 depois de tirar o interruptor) | `248:1332` |
+| M9 | Movimentar estoque, ajuste com contagem negativa (400) (novo em 2026-12-23) | `294:5758` |
+| M10 | Movimentar estoque, outra gravação em andamento (409 `GRAVACAO_SIMULTANEA`) (novo) | `294:5839` |
+| S18 | Lista de serviços, sucesso (serviço atualizado) (novo) | `294:5907` |
+| P19 | Lista de peças, sucesso (peça cadastrada) (novo) | `294:6031` |
+| P20 | Lista de peças, sucesso (peça atualizada) (novo) | `294:6130` |
 
-A folha de foco `F27-F` (`251:921`) é especificação, não tela, e por isso fica fora desta contagem de 43.
+A folha de foco `F27-F` (`251:921`) é especificação, não tela, e por isso fica fora desta contagem de 48. P10 passou de 885 para 817 pt de altura e P11 de 1.005 para 937 (sem o interruptor de situação).
 
-**Lacunas conhecidas:** não há frame de sucesso para **edição de serviço**, **cadastro de peça** e **edição de peça** (a edição de serviço volta à lista S1; o cadastro de peça volta à lista P1 depois de 1,5 s). A pessoa decide se precisam de frame próprio. Mudança na demonstração: o "Salvar alterações" de S10 agora leva a S15 (erro), então **o caminho de sucesso da edição de serviço deixou de aparecer na cadeia demonstrativa**; S11 continua indo direto a S1.
+**Lacunas conhecidas:** os frames de sucesso de edição de serviço (S18), cadastro de peça (P19) e edição de peça (P20) agora existem. Ligações: S16 → "Tentar novamente" → S18; P9 → P19 em 1,5 s; P18 → "Tentar novamente" → P20. S11 continua indo direto a S1.
 
 ## 5. Componentes
 
@@ -142,7 +168,9 @@ Lido de volta do arquivo em 2026-11-26, relendo cada frame por id e incluindo as
 
 **Retornos pedidos na revisão (crit. 4), lidos no grafo:** S5 → voltar → S1. P5 → voltar → P1. P12 → voltar → M1, e M1 → voltar → P1 (P12 não volta direto a P1: passa por M1. Se a pessoa preferir voltar direto, é uma troca de destino). S12 → Voltar → S10 e Inativar → S11.
 
-**Ligações novas desta revisão:**
+**Atualização de 2026-12-23:** reli só as reações dos frames que alterei (M4, M8, M9, M10, S16, S18, P9, P18, P19, P20) e religuei as ligações citadas abaixo. **Não refiz a contagem do grafo inteiro** (164 ligações em 43 frames vale para a leitura de 2026-11-30); o grafo atual tem 48 telas e precisa de nova contagem pelo CRIVO. A tecla de atalho e os destinos herdados de S13 e P1 foram copiados para S18, P19 e P20.
+
+**Ligações novas desta revisão (2026-11-26):**
 
 | De | Ação | Para |
 |---|---|---|
@@ -151,7 +179,8 @@ Lido de volta do arquivo em 2026-11-26, relendo cada frame por id e incluindo as
 | S8 | Salvar | S17 (falha de conexão) → S9 → S13 |
 | P8 | Salvar | P17 (falha de conexão) → P9 → P1 |
 | P10 | tecla 3 | P16 (carregando), que abre P10 em 1,5 s |
-| P11 | Salvar | P18 (falha de conexão) → P1 |
+| P11 | Salvar | P18 (falha de conexão) → "Tentar novamente" → P20 (sucesso) |
+| S16 | Tentar novamente | S18 (sucesso, serviço atualizado) |
 | S14, P16 | voltar | S1, P1 |
 
 A tabela abaixo é a da entrega de 2026-11-24 e continua valendo, exceto onde a tabela acima a substitui.
@@ -170,13 +199,14 @@ A tabela abaixo é a da entrega de 2026-11-24 e continua valendo, exceto onde a 
 | S10, S11 | Salvar alterações | S1 |
 | P1 | cartão de peça / "Movimentar estoque" | P10 / M1 |
 | P1 | Nova peça | P6 |
-| P6 → P7 → P8 → P9 | Salvar (cadeia demonstrativa) | P9 vai a P1 em 1,5 s |
+| P6 → P7 → P8 → P9 | Salvar (cadeia demonstrativa) | P9 vai a P19 (sucesso) em 1,5 s; P19 tem a lista de peças |
 | P10 | Salvar → P11 (erro) → P1; botões compactos | P11 / M1 |
 | P12 | Movimentar estoque | M1 |
 | P14 | espera 1,5 s | P12 |
 | P15 | Tentar novamente / Voltar | P14 / M1 |
-| M1 → M3 → M4 → M5 → M8 | Registrar (cadeia demonstrativa) | próximo erro |
-| M8 | Tentar novamente | M6, e M6 vai a M7 em 1,5 s |
+| M1 → M3 → M4 → M9 → M5 → M10 | Registrar (cadeia demonstrativa; M4 agora vai a M9, M8 a M10) | próximo erro |
+| M8 | Registrar / Tentar novamente | M10 (409, outra gravação em andamento) |
+| M10 | Registrar | M6, e M6 vai a M7 em 1,5 s |
 | M2 | Registrar | M6 |
 | M7 | Movimentar estoque / voltar | M1 / P1 |
 | M1 a M8 | "Ver histórico desta peça" | P12 |
@@ -184,7 +214,7 @@ A tabela abaixo é a da entrega de 2026-11-24 e continua valendo, exceto onde a 
 
 Teclas 2, 3 e 4 nas listas levam aos estados vazio, carregando e erro (como na F26).
 
-**Sem destino de propósito:** abas Ordens, Clientes e Financeiro; botão de usuário; seletor "Tipo" (abrir lista); alternância da peça; itens do histórico.
+**Sem destino de propósito:** abas Ordens, Clientes e Financeiro; botão de usuário; seletor "Tipo" (abrir lista); itens do histórico. (A alternância de situação da peça saiu de P10, P11 e P18 em 2026-12-23.)
 
 ## 8. Acessibilidade (medição de 2026-11-24)
 
@@ -192,6 +222,7 @@ Medido por script no arquivo, com a luminância relativa do WCAG 2.2, sobre os 3
 
 - **Texto:** 527 trechos; **menor razão 4,68:1; 0 abaixo do mínimo.**
 - **Ícones e traços:** 267; **menor razão 3,56:1; 0 abaixo de 3:1.** Uma primeira medição achou 2 traços da lupa em 2,5:1, corrigidos (seção 6) e remedidos.
+- **Selo Inativo (2026-12-23):** texto e ícone de pausa petro sobre `#EDE9E4` = 10,03:1; traço cinza `#6E6A66` sobre `#EDE9E4` = 4,44:1 (mínimo 3:1 para traço, passa); cinza sobre branco e sobre `#F7F5F2` ≥ 4,5:1. Reproduzido em `contraste-f27.test.mjs`.
 - **Alerta "Estoque baixo":** primary com ícone e texto; não depende só de cor.
 - **Frames novos (S14 a S17, P16 a P18), medidos em 2026-11-26 pelo mesmo método:** texto, 76 trechos, **menor razão 4,93:1** ("Carregando serviço…"); ícones e traços, 26, **menor razão 6,26:1**; banner de erro 6,26:1 nos 5 frames que o têm; 201 preenchimentos e traços, **0 soltos** (todos ligados a variável); 76 textos, **0 sem estilo**. As contagens abaixo (527 textos, 267 ícones, 1.374 preenchimentos) são dos 36 frames originais e **não foram refeitas para os 43**; os 7 frames novos foram medidos à parte, acima.
 - **Alvo de toque:** todos os controles com reação ≥ 44 × 44 pt (diálogo 270 × 50). As abas sem destino não foram medidas como controle.
@@ -225,10 +256,13 @@ Tudo inventado; nenhum dado pessoal (clientes, telefones, CPF, placas, e-mails) 
 - **Instruções das ferramentas do Figma** (`get_figma_skill`, `skill://figma/figma-use/SKILL.md`): não consegui lê-las nesta sessão; trabalhei em passos pequenos, conferindo cada um por `get_screenshot` e por leitura de volta do arquivo.
 - **Conferência visual:** vi por imagem P1, M5, S1, a folha F27-F e os frames de erro novos; as demais telas foram medidas por script.
 - **Link da versão do arquivo:** o Figma não me devolveu um link de versão nomeada pelo MCP; está em `figma.md` o que consegui registrar e o que falta.
-- **Frames de sucesso** de edição de serviço, cadastro e edição de peça: não existem (seção 4).
-- **Contrato da F16:** não implementada; textos de erro 400 e 409 são suposição.
+- **Frames de sucesso** de edição de serviço, cadastro e edição de peça: criados em 2026-12-23 (S18, P19, P20).
+- **Contrato da F16:** a rodada de 2026-12-23 alinhou os frames ao contrato (400 `ESTOQUE_INSUFICIENTE`, motivo obrigatório, contagem final no ajuste, 409 só para `GRAVACAO_SIMULTANEA`). Li o contrato nos documentos do repositório; **não testei contra a API**.
+- **Comentários do arquivo (crit. 14):** `get_comments` negado; não li.
+- **Medição de texto e ícone dos 5 frames novos e dos alterados:** não refeita por script (seção 0A, crit. 5).
+- **Present, versão nomeada e link:** continuam com a pessoa.
 - **PRD da F27:** não encontrei arquivo no repositório (`docs/product/`); os critérios vieram do briefing.
-- **Capturas no repositório:** não versionei PNG.
+- **Capturas no repositório:** em `docs/design/f27-capturas-r22-12/` há as capturas "antes" (da revisão) e as "depois" desta rodada (M1, M3, M4, M5, M9, M10, P10, P16, P19, P20, S18 e S1 com o selo Inativo). Não há "depois" de P11 e P18.
 
 ## 13. Próximo passo
 

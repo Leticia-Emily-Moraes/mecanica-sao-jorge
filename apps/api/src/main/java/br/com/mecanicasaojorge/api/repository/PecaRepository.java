@@ -1,9 +1,12 @@
 package br.com.mecanicasaojorge.api.repository;
 
 import br.com.mecanicasaojorge.api.entity.Peca;
+import jakarta.persistence.LockModeType;
+import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -15,6 +18,14 @@ public interface PecaRepository extends JpaRepository<Peca, Long> {
    * acento vem da collation da coluna (V10), e {@code upper()} abandonaria o indice (ADR-049).
    */
   boolean existsByCodigo(String codigo);
+
+  /**
+   * Le a peca com lock pessimista de escrita ({@code select ... for update}, ADR-047): quem altera
+   * o saldo espera o commit da transacao anterior e le o saldo ja atualizado. Exige transacao.
+   */
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select p from Peca p where p.id = :id")
+  Optional<Peca> buscarParaAtualizar(@Param("id") Long id);
 
   /**
    * Busca por trecho de nome ou codigo. O padrao chega pronto do service, com {@code %} nas pontas

@@ -48,3 +48,20 @@ describe('contraste do anel de foco da F27', () => {
     assert.ok(razao(PRIMARY, FUNDO) >= 4.5);
   });
 });
+
+// Selo Inativo (R22/12, critério 12): texto petro, traço em cinza e ícone de pausa petro sobre #EDE9E4.
+const CINZA = '#6E6A66';
+const SELO = '#EDE9E4';
+describe('contraste do selo Inativo da F27', () => {
+  it('should measure 10.03 when the petro label and pause icon sit on the badge fill', () => {
+    assert.equal(razao(PETRO, SELO), 10.03);
+  });
+  it('should measure 4.44 when the grey border sits on the badge fill (needs 3:1, not 4.5:1)', () => {
+    assert.equal(razao(CINZA, SELO), 4.44);
+    assert.ok(razao(CINZA, SELO) >= 3);
+  });
+  it('should keep grey secondary text at or above 4.5:1 on white and on the screen background', () => {
+    assert.ok(razao(CINZA, BRANCO) >= 4.5);
+    assert.ok(razao(CINZA, FUNDO) >= 4.5);
+  });
+});

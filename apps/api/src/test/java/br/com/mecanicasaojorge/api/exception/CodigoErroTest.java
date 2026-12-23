@@ -31,7 +31,9 @@ class CodigoErroTest {
             "CLIENTE_EMAIL_DUPLICADO",
             "VEICULO_PLACA_DUPLICADA",
             "SERVICO_NOME_DUPLICADO",
-            "PECA_CODIGO_DUPLICADO");
+            "PECA_CODIGO_DUPLICADO",
+            "PECA_NAO_ENCONTRADA",
+            "ESTOQUE_INSUFICIENTE");
   }
 
   @Test

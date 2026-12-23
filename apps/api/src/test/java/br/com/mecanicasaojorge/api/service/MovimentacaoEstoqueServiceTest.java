@@ -11,7 +11,9 @@ import br.com.mecanicasaojorge.api.entity.MovimentacaoEstoque;
 import br.com.mecanicasaojorge.api.entity.Peca;
 import br.com.mecanicasaojorge.api.entity.TipoMovimentacao;
 import br.com.mecanicasaojorge.api.entity.Usuario;
+import br.com.mecanicasaojorge.api.mapper.MovimentacaoEstoqueMapper;
 import br.com.mecanicasaojorge.api.repository.MovimentacaoEstoqueRepository;
+import br.com.mecanicasaojorge.api.repository.PecaRepository;
 import br.com.mecanicasaojorge.api.repository.UsuarioRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -19,6 +21,7 @@ import java.time.ZoneOffset;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mapstruct.factory.Mappers;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -30,6 +33,10 @@ class MovimentacaoEstoqueServiceTest {
 
   @Mock private MovimentacaoEstoqueRepository movimentacaoRepository;
   @Mock private UsuarioRepository usuarioRepository;
+  @Mock private PecaRepository pecaRepository;
+
+  private final MovimentacaoEstoqueMapper mapper =
+      Mappers.getMapper(MovimentacaoEstoqueMapper.class);
 
   private MovimentacaoEstoqueService service;
 
@@ -37,7 +44,11 @@ class MovimentacaoEstoqueServiceTest {
   void setUp() {
     service =
         new MovimentacaoEstoqueService(
-            movimentacaoRepository, usuarioRepository, Clock.fixed(AGORA, ZoneOffset.UTC));
+            movimentacaoRepository,
+            usuarioRepository,
+            pecaRepository,
+            mapper,
+            Clock.fixed(AGORA, ZoneOffset.UTC));
   }
 
   @Test
