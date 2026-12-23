@@ -4,10 +4,25 @@
 - Área: **Backend** (o card dizia Full-stack; a tela é da F36)
 - Sprint: Sprint 03: Catálogo e Estoque
 - Autora: BUSSOLA (Product Owner)
-- Data: 2026-11-30 (**revisão 5**, após a instrução do comandante de fechar a unicidade do nome de serviço; a revisão 4 era de 2026-11-27 e a 3 de 2026-11-26)
+- Data: 2026-12-23 (**revisão 7**, após a revisão humana de 23/12 às 07:50; a revisão 6 era de 2026-12-22, a 5 de 2026-11-30, a 4 de 2026-11-27 e a 3 de 2026-11-26)
 - Etapa da rota: **BUSSOLA (1/4)** → CARTOGRAFO → ESPRESSO → CRIVO
 - Depende de: F00, F02. Bloqueia: F11, F12, F36 (e, por código, a F17, ver seção 9).
-- Estado: **escopo de um endpoint.** Decisões das revisões 3, 4 e 5 fechadas (seção 11); restam dúvidas abertas (seção 6), cada uma com padrão adotado e dono.
+- Estado: **escopo de um endpoint.** Decisões das revisões 3 a 7 fechadas (seção 11); restam dúvidas abertas (seção 6), cada uma com padrão adotado e dono.
+
+> **O que mudou na revisão 7 (23/12), após a revisão humana de 23/12 às 07:50.**
+> 1. **Escopo reconfirmado, sem mudança.** A instrução do comandante (F05 só com `GET /api/v1/servicos` e a migration de `servicos.nome`) segue cumprida. O card desta rodada ainda traz os 29 critérios e as 11 tarefas; o texto de corte está na seção 14 e o que saiu, com o dono, na seção 4. **Não devolvi nada para a F05a.**
+> 2. **Critério 5: aceito como atendido na F05a** para `servicos` e `pecas` (401 sem token e 200 com token, por `jwt()` simulado; 403 não se aplica). **A parte de movimentações é da F16**: lá, acrescentar ao `CatalogoFluxosCriticosIT` o 2xx ou 404 `PECA_NAO_ENCONTRADA` com token em `/pecas/{id}/movimentacoes`. Li o IT em `HEAD`: já tem `shouldReturnOkWhenServicosHasToken` (linha 66), então a lacuna da revisão 6 está escrita; **não executei**. Texto do critério na seção 7.
+> 3. **Critérios 9, 10 e 17 a 29: aceitos como atendidos na F05a por corte, sem evidência de execução.** A prova é dos cartões donos (F12, F15, F16); cada comentário de 23/12 foi anexado ao dono no registro dos critérios, em "Acréscimo da revisão humana de 23/12". Se F12, F15 e F16 não entrarem nesta rodada, **mover os cartões** (pedido da pessoa).
+> 4. **Critério 14: aceito como atendido na F05a, com prova só pelo banco** (`PecaCriarIT`). Divergência que registro: o corte coloca a criação de peça na F14. Mantenho a F14 como dona do texto e **a F16 repete a prova pela API** quando o `GET` de movimentações existir.
+> 5. **Tarefas do cartão:** abertas 1 a 6, 9, 10 e 11; feitas 7 e 8. Não marco nem desmarco (seção 10). Pelo corte, 6, 7 e 10 não são da F05a.
+> 6. **Pendências novas (seção 12, itens 15 a 18):** rebase sobre a `origin/main` com conflito esperado em `docs/architecture/overview.md`; evidência do `verify` vale para `6893f53` e não para o `HEAD`; aceite de ADR-023, 047 e 055; e a D5 do card (LGPD e desligamento), que **não é** a D5 da tabela da seção 6 (Checkstyle).
+
+> **O que mudou na revisão 6 (22/12).**
+> 1. **Escopo reconfirmado.** A instrução do comandante (F05 só com `GET /api/v1/servicos` e a migration de `servicos.nome`) já estava cortada nas revisões 4 e 5 e **continua**. O que saiu e para onde foi está na seção 4 e na seção 14, e o texto integral em `docs/product/F05a-criterios-redistribuidos.md` (revisão 4). A pessoa **manteve o corte** na revisão de 22/12: critérios 9 e 10 são da F12, 17 a 19 da F15 e F16, 20 a 29 da F16. Se F15 e F16 não entrarem nesta rodada, **move-se o cartão em vez de reprovar a F05a**.
+> 2. **Critério 5 (fica na F05a).** O texto agora exige as três famílias de rota (servicos, pecas, movimentacoes) provadas **no mesmo IT**, o `CatalogoFluxosCriticosIT`: 401 sem token e, com token, 2xx (servicos) ou 2xx e 404 `PECA_NAO_ENCONTRADA` (pecas e movimentacoes). **Falta o 2xx de `GET /servicos` com token nesse IT.** Cenários US-SRV-05b e 05c, seção 7. **403 não se aplica**: não existe permissão por perfil (premissa 10).
+> 3. **Critérios 10, 19 e 29 não são da F05a.** Cada comentário da revisão humana foi anexado ao dono (F12, F15 e F16) no registro dos critérios. O 10 pede o curl real do `PUT` e declara que o valor congelado só se prova na Sprint 04 (destino F19). O 19 pede um IT por rota. O 29 recebeu recomendação do VIGIA pela **opção A** ("nenhum log contém e-mail"), **ainda sem aceite da pessoa**.
+> 4. **Estado das tarefas do cartão** atualizado na seção 10, conforme a observação da pessoa. Corrigi as notas que diziam "etapa de PRD, sem código": o código existe no repositório; o que eu não fiz foi rodá-lo.
+> 5. **Correção de fato:** a premissa 7 dizia que `POST /api/v1/servicos` responde 405. Em `HEAD` (`d6e4e7f`) o `ServicoController` já tem `@PostMapping`. `PUT` ainda **não** existe nesta branch.
 
 > **O que mudou na revisão 5 (30/11).**
 > 1. **Unicidade do nome de serviço decidida e registrada nos critérios** (D8, seção 6). F11 e F12 se contradiziam (ativos e inativos contra só ativos). **Vale "todos": nome único entre ativos e inativos, sem caixa, acento e espaços nas pontas; 409 ao criar e ao renomear; ativar nunca conflita.** Os cenários estão em `docs/product/F05a-criterios-redistribuidos.md`, bloco "Regra de unicidade do nome de serviço" (US-SRV-07a a 07c e 09a a 09c), e entram no texto do cartão (seção 14). A decisão vem do aceite do ADR-048 pela pessoa em 27/11; **não a consultei de novo nesta rodada** (ver seção 11).
@@ -85,7 +100,7 @@ Tamanho (INVEST): migration V9, entidade, repository, DTO, service, controller, 
 | Critérios do card | Assunto | Dono |
 |---|---|---|
 | 1, 2, 3, 4 (US-SRV-01 a 04) | busca, página, filtro ativo | **F05a** (reescritos na seção 7) |
-| 5 (US-SRV-05) | 401 | **F05a só para `GET /servicos`**; segue **aberto** para os demais endpoints |
+| 5 (US-SRV-05) | 401 | **F05a para servicos e pecas (aceito em 23/12)**; movimentacoes na **F16** |
 | 6 (US-SRV-06) | 500 | **F05a**, atendido com MySQL parado; o tempo da resposta vira US-SRV-06a |
 | 7, 8 (US-SRV-07, 08) | POST de serviço, **com 409 de nome repetido (07a a 07c)** | F11 |
 | 9, 10 (US-SRV-09, 10) | PUT, inativação, **com 409 ao renomear (09a a 09c)** | F12 |
@@ -105,7 +120,7 @@ Texto completo, o que cada dono deve provar, premissas, dúvidas e as tarefas 1 
 4. **Próxima página é derivada** de `pagina + 1 < totalPaginas`; o contrato não tem campo `temProxima`. **Aceito pela revisão humana de 26/11.** Campo explícito exigiria mudar antes o contrato do ADR-017, para todas as listagens.
 5. **Ordem fixa**: `nome` crescente e depois `id`.
 6. **`ativo` (decidido na revisão 3)**: ausente lista todos; `true` só ativos; `false` só inativos (sem diferenciar maiúsculas de minúsculas). **Qualquer outro valor presente responde 400** com `Parametro invalido: ativo`: `1`, `0`, `yes`, `no`, `on`, `off`, `abc` e o valor vazio (`ativo=`). Motivo na seção 11.
-7. **Dado de teste por SQL**: até a F11 entrar, serviços só existem por seed ou `INSERT` fictício; o `POST /api/v1/servicos` responde 405 (li no ADR-032: "vale só até a F11 entrar"). A prova por curl precisa de seed com ativos e inativos.
+7. **Dado de teste**: a revisão 5 dizia que o `POST /api/v1/servicos` respondia 405. **Revisão 6: desatualizado.** Em `HEAD` (`d6e4e7f`) o `ServicoController` tem `@PostMapping` (li o arquivo). Seed por SQL ainda serve para montar ativos e inativos sem depender da F11. `PUT` não existe nesta branch.
 8. **Linha legada**: serviço criado antes da V9 recebe `nome` provisório `Servico sem nome #<id>` (ADR-033). A tela deve exibi-lo como está; a correção é pela edição (F12).
 9. **`tempoEstimadoHoras` pode ser `null`**, porque a coluna é opcional na V2. O campo fica no item porque a F36 precisa dele no card e não é dado pessoal (recomendação do CARTOGRAFO no ADR-032; aguarda aceite).
 10. **Perfil**: qualquer usuário autenticado lista, ADMIN ou FUNCIONARIO (briefing).
@@ -251,7 +266,7 @@ Cenário: US-SRV-04d caixa do valor booleano
 
 **Evidência por curl.** A revisão humana relatou, por curl, `ativo=true` com 23 itens ativos e a lista sem filtro com 25 itens, `true` e `false` (números dela; **não reexecutei**). Falta o curl de `ativo=false` e o de `ativo=1` respondendo 400, depois da inversão do teste.
 
-### US-SRV-05 — Sem autenticação (critério 5, **aberto**)
+### US-SRV-05 — Sem autenticação (critério 5, **aceito na F05a para servicos e pecas; movimentacoes na F16**)
 
 ```gherkin
 Cenário: US-SRV-05 sem token válido em GET /api/v1/servicos
@@ -266,14 +281,45 @@ Cenário: US-SRV-05 sem token válido em GET /api/v1/servicos
 | Endpoint | Quem repete o 401 | Situação |
 |---|---|---|
 | `GET /api/v1/servicos` | F05a | feito, ver acima |
-| `POST /api/v1/servicos` | F11 | hoje responde 405; vale quando o POST existir |
-| `PUT /api/v1/servicos/{id}` | F12 | idem |
+| `POST /api/v1/servicos` | F11 | `@PostMapping` existe em `HEAD`; o 401 está no IT de `4c43e45` (a conferir pelo CRIVO) |
+| `PUT /api/v1/servicos/{id}` | F12 | `PUT` ainda não existe nesta branch; o IT de `4c43e45` já prevê o 401 |
 | `GET /api/v1/pecas` | F17 | há IT com quatro tokens no ramo da F17, a aprovar lá |
 | `POST /api/v1/pecas` | F14 | a escrever |
 | `PUT /api/v1/pecas/{id}` | F15 | a escrever |
 | `POST` e `GET /api/v1/pecas/{id}/movimentacoes` | F16 | a escrever |
 
 Cada feature carrega o cenário no próprio PRD. O 401 vem **antes** do 404: id inexistente sem token responde 401.
+
+**Revisão 7 (23/12): critério 5 aceito.** A revisão humana aceitou o critério como atendido na F05a: 401 e 200 com token provados em `servicos` e `pecas` (`jwt()` simulado, 403 não se aplica). **A parte de movimentações é da F16.** Texto final para colar no card, no lugar do critério 5:
+
+> **US-SRV-05 Cenário sem autenticação:** Dado uma requisição sem token válido, Quando chamo qualquer endpoint de servicos, pecas ou movimentacoes, Então a API responde 401 e nenhum dado é retornado. **Na F05a o critério se prova para servicos e pecas (401 sem token e 200 com token válido). Para `/pecas/{id}/movimentacoes` a prova é da F16: 401 sem token e, com token, 2xx ou 404 `PECA_NAO_ENCONTRADA`, no mesmo `CatalogoFluxosCriticosIT`. 403 não se aplica: não existe permissão por perfil (premissa 10).**
+
+**Limite da prova:** o aceite vale para o que o IT mostra com `jwt()` simulado do Spring Security Test, que não passa pela emissão real do token no login. A prova com token real (sete variações) é relato da revisão anterior; não reexecutei.
+
+**Revisão 6 (histórico): o critério 5 ganha prova positiva e fica escrito assim.** Texto para colar no card, no lugar do critério 5:
+
+> **US-SRV-05 Cenário sem autenticação:** Dado uma requisição sem token válido, Quando chamo qualquer endpoint de servicos, pecas ou movimentacoes, Então a API responde 401 e nenhum dado é retornado; **com token válido, os mesmos endpoints respondem 2xx, ou 404 `PECA_NAO_ENCONTRADA` para id de peça inexistente, e as três famílias de rota são provadas no mesmo IT (`CatalogoFluxosCriticosIT`). 403 não se aplica: não existe permissão por perfil, ADMIN e FUNCIONARIO acessam tudo (premissa 10).**
+
+```gherkin
+Cenário: US-SRV-05b com token válido, GET /api/v1/servicos responde 2xx
+  Dado um token JWT válido
+  E ao menos um serviço cadastrado
+  Quando chamo GET /api/v1/servicos
+  Então a API responde 200 com a lista
+  E o CatalogoFluxosCriticosIT prova, na mesma execução, 401 sem token em servicos, pecas e movimentacoes
+  E prova 2xx com token em GET /servicos e em GET /pecas
+  E prova 404 PECA_NAO_ENCONTRADA em /pecas/{id}/movimentacoes de peça inexistente
+
+Cenário: US-SRV-05c 403 não existe nestas rotas
+  Dado um token válido de um usuário ADMIN e outro de um usuário FUNCIONARIO
+  Quando cada um chama GET /api/v1/servicos
+  Então ambos recebem 200
+  E nenhuma rota de servicos, pecas ou movimentacoes responde 403 por perfil
+```
+
+**Estado em 23/12 (li o arquivo em `HEAD`, não executei):** o `CatalogoFluxosCriticosIT` está nesta branch, com 401 sem token em servicos, pecas e movimentacoes (linhas 48 a 60) e 200 com token em servicos e pecas (linhas 66 e 74). Falta, e é da F16, o 2xx ou 404 com token em movimentacoes. O parágrafo seguinte é o estado da revisão 6, mantido como histórico.
+
+**Estado da revisão 6 (histórico):** o `CatalogoFluxosCriticosIT` existe no commit `4c43e45` (ramos `feat/f05a-servicos-listar-verificacao` e `feat/f14-saldos-movimentacao-estoque`) e **não está nesta branch**. Pela leitura, o teste de 401 cobre `GET` e `POST` de `/servicos` e o `PUT /servicos/1`, e o teste de 2xx e 404 cobre peças (linha 154). **Não achei `GET /servicos` com token nesse IT**, que é a lacuna apontada. Quem escreve é o ESPRESSO. **Não executei nenhum teste.**
 
 ### US-SRV-06 — Erro de servidor na lista (critério 6, **atendido**)
 
@@ -354,6 +400,38 @@ Como ler. A coluna **Estado** só afirma o que **conferi por leitura de Git** no
 | 10 | Máscara do e-mail nos logs de movimentação | nada | **não é da F05a**: não há e-mail de usuário no endpoint | F16 |
 | 11 | Commits pequenos, sem coautor | já feito [x] | — | — |
 
+### Estado das tarefas do cartão em 23/12 (revisão 7)
+
+O card desta rodada lista como **não feitas** as tarefas 1 a 6, 9, 10 e 11, e como feitas a 7 e a 8. **Não altero o estado**: marcar é decisão da pessoa, depois de o CRIVO ver o teste passar.
+
+| # | No cartão | O que o corte diz | Observação |
+|---|---|---|---|
+| 1 | aberta | na F05a vale só `servicos.nome` | a linha de `movimentacoes_estoque` já está no `overview.md` (revisão 6); `pecas.nome` e `quantidade` são de F17, F14 e F16 |
+| 2, 3, 4 | abertas | na F05a valem só `Servico`, busca por nome e `ServicoListResponse` | as de `Peca` e `MovimentacaoEstoque` são dos donos |
+| 5 | aberta | na F05a vale só `listar` | criar é F11; editar e ativar ou inativar é F12 |
+| 6 | aberta | **fora da F05a** | F17 (listar), F14 (criar, 409), F15 (editar) |
+| 7, 8 | feitas | 7 **fora** da F05a (F16); 8 só o `GET` | sem mudança |
+| 9 | aberta | na F05a valem US-SRV-01 a 06 (o 05 também para peças) | execução é do CRIVO; **eu não rodei teste** |
+| 10 | aberta | **fora da F05a** (F16) | depende da decisão A ou B do critério 29, ainda da pessoa |
+| 11 | aberta | vale para qualquer entrega | commits pequenos e sem coautor; o ESPRESSO refaz a divisão se a pessoa pedir |
+
+### Estado das tarefas do cartão em 22/12 (revisão 6)
+
+Decisões da pessoa na observação da revisão humana, transcritas. **Não marco nem desmarco nada por conta própria**: o cartão é atualizado pela pessoa. Onde digo "prova", a fonte é o relato do `verify` no commit `c13343a` (fora desta branch); **não reexecutei**.
+
+| # | Tarefa | Situação pedida pela pessoa | Meu registro |
+|---|---|---|---|
+| 1 | Migration e matriz | **Aberta** até commitar a linha de `movimentacoes_estoque` da matriz no `overview.md` | Em `HEAD` (`d6e4e7f`, árvore limpa) o `overview.md` já tem a linha de `movimentacoes_estoque` na matriz (linhas 233 e 263). O `git diff HEAD c13343a` no `overview.md` só acrescenta ADR-055, V15 e ajustes em `servicos`. Pela leitura a linha **já está commitada**; fechar é decisão da pessoa, com o CRIVO |
+| 2 | Entidades, enum STRING | **Aberta** até o squad confirmar o enum | `@Enumerated(EnumType.STRING)` está em `MovimentacaoEstoque` no commit `c13343a` (li); falta a confirmação do squad |
+| 3 | Repositories | **Pode marcar** (comportamento provado por IT no verify de `c13343a`) | Prova por relato |
+| 4 | DTOs e mappers MapStruct | **Aberta** até o squad confirmar os mappers | Há `@Mapper` para Servico, Peca, MovimentacaoEstoque e outros em `c13343a` (li); falta a confirmação |
+| 5 | Service de serviços | **Pode marcar** | Prova por relato |
+| 6 | Service de peças | **Pode marcar** | Prova por relato. Pelo corte é da F17, F14 e F15, não da F05a |
+| 7, 8 | Service de movimentação, controllers | Feitas | — |
+| 9 | Testes | **Aberta** até fechar os critérios 5, 19 e 29 | O 5 tem a lacuna do 2xx de `GET /servicos`; 19 e 29 são de F15 e F16 |
+| 10 | Máscara do e-mail nos logs | **Aberta** até a decisão sobre o log com e-mail | Recomendação do VIGIA: opção A (registro dos critérios, critério 29). Decisão da pessoa pendente |
+| 11 | Commits pequenos | **Desmarcar**: o commit da F16 ficou grande, num bloco só | Fora do escopo de documento; o ESPRESSO refaz a divisão se a pessoa pedir |
+
 **Resposta à revisão humana sobre as tarefas 1 a 8 e 10.** O cartão continuava com a feature inteira. Com o corte, as tarefas 6, 7 e 10 saem da F05a e as demais ficam reduzidas ao endpoint de listagem. O PO não marca [x] em tarefa de código: isso depende do CRIVO ver o teste passar no tip final.
 
 **Trabalho que a revisão 3 acrescenta à F05a (para o ESPRESSO):**
@@ -376,6 +454,31 @@ Como ler. A coluna **Estado** só afirma o que **conferi por leitura de Git** no
 **Por que `ativo` estrito (D4).** (1) A lista serve para escolher serviço ao montar OS. Se `ativo=` ou `ativo=1` for tratado em silêncio, a lista pode sair **sem filtro** e a atendente passa a ver serviço inativo como opção, o que é erro de dado e não de formato. O mesmo princípio já vale para `size` e `page` (premissa 3): inválido é 400, nunca corrigido em silêncio. (2) Um contrato de dois valores é mais simples de testar e de a F36 depender. (3) Aceitar sinônimos por acaso do conversor do Spring cria um contrato que ninguém escreveu. **Custo:** o ADR-032 estimou que restringir exige conversor próprio e não compensa. Discordo do peso: pede-se recusar valores, não criar tipo novo. Se o CARTOGRAFO mostrar que o custo é maior que algumas linhas, devolve a conta para mim antes de mudar.
 
 **O que não decidi por conta própria.** O limite de 5 s é premissa minha, sem medição (D6). A retenção do log (D7) e o aceite dos ADR são da pessoa. O limite de tempo de requisição no app é da F36 e da camada de serviço: hoje o app só cancela (`AbortController` em `use-authenticated-request.ts`) e não tem limite; fica como pendência para ORLA e MERIDIANO, fora da F05a.
+
+### Decisões da revisão 7
+
+| Ponto da revisão humana (23/12) | O que decidi e fiz |
+|---|---|
+| Critério 5: aceito; movimentações na F16 | Texto final na seção 7, dividido por família de rota. Li o IT em `HEAD`: o 200 de `GET /servicos` com token já existe. A F16 herda o 2xx ou 404 de movimentações |
+| Critérios 9 e 10 (F12) | Não são da F05a. Anexados à F12: trazer `4f2eed3` (confirmei que o commit existe; não testei conflito), IT com 200 e 404 `SERVICO_NAO_ENCONTRADA`, curl real do `PUT` com `ativo=false`. Valor congelado: F19, Sprint 04 |
+| Critério 14 | Aceito na F05a, prova só pelo banco. A F16 repete pela API. Divergência com o corte registrada no registro dos critérios |
+| Critérios 17 a 19 (F15 e F16) | Anexados aos donos. Confirmei que `PUT /pecas/{id}` não existe (`PecaController` só tem `@GetMapping` e `@PostMapping`) |
+| Critérios 20 a 29 (F16) | Anexados à F16, com o IT pedido por critério |
+| Critério 26 | Depende do aceite do ADR-047, ainda proposto. Não decidi pela pessoa |
+| Critério 29 | Opção A ou B segue com a pessoa e o VIGIA. **Não fechei a tarefa 10** |
+| Corte mantido; mover cartões se F12, F15 e F16 não entrarem | Seção 12, item 14, dono REGENTE |
+| Rebase sobre a `origin/main` | Não fiz: muda o histórico da branch, fora do papel de PO. Item 15 |
+
+### Decisões da revisão 6
+
+| Ponto da revisão humana (22/12) | O que decidi e fiz |
+|---|---|
+| Critério 5: faltava o 2xx de `GET /servicos` no `CatalogoFluxosCriticosIT` e registrar que 403 não se aplica | Texto do critério reescrito (seção 7), com cenários US-SRV-05b e 05c. O teste é do ESPRESSO; **eu não escrevi nem rodei código** |
+| Critério 10: curl real, ou explicar por que não; valor congelado só na Sprint 04 | Não é da F05a. Anexado à F12 no registro dos critérios, com destino F19 para o valor congelado |
+| Critério 19: um IT por rota, com contraponto | Não é da F05a. Anexado à F15 (PUT) e à F16 (GET e POST de movimentação) |
+| Critério 29: decidir o log com e-mail, com VIGIA e a pessoa | Consultei o VIGIA: **opção A**, porque nenhum log grava e-mail e a opção B obrigaria a criar log com dado pessoal. **A pessoa ainda não decidiu**; a tarefa 10 segue aberta até lá |
+| Tarefas do cartão | Tabela da seção 10; sem marcar por conta própria |
+| Instrução do comandante (F05 só com `GET /servicos`) | Mantida; nenhuma peça ou movimentação volta para a F05a |
 
 ### Decisões da revisão 5
 
@@ -409,6 +512,14 @@ Como ler. A coluna **Estado** só afirma o que **conferi por leitura de Git** no
 8. **Cartão da F12**: trocar o trecho "só ativos" (dúvida 1) por "todos, ativos e inativos" e herdar US-SRV-09a a 09c. Dono: REGENTE (edita o cartão); sem isso a contradição volta pelo cartão.
 9. **Cartão da F11**: herdar US-SRV-07a a 07c; a premissa 3 da F11 já diz "ativos e inativos". Dono: REGENTE.
 10. **Confirmação da pessoa** para a D8, se ela quiser revisar o motivo: fonte é o aceite do ADR-048, não pergunta nova. Dono: pessoa.
+11. **Critério 29 (revisão 6):** a pessoa decide entre a opção A ("nenhum log contém e-mail", recomendada pelo VIGIA) e a B (anexar linha com e-mail mascarado). Dono: pessoa, com VIGIA. Fecha a tarefa 10.
+12. **`CatalogoFluxosCriticosIT` (revisão 6):** acrescentar o 2xx de `GET /servicos` com token e trazer o IT para o ramo da entrega, porque hoje ele só existe em `4c43e45`. Dono: ESPRESSO; CRIVO roda e anexa a saída.
+13. **Aceite pendente da pessoa:** ADR-023, ADR-047 e ADR-055 (os dois primeiros dizem `status: proposto` no `HEAD`; o terceiro só existe em `c13343a`). Dono: pessoa; CARTOGRAFO grava o `status`.
+14. **Itens de F12, F15 e F16** vindos da revisão humana (curl do `PUT`, IT por rota, IT de log): estão no registro dos critérios. Se F15 e F16 não entrarem nesta rodada, mover o cartão. Dono: REGENTE.
+15. **Rebase sobre a `origin/main` (revisão 7).** A revisão humana pediu rebase sobre `0290a7c`. Conferi por Git, sem rebasear: `0290a7c` existe localmente, está 6 commits à frente de `d6e4e7f` (base desta branch) e altera `docs/architecture/overview.md` (27 linhas), que `6893f53` também altera (79 linhas); **o conflito esperado é real**. **A `origin/main` local já está em `838e8d1`**, depois do merge da PR #91 (F16, movimentação), ou seja, além de `0290a7c`. A pessoa confirma o alvo: `0290a7c` (como pedido) ou `838e8d1`. Dono: ESPRESSO executa; CARTOGRAFO revisa a resolução do `overview.md`. Eu não rebaseei.
+16. **Validade da evidência do `verify`.** Vale para `6893f53`. O `HEAD` é `3e21dd7`, que mudou **uma linha de `docs/api/servicos.md`** (li o `git show --stat`; só documento). Depois do rebase a evidência perde a validade e o CRIVO roda de novo no tip final. Dono: CRIVO.
+17. **Aceite pendente da pessoa:** ADR-023, ADR-047 e ADR-055 (o 047 sustenta o critério 26 da F16). Dono: pessoa; CARTOGRAFO grava o `status`.
+18. **D5 do card (LGPD e desligamento do funcionário) segue aberta**, é da F16 e começa na F14. **Numeração:** a D5 da tabela da seção 6 é outra coisa (Checkstyle e Spotless, fechada por relato). Para não misturar, trate a do card como **D5-LGPD**. Fecha antes de qualquer gravação de movimentação em produção. Dono: pessoa, com VIGIA.
 
 ## 13. Rastreabilidade
 
@@ -418,7 +529,7 @@ Como ler. A coluna **Estado** só afirma o que **conferi por leitura de Git** no
 | 2 | US-SRV-02 | 02 | `ServicoListagemIT` |
 | 3 | US-SRV-03 | 03, 03a, 03b, 03c | `ServicoListagemIT`, `PaginacaoTest` |
 | 4 | US-SRV-04 | 04, 04a, 04b, 04c, 04d | `ServicoListagemIT` (04c e 04d: **inverter e escrever**), curl |
-| 5 | US-SRV-05 | 05 (só `GET /servicos`) | IT com token malformado, expirado e de outra chave (**a conferir**); aberto nos demais endpoints |
+| 5 | US-SRV-05 | 05, 05b, 05c | `CatalogoFluxosCriticosIT`: 401 sem token e 200 com token em servicos e pecas (**existe em `HEAD`, não executei**); movimentacoes com token: **F16**; IT com token malformado, expirado e de outra chave (**a conferir**) |
 | 6 | US-SRV-06 | 06, 06a, 06b | spy (regressão); prova com MySQL parado; teste de tempo (**a escrever**) |
 
 ## 14. Decisão registrada no cartão F05
