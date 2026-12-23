@@ -16,7 +16,9 @@ import java.math.BigDecimal;
  */
 @Schema(description = "Dados para editar um servico, inclusive ativar ou inativar")
 public record ServicoAtualizarRequest(
-    @Schema(description = "1 a 100 caracteres depois de aparar as pontas", example = "Troca de óleo")
+    @Schema(
+            description = "1 a 100 caracteres depois de aparar as pontas",
+            example = "Troca de óleo")
         @NotBlank(message = ServicoRequest.NOME_OBRIGATORIO)
         @Size(max = ServicoRequest.NOME_MAX, message = ServicoRequest.NOME_TAMANHO)
         String nome,

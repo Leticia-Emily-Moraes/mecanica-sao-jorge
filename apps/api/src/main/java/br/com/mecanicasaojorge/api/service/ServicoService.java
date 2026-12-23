@@ -100,7 +100,8 @@ public class ServicoService {
             .findById(id)
             .orElseThrow(
                 () -> {
-                  LOG.info("servicos.editar.naoEncontrado servicoId={} usuarioId={}", id, usuarioId);
+                  LOG.info(
+                      "servicos.editar.naoEncontrado servicoId={} usuarioId={}", id, usuarioId);
                   return new ServicoNaoEncontradoException();
                 });
     if (servicoRepository.existsByNomeAndIdNot(request.nome(), id)) {

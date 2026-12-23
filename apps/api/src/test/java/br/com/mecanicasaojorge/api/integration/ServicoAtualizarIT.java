@@ -71,7 +71,9 @@ class ServicoAtualizarIT {
         .andExpect(jsonPath("$.tempoEstimadoHoras").value(2.0))
         .andExpect(jsonPath("$.ativo").value(true));
 
-    assertThat(jdbcTemplate.queryForObject("SELECT nome FROM servicos WHERE id = ?", String.class, idTroca))
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT nome FROM servicos WHERE id = ?", String.class, idTroca))
         .isEqualTo("Troca de óleo e filtro");
     assertThat(
             jdbcTemplate.queryForObject(
@@ -105,7 +107,8 @@ class ServicoAtualizarIT {
         .perform(get("/api/v1/servicos").with(token()))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.totalItens").value(2));
-    assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM servicos", Long.class)).isEqualTo(2L);
+    assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM servicos", Long.class))
+        .isEqualTo(2L);
   }
 
   @Test
@@ -114,7 +117,9 @@ class ServicoAtualizarIT {
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.codigo").value("SERVICO_NOME_DUPLICADO"))
         .andExpect(jsonPath("$.erros[0].campo").value("nome"));
-    assertThat(jdbcTemplate.queryForObject("SELECT nome FROM servicos WHERE id = ?", String.class, idTroca))
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT nome FROM servicos WHERE id = ?", String.class, idTroca))
         .isEqualTo("Troca de óleo");
   }
 
@@ -146,7 +151,9 @@ class ServicoAtualizarIT {
         .andExpect(jsonPath("$.codigo").value("VALIDACAO_CAMPO"))
         .andExpect(jsonPath("$.erros[0].campo").value(campo))
         .andExpect(jsonPath("$.erros[0].chave").value(chave));
-    assertThat(jdbcTemplate.queryForObject("SELECT nome FROM servicos WHERE id = ?", String.class, idTroca))
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT nome FROM servicos WHERE id = ?", String.class, idTroca))
         .isEqualTo("Troca de óleo");
   }
 
