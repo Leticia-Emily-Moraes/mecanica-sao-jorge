@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { type ReactElement, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
+import { PartsSection } from '@/components/catalogo/parts-section';
 import { ServicesSection } from '@/components/catalogo/services-section';
 import { InlineNotice } from '@/components/ui/inline-notice';
 import { ScreenContainer } from '@/components/ui/screen-container';
@@ -19,6 +20,7 @@ import { type AvisoDeSucesso, lerAviso, lerAvisoId } from '@/navigation/route-pa
 const TEXTO_DO_AVISO: Partial<Record<AvisoDeSucesso, ChaveTexto>> = {
   servicoCadastrado: 'catalogo.servicos.cadastrado',
   servicoAtualizado: 'catalogo.servicos.atualizado',
+  pecaCadastrada: 'catalogo.pecas.cadastrada',
 };
 
 export default function CatalogoScreen(): ReactElement {
@@ -60,9 +62,10 @@ export default function CatalogoScreen(): ReactElement {
           onChange={trocarSecao}
           options={[
             { value: 'servicos', label: t('catalogo.secao.servicos') },
+            { value: 'pecas', label: t('catalogo.secao.pecas') },
           ]}
         />
-        <ServicesSection />
+        {secao === 'servicos' ? <ServicesSection /> : <PartsSection />}
       </ScreenContainer>
     </>
   );

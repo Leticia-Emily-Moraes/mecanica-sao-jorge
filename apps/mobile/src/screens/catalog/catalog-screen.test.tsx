@@ -1,8 +1,8 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { useAuth } from '@/hooks/use-auth';
-import { guardarSecaoDoCatalogo } from '@/navigation/catalog-section';
-import { lerServicoSelecionado } from '@/navigation/selected-catalog-item';
+import { guardarSecaoDoCatalogo, lerSecaoDoCatalogo } from '@/navigation/catalog-section';
+import { lerPecaSelecionada, lerServicoSelecionado } from '@/navigation/selected-catalog-item';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 import { renderWithSafeArea } from '@/test-utils/render-with-safe-area';
 
@@ -143,5 +143,72 @@ describe('CatalogoScreen · serviços', () => {
     renderWithSafeArea(<CatalogoScreen />);
 
     expect(await screen.findByText('Serviço cadastrado.')).toBeTruthy();
+  });
+});
+
+describe('CatalogoScreen · peças', () => {
+  const PECA = {
+    id: 7,
+    nome: 'Pastilha de freio',
+    codigo: 'PF-2045',
+    precoVenda: 120,
+    quantidadeEstoque: 3,
+    estoqueMinimo: 5,
+    estoqueBaixo: true,
+  };
+  let fetchMock: jest.Mock;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockParams = {};
+    guardarSecaoDoCatalogo('pecas');
+    (useAuth as jest.MockedFunction<typeof useAuth>).mockReturnValue({
+      tokenAtual: 'token-de-teste',
+      tratarSessaoExpirada: jest.fn(async () => undefined),
+    } as unknown as ReturnType<typeof useAuth>);
+    fetchMock = mockFetch();
+  });
+
+  it('should load the parts and show the low stock alert in text', async () => {
+    fetchMock.mockResolvedValue(fakeResponse(200, pagina([PECA])));
+
+    renderWithSafeArea(<CatalogoScreen />);
+
+    expect(await screen.findByText('Estoque baixo')).toBeTruthy();
+    expect(screen.getByText('Em estoque: 3 un. · mínimo 5 un.')).toBeTruthy();
+    expect(String(fetchMock.mock.calls[0][0])).toContain('/pecas?');
+  });
+
+  it('should open the movement route when the card action is pressed', async () => {
+    fetchMock.mockResolvedValue(fakeResponse(200, pagina([PECA])));
+
+    renderWithSafeArea(<CatalogoScreen />);
+    fireEvent.press(
+      await screen.findByRole('button', { name: 'Movimentar estoque, Pastilha de freio' }),
+    );
+
+    expect(mockPush).toHaveBeenCalledWith('/catalogo/pecas/7/movimentacao');
+    expect(lerPecaSelecionada(7)).toEqual(PECA);
+  });
+
+  it('should offer to register the first part when the list is empty', async () => {
+    fetchMock.mockResolvedValue(fakeResponse(200, pagina([], 0)));
+
+    renderWithSafeArea(<CatalogoScreen />);
+    fireEvent.press(await screen.findByRole('button', { name: 'Cadastrar peça' }));
+
+    expect(mockPush).toHaveBeenCalledWith('/catalogo/pecas/nova');
+  });
+
+  it('should switch the section when the tab is pressed', async () => {
+    fetchMock.mockResolvedValue(fakeResponse(200, pagina([], 0)));
+
+    renderWithSafeArea(<CatalogoScreen />);
+    await act(async () => {
+      fireEvent.press(screen.getByRole('tab', { name: 'Serviços' }));
+    });
+
+    expect(screen.getByLabelText('Buscar serviço')).toBeTruthy();
+    expect(lerSecaoDoCatalogo()).toBe('servicos');
   });
 });
