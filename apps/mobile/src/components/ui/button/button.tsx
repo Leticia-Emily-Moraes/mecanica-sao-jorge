@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useFocusRing } from '@/theme/use-focus-ring';
 
 import {
+  COMPACT_TOUCH_SLOP,
   iconColorByVariant,
   labelColorByVariant,
   styles,
@@ -31,6 +32,8 @@ export interface ButtonProps {
   readonly icon?: ComponentProps<typeof Ionicons>['name'];
   /** Ref do controle, usado para devolver o foco ao fechar um popup aberto por ele (F38). */
   readonly triggerRef?: Ref<View>;
+  /** Altura visível de 44 (ação dentro de cartão); o toque continua em 48. */
+  readonly compact?: boolean;
 }
 
 export function Button({
@@ -43,6 +46,7 @@ export function Button({
   accessibilityLabel,
   icon,
   triggerRef,
+  compact = false,
 }: ButtonProps): ReactElement {
   const { focusRingStyle, onFocus, onBlur } = useFocusRing();
   const isDisabled = disabled || loading;
@@ -56,13 +60,14 @@ export function Button({
         accessibilityLabel={accessibilityLabel ?? label}
         accessibilityState={{ disabled: isDisabled, busy: loading }}
         disabled={isDisabled}
-        hitSlop={TOUCH_SLOP}
+        hitSlop={compact ? COMPACT_TOUCH_SLOP : TOUCH_SLOP}
         onFocus={onFocus}
         onBlur={onBlur}
         onPress={onPress}
         style={({ pressed }) => [
           styles.button,
           variantStyle[variant],
+          compact && styles.compact,
           // Carregando bloqueia o toque mas não esmaece (L2, 100%); só o desabilitado esmaece.
           disabled && styles.disabled,
           pressed && !isDisabled && styles.pressed,

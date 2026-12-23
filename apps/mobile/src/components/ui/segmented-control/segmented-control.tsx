@@ -1,0 +1,87 @@
+import type { ReactElement } from 'react';
+import { Pressable, Text, View } from 'react-native';
+
+import { useFocusRing } from '@/theme/use-focus-ring';
+
+import { SEGMENT_SLOP, styles } from './segmented-control.styles';
+
+export interface SegmentedOption<Value extends string> {
+  readonly value: Value;
+  readonly label: string;
+}
+
+export interface SegmentedControlProps<Value extends string> {
+  /** Nome acessível do grupo. */
+  readonly label: string;
+  readonly options: readonly SegmentedOption<Value>[];
+  /** `null`: nada escolhido ainda. */
+  readonly value: Value | null;
+  readonly onChange: (value: Value) => void;
+  /** `tab` troca de seção; `radio` escolhe um valor de formulário. */
+  readonly kind: 'tab' | 'radio';
+  readonly disabled?: boolean;
+  readonly invalid?: boolean;
+}
+
+export function SegmentedControl<Value extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  kind,
+  disabled = false,
+  invalid = false,
+}: SegmentedControlProps<Value>): ReactElement {
+  return (
+    <View
+      accessibilityRole={kind === 'tab' ? 'tablist' : 'radiogroup'}
+      accessibilityLabel={label}
+      style={[styles.group, invalid && styles.invalid]}
+    >
+      {options.map((option) => (
+        <Segment
+          key={option.value}
+          label={option.label}
+          kind={kind}
+          selected={option.value === value}
+          disabled={disabled}
+          onPress={() => onChange(option.value)}
+        />
+      ))}
+    </View>
+  );
+}
+
+function Segment({
+  label,
+  kind,
+  selected,
+  disabled,
+  onPress,
+}: {
+  readonly label: string;
+  readonly kind: 'tab' | 'radio';
+  readonly selected: boolean;
+  readonly disabled: boolean;
+  readonly onPress: () => void;
+}): ReactElement {
+  const { focusRingStyle, onFocus, onBlur } = useFocusRing();
+
+  return (
+    <Pressable
+      accessibilityRole={kind}
+      accessibilityLabel={label}
+      accessibilityState={
+        kind === 'tab' ? { selected, disabled } : { checked: selected, selected, disabled }
+      }
+      disabled={disabled}
+      hitSlop={SEGMENT_SLOP}
+      onPress={onPress}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      style={[styles.segment, selected && styles.selected, focusRingStyle]}
+    >
+      <Text style={[styles.label, selected && styles.labelSelected]}>{label}</Text>
+    </Pressable>
+  );
+}
