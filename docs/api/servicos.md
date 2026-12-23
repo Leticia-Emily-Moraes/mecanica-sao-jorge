@@ -2,7 +2,7 @@
 
 Rotas do catálogo de serviços: listagem com busca, filtro de ativo e paginação (`GET`, F05a) e cadastro (`POST`, F11). Exigem usuário autenticado; ADMIN e FUNCIONARIO têm o mesmo acesso.
 
-`PUT` de serviço **não existe ainda** (F12). Na API de 2026-12-22, `PUT /api/v1/servicos/1` com token responde `404` com `codigo` `RECURSO_NAO_ENCONTRADO`: a rota não está mapeada. Não há exemplo de edição nem de inativação neste documento.
+`PUT /servicos/{id}` (F12) edita, inativa e reativa serviço. A seção [PUT /servicos/{id}](#put-servicosid) traz os exemplos. **O card da F12 diverge do que está implementado** (ADR-048 e ADR-057, este ainda "Proposto"): veja [Divergência do card](#divergência-do-card-da-f12).
 
 - **Base:** `/api/v1`
 - **Contrato gerado:** `GET /v3/api-docs` (OpenAPI) e `/swagger-ui.html`
@@ -21,6 +21,7 @@ Rotas do catálogo de serviços: listagem com busca, filtro de ativo e paginaç�
 |---|---|---|---|
 | `GET` | `/servicos` | `200` | 400, 401, 500 |
 | `POST` | `/servicos` | `201` + `Location` | 400, 401, 409, 415 |
+| `PUT` | `/servicos/{id}` | `200` | 400, 401, 404, 409, 415, 500 |
 
 No `GET`, os códigos vêm das anotações `@ApiResponse` do `ServicoController` (`200`, `400`, `401`, `500`). Não consultei o `/v3/api-docs` na captura de 2026-12-22.
 
@@ -171,7 +172,7 @@ A espera por conexão com o banco tem teto de 3 s (`DB_CONNECTION_TIMEOUT_MS`, p
 | `valorPadraoMaoObra` | sim | número maior que zero, até `99999999.99`, no máximo 2 casas decimais |
 | `tempoEstimadoHoras` | sim | horas decimais maiores que zero, até `999.99`, no máximo 2 casas decimais (`1.5` = 90 minutos) |
 
-`ativo`, `id` e qualquer outro campo são ignorados. O serviço sempre nasce ativo.
+No `POST`, `ativo`, `id` e qualquer outro campo são ignorados. O serviço sempre nasce ativo. No `PUT`, `ativo` é obrigatório.
 
 > **Nomes dos campos.** O PRD escreve `valorPadrao` e `tempoEstimado`. O contrato real usa `valorPadraoMaoObra` e `tempoEstimadoHoras`, os mesmos do `GET` da F05a.
 
@@ -285,6 +286,120 @@ HTTP/1.1 415
 
 {"timestamp":"2026-11-27T21:31:17.740882-03:00","status":415,"erro":"Unsupported Media Type","codigo":"TIPO_CONTEUDO_NAO_SUPORTADO","mensagem":"Tipo de conteudo nao suportado","path":"/api/v1/servicos","erros":[]}
 ```
+
+## PUT /servicos/{id}
+
+Substitui o serviço inteiro. Os quatro campos são obrigatórios: `nome`, `valorPadraoMaoObra`, `tempoEstimadoHoras` e `ativo`. Não há `PATCH`. `ativo: false` inativa; `ativo: true` reativa. Não existe exclusão.
+
+Regras do corpo: as mesmas do `POST` ([Campos do corpo](#campos-do-corpo)), mais `ativo` obrigatório. `id` no corpo é ignorado; vale o do caminho.
+
+- O nome é gravado sem espaços nas pontas.
+- O nome é único entre **todos** os serviços, ativos e inativos, sem diferenciar caixa nem acento. O próprio serviço não conta como duplicata: salvar com o mesmo nome dá `200`.
+- Reativar nunca dá `409` de nome. Na prática o banco só aceita um serviço por nome, então não existe outro com o mesmo nome (confirmado pelo CARTOGRAFO no ADR-057).
+- Inativar ou mudar o valor padrão não altera item de OS já gravado: o valor é congelado na entrada na OS (`valor_cobrado`, `subtotal`). Coberto por `ServicoAtualizarIT`.
+
+> **Como os exemplos do `PUT` foram obtidos.** Em 2026-12-23, na branch `feat/f12-f05c-servicos-editar`, escrevi `ServicoAtualizarContratoIT`. Ele faz cada chamada via MockMvc contra MySQL 8.4 real (Testcontainers) e compara o corpo **inteiro** com o texto abaixo, sem o `timestamp`. Os corpos são esses, não reescritos. **Não subi a API com `curl`**: o ambiente desta sessão não deixou iniciar o processo da API. Por isso não vi cabeçalhos HTTP reais (`Content-Type`) e as respostas abaixo não trazem esse cabeçalho. O `timestamp` muda a cada chamada e aparece aqui só com valor ilustrativo. O banco de teste tinha `1 = Troca de óleo` (ativo) e `2 = Alinhamento` (ativo).
+
+### Resposta `200`: edição
+
+```bash
+curl -i -X PUT http://localhost:8080/api/v1/servicos/2 \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"nome":"  Alinhamento e balanceamento ","valorPadraoMaoObra":120.00,"tempoEstimadoHoras":1.5,"ativo":true}'
+```
+
+```
+HTTP/1.1 200
+
+{"id":2,"nome":"Alinhamento e balanceamento","valorPadraoMaoObra":120.00,"tempoEstimadoHoras":1.5,"ativo":true}
+```
+
+O nome voltou sem os espaços das pontas. O `curl` é o comando equivalente ao que o teste envia; o teste usa MockMvc, não `curl`.
+
+### Resposta `200`: inativar
+
+Mesmo `PUT`, com `"ativo":false`:
+
+```
+{"id":2,"nome":"Alinhamento","valorPadraoMaoObra":80.00,"tempoEstimadoHoras":1.0,"ativo":false}
+```
+
+O serviço sai de `GET /servicos?ativo=true` e continua em `GET /servicos` sem filtro (`ServicoAtualizarIT`). Para reativar, envie `"ativo":true`.
+
+### Erro `404`: serviço inexistente
+
+`PUT /api/v1/servicos/999`:
+
+```
+HTTP/1.1 404
+
+{"timestamp":"2026-12-23T13:17:43.11117-03:00","status":404,"erro":"Not Found","codigo":"SERVICO_NAO_ENCONTRADO","mensagem":"Servico nao encontrado","path":"/api/v1/servicos/999","erros":[]}
+```
+
+Nada é gravado.
+
+### Erro `409`: nome já usado por outro serviço
+
+Corpo com `"nome":"  troca de OLEO "`, em edição do serviço 2, havendo o serviço 1 chamado `Troca de óleo`:
+
+```
+HTTP/1.1 409
+
+{"timestamp":"2026-12-23T13:17:43.126206-03:00","status":409,"erro":"Conflict","codigo":"SERVICO_NOME_DUPLICADO","mensagem":"Servico ja cadastrado com este nome","path":"/api/v1/servicos/2","erros":[{"campo":"nome","chave":"servico.form.nome.duplicado"}]}
+```
+
+O serviço em edição não muda. Caixa, acento e espaços nas pontas não escapam da comparação (`ServicoAtualizarIT`, contra MySQL real). A resposta não repete o nome enviado nem identifica o outro serviço.
+
+Se duas edições disputarem o mesmo nome ao mesmo tempo, uma recebe `200` e a outra `409` (`ServicoAtualizarIT`, com `CountDownLatch`). O `409` pode vir como `GRAVACAO_SIMULTANEA` se o banco derrubar a gravação por espera de lock. Quem recebe pode reenviar.
+
+### Erro `400`: campo inválido
+
+Nome em branco, valor `-1` e tempo `0`, tudo no mesmo envio:
+
+```
+HTTP/1.1 400
+
+{"timestamp":"2026-12-23T13:17:43.136538-03:00","status":400,"erro":"Bad Request","codigo":"VALIDACAO_CAMPO","mensagem":"servico.form.nome.obrigatorio; servico.form.valorPadraoMaoObra.invalido; servico.form.tempoEstimadoHoras.invalido","path":"/api/v1/servicos/2","erros":[{"campo":"nome","chave":"servico.form.nome.obrigatorio"},{"campo":"tempoEstimadoHoras","chave":"servico.form.tempoEstimadoHoras.invalido"},{"campo":"valorPadraoMaoObra","chave":"servico.form.valorPadraoMaoObra.invalido"}]}
+```
+
+- Use `erros[]` (ordenado por `campo`), não a `mensagem`. A ordem das chaves dentro de `mensagem` mudou entre duas execuções que fiz.
+- Chaves: as do `POST` ([Chaves de validação](#erro-400-campo-inválido)) e, só no `PUT`, `servico.form.ativo.obrigatorio`.
+
+`ativo` ausente:
+
+```
+{"timestamp":"2026-12-23T13:17:43.14033-03:00","status":400,"erro":"Bad Request","codigo":"VALIDACAO_CAMPO","mensagem":"servico.form.ativo.obrigatorio","path":"/api/v1/servicos/2","erros":[{"campo":"ativo","chave":"servico.form.ativo.obrigatorio"}]}
+```
+
+### Erro `400`: corpo ilegível
+
+JSON malformado (`{"nome":`):
+
+```
+{"timestamp":"2026-12-23T13:17:43.143107-03:00","status":400,"erro":"Bad Request","codigo":"CORPO_INVALIDO","mensagem":"Corpo da requisicao invalido","path":"/api/v1/servicos/2","erros":[]}
+```
+
+### Erros `401` e `415`
+
+Sem token, ou com token inválido: `401` com `codigo` `NAO_AUTENTICADO`, igual ao do `POST`, e nada é alterado. `Content-Type` diferente de `application/json`: `415` com `TIPO_CONTEUDO_NAO_SUPORTADO`. O `401` está coberto por `ServicoAtualizarIT` (só o status). **Não capturei o corpo do `401` nem do `415` do `PUT`**; valem como os do `POST` por serem do mesmo handler, o que é suposição minha.
+
+### Log
+
+Sucesso registra só `servicoId`, `ativo` e `usuarioId`. Conflito de nome registra `servicos.editar.conflito servicoId=… campo=nome usuarioId=…` (antes saía como `servicos.criar.conflito`). O teste unitário `ServicoAtualizarServiceTest` confere o log de sucesso e o do conflito. Não li o log de uma API em execução.
+
+## Divergência do card da F12
+
+O card pede unicidade só entre serviços **ativos** e o código `SERVICO_NOME_EM_USO`. O sistema faz diferente, por decisão já aceita (ADR-048) que o ADR-057 mantém, ainda "Proposto" e sem aceite da pessoa dona do produto:
+
+| Card | Implementado |
+|---|---|
+| Nome repetido de serviço inativo é permitido (US-SRV-ED-05, `200`) | `409`: o índice `uk_servicos_nome` vale para ativos e inativos |
+| Reativar com nome em uso dá `409` (US-SRV-ED-02) | Não acontece: o estado de partida não existe no banco. Reativar dá `200` |
+| Código `SERVICO_NOME_EM_USO` | `SERVICO_NOME_DUPLICADO`, o mesmo do `POST` |
+| Erro com `mensagem` de serviço não encontrado | `codigo` `SERVICO_NAO_ENCONTRADO` e `mensagem` `Servico nao encontrado` |
+| Valor de mão de obra zero a confirmar (dúvida 3) | Recusado (`@Positive`) |
+
+Não escrevi teste nem exemplo de "nome de inativo dá `409`" como definitivo: se a escolha do ADR-057 for outra, esses comportamentos se invertem e esta seção muda.
 
 ## O que não foi verificado
 
