@@ -35,6 +35,7 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 | `CLIENTE_EMAIL_DUPLICADO` | 409 | `POST` e `PUT` de cliente | — | não |
 | `VEICULO_PLACA_DUPLICADA` | 409 | `POST` e `PUT` de veículo | — | não |
 | `SERVICO_NOME_DUPLICADO` (novo, F11) | 409 | `POST /servicos` | `nome`, chave `servico.form.nome.duplicado` | sim |
+| `SERVICO_NAO_ENCONTRADO` (novo, F12) | 404 | `PUT /servicos/{id}` | — | não |
 | `PECA_CODIGO_DUPLICADO` (novo, F14) | 409 | `POST /pecas` | `codigo`, chave `peca.form.codigo.duplicado` | sim |
 | `PECA_NAO_ENCONTRADA` (novo, F15) | 404 | `PUT /pecas/{id}`, `POST` e `GET /pecas/{id}/movimentacoes` | — | sim (F16) |
 | `ESTOQUE_INSUFICIENTE` (novo, F16) | 400 | `POST /pecas/{id}/movimentacoes` | `quantidade`, chave `movimentacao.form.quantidade.insuficiente` | sim |

@@ -1,8 +1,8 @@
-# API de Peças (F17, F14)
+# API de Peças (F17, F14, F15)
 
-Rotas do catálogo de peças: listagem com busca por nome ou código, paginação e o alerta `estoqueBaixo` (`GET`, F17) e cadastro com estoque inicial (`POST`, F14). Exige usuário autenticado; ADMIN e FUNCIONARIO têm o mesmo acesso.
+Rotas do catálogo de peças: listagem com busca por nome ou código, paginação e o alerta `estoqueBaixo` (`GET`, F17) cadastro com estoque inicial (`POST`, F14) e edição (`PUT`, F15). Exige usuário autenticado; ADMIN e FUNCIONARIO têm o mesmo acesso.
 
-Editar peça (F15) e movimentação de estoque avulsa (F16) **não existem ainda**. A tela da lista é da F36.
+A movimentação de estoque avulsa (F16) está em `docs/api/movimentacoes-estoque.md`. As telas são da F36.
 
 - **Base:** `/api/v1`
 - **Contrato gerado:** `GET /v3/api-docs` (OpenAPI) e `/swagger-ui.html`
@@ -31,6 +31,7 @@ Editar peça (F15) e movimentação de estoque avulsa (F16) **não existem ainda
 |---|---|---|---|
 | `GET` | `/pecas` | `200` | 400, 401, 500 |
 | `POST` | `/pecas` | `201` + `Location` | 400, 401, 409, 415 |
+| `PUT` | `/pecas/{id}` | `200` | 400, 401, 404, 415 |
 
 O `/v3/api-docs` da API que subi lista a rota `/api/v1/pecas` com `GET`. Os códigos 400, 401 e 500 estão nas anotações do controller (`PecaController.java`); não conferi um a um no JSON gerado.
 
@@ -223,7 +224,7 @@ Sem SQL, sem `jdbc:`, sem stack.
 
 - `quantidadeInicial` maior que zero grava uma movimentação `ENTRADA` com motivo `Estoque inicial`, na mesma transação da peça. Se uma das duas falhar, nenhuma fica gravada.
 - `quantidadeInicial` igual a zero não gera movimentação.
-- A movimentação guarda o id do usuário que criou a peça (`usuario_id`). Ela não aparece no corpo da resposta. O endpoint de histórico é da F16.
+- A movimentação guarda o id do usuário que criou a peça (`usuario_id`). Ela não aparece no corpo da resposta. O histórico aparece em `GET /pecas/{id}/movimentacoes` (`docs/api/movimentacoes-estoque.md`, F16).
 
 ## POST /pecas
 
@@ -358,6 +359,65 @@ HTTP/1.1 415
 
 {"timestamp":"2026-11-27T22:07:09.052402-03:00","status":415,"erro":"Unsupported Media Type","codigo":"TIPO_CONTEUDO_NAO_SUPORTADO","mensagem":"Tipo de conteudo nao suportado","path":"/api/v1/pecas","erros":[]}
 ```
+
+## PUT /pecas/{id}
+
+Edita nome, custo, preço de venda e estoque mínimo. **Não altera saldo nem código**: `codigo`, `quantidade`, `quantidadeEstoque` e `quantidadeInicial` no corpo, mesmo com `null` explícito, respondem `400 VALIDACAO_CAMPO` com `erros[].campo` e a chave `peca.form.<campo>.naoEditavel`, e nada muda. `ativo` e `id` seguem ignorados. Para mudar o saldo, use `POST /pecas/{id}/movimentacoes`.
+
+| Campo | Obrigatório | Regra |
+|---|---|---|
+| `nome` | sim | 1 a 120 caracteres depois de tirar os espaços das pontas |
+| `custo` | sim | maior que zero, até `99999999.99`, no máximo 2 casas decimais |
+| `precoVenda` | sim | mesma regra do custo. Pode ficar abaixo do custo |
+| `estoqueMinimo` | sim | inteiro maior ou igual a zero |
+
+Editar o preço não muda o valor já cobrado em ordens de serviço (valor congelado na junção). Isso vem do `PecaAtualizarIT` (ESPRESSO); não conferi por `curl`.
+
+> **Exemplos obtidos em 2026-12-22**, com a API do working tree da branch `feat/f14-saldos-movimentacao-estoque` contra um MySQL 8.4 descartável (Docker, removido ao fim). Troquei a porta de teste 8089 por `8080`.
+
+### Requisição
+
+```bash
+curl -i -X PUT http://localhost:8080/api/v1/pecas/1 \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"nome":"Filtro de óleo premium","custo":20.00,"precoVenda":28.00,"estoqueMinimo":6}'
+```
+
+```
+HTTP/1.1 200
+
+{"id":1,"nome":"Filtro de óleo premium","codigo":"FO-100","custo":20.00,"precoVenda":28.00,"quantidadeEstoque":10,"estoqueMinimo":6,"ativo":true,"estoqueBaixo":false}
+```
+
+`estoqueBaixo` é recalculado com o novo mínimo. O teste antigo com `curl` (peça `VI-300` editada com `"quantidade":999,"codigo":"XX"` respondendo `200`) descrevia o comportamento anterior e deixou de valer. O `PecaAtualizarIT` agora cobre os quatro campos, com valor e com `null`, esperando `400` e o banco igual.
+
+### Erro `400`: campo inválido
+
+Corpo `{"nome":" ","custo":-1,"precoVenda":1,"estoqueMinimo":0}`:
+
+```
+HTTP/1.1 400
+
+{"timestamp":"2026-12-22T14:01:57.385941-03:00","status":400,"erro":"Bad Request","codigo":"VALIDACAO_CAMPO","mensagem":"peca.form.nome.obrigatorio; peca.form.custo.invalido","path":"/api/v1/pecas/1","erros":[{"campo":"custo","chave":"peca.form.custo.invalido"},{"campo":"nome","chave":"peca.form.nome.obrigatorio"}]}
+```
+
+JSON malformado (`{"nome":`) responde `400 CORPO_INVALIDO` com `erros[]` vazio.
+
+### Erro `404`: peça inexistente
+
+```
+HTTP/1.1 404
+
+{"timestamp":"2026-12-22T14:01:57.376188-03:00","status":404,"erro":"Not Found","codigo":"PECA_NAO_ENCONTRADA","mensagem":"Peca nao encontrada","path":"/api/v1/pecas/999","erros":[]}
+```
+
+### Erro `401`: sem token
+
+`401 NAO_AUTENTICADO`, mesmo formato dos outros endpoints (rodei `PUT /pecas/1` sem `Authorization`).
+
+### Não verificado no `PUT`
+
+`415` não foi rodado com `curl` no `PUT`. O `PUT` não tem `409`: o código não é editável, então não há disputa de unicidade.
 
 ## Dado pessoal
 

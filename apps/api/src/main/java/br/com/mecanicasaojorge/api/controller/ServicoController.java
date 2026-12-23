@@ -2,6 +2,7 @@ package br.com.mecanicasaojorge.api.controller;
 
 import br.com.mecanicasaojorge.api.config.OpenApiConfig;
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
+import br.com.mecanicasaojorge.api.dto.ServicoAtualizarRequest;
 import br.com.mecanicasaojorge.api.dto.ServicoListResponse;
 import br.com.mecanicasaojorge.api.dto.ServicoRequest;
 import br.com.mecanicasaojorge.api.dto.ServicoResponse;
@@ -27,7 +28,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -159,5 +162,49 @@ public class ServicoController {
     return ResponseEntity.status(HttpStatus.CREATED)
         .location(URI.create("/api/v1/servicos/" + criado.id()))
         .body(criado);
+  }
+
+  @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+  @Operation(
+      summary = "Edita um servico, inclusive ativa e inativa",
+      description =
+          "Substituicao completa: nome, valorPadraoMaoObra, tempoEstimadoHoras e ativo sao "
+              + "obrigatorios. ativo=false inativa sem excluir. Codigos de erro estaveis: "
+              + "VALIDACAO_CAMPO (400), CORPO_INVALIDO (400), NAO_AUTENTICADO (401), "
+              + "SERVICO_NAO_ENCONTRADO (404), SERVICO_NOME_DUPLICADO (409, campo nome), "
+              + "GRAVACAO_SIMULTANEA (409), TIPO_CONTEUDO_NAO_SUPORTADO (415), ERRO_INTERNO (500).")
+  @ApiResponse(
+      responseCode = "200",
+      description = "Servico atualizado",
+      content = @Content(schema = @Schema(implementation = ServicoResponse.class)))
+  @ApiResponse(
+      responseCode = "400",
+      description = "Campo invalido (VALIDACAO_CAMPO, campo e chave) ou corpo malformado",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "401",
+      description = "Token ausente, invalido ou expirado",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "404",
+      description = "Servico inexistente (SERVICO_NAO_ENCONTRADO)",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "409",
+      description = "Outro servico com nome equivalente ou disputa de gravacao",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "415",
+      description = "Content-Type diferente de application/json",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "500",
+      description = "Erro interno inesperado",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  public ResponseEntity<ServicoResponse> atualizar(
+      @PathVariable Long id,
+      @Valid @RequestBody ServicoAtualizarRequest request,
+      @AuthenticationPrincipal Jwt jwt) {
+    return ResponseEntity.ok(servicoService.atualizar(id, request, jwt.getSubject()));
   }
 }

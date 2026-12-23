@@ -1,12 +1,14 @@
 package br.com.mecanicasaojorge.api.service;
 
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
+import br.com.mecanicasaojorge.api.dto.PecaAtualizarRequest;
 import br.com.mecanicasaojorge.api.dto.PecaListResponse;
 import br.com.mecanicasaojorge.api.dto.PecaRequest;
 import br.com.mecanicasaojorge.api.dto.PecaResponse;
 import br.com.mecanicasaojorge.api.entity.Peca;
 import br.com.mecanicasaojorge.api.entity.TipoMovimentacao;
 import br.com.mecanicasaojorge.api.exception.PecaCodigoDuplicadoException;
+import br.com.mecanicasaojorge.api.exception.PecaNaoEncontradaException;
 import br.com.mecanicasaojorge.api.mapper.PecaMapper;
 import br.com.mecanicasaojorge.api.repository.PecaRepository;
 import java.util.Locale;
@@ -103,6 +105,32 @@ public class PecaService {
         quantidadeInicial);
     return pecaMapper.toResponse(
         peca, EstoqueMinimo.atingido(peca.getQuantidadeEstoque(), peca.getEstoqueMinimo()));
+  }
+
+  /**
+   * Edita nome, custo, preco de venda e estoque minimo (F15). Nunca toca em codigo nem em saldo: o
+   * saldo so muda por movimentacao. Os itens de OS ja criados guardam o valor cobrado na venda,
+   * entao alterar o preco do catalogo nao os afeta. Em edicao simultanea vale a ultima gravacao. O
+   * log leva so o id da peca e o usuario.
+   *
+   * @param usuarioId {@code sub} do JWT
+   * @throws PecaNaoEncontradaException quando nao existe peca com o id (404)
+   */
+  @Transactional
+  public PecaResponse atualizar(Long id, PecaAtualizarRequest request, String usuarioId) {
+    Peca peca =
+        pecaRepository
+            .findById(id)
+            .orElseThrow(
+                () -> {
+                  LOG.info("pecas.editar.naoEncontrado pecaId={} usuarioId={}", id, usuarioId);
+                  return new PecaNaoEncontradaException();
+                });
+    pecaMapper.atualizar(request, peca);
+    Peca salva = pecaRepository.saveAndFlush(peca);
+    LOG.info("pecas.editar pecaId={} usuarioId={}", salva.getId(), usuarioId);
+    return pecaMapper.toResponse(
+        salva, EstoqueMinimo.atingido(salva.getQuantidadeEstoque(), salva.getEstoqueMinimo()));
   }
 
   /**

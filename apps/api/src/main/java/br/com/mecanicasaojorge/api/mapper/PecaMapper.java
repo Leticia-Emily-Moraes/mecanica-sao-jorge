@@ -1,11 +1,13 @@
 package br.com.mecanicasaojorge.api.mapper;
 
+import br.com.mecanicasaojorge.api.dto.PecaAtualizarRequest;
 import br.com.mecanicasaojorge.api.dto.PecaListResponse;
 import br.com.mecanicasaojorge.api.dto.PecaRequest;
 import br.com.mecanicasaojorge.api.dto.PecaResponse;
 import br.com.mecanicasaojorge.api.entity.Peca;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 
 /** Mapeia {@link Peca} de e para os DTOs do catalogo (ADR-007, ADR-034). */
@@ -26,4 +28,11 @@ public interface PecaMapper {
   @Mapping(target = "ativo", constant = "true")
   @Mapping(target = "quantidadeEstoque", constant = "0")
   Peca toEntity(PecaRequest request);
+
+  /** Copia so os quatro campos editaveis; id, codigo, saldo e ativo nunca mudam (F15). */
+  @Mapping(target = "id", ignore = true)
+  @Mapping(target = "codigo", ignore = true)
+  @Mapping(target = "quantidadeEstoque", ignore = true)
+  @Mapping(target = "ativo", ignore = true)
+  void atualizar(PecaAtualizarRequest request, @MappingTarget Peca peca);
 }

@@ -232,6 +232,7 @@ class MovimentacaoEstoqueBordasIT {
     assertThat(contar()).isZero();
   }
 
+  // QA-01 (corrigido pelo DC2 da F16): tipo numerico responde 400 em vez de virar posicao do enum.
   @Test
   void shouldReturn400WhenTypeIsANumber() throws Exception {
     mockMvc
