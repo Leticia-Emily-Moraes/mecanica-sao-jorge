@@ -51,13 +51,10 @@ coluna `ativo` existe desde a V2).
 
 #### Ação necessária
 
-- **Dona do produto:** aceitar ou recusar o ADR-057. O card da F12 pede
-  unicidade só entre ativos e o código `SERVICO_NOME_EM_USO`. O que está
-  implementado segue o ADR-048: unicidade entre ativos e inativos e
-  `SERVICO_NOME_DUPLICADO`. Por isso, como o card descreve: o US-SRV-ED-05
-  (nome de inativo permitido) responde `409` e não `200`, e o estado de partida
-  do US-SRV-ED-02 (reativar com nome em uso) não pode existir no banco. Se a
-  escolha for outra, esses dois comportamentos mudam.
+- **Regra do nome (ADR-057, aceito em 2026-12-23):** o nome é único entre
+  serviços ativos e inativos, como no cadastro (ADR-048). Usar o nome de um
+  inativo responde `409` `SERVICO_NOME_DUPLICADO`; reativar mantendo o nome
+  responde `200`.
 - **Front (F36):** decida pelo `codigo` e por `erros[]`. Use `erros[]`, não
   `mensagem`: a ordem das chaves dentro dela varia.
 - **F05a:** o front só chega a um serviço inativo se a lista os devolver. Hoje

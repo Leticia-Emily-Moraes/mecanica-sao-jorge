@@ -145,6 +145,27 @@ class ServicoAtualizarIT {
   }
 
   @Test
+  void shouldReturn409AndKeepRowWhenNameBelongsToInactiveService() throws Exception {
+    jdbcTemplate.update("UPDATE servicos SET ativo = FALSE WHERE id = ?", idTroca);
+
+    enviar(idAlinhamento, json("Troca de óleo", "80.00", "1.0", "true"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.codigo").value("SERVICO_NOME_DUPLICADO"))
+        .andExpect(jsonPath("$.erros[0].campo").value("nome"));
+    assertThat(nomeNoBanco(idAlinhamento)).isEqualTo("Alinhamento");
+  }
+
+  @Test
+  void shouldReturn200WhenReactivatingServiceKeepingItsName() throws Exception {
+    jdbcTemplate.update("UPDATE servicos SET ativo = FALSE WHERE id = ?", idTroca);
+
+    enviar(idTroca, json("Troca de óleo", "60.00", "1.5", "true"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.nome").value("Troca de óleo"))
+        .andExpect(jsonPath("$.ativo").value(true));
+  }
+
+  @Test
   void shouldKeepOwnNameTrimmedAndChangeValueWhenSavingSameServiceWithSameName() throws Exception {
     enviar(idTroca, json("  Troca de óleo  ", "99.90", "1.5", "true"))
         .andExpect(status().isOk())

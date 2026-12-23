@@ -1,5 +1,5 @@
 ---
-status: proposto
+status: aceito
 date: 2026-12-23
 decision-makers: [CARTOGRAFO (Arquiteto), pessoa dona do produto (aceite)]
 consulted: []
@@ -11,6 +11,7 @@ informed: [REGENTE, BUSSOLA, PRUMO, ESPRESSO, CRIVO, VIGIA, PERGAMINHO, ORLA]
 Histórico de status:
 
 * 2026-12-23: proposto (F12, etapa do CARTOGRAFO, a pedido do comandante), branch `feat/f12-f05c-servicos-editar`, HEAD `3d5dfcb`. Evidência em `mysql:8.4` (8.4.13) nesta data.
+* 2026-12-23: **aceito** pela pessoa dona do produto, que escolheu a opção A ("Único entre todos"). O texto da decisão não mudou. O card da F12 foi reescrito conforme a tabela "Ajuste do card da F12", e os casos P3 e P4 da seção Confirmação entraram no `ServicoAtualizarIT`.
 
 Vínculos: F12 (`PUT /api/v1/servicos/{id}`; premissas 4, 6 e 7; US-SRV-ED-02, 04, 05, 06, 09 e 10; tarefas 1, 2, 4 e 8; dúvidas 2 e 4), F11 (`POST /api/v1/servicos`, US-CAT-08), F27 (frame S8 do protótipo), F36 (consome o 409) e F19 (filtro de inativos na seleção da OS). **Reaproveita sem mudar** o [ADR-042](ADR-042-comparar-nome-de-servico-pela-collation-ai-ci-com-aparo-das-pontas-na-escrita-e-na-busca.md) (aceito: *como* comparar) e o [ADR-048](ADR-048-garantir-nome-de-servico-unico-entre-ativos-e-inativos-com-indice-uk-servicos-nome-na-collation-ai-ci.md) (aceito: *contra quem* e *onde* garantir). Usa o [ADR-041](ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md) (catálogo fechado de códigos), o [ADR-051](ADR-051-padronizar-o-400-e-o-409-das-escritas-com-um-erro-por-campo-e-tipo-json-estrito.md) e o [ADR-055](ADR-055-fechar-o-contrato-de-erro-das-escritas-do-catalogo-com-campo-e-chave-em-todo-400.md) (formato do 409, propostos) e o [ADR-027](ADR-027-responder-409-a-deadlock-na-gravacao-sem-nova-tentativa.md) (lock). Não substitui nenhum ADR. Se a opção B prevalecer, este ADR vai para `rejeitado` e um ADR novo substitui o ADR-048.
 
@@ -77,7 +78,7 @@ Não verificado: o caminho Flyway e Hibernate da opção B (só faz sentido se e
 
 ## Resultado da decisão
 
-Opção escolhida (recomendada, depende do aceite da pessoa): "A", porque atende U1 a U7 sem nenhuma linha nova de código de produção para a regra. A igualdade e a garantia já foram provadas (P1 a P6, `ServicoAtualizarIT` 10 de 10). Criar e editar usam o mesmo índice (U3). A decisão aceita da pessoa é respeitada (U4), e o protótipo da F27 já mostra esse 409 (U7). B falha em U5 e U6: exige migration não aditiva (`DROP INDEX`), a consulta deixa de usar índice (B5), o critério US-CAT-08 da F11, já aprovado, se inverte, e a F36 ganha um 409 novo na reativação (B3). C falha em U2 e ainda exige remover `uk_servicos_nome`, sem o que US-SRV-ED-05 continua impossível: carrega o custo de B sem a garantia. D falha em U7 e no ADR-041: dois códigos para a violação do mesmo índice obrigam o front a mapear duas chaves.
+Opção escolhida: "A", porque atende U1 a U7 sem nenhuma linha nova de código de produção para a regra. A igualdade e a garantia já foram provadas (P1 a P6, `ServicoAtualizarIT` 10 de 10). Criar e editar usam o mesmo índice (U3). A decisão aceita da pessoa é respeitada (U4), e o protótipo da F27 já mostra esse 409 (U7). B falha em U5 e U6: exige migration não aditiva (`DROP INDEX`), a consulta deixa de usar índice (B5), o critério US-CAT-08 da F11, já aprovado, se inverte, e a F36 ganha um 409 novo na reativação (B3). C falha em U2 e ainda exige remover `uk_servicos_nome`, sem o que US-SRV-ED-05 continua impossível: carrega o custo de B sem a garantia. D falha em U7 e no ADR-041: dois códigos para a violação do mesmo índice obrigam o front a mapear duas chaves.
 
 A pergunta "collation ou normalização no service" não volta: a resposta é a collation da coluna, já aceita no ADR-042 e no ADR-048. Normalizar em Java foi descartado lá (N4 e O3) e continua descartado pelos mesmos motivos: duplica o nome, pode divergir da busca e não protege gravação por script.
 
