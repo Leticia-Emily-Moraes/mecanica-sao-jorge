@@ -9,6 +9,8 @@ export default function CatalogStackLayout(): ReactElement {
       <Stack.Screen name="servicos/novo" options={{ gestureEnabled: false }} />
       <Stack.Screen name="servicos/[servicoId]/editar" options={{ gestureEnabled: false }} />
       <Stack.Screen name="pecas/nova" options={{ gestureEnabled: false }} />
+      <Stack.Screen name="pecas/[pecaId]/movimentacao" options={{ gestureEnabled: false }} />
+      <Stack.Screen name="pecas/[pecaId]/historico" />
     </Stack>
   );
 }

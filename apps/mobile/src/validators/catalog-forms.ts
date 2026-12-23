@@ -74,10 +74,18 @@ export function validarPeca(entrada: PecaEntrada): ErrosDeFormulario<keyof PecaE
   return erros;
 }
 
+/** Valores do formulário: nenhum tipo vem escolhido (frame M1). */
+export type MovimentacaoFormulario = Omit<MovimentacaoEntrada, 'tipo'> & {
+  readonly tipo: MovimentacaoEntrada['tipo'] | null;
+};
+
 export function validarMovimentacao(
-  entrada: MovimentacaoEntrada,
-): ErrosDeFormulario<'quantidade' | 'motivo'> {
-  const erros: Partial<Record<'quantidade' | 'motivo', string>> = {};
+  entrada: MovimentacaoFormulario,
+): ErrosDeFormulario<'tipo' | 'quantidade' | 'motivo'> {
+  const erros: Partial<Record<'tipo' | 'quantidade' | 'motivo', string>> = {};
+  if (entrada.tipo === null) {
+    erros.tipo = 'movimentacao.form.tipo.obrigatorio';
+  }
   const quantidade = lerInteiro(entrada.quantidade);
   const minimo = entrada.tipo === 'AJUSTE' ? 0 : 1;
   if (quantidade === null || quantidade < minimo) {

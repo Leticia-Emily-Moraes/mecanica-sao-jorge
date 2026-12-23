@@ -1,6 +1,7 @@
 import { type ReactElement, useMemo } from 'react';
-import { ActivityIndicator, FlatList, Text, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 
+import { ListFooter } from '@/components/catalogo/list-footer';
 import { Button } from '@/components/ui/button';
 import { InlineAlert } from '@/components/ui/inline-alert';
 import { SearchField } from '@/components/ui/search-field';
@@ -10,7 +11,7 @@ import { useAnnounce } from '@/hooks/use-announce';
 import type { EstadoDeLista, ItemDeLista, PaginatedList } from '@/hooks/use-paginated-list';
 import { t } from '@/i18n/strings';
 
-import { styles, visual } from './catalog-list-section.styles';
+import { styles } from './catalog-list-section.styles';
 
 /** Limite do campo de busca (PRD da F36). */
 const BUSCA_MAXIMA = 100;
@@ -129,7 +130,7 @@ export function CatalogListSection<Item extends ItemDeLista>({
               }
             }}
             ListFooterComponent={
-              <Rodape
+              <ListFooter
                 carregando={estado.carregandoMais}
                 falhou={estado.falhaAoCarregarMais}
                 onTentar={lista.carregarMais}
@@ -147,41 +148,4 @@ export function CatalogListSection<Item extends ItemDeLista>({
 
 function Separador(): ReactElement {
   return <View style={styles.separator} />;
-}
-
-function Rodape({
-  carregando,
-  falhou,
-  onTentar,
-}: {
-  readonly carregando: boolean;
-  readonly falhou: boolean;
-  readonly onTentar: () => void;
-}): ReactElement | null {
-  if (carregando) {
-    return (
-      <View
-        accessible
-        accessibilityLabel={t('catalogo.lista.carregandoMais')}
-        accessibilityLiveRegion="polite"
-        style={styles.footer}
-      >
-        <ActivityIndicator color={visual.spinner} />
-        <Text style={styles.footerText}>{t('catalogo.lista.carregandoMais')}</Text>
-      </View>
-    );
-  }
-  if (!falhou) {
-    return null;
-  }
-  return (
-    <View style={styles.footer}>
-      <InlineAlert message={t('catalogo.lista.erroCarregarMais')} />
-      <Button
-        label={t('catalogo.acao.tentarNovamente')}
-        onPress={onTentar}
-        variant="outlineAccent"
-      />
-    </View>
-  );
 }

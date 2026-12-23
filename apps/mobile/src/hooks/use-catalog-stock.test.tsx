@@ -128,6 +128,29 @@ describe('hooks de catálogo e estoque', () => {
       return result.current;
     }
 
+    it('should refuse without calling the API when no type is chosen', async () => {
+      const { result } = renderHook(() => useMovementForm(PECA));
+      act(() => {
+        result.current.alterar('quantidade', '1');
+        result.current.alterar('motivo', 'Compra');
+      });
+
+      await act(() => result.current.enviar());
+
+      expect(result.current.valores.tipo).toBeNull();
+      expect(result.current.errosDeCampo.tipo).toBe('movimentacao.form.tipo.obrigatorio');
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('should flag a concurrent write when the API answers 409 without fields', async () => {
+      fetchMock.mockResolvedValue(recusa(409));
+
+      const formulario = await registrarSaida();
+
+      expect(formulario.gravacaoSimultanea).toBe(true);
+      expect(formulario.estadoEnvio).toBe('erroConexao');
+    });
+
     it('should reread the balance when the stock is insufficient', async () => {
       fetchMock
         .mockResolvedValueOnce(recusa(400, 'quantidade', INSUFICIENTE))
