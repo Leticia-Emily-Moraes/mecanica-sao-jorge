@@ -919,7 +919,7 @@ Sessão Figma `d701db45-4238-4f0c-ac0a-8a0b37457d9e`, arquivo `FPdB8RymAnN81pbKf
 | 1 | Depende da F39? | Sim, como a F26 | Briefing da feature (premissa 8: decidido pela pessoa em 2026-11-12) | Decidida. O wireframe de Catálogo **segue sem aprovação**; a exceção de 2026-11-24 permite desenhar sobre a base `FPdB8` e vale até a F39 ter wireframe aprovado |
 | 2 | Histórico: tela própria ou seção? | Tela própria (P12 a P15) | Revisão de 2026-11-24 | Confirmada pela pessoa |
 | 3 | Posição do Catálogo na barra | 3ª aba de **4** (o arquivo tem 4 abas, não as 5 da F34) | Revisão de 2026-11-24 | Confirmada pela pessoa |
-| 4 | Saída maior que o saldo bloqueia? | Bloqueia (409 em M5) | Revisões de 2026-11-24 e de 2026-12-22 | Confirmada pela pessoa. Textos de erro seguem suposição até a F16 existir |
+| 4 | Saída maior que o saldo bloqueia? | Bloqueia (400 `ESTOQUE_INSUFICIENTE` em M5, contrato da F16; 409 só para lock) | Revisões de 2026-11-24 e de 2026-12-22 | Confirmada pela pessoa. Textos de erro seguem suposição até a F16 existir |
 | 5 | O histórico mostra o usuário? | **Não mostra** (P12 a P15 sem usuário) | **Premissa do ESQUADRO** | **Não confirmada pela pessoa.** Se ela quiser o usuário, os frames P12 a P15 mudam, e o desenho usa só nome fictício |
 
 (A linha "Premissas confirmadas" do quadro de 2026-11-26 lista também a edição de peça sem quantidade e o saldo calculado no cliente: são escolhas minhas, confirmadas na revisão, e não respostas às dúvidas 1 a 5.)
