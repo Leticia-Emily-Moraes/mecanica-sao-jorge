@@ -245,6 +245,16 @@ describe('ClienteDetalheScreen', () => {
     expect(screen.queryByTestId('inline-notice')).toBeNull();
   });
 
+  it('should show no notice when the listed notice belongs to another screen', async () => {
+    mockParams = { clienteId: '7', aviso: 'pecaCadastrada', avisoId: '1' };
+    simularApi({ cliente: fakeResponse(200, CLIENTE), veiculos: fakeResponse(200, []) });
+
+    renderTela();
+
+    await screen.findByText('(11) 90000-0001');
+    expect(screen.queryByTestId('inline-notice')).toBeNull();
+  });
+
   describe('personal data in the log (criterion 16)', () => {
     const METODOS = ['log', 'info', 'warn', 'error', 'debug'] as const;
 

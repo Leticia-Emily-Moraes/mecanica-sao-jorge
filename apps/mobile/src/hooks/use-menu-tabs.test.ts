@@ -1,9 +1,12 @@
 import { mostrarTabBar, tabDoCaminho } from './use-menu-tabs';
 
 describe('mostrarTabBar', () => {
-  it.each(['/inicio', '/clientes', '/catalogo'])('should show the tab bar on the root screen %s', (caminho) => {
-    expect(mostrarTabBar(caminho)).toBe(true);
-  });
+  it.each(['/inicio', '/clientes', '/catalogo'])(
+    'should show the tab bar on the root screen %s',
+    (caminho) => {
+      expect(mostrarTabBar(caminho)).toBe(true);
+    },
+  );
 
   it.each([
     '/clientes/12',

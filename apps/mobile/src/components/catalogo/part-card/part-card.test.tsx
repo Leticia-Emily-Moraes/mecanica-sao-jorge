@@ -34,9 +34,7 @@ describe('PartCard', () => {
     const onMovimentar = jest.fn();
     render(<PartCard peca={PECA} onMovimentar={onMovimentar} />);
 
-    fireEvent.press(
-      screen.getByRole('button', { name: 'Movimentar estoque, Pastilha de freio' }),
-    );
+    fireEvent.press(screen.getByRole('button', { name: 'Movimentar estoque, Pastilha de freio' }));
 
     expect(onMovimentar).toHaveBeenCalledWith(PECA);
   });
