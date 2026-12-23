@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { color, spacing, typography } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
 
 export const styles = StyleSheet.create({
   section: {
@@ -16,21 +16,7 @@ export const styles = StyleSheet.create({
   separator: {
     height: spacing.s10,
   },
-  footer: {
-    paddingTop: spacing.md,
-    gap: spacing.sm,
-  },
-  footerText: {
-    fontFamily: typography.label.fontFamily,
-    fontSize: typography.label.fontSize,
-    color: color.text.secondary,
-    textAlign: 'center',
-  },
   newAction: {
     paddingVertical: spacing.s12,
   },
 });
-
-export const visual = {
-  spinner: color.text.primary,
-} as const;

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { ErroDeValidacaoError, RecursoNaoEncontradoError } from '@/services/api-errors';
 import { SessaoExpiradaError } from '@/services/http-client';
@@ -10,8 +10,9 @@ import {
   registrarMovimentacao,
 } from '@/services/stock-movements-service';
 import type { Movimentacao } from '@/services/stock-movements-types';
-import { validarMovimentacao } from '@/validators/catalog-forms';
+import { type MovimentacaoFormulario, validarMovimentacao } from '@/validators/catalog-forms';
 
+import { useAuthenticatedRequest } from './use-authenticated-request';
 import { type FormSubmit, useFormSubmit } from './use-form-submit';
 import { type ListarPagina, type PaginatedList, usePaginatedList } from './use-paginated-list';
 
@@ -55,27 +56,65 @@ async function relerSaldo(
   }
 }
 
-export interface MovementForm extends FormSubmit<MovimentacaoEntrada, Movimentacao> {
+/**
+ * Peça relida da API, para o saldo e o selo depois de movimentar. `null` enquanto
+ * carrega ou quando a releitura falha: a tela não mostra número velho.
+ */
+export function useCurrentPart(peca: PecaMovimentada | null): PecaResumo | null {
+  const { executar } = useAuthenticatedRequest();
+  const [atual, setAtual] = useState<PecaResumo | null>(null);
+
+  useEffect(() => {
+    if (peca === null) {
+      return;
+    }
+    void executar(
+      (token, signal) => listarPecas({ q: peca.codigo, page: 0 }, token, signal),
+      'peca',
+    )
+      .then((resultado) => {
+        if (resultado.ok) {
+          setAtual(resultado.valor.itens.find((item) => item.id === peca.id) ?? null);
+        }
+      })
+      .catch(() => setAtual(null));
+  }, [executar, peca]);
+
+  return atual;
+}
+
+export interface MovementForm extends FormSubmit<MovimentacaoFormulario, Movimentacao> {
   /** Saldo relido após saída recusada; `null` quando não há número para mostrar. */
   readonly saldoDisponivel: number | null;
+  /** O último envio bateu em outra gravação da mesma peça (409 sem campo). */
+  readonly gravacaoSimultanea: boolean;
+}
+
+function isGravacaoSimultanea(erro: unknown): boolean {
+  return erro instanceof ErroDeValidacaoError && erro.status === 409 && !erro.campos.length;
 }
 
 export function useMovementForm(peca: PecaMovimentada): MovementForm {
   const [saldoDisponivel, setSaldoDisponivel] = useState<number | null>(null);
-  const formulario = useFormSubmit<MovimentacaoEntrada, Movimentacao>({
-    iniciais: { tipo: 'ENTRADA', quantidade: '', motivo: '' },
+  const [gravacaoSimultanea, setGravacaoSimultanea] = useState(false);
+  const formulario = useFormSubmit<MovimentacaoFormulario, Movimentacao>({
+    iniciais: { tipo: null, quantidade: '', motivo: '' },
     validar: validarMovimentacao,
-    salvar: async (valores, token, signal) => {
+    salvar: async ({ tipo, quantidade, motivo }, token, signal) => {
       setSaldoDisponivel(null);
+      setGravacaoSimultanea(false);
+      // A validação já barrou o envio sem tipo; aqui só estreita o tipo.
+      const entrada: MovimentacaoEntrada = { tipo: tipo ?? 'ENTRADA', quantidade, motivo };
       try {
-        return await registrarMovimentacao(peca.id, valores, token, signal);
+        return await registrarMovimentacao(peca.id, entrada, token, signal);
       } catch (erro) {
         if (isSaldoInsuficiente(erro)) {
           setSaldoDisponivel(await relerSaldo(peca, token, signal));
         }
+        setGravacaoSimultanea(isGravacaoSimultanea(erro));
         throw erro;
       }
     },
   });
-  return { ...formulario, saldoDisponivel };
+  return { ...formulario, saldoDisponivel, gravacaoSimultanea };
 }
