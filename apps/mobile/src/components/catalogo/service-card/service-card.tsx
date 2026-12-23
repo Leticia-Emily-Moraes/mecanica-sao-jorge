@@ -16,9 +16,7 @@ export interface ServiceCardProps {
 }
 
 export function ServiceCard({ servico, onPress }: ServiceCardProps): ReactElement {
-  const situacao = servico.ativo
-    ? t('catalogo.servicos.ativo')
-    : t('catalogo.servicos.inativo');
+  const situacao = servico.ativo ? t('catalogo.servicos.ativo') : t('catalogo.servicos.inativo');
   const valor = formatarMoeda(servico.valorPadraoMaoObra);
   const tempo = formatarTempoEstimado(servico.tempoEstimadoHoras);
   const rotuloValor = t('catalogo.servicos.card.maoDeObra');

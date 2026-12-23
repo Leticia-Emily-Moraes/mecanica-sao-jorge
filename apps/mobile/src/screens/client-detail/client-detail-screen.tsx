@@ -16,7 +16,8 @@ import { useRouteNotice } from '@/hooks/use-route-notice';
 import { t } from '@/i18n/strings';
 import { type AvisoDeSucesso, lerAviso, lerAvisoId, lerIdDaRota } from '@/navigation/route-params';
 
-function textoDoAviso(aviso: AvisoDeSucesso): string {
+/** Avisos de outras telas (catálogo) não têm texto aqui e não são exibidos. */
+function textoDoAviso(aviso: AvisoDeSucesso | null): string | null {
   switch (aviso) {
     case 'criado':
       return t('clientes.detalhe.sucesso.criado');
@@ -24,6 +25,8 @@ function textoDoAviso(aviso: AvisoDeSucesso): string {
       return t('clientes.detalhe.sucesso.editado');
     case 'veiculoCriado':
       return t('clientes.detalhe.sucesso.veiculoCriado');
+    default:
+      return null;
   }
 }
 
@@ -42,6 +45,8 @@ export default function ClienteDetalheScreen(): ReactElement {
   const cliente = useClientDetail(clienteId);
   const veiculos = useClientVehicles(clienteId);
   const notice = useRouteNotice(lerAviso(parametros.aviso), lerAvisoId(parametros.avisoId));
+
+  const mensagemDoAviso = textoDoAviso(notice.aviso);
 
   function voltar(): void {
     if (router.canGoBack()) {
@@ -101,9 +106,9 @@ export default function ClienteDetalheScreen(): ReactElement {
 
         {estado.tipo === 'sucesso' ? (
           <DetailScroll gap="compact">
-            {notice.aviso ? (
+            {mensagemDoAviso ? (
               <InlineNotice
-                message={textoDoAviso(notice.aviso)}
+                message={mensagemDoAviso}
                 onDismiss={notice.dispensar}
                 dismissLabel={t('comum.aviso.dispensar')}
               />

@@ -114,11 +114,7 @@ export function ServiceForm({ servico }: ServiceFormProps): ReactElement {
   }
 
   return (
-    <CatalogFormLayout
-      title={titulo}
-      onBack={voltar}
-      guarda={guarda}
-    >
+    <CatalogFormLayout title={titulo} onBack={voltar} guarda={guarda}>
       {faixa === null ? null : <InlineAlert message={faixa} tone="warning" />}
       {servico !== null && !servico.ativo ? (
         <InlineAlert message={t('catalogo.servicos.avisoInativo')} tone="info" />
@@ -131,9 +127,7 @@ export function ServiceForm({ servico }: ServiceFormProps): ReactElement {
           ref={toggleRef}
           label={t('catalogo.servicos.situacao')}
           valueLabel={
-            form.valores.ativo
-              ? t('catalogo.servicos.ativo')
-              : t('catalogo.servicos.inativo')
+            form.valores.ativo ? t('catalogo.servicos.ativo') : t('catalogo.servicos.inativo')
           }
           checked={form.valores.ativo}
           onToggle={alternarSituacao}
