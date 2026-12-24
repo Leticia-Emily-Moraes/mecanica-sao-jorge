@@ -122,8 +122,7 @@ class OrdemServicoStatusServiceTest {
   @Test
   void shouldRejectTokenWhenSubjectIsNotAUserId() {
     assertThatThrownBy(
-            () ->
-                service.mudarStatus(OS, new TransicaoStatusRequest(StatusOS.EM_ANALISE), "outro"))
+            () -> service.mudarStatus(OS, new TransicaoStatusRequest(StatusOS.EM_ANALISE), "outro"))
         .isInstanceOf(TokenInvalidoException.class);
     verifyNoInteractions(ordens, itensPeca, pecas, estoque);
   }
@@ -131,8 +130,7 @@ class OrdemServicoStatusServiceTest {
   @Test
   void shouldListAllowedStatusesWhenOrderIsInAnalysis() {
     when(ordens.findById(OS))
-        .thenReturn(
-            Optional.of(OrdemServico.builder().id(OS).status(StatusOS.EM_ANALISE).build()));
+        .thenReturn(Optional.of(OrdemServico.builder().id(OS).status(StatusOS.EM_ANALISE).build()));
 
     assertThat(service.listarTransicoes(OS))
         .containsExactly(StatusOS.AGUARDANDO_PECA, StatusOS.EM_ANDAMENTO, StatusOS.CANCELADA);

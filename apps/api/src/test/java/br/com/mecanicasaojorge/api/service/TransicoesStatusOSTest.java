@@ -39,8 +39,7 @@ class TransicoesStatusOSTest {
   static Stream<Arguments> pares() {
     return Stream.of(StatusOS.values())
         .flatMap(
-            origem ->
-                Stream.of(StatusOS.values()).map(destino -> Arguments.of(origem, destino)));
+            origem -> Stream.of(StatusOS.values()).map(destino -> Arguments.of(origem, destino)));
   }
 
   @ParameterizedTest(name = "{0} -> {1}")

@@ -255,8 +255,7 @@ class OrdemServicoStatusIT extends OrdemServicoItemSuporte {
 
     List<String> motivos = JsonPath.read(historico, "$.itens[?(@.tipo == 'AJUSTE')].motivo");
     assertThat(motivos).containsExactly("Cancelamento da OS " + os);
-    assertThat(motivos.get(0))
-        .doesNotContain(NOME_CLIENTE, PLACA, "11900000000", "12345678909");
+    assertThat(motivos.get(0)).doesNotContain(NOME_CLIENTE, PLACA, "11900000000", "12345678909");
   }
 
   @Test
@@ -295,9 +294,13 @@ class OrdemServicoStatusIT extends OrdemServicoItemSuporte {
     String log = saida.getOut().substring(inicio);
     assertThat(log)
         .contains(
-            "ordens-servico.status ordemId=" + os + " origem=ABERTA destino=FINALIZADA"
+            "ordens-servico.status ordemId="
+                + os
+                + " origem=ABERTA destino=FINALIZADA"
                 + " resultado=RECUSADA",
-            "ordens-servico.status ordemId=" + os + " origem=ABERTA destino=CANCELADA"
+            "ordens-servico.status ordemId="
+                + os
+                + " origem=ABERTA destino=CANCELADA"
                 + " resultado=ACEITA")
         .doesNotContain(NOME_CLIENTE, PLACA, "11900000000", "12345678909", "maria@oficina.test");
   }
