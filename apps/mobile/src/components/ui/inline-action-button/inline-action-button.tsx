@@ -15,6 +15,8 @@ export interface InlineActionButtonProps {
   readonly accessibilityLabel?: string;
   readonly onPress: () => void;
   readonly disabled?: boolean;
+  /** `link`: sublinhado e sem respiro, para ficar no meio de uma linha de texto. */
+  readonly variant?: 'default' | 'link';
 }
 
 /**
@@ -26,7 +28,9 @@ export function InlineActionButton({
   accessibilityLabel,
   onPress,
   disabled = false,
+  variant = 'default',
 }: InlineActionButtonProps): ReactElement {
+  const link = variant === 'link';
   const { focusRingStyle, onFocus, onBlur } = useFocusRing();
 
   return (
@@ -40,9 +44,9 @@ export function InlineActionButton({
         onBlur={onBlur}
         onPress={onPress}
         hitSlop={TOUCH_SLOP}
-        style={styles.button}
+        style={link ? undefined : styles.button}
       >
-        <Text style={styles.label}>{label}</Text>
+        <Text style={link ? styles.link : styles.label}>{label}</Text>
       </Pressable>
     </View>
   );

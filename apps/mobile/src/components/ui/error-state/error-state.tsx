@@ -1,5 +1,5 @@
-import type { ReactElement } from 'react';
-import { View } from 'react-native';
+import { type ReactElement, useEffect } from 'react';
+import { AccessibilityInfo, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { StateIllustration } from '@/components/ui/state-illustration';
@@ -29,6 +29,11 @@ export function ErrorState({
   secondaryLabel,
   onSecondaryPress,
 }: ErrorStateProps): ReactElement {
+  // A região viva abaixo só vale no Android; o iOS precisa do anúncio explícito.
+  useEffect(() => {
+    AccessibilityInfo.announceForAccessibility(`${title}. ${message}`);
+  }, [title, message]);
+
   return (
     <View
       testID="error-state"

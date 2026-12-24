@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import { findAncestorStyle } from '@/test-utils/find-ancestor-with-style';
 import type { TestStyle } from '@/test-utils/flat-style';
@@ -141,6 +141,14 @@ describe('ErrorState (P2)', () => {
 
     expect(screen.getByText('Tentar novamente')).toBeTruthy();
     expect(screen.queryByText('Entrar novamente')).toBeNull();
+  });
+
+  it('should announce title and message when it appears, for VoiceOver', () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+
+    renderError();
+
+    expect(announce).toHaveBeenCalledWith(`${TITLE}. ${MESSAGE}`);
   });
 
   it('should keep the icon circle hidden from the screen reader', () => {

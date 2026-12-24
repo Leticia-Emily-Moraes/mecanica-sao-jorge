@@ -25,6 +25,11 @@ export function lerInteiro(texto: string): number | null {
   return numero <= INTEIRO_MAXIMO ? numero : null;
 }
 
+/** Dinheiro da API de volta para o campo, sempre com 2 casas (`30,00`). */
+export function escreverValor(valor: number): string {
+  return valor.toFixed(2).replace('.', ',');
+}
+
 /** Número que veio da API de volta para o campo, com vírgula decimal. */
 export function escreverDecimal(valor: number | null): string {
   return valor === null ? '' : String(valor).replace('.', ',');

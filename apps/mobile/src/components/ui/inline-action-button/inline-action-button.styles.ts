@@ -28,4 +28,10 @@ export const styles = StyleSheet.create({
     fontSize: typography.fieldLabel.fontSize,
     color: color.text.secondary,
   },
+  link: {
+    fontFamily: typography.rowLabel.fontFamily,
+    fontSize: typography.rowLabel.fontSize,
+    color: color.text.primary,
+    textDecorationLine: 'underline',
+  },
 });

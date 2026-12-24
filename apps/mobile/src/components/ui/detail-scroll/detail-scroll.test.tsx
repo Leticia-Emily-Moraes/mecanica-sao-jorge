@@ -25,6 +25,24 @@ describe('DetailScroll', () => {
     expect(contentStyle()).toMatchObject({ paddingTop: 16, paddingBottom: 24, gap: 16 });
   });
 
+  it('should scroll to the top only when the signal changes', () => {
+    const tela = render(
+      <DetailScroll sinalDeTopo={0}>
+        <Text>Bloco</Text>
+      </DetailScroll>,
+    );
+    const rolar = jest.spyOn(screen.UNSAFE_getByType(ScrollView).instance, 'scrollTo');
+    expect(rolar).not.toHaveBeenCalled();
+
+    tela.rerender(
+      <DetailScroll sinalDeTopo={1}>
+        <Text>Bloco</Text>
+      </DetailScroll>,
+    );
+
+    expect(rolar).toHaveBeenCalledWith({ y: 0, animated: true });
+  });
+
   it('should use 12 between the blocks when the gap is compact', () => {
     render(
       <DetailScroll gap="compact">

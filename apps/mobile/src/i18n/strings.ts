@@ -1,4 +1,5 @@
 import { catalogStrings } from './catalog-strings';
+import { orderDetailStrings } from './order-detail-strings';
 import { ordersStrings } from './orders-strings';
 
 /**
@@ -14,6 +15,7 @@ import { ordersStrings } from './orders-strings';
 const strings = {
   ...catalogStrings,
   ...ordersStrings,
+  ...orderDetailStrings,
   'login.titulo': 'MECÂNICA SÃO JORGE',
   'login.subtitulo': 'Gestão da oficina',
   'login.campoEmail.rotulo': 'Usuário',
