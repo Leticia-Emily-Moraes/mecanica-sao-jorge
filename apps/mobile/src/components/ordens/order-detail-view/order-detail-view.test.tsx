@@ -33,7 +33,9 @@ describe('OrderDetailView', () => {
   it('should show no notice when the order is open and up to date', () => {
     render(<OrderDetailView ordem={ORDEM} falhaAoAtualizar={false} />);
 
-    expect(screen.queryByRole('alert')).toBeNull();
+    // Só o aviso fixo da seção "Parcelas".
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(screen.getByRole('header', { name: 'Parcelas' })).toBeTruthy();
   });
 
   it('should place the section actions only when the order accepts item changes', () => {
@@ -92,6 +94,7 @@ describe('OrderDetailView', () => {
   it('should say the order is cancelled when the status is CANCELADA', () => {
     render(<OrderDetailView ordem={{ ...ORDEM, status: 'CANCELADA' }} falhaAoAtualizar={false} />);
 
-    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.getAllByRole('alert')).toHaveLength(2);
+    expect(screen.getByText(/^OS cancelada não tem parcelas/)).toBeTruthy();
   });
 });

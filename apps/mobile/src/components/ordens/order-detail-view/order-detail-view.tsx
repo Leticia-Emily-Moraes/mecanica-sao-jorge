@@ -2,6 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 
 import { OrderItemRow } from '@/components/ordens/order-item-row';
 import { OrderItemsSection } from '@/components/ordens/order-items-section';
+import { OrderParcelsSection } from '@/components/ordens/order-parcels-section';
 import { OrderSummaryCard } from '@/components/ordens/order-summary-card';
 import { OrderTotalsCard } from '@/components/ordens/order-totals-card';
 import { DetailScroll } from '@/components/ui/detail-scroll';
@@ -123,6 +124,7 @@ export function OrderDetailView({
         valorTotal={ordem.valorTotal}
         onEditarDesconto={editavel && temItem ? onEditarDesconto : undefined}
       />
+      <OrderParcelsSection status={ordem.status} />
     </DetailScroll>
   );
 }
