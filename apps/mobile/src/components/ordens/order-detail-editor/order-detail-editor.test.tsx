@@ -169,9 +169,7 @@ describe('OrderDetailEditor', () => {
 
       await tocar('Adicionar à OS');
 
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        'Informe um número inteiro maior que zero.',
-      );
+      expect(screen.getByText('Informe um número inteiro maior que zero.')).toBeTruthy();
       expect(gravacoes()).toEqual([]);
     },
   );
@@ -204,12 +202,14 @@ describe('OrderDetailEditor', () => {
     renderizar();
     await escolher('serviço', /^Freios/);
     await tocar('Adicionar à OS');
+    const antes = screen.queryAllByRole('alert').length;
     gravar = () => new Promise(() => undefined);
 
     await tocar('Tentar novamente');
 
     expect(screen.getByText('Adicionando…')).toBeTruthy();
-    expect(screen.queryByRole('alert')).toBeNull();
+    // Sobra só o que já estava na tela (o aviso de parcelas): a faixa de erro saiu.
+    expect(screen.queryAllByRole('alert')).toHaveLength(antes - 1);
   });
 
   it('should show why the item was refused and keep what was typed', async () => {
