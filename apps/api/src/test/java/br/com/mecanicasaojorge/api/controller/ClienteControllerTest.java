@@ -19,6 +19,7 @@ import br.com.mecanicasaojorge.api.dto.ClienteDetalheResponse;
 import br.com.mecanicasaojorge.api.dto.ClienteListResponse;
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
 import br.com.mecanicasaojorge.api.exception.ClienteNaoEncontradoException;
+import br.com.mecanicasaojorge.api.repository.UsuarioRepository;
 import br.com.mecanicasaojorge.api.security.JwtConfig;
 import br.com.mecanicasaojorge.api.security.RestAuthenticationEntryPoint;
 import br.com.mecanicasaojorge.api.security.SecurityConfig;
@@ -60,6 +61,7 @@ class ClienteControllerTest {
   @Autowired private JwtEncoder jwtEncoder;
 
   @MockitoBean private ClienteService clienteService;
+  @MockitoBean private UsuarioRepository usuarioRepository;
 
   @Test
   void shouldReturnPageWithOnlyAllowedFieldsWhenAuthenticated() throws Exception {
@@ -258,6 +260,8 @@ class ClienteControllerTest {
 
   @Test
   void shouldReturnUnauthorizedWhenTokenIsExpired() throws Exception {
+    // Usuario ativo: o 401 tem que vir do vencimento, nao do ADR-058.
+    given(usuarioRepository.existsByIdAndAtivoTrue(1L)).willReturn(true);
     Instant emitidoEm = Instant.now().minus(8, ChronoUnit.DAYS);
     JwtClaimsSet claims =
         JwtClaimsSet.builder()

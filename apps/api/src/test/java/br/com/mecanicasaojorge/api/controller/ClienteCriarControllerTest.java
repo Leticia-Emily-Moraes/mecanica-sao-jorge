@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import br.com.mecanicasaojorge.api.dto.ClienteDetalheResponse;
 import br.com.mecanicasaojorge.api.dto.ClienteRequest;
 import br.com.mecanicasaojorge.api.exception.CpfJaCadastradoException;
+import br.com.mecanicasaojorge.api.repository.UsuarioRepository;
 import br.com.mecanicasaojorge.api.security.JwtConfig;
 import br.com.mecanicasaojorge.api.security.RestAuthenticationEntryPoint;
 import br.com.mecanicasaojorge.api.security.SecurityConfig;
@@ -42,6 +43,7 @@ class ClienteCriarControllerTest {
   @Autowired private MockMvc mockMvc;
 
   @MockitoBean private ClienteService clienteService;
+  @MockitoBean private UsuarioRepository usuarioRepository;
 
   @Test
   void shouldReturn201WithLocationAndBodyWhenRequestIsValid() throws Exception {
