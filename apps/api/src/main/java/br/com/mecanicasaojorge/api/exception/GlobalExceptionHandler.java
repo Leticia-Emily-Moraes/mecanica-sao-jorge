@@ -1,5 +1,6 @@
 package br.com.mecanicasaojorge.api.exception;
 
+import br.com.mecanicasaojorge.api.dto.ParcelasChaves;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.time.OffsetDateTime;
@@ -223,6 +224,7 @@ public class GlobalExceptionHandler {
   private static String juntarMensagens(List<FieldError> campos) {
     return campos.stream()
         .map(FieldError::getDefaultMessage)
+        .map(ParcelasChaves::texto)
         .distinct()
         .reduce((primeira, segunda) -> primeira + "; " + segunda)
         .orElse("Dados invalidos");
