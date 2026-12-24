@@ -24,6 +24,53 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F12 — Serviços: editar (API) — branch `feat/f12-f05c-servicos-editar`
+
+Só API e contrato. A tela de edição, o toggle e o indicador "Inativo" são da F36.
+Referência com exemplos reais: `docs/api/servicos.md`. Sem migration nova (a
+coluna `ativo` existe desde a V2).
+
+#### Adicionado
+
+- `PUT /api/v1/servicos/{id}`: edita o serviço por substituição completa.
+  `nome`, `valorPadraoMaoObra`, `tempoEstimadoHoras` e `ativo` são obrigatórios.
+  Responde `200` com o serviço atualizado.
+- Inativar e reativar usam o mesmo `PUT`, com `ativo` falso ou verdadeiro. Não
+  existe exclusão. Inativar não altera item de OS já gravado: o valor cobrado
+  fica congelado.
+- O nome é gravado sem espaços nas pontas e é único entre serviços ativos e
+  inativos, sem diferenciar caixa nem acento (ADR-048). Salvar o serviço com o
+  próprio nome é permitido.
+- Erros: `404` `SERVICO_NAO_ENCONTRADO`, `409` `SERVICO_NOME_DUPLICADO`, `400`
+  `VALIDACAO_CAMPO` (com `servico.form.ativo.obrigatorio` para `ativo` ausente),
+  `401` sem token.
+- Log do conflito de nome passa a sair como `servicos.editar.conflito`
+  (`servicoId`, `campo=nome`, `usuarioId`).
+- O OpenAPI (`/v3/api-docs`) do `PUT` ganhou exemplos de `200`, `400`, `404` e
+  `409`.
+
+#### Ação necessária
+
+- **Regra do nome (ADR-057, aceito em 2026-12-23):** o nome é único entre
+  serviços ativos e inativos, como no cadastro (ADR-048). Usar o nome de um
+  inativo responde `409` `SERVICO_NOME_DUPLICADO`; reativar mantendo o nome
+  responde `200`.
+- **Front (F36):** decida pelo `codigo` e por `erros[]`. Use `erros[]`, não
+  `mensagem`: a ordem das chaves dentro dela varia.
+- **F05a:** o front só chega a um serviço inativo se a lista os devolver. Hoje
+  o `GET /servicos` sem filtro `ativo` devolve ativos e inativos, com o campo
+  `ativo`.
+
+#### Limitações conhecidas
+
+- Valor de mão de obra igual a zero é recusado (dúvida do card ainda aberta).
+- O corpo do `404` e do `409` usa `codigo` e `erros[].campo`, não o formato
+  literal do card.
+- Corrida entre duas edições do mesmo nome: resolvida pelo índice do banco
+  (uma recebe `200`, a outra `409`), mas só provada com MockMvc, não sob carga.
+- Seguem pendentes na F12 o desserializador estrito do ADR-055 e a V15
+  provisória de `CHECK`s.
+
 ### F16 — Movimentação de estoque (API) — branch `feat/f16-f05g-movimentacao-de-estoque`
 
 Só API e contrato. As telas são da F36. Referência com exemplos:

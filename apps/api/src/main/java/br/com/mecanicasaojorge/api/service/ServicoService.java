@@ -11,6 +11,7 @@ import br.com.mecanicasaojorge.api.exception.ServicoNomeDuplicadoException;
 import br.com.mecanicasaojorge.api.mapper.ServicoMapper;
 import br.com.mecanicasaojorge.api.repository.ServicoRepository;
 import java.util.Locale;
+import java.util.function.Supplier;
 import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -78,9 +79,9 @@ public class ServicoService {
   @Transactional
   public ServicoResponse criar(ServicoRequest request, String usuarioId) {
     if (servicoRepository.existsByNome(request.nome())) {
-      throw conflito(usuarioId);
+      throw conflitoNaCriacao(usuarioId);
     }
-    Servico salvo = gravar(servicoMapper.toEntity(request), usuarioId);
+    Servico salvo = gravar(servicoMapper.toEntity(request), () -> conflitoNaCriacao(usuarioId));
     LOG.info("servicos.criar servicoId={} usuarioId={}", salvo.getId(), usuarioId);
     return servicoMapper.toResponse(salvo);
   }
@@ -105,10 +106,10 @@ public class ServicoService {
                   return new ServicoNaoEncontradoException();
                 });
     if (servicoRepository.existsByNomeAndIdNot(request.nome(), id)) {
-      throw conflito(usuarioId);
+      throw conflitoNaEdicao(id, usuarioId);
     }
     servicoMapper.atualizar(request, servico);
-    Servico salvo = gravar(servico, usuarioId);
+    Servico salvo = gravar(servico, () -> conflitoNaEdicao(id, usuarioId));
     LOG.info(
         "servicos.editar servicoId={} ativo={} usuarioId={}",
         salvo.getId(),
@@ -121,20 +122,29 @@ public class ServicoService {
    * Unico ponto de gravacao (ADR-048, regra 5). O flush forca o erro do indice a estourar aqui
    * dentro; a causa nunca e propagada, porque o MySQL escreve o valor na mensagem.
    */
-  private Servico gravar(Servico servico, String usuarioId) {
+  private Servico gravar(Servico servico, Supplier<ServicoNomeDuplicadoException> conflito) {
     try {
       return servicoRepository.saveAndFlush(servico);
     } catch (DataIntegrityViolationException ex) {
       if (nomeDoIndiceViolado(ex).endsWith(INDICE_NOME)) {
-        throw conflito(usuarioId);
+        throw conflito.get();
       }
       throw ex;
     }
   }
 
-  private static ServicoNomeDuplicadoException conflito(String usuarioId) {
+  private static ServicoNomeDuplicadoException conflitoNaCriacao(String usuarioId) {
     LOG.info(
         "servicos.criar.conflito campo={} usuarioId={}",
+        ServicoNomeDuplicadoException.CAMPO,
+        usuarioId);
+    return new ServicoNomeDuplicadoException();
+  }
+
+  private static ServicoNomeDuplicadoException conflitoNaEdicao(Long id, String usuarioId) {
+    LOG.info(
+        "servicos.editar.conflito servicoId={} campo={} usuarioId={}",
+        id,
         ServicoNomeDuplicadoException.CAMPO,
         usuarioId);
     return new ServicoNomeDuplicadoException();
