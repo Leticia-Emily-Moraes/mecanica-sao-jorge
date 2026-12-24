@@ -976,4 +976,8 @@ Mesma seção `170:2912`, hoje com 3200 × 30022, 93 frames e 468 reações (458
 
 ### F29 · Protótipo de alta fidelidade de Financeiro (2026-12-24, ESQUADRO)
 
-Seção [`356:7911`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=356-7911) na página `20:2132` do arquivo de referência `FPdB8RymAnN81pbKfizdzE`: 29 frames (parcelas FP1–FP6, registro de pagamento FR1–FR7, lançamentos FL1–FL6, lançamento manual FM1–FM5, detalhe FD1–FD5), 1 componente novo (`356:7931`, status de parcela com ícone e rótulo), 93 reações, camadas de foco ocultas e anotações. Ponto de partida "F29 — Financeiro". Fora da seção, só o voltar do detalhe de OS da F28 ganhou uma condição para retornar ao lançamento. **Aguardando aprovação; a F39 segue sem aprovação** e o modo Present não foi percorrido. Detalhe, links, textos e dúvidas: `docs/design/F29-prototipo-financeiro.md`.
+Seção [`356:7911`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=356-7911) na página `20:2132` do arquivo de referência `FPdB8RymAnN81pbKfizdzE`: 32 frames (parcelas FP1–FP6, registro de pagamento FR1–FR8, lançamentos FL1–FL7, lançamento manual FM1–FM6, detalhe FD1–FD5), 1 componente novo (`356:7931`, status de parcela com ícone e rótulo), 110 reações, camadas de foco ocultas nos 32 frames e anotações. Ponto de partida "F29 — Financeiro".
+
+Fora da seção, em nós criados nesta operação: variável `navegacao/origemOS` (`365:9050`), voltar do detalhe de OS (`I225:5322;174:3019`), cartão `328:9469` e ícones no selo de status `170:2935` da F28.
+
+Capturas em `docs/design/f29-capturas/`. **Aguardando aprovação; a F39 segue sem aprovação** e o modo Present não foi percorrido. Detalhe, links, textos e dúvidas: `docs/design/F29-prototipo-financeiro.md`.
