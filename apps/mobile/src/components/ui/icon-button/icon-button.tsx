@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import type { ComponentProps, ReactElement } from 'react';
+import type { ComponentProps, ReactElement, Ref } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useFocusRing } from '@/theme/use-focus-ring';
@@ -14,6 +14,10 @@ export interface IconButtonProps {
   readonly accessibilityLabel: string;
   readonly onPress: () => void;
   readonly disabled?: boolean;
+  /** `danger`: ação que tira algo (lixeira do item da OS). */
+  readonly tone?: 'default' | 'danger';
+  /** Ref do controle, para devolver o foco ao fechar o popup aberto por ele. */
+  readonly triggerRef?: Ref<View>;
 }
 
 /**
@@ -25,12 +29,15 @@ export function IconButton({
   accessibilityLabel,
   onPress,
   disabled = false,
+  tone = 'default',
+  triggerRef,
 }: IconButtonProps): ReactElement {
   const { focusRingStyle, onFocus, onBlur } = useFocusRing();
 
   return (
     <View style={[styles.ringWrapper, focusRingStyle]}>
       <Pressable
+        ref={triggerRef}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         accessibilityState={{ disabled }}
@@ -38,9 +45,13 @@ export function IconButton({
         onFocus={onFocus}
         onBlur={onBlur}
         onPress={onPress}
-        style={styles.button}
+        style={[styles.button, disabled && styles.disabled]}
       >
-        <Ionicons name={icon} size={visual.iconSize} color={visual.iconColor} />
+        <Ionicons
+          name={icon}
+          size={visual.iconSize}
+          color={tone === 'danger' ? visual.dangerColor : visual.iconColor}
+        />
       </Pressable>
     </View>
   );

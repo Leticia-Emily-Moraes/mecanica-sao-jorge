@@ -8,7 +8,7 @@ export const TAMANHO_PAGINA_SERVICOS = 20;
 
 /** `GET /servicos`: sem `ativo`, traz ativos e inativos (D3). */
 export function listarServicos(
-  busca: { readonly q: string; readonly page: number },
+  busca: { readonly q: string; readonly page: number; readonly ativo?: true },
   token: string,
   signal: AbortSignal,
 ): Promise<Pagina<Servico>> {
@@ -16,6 +16,7 @@ export function listarServicos(
   return chamarApi({
     caminho: comParametros('/servicos', {
       q: termo === '' ? undefined : termo,
+      ativo: busca.ativo === true ? 'true' : undefined,
       page: busca.page,
       size: TAMANHO_PAGINA_SERVICOS,
     }),

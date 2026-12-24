@@ -7,6 +7,7 @@ import { OrderTotalsCard } from '@/components/ordens/order-totals-card';
 import { DetailScroll } from '@/components/ui/detail-scroll';
 import { InlineAlert } from '@/components/ui/inline-alert';
 import { osPermiteEdicao } from '@/formatters/os-status';
+import type { ItemNaOs } from '@/hooks/use-order-item-mutations';
 import { type ChaveTexto, t } from '@/i18n/strings';
 import type { OrdemDetalhe } from '@/services/order-detail-types';
 import type { StatusOs } from '@/services/orders-types';
@@ -19,6 +20,16 @@ export interface OrderDetailViewProps {
   readonly aviso?: ReactNode;
   /** "Alterar status", entre o resumo e os itens. */
   readonly acaoDeStatus?: ReactNode;
+  /** "Adicionar serviço" e "Adicionar peça": só aparecem em OS editável. */
+  readonly acaoDeServicos?: ReactNode;
+  readonly acaoDePecas?: ReactNode;
+  /** Sem ele, ou em OS não editável, os itens não têm lixeira. */
+  readonly onRemover?: (item: ItemNaOs) => void;
+  /** Item com o diálogo de remoção aberto. */
+  readonly itemEmConfirmacao?: ItemNaOs | null;
+  /** Há uma gravação em andamento. */
+  readonly bloqueado?: boolean;
+  readonly sinalDeTopo?: number;
 }
 
 /** Aviso do topo nas OS que não aceitam mais mudança nos itens. */
@@ -34,12 +45,33 @@ export function OrderDetailView({
   falhaAoAtualizar,
   aviso,
   acaoDeStatus,
+  acaoDeServicos,
+  acaoDePecas,
+  onRemover,
+  itemEmConfirmacao = null,
+  bloqueado = false,
+  sinalDeTopo,
 }: OrderDetailViewProps): ReactElement {
   const editavel = osPermiteEdicao(ordem.status);
   const avisoDoStatus = AVISO_DO_STATUS[ordem.status];
 
+  function linha(item: ItemNaOs): ReactElement {
+    return (
+      <OrderItemRow
+        key={item.id}
+        nome={item.nome}
+        quantidade={item.quantidade}
+        valor={item.valor}
+        subtotal={item.subtotal}
+        onRemover={editavel && onRemover ? () => onRemover(item) : undefined}
+        bloqueado={bloqueado}
+        confirmando={itemEmConfirmacao?.tipo === item.tipo && itemEmConfirmacao.id === item.id}
+      />
+    );
+  }
+
   return (
-    <DetailScroll gap="compact">
+    <DetailScroll gap="compact" sinalDeTopo={sinalDeTopo}>
       {aviso}
       {falhaAoAtualizar ? <InlineAlert message={t('os.detalhe.erroAtualizar')} flush /> : null}
       {avisoDoStatus === undefined ? null : (
@@ -51,30 +83,34 @@ export function OrderDetailView({
         title={t('os.detalhe.servicos')}
         note={t('os.detalhe.valorCongelado')}
         emptyMessage={t(editavel ? 'os.detalhe.servicos.vazio' : 'os.detalhe.servicos.vazioFinal')}
+        action={editavel ? acaoDeServicos : undefined}
       >
-        {ordem.itensServico.map((item) => (
-          <OrderItemRow
-            key={item.id}
-            nome={item.nome}
-            quantidade={item.quantidade}
-            valor={item.valorCobrado}
-            subtotal={item.subtotal}
-          />
-        ))}
+        {ordem.itensServico.map((item) =>
+          linha({
+            tipo: 'servico',
+            id: item.id,
+            nome: item.nome,
+            quantidade: item.quantidade,
+            valor: item.valorCobrado,
+            subtotal: item.subtotal,
+          }),
+        )}
       </OrderItemsSection>
       <OrderItemsSection
         title={t('os.detalhe.pecas')}
         emptyMessage={t(editavel ? 'os.detalhe.pecas.vazio' : 'os.detalhe.pecas.vazioFinal')}
+        action={editavel ? acaoDePecas : undefined}
       >
-        {ordem.itensPecas.map((item) => (
-          <OrderItemRow
-            key={item.id}
-            nome={item.nome}
-            quantidade={item.quantidade}
-            valor={item.valorUnitarioCobrado}
-            subtotal={item.subtotal}
-          />
-        ))}
+        {ordem.itensPecas.map((item) =>
+          linha({
+            tipo: 'peca',
+            id: item.id,
+            nome: item.nome,
+            quantidade: item.quantidade,
+            valor: item.valorUnitarioCobrado,
+            subtotal: item.subtotal,
+          }),
+        )}
       </OrderItemsSection>
       <OrderTotalsCard
         subtotalServicos={ordem.subtotalServicos}

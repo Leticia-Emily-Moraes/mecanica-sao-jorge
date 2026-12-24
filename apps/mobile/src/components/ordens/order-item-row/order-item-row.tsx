@@ -2,7 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 
+import { IconButton } from '@/components/ui/icon-button';
 import { formatarMoeda } from '@/formatters/currency';
+import { useRestoreFocusOnClose } from '@/hooks/use-restore-focus-on-close';
 import { t } from '@/i18n/strings';
 
 import { styles, visual } from './order-item-row.styles';
@@ -14,6 +16,11 @@ export interface OrderItemRowProps {
   readonly valor: number;
   /** Subtotal calculado pela API. */
   readonly subtotal: number;
+  /** Ausente quando a OS não aceita mais mudança: não há lixeira. */
+  readonly onRemover?: () => void;
+  readonly bloqueado?: boolean;
+  /** O diálogo de remoção deste item está aberto. */
+  readonly confirmando?: boolean;
 }
 
 /**
@@ -25,9 +32,13 @@ export function OrderItemRow({
   quantidade,
   valor,
   subtotal,
+  onRemover,
+  bloqueado = false,
+  confirmando = false,
 }: OrderItemRowProps): ReactElement {
   const unitario = formatarMoeda(valor);
   const total = formatarMoeda(subtotal);
+  const lixeira = useRestoreFocusOnClose(confirmando);
 
   return (
     <View testID="order-item-row" style={styles.card}>
@@ -52,6 +63,16 @@ export function OrderItemRow({
         </View>
         <Text style={styles.total}>{total}</Text>
       </View>
+      {onRemover === undefined ? null : (
+        <IconButton
+          icon="trash-outline"
+          tone="danger"
+          accessibilityLabel={t('os.detalhe.item.remover.rotulo', { item: nome })}
+          onPress={onRemover}
+          disabled={bloqueado}
+          triggerRef={lixeira}
+        />
+      )}
     </View>
   );
 }

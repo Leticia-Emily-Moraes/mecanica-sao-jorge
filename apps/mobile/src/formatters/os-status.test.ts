@@ -11,6 +11,10 @@ describe('osPermiteEdicao', () => {
       'EM_ANDAMENTO',
     ]);
   });
+
+  it('should refuse item changes when the status is outside the contract', () => {
+    expect(osPermiteEdicao('EM_GARANTIA')).toBe(false);
+  });
 });
 
 describe('formatarStatusDaOs', () => {

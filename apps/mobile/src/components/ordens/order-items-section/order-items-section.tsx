@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import type { ReactElement, ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { type ReactElement, type ReactNode, useEffect, useRef } from 'react';
+import { AccessibilityInfo, findNodeHandle, Text, View } from 'react-native';
 
 import { EmptyCard } from '@/components/ui/empty-card';
 
@@ -25,9 +25,23 @@ export function OrderItemsSection({
   children,
   action,
 }: OrderItemsSectionProps): ReactElement {
+  const titulo = useRef<Text>(null);
+  const quantidade = useRef(children.length);
+
+  // A linha removida leva o foco do leitor de tela junto: ele volta ao título da seção.
+  useEffect(() => {
+    if (children.length < quantidade.current) {
+      const alvo = findNodeHandle(titulo.current);
+      if (typeof alvo === 'number') {
+        AccessibilityInfo.setAccessibilityFocus(alvo);
+      }
+    }
+    quantidade.current = children.length;
+  }, [children.length]);
+
   return (
     <View style={styles.section}>
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text ref={titulo} accessibilityRole="header" style={styles.title}>
         {title}
       </Text>
       {note === undefined ? null : (

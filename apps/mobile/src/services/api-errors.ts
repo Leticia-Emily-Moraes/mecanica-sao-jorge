@@ -70,13 +70,21 @@ export class ErroDeValidacaoError extends Error {
   readonly status: 400 | 409;
   readonly campos: ReadonlyArray<CampoComErro>;
   readonly conflito: string | null;
+  /** Código estável do contrato, quando vem; separa os 409 entre si. */
+  readonly codigo: string | null;
 
-  constructor(status: 400 | 409, campos: ReadonlyArray<CampoComErro>, conflito: string | null) {
+  constructor(
+    status: 400 | 409,
+    campos: ReadonlyArray<CampoComErro>,
+    conflito: string | null,
+    codigo: string | null = null,
+  ) {
     super('A API recusou os dados enviados.');
     this.name = 'ErroDeValidacaoError';
     this.status = status;
     this.campos = campos;
     this.conflito = conflito;
+    this.codigo = codigo;
   }
 }
 

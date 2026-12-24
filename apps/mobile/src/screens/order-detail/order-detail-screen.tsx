@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { ReactElement } from 'react';
 
-import { OrderDetailView } from '@/components/ordens/order-detail-view';
+import { OrderDetailEditor } from '@/components/ordens/order-detail-editor';
 import { OrderStatusAction } from '@/components/ordens/order-status-action';
 import { InlineNotice } from '@/components/ui/inline-notice';
 import { NotFoundState } from '@/components/ui/not-found-state';
@@ -102,8 +102,9 @@ export default function OrdemDetalheScreen(): ReactElement {
         ) : null}
 
         {estado.tipo === 'sucesso' ? (
-          <OrderDetailView
+          <OrderDetailEditor
             ordem={estado.dados}
+            onRecarregar={ordem.atualizar}
             falhaAoAtualizar={ordem.falhaAoAtualizar || transicoes.falhaAoAtualizar}
             aviso={
               notice.aviso === 'statusAlterado' && statusNovo !== null ? (
