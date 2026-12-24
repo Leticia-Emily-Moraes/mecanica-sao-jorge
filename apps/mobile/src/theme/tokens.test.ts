@@ -47,6 +47,23 @@ describe('tokens (FPdB8 literal values)', () => {
     });
   });
 
+  // QA F55, defeito aberto (D22 da F42): 4,46:1 no seletor do item com erro e sem
+  // escolha. Quando o par passar de 4,5:1, trocar `it.failing` por `it`.
+  it.failing('should reach AA contrast when the placeholder sits on the error tint', () => {
+    const luminancia = (hex: string): number => {
+      const [r, g, b] = [1, 3, 5].map((inicio) => {
+        const canal = parseInt(hex.slice(inicio, inicio + 2), 16) / 255;
+        return canal <= 0.04045 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4;
+      }) as [number, number, number];
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+
+    const razao =
+      (luminancia(color.surface.errorTint) + 0.05) / (luminancia(color.text.placeholder) + 0.05);
+
+    expect(razao).toBeGreaterThanOrEqual(4.5);
+  });
+
   describe('color.border and color.action', () => {
     it.each([
       ['default (field at rest)', color.border.default, '#8C8780'],

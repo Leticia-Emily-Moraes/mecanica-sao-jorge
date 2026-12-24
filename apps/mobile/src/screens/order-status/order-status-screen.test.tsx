@@ -259,6 +259,18 @@ describe('OrdemStatusScreen', () => {
     expect(mockBack).toHaveBeenCalled();
   });
 
+  // QA F55, defeito aberto: o aviso de "sem próximo status" diz "entregue" também
+  // para OS cancelada. Quando corrigir o texto, trocar `it.failing` por `it`.
+  it.failing('should not say the order was delivered when it was cancelled', async () => {
+    ordem = ok({ ...ORDEM, status: 'CANCELADA' });
+    transicoes = ok([]);
+
+    renderWithSafeArea(<OrdemStatusScreen />);
+    await screen.findByRole('button', { name: 'Voltar para a OS' });
+
+    expect(screen.queryByText(/foi entregue/)).toBeNull();
+  });
+
   it('should say the order was not found when the API answers 404', async () => {
     ordem = falha(404, { codigo: 'ORDEM_SERVICO_NAO_ENCONTRADA', mensagem: 'nao existe' });
     transicoes = ordem;
