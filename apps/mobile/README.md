@@ -19,7 +19,12 @@ O que existe hoje:
   "Entrar novamente" quando a sessão salva não pode ser lida;
 - **Início** (`app/(menu)/inicio.tsx`, F41): destino pós-login. Sem módulo
   programado ainda, mostra o cabeçalho com o botão de usuário, o estado vazio
-  e a tab bar de 4 itens (Ordens, Clientes, Catálogo, Financeiro) desabilitados;
+  e a tab bar de 4 itens (Ordens, Clientes, Catálogo, Financeiro; Financeiro
+  segue desabilitado);
+- **Ordens de Serviço** (`app/(menu)/ordens-servico`, F42): lista com filtro por
+  status, busca por cliente ou placa e paginação, e criação de OS. Sem detalhe
+  ainda: o cartão não tem toque. Paridade com a F28 e capturas em
+  [`docs/design/F42-paridade.md`](../../docs/design/F42-paridade.md);
 - **Perfil** (`app/perfil.tsx`, F41): tela própria, sem tab bar, aberta pelo
   botão de usuário do cabeçalho; seta de voltar, avatar com iniciais, selo do
   perfil, cartão com Usuário, Perfil de acesso e Versão do app (lida de
