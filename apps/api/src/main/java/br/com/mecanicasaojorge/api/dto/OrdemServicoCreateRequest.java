@@ -36,10 +36,12 @@ public record OrdemServicoCreateRequest(
         @Size(max = DESCRICAO_MAX, message = DESCRICAO_TAMANHO)
         String descricaoProblema,
     @Schema(
-            description = "Somente dia (AAAA-MM-DD), de hoje em diante no fuso America/Sao_Paulo",
+            description =
+                "Somente dia (AAAA-MM-DD), de hoje (fuso America/Sao_Paulo) ate 9999-12-31",
             example = "2026-12-30")
         @JsonAlias("previsao_entrega")
         @NotNull(message = PREVISAO_OBRIGATORIA)
+        @DataGravavel(message = PREVISAO_MAXIMA)
         LocalDate previsaoEntrega) {
 
   /** A coluna e TEXT (65.535 bytes); com ate 4 bytes por caractere em utf8mb4, sempre cabe. */
@@ -51,6 +53,8 @@ public record OrdemServicoCreateRequest(
   public static final String DESCRICAO_TAMANHO =
       "A descrição do problema deve ter no máximo 16383 caracteres";
   public static final String PREVISAO_OBRIGATORIA = "Informe a previsão de entrega";
+  public static final String PREVISAO_MAXIMA =
+      "A previsão de entrega deve ser no máximo 31/12/9999";
 
   public OrdemServicoCreateRequest {
     descricaoProblema = AparoUnicode.aparar(descricaoProblema);

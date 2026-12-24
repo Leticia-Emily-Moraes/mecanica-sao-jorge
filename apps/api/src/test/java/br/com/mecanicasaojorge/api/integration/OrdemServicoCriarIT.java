@@ -190,6 +190,14 @@ class OrdemServicoCriarIT {
     abrir(corpo(cliente, veiculo, "Freio", hoje().toString())).andExpect(status().isCreated());
   }
 
+  /** Ano que a coluna DATE nao guarda e entrada invalida, nao erro interno. */
+  @Test
+  void shouldReturn400OnForecastWhenYearExceedsTheColumnRange() throws Exception {
+    for (String previsao : new String[] {"+10000-01-01", "+999999999-01-01"}) {
+      assertCampoInvalido(corpo(cliente, veiculo, "Freio", previsao), "previsaoEntrega");
+    }
+  }
+
   /** US-OS-10B. */
   @Test
   void shouldReturn400OnForecastWhenItIsMissing() throws Exception {
