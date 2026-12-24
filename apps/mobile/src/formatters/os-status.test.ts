@@ -1,33 +1,35 @@
+import { STATUS_OS } from '@/services/orders-types';
+
 import { formatarStatusDaOs, tomDoStatusDaOs } from './os-status';
 
 describe('formatarStatusDaOs', () => {
-  it('should replace the underscores with spaces and keep the case', () => {
-    expect(formatarStatusDaOs('EM_ANALISE')).toBe('EM ANALISE');
-    expect(formatarStatusDaOs('AGUARDANDO_PECA')).toBe('AGUARDANDO PECA');
+  it.each([
+    ['ABERTA', 'ABERTA'],
+    ['EM_ANALISE', 'EM ANÁLISE'],
+    ['AGUARDANDO_PECA', 'AGUARDANDO PEÇA'],
+    ['EM_ANDAMENTO', 'EM ANDAMENTO'],
+    ['FINALIZADA', 'FINALIZADA'],
+    ['ENTREGUE', 'ENTREGUE'],
+    ['CANCELADA', 'CANCELADA'],
+  ])('should write %s as %s', (status, texto) => {
+    expect(formatarStatusDaOs(status)).toBe(texto);
   });
 
-  it('should keep a single-word status as it is', () => {
-    expect(formatarStatusDaOs('ABERTA')).toBe('ABERTA');
+  it('should replace the underscores when the status is not in the contract', () => {
+    expect(formatarStatusDaOs('OUTRO_STATUS')).toBe('OUTRO STATUS');
   });
 
-  it('should return an empty text for an empty status', () => {
+  it('should return an empty text when the status is empty', () => {
     expect(formatarStatusDaOs('')).toBe('');
   });
 });
 
 describe('tomDoStatusDaOs', () => {
-  it('should use the in progress badge for EM_ANDAMENTO', () => {
-    expect(tomDoStatusDaOs('EM_ANDAMENTO')).toBe('inProgress');
+  it('should give each contract status its own tone', () => {
+    expect(new Set(STATUS_OS.map(tomDoStatusDaOs)).size).toBe(STATUS_OS.length);
   });
 
-  it('should use the success badge for ENTREGUE', () => {
-    expect(tomDoStatusDaOs('ENTREGUE')).toBe('success');
+  it('should use the neutral badge when the status is not in the contract', () => {
+    expect(tomDoStatusDaOs('OUTRO')).toBe('neutral');
   });
-
-  it.each(['ABERTA', 'EM_ANALISE', 'AGUARDANDO_PECA', 'FINALIZADA', 'CANCELADA', 'OUTRO'])(
-    'should use the neutral badge for %s, which has no drawn badge yet',
-    (status) => {
-      expect(tomDoStatusDaOs(status)).toBe('neutral');
-    },
-  );
 });
