@@ -1,8 +1,10 @@
 package br.com.mecanicasaojorge.api.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -26,6 +28,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -239,6 +242,35 @@ class OrdemServicoListagemIT {
     assertThat(nomes(listar("9876"))).containsExactly("João Lima");
   }
 
+  /** US-OS-LST-07: placa enviada com hifen e minuscula, gravada normalizada pela F04. */
+  @Test
+  void shouldFindByPlateWhenItWasRegisteredWithHyphenAndLowercase() throws Exception {
+    long maria = cliente("Maria Souza");
+    mockMvc
+        .perform(
+            post("/api/v1/clientes/{id}/veiculos", maria)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"placa\":\"abc-1d23\",\"marca\":\"Marca\",\"modelo\":\"Gol\",\"ano\":2015}")
+                .with(jwt()))
+        .andExpect(status().isCreated());
+    long veiculo = jdbcTemplate.queryForObject("SELECT MAX(id) FROM veiculos", Long.class);
+    os(maria, veiculo, "ABERTA", "2026-11-01 10:00:00");
+
+    for (String termo : new String[] {"abc-1d", "ABC1D23", "abc 1d23"}) {
+      assertThat(nomes(listar(termo))).containsExactly("Maria Souza");
+    }
+  }
+
+  /** US-OS-LST-07: o CHECK da V7 impede placa com hifen e minuscula gravada direto no banco. */
+  @Test
+  void shouldRejectUnnormalizedPlateWhenInsertedDirectlyInDatabase() {
+    long maria = cliente("Maria Souza");
+
+    assertThatThrownBy(() -> veiculo(maria, "abc-1234", "Gol"))
+        .hasMessageContaining("ck_veiculos_placa_formato");
+  }
+
   /** US-OS-LST-08. */
   @Test
   void shouldCombineStatusAndTermWithAndWhenBothAreGiven() throws Exception {
@@ -385,7 +417,10 @@ class OrdemServicoListagemIT {
             "ordens-servico.listar qLen=5 status=ABERTA page=0 size=20 total=1 usuarioId=42");
   }
 
-  /** US-OS-LST-01b e ADR-039: data com default do banco e fuso da JVM diferente de UTC. */
+  /**
+   * US-OS-LST-01b e ADR-039: data com default do banco. Servidor fora de UTC:
+   * FusoDoServidorMysqlIT.
+   */
   @Test
   void shouldReadDatabaseDefaultAsCurrentUtcInstantWhenDataAberturaIsNotInformed()
       throws Exception {
