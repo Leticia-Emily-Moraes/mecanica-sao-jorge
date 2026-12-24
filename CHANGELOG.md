@@ -24,6 +24,13 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F19 — OS: detalhe com itens de serviço e peça (API) — branch `feat/f19-f06c-os-detalhe-com-itens-de-servico-e-p`
+
+Só API; a tela é da F42. Referência: `docs/api/ordens-servico.md`. Sem migration.
+
+- Adicionado: `GET /api/v1/ordens-servico/{id}`, inclusão e remoção de itens de serviço e peça (com saída e estorno de estoque) e `PATCH .../desconto`.
+- Adicionado: status `AGUARDANDO_PECA`, `EM_ANDAMENTO`, `FINALIZADA`, `ENTREGUE` e `CANCELADA`; o filtro da listagem passa a aceitá-los.
+
 ### F18 — OS: abrir a partir de cliente e veículo (API) — branch `feat/f18-f06b-os-criar-a-partir-de-cliente-e-veic`
 
 Só API; a tela é da F42. Referência: `docs/api/ordens-servico.md`.
