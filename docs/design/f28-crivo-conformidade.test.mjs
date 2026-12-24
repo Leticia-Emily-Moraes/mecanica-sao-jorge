@@ -1,6 +1,6 @@
 // Testes de conformidade da F28 escritos pelo CRIVO (QA).
 // Só verificam o repositório (documentos e V2). Não tocam o Figma:
-// o conteúdo dos 50 frames NÃO é verificado por este arquivo.
+// o conteúdo dos 64 frames NÃO é verificado por este arquivo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -104,10 +104,10 @@ test('should register the deviation from premise 1 when the detail opens a separ
 
 test('should keep the figma.md frame count equal to the design doc when comparing both', () => {
   const figma = ler('docs', 'design', 'figma.md');
-  assert.match(figma, /50 frames/);
-  assert.match(design, /50 frames de tela/);
-  assert.match(figma, /132 reações/);
-  assert.match(design, /132 reações em 50 frames/);
+  assert.match(figma, /64 frames/);
+  assert.match(design, /64 frames de tela/);
+  assert.match(figma, /186 reações/);
+  assert.match(design, /186 reações em 64 frames/);
 });
 
 test('should keep the terminal statuses without options when reading the PRD transition table', () => {
@@ -125,23 +125,22 @@ test('should never offer ENTREGUE or CANCELADA as a source of cancellation when 
   for (const l of linhas) assert.match(l, /CANCELADA/);
 });
 
-// Lacunas abertas do QA (docs/product/F28-qa-crivo.md). Ficam como `todo`: rodam e
-// aparecem na saída sem derrubar a suíte. Remover o `todo` ao corrigir cada uma.
+// Lacunas M1, M2, M3 e M5 do QA (docs/product/F28-qa-crivo.md), corrigidas em 24/12.
 const inventario = design.slice(design.indexOf('## 5. Os frames'), design.indexOf('## 6.'));
 
-test('should list a frame for adding a part when reading the inventory', { todo: 'M2' }, () => {
+test('should list a frame for adding a part when reading the inventory', () => {
   assert.match(inventario, /adicionar peça/i);
 });
 
-test('should list an empty create form frame when reading the inventory', { todo: 'M1' }, () => {
+test('should list an empty create form frame when reading the inventory', () => {
   assert.match(inventario, /\| N\d+ \| vazio/i);
 });
 
-test('should identify the transition frame from ABERTA when reading the inventory', { todo: 'M3' }, () => {
+test('should identify the transition frame from ABERTA when reading the inventory', () => {
   assert.match(inventario, /\| T\d+ \|[^|]*aberta/i);
 });
 
-test('should register the pending placeholder token when reading the design doc', { todo: 'M5' }, () => {
+test('should register the pending placeholder token when reading the design doc', () => {
   assert.match(design, /placeholderError/);
 });
 
