@@ -1,5 +1,5 @@
 ---
-status: proposto
+status: aceito
 date: 2026-12-24
 decision-makers: [CARTOGRAFO (Arquiteto), pessoa dona do produto (aceite)]
 consulted: []
@@ -11,6 +11,7 @@ informed: [REGENTE, PRUMO, ESPRESSO, CRIVO, VIGIA]
 Histórico de status:
 
 * 2026-12-24: proposto (F22, CARTOGRAFO).
+* 2026-12-24: aceito pela pessoa dona do produto, na revisão da F22. A F32 deixa de ser pré-condição: a ordem é F22 e depois F32.
 
 Vínculos: F22; vale também para F23, F31 e F32. Par do [ADR-065](ADR-065-serializar-pagamentos-da-parcela-com-lock-pessimista-na-linha-da-parcela.md) (concorrência). Usa sem mudar o ADR-003 e o ADR-013 (Flyway aditivo), o ADR-006 (enum como texto) e o ADR-039 (relógio e fuso). Segue o desenho do ADR-050 (peça e movimentação na mesma transação).
 
@@ -132,5 +133,5 @@ O script rodou por cliente `mysql`. O mesmo comportamento pelo Flyway, pelo Hibe
 * **Risco residual 1:** não há coluna de autor no pagamento. O id do usuário fica só no log. Se a oficina pedir auditoria de caixa, é coluna nova (`usuario_id`, como no ADR-053) e linha nova no registro LGPD.
 * **Risco residual 2:** pagamento digitado errado não tem correção pelo sistema nesta fase.
 * O protótipo da F28 (D9) não mostra campo de data: a data é a do registro. O contrato aceita `data` opcional, então a tela pode omitir o campo.
-* Pendências: aceite da pessoa; PRUMO põe a F32 depois do merge da F22.
+* Pendência: a F32 só começa depois do merge da F22, porque usa as colunas da V17.
 * Revisitar quando houver estorno, conciliação bancária ou outra aplicação gravando em `pagamentos`.
