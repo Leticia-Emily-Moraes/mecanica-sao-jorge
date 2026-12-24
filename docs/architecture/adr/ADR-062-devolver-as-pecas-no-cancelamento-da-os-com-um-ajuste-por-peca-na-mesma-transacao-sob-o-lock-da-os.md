@@ -11,6 +11,7 @@ informed: [REGENTE, PRUMO, ESPRESSO, CRIVO, VIGIA, ANCORA]
 Histórico de status:
 
 * 2026-12-24: proposto (F20, CARTOGRAFO). Evidência em `mysql:8.4` (8.4.13, `REPEATABLE-READ`) nesta data. VIGIA e ANCORA ainda não revisaram.
+* 2026-12-24: revisto, ainda proposto, depois da revisão humana das 10:02. A regra 1 separa o log do efeito, entrou o risco residual 4 e a Confirmação ganhou a falha no `UPDATE` do status.
 
 Vínculos: F20 (US-OS-24, US-OS-25, US-OS-STS-11 a 15). Par do ADR-061 (matriz e contrato). Usa sem mudar: ADR-047 (lock nas peças), ADR-050 (ponto único de movimentação), ADR-053 (movimentação imutável) e ADR-060 (lock da OS).
 
@@ -69,7 +70,7 @@ Opção escolhida: "B", porque atende F1 a F5 com o método de lock que a F19 j�
 
 ### Regras normativas
 
-1. **Uma transação só.** `OrdemServicoStatusService` abre `@Transactional`; `registrar` entra nela (`REQUIRED`). Proibido `REQUIRES_NEW`, `@Async` ou evento depois do commit.
+1. **Uma transação só.** `OrdemServicoStatusService` abre `@Transactional`; `registrar` entra nela (`REQUIRED`). Proibido `REQUIRES_NEW`, `@Async` ou evento depois do commit para gravar status, saldo ou movimentação. Só o log `ACEITA` sai depois do commit (ADR-061, regra 10).
 2. **Ordem fixa:**
    1. ler o autor do `sub` do JWT;
    2. `buscarParaAtualizar(ordemId)`, a primeira consulta (404 se vazio);
@@ -77,7 +78,7 @@ Opção escolhida: "B", porque atende F1 a F5 com o método de lock que a F19 j�
    4. se o destino for `CANCELADA`, somar as peças da OS (regra 3);
    5. travar as peças (regra 4);
    6. chamar `registrar` uma vez por peça (regra 5);
-   7. gravar o status, logar e devolver o detalhe.
+   7. gravar o status, registrar o log para depois do commit e devolver o detalhe.
 3. **Soma no banco, sem carregar a peça.** Consulta nova em `OrdemServicoPecaRepository`: `peca.id` e `sum(quantidade)` por OS, agrupada e ordenada por `peca.id`. Não usar `listarPorOrdem`, que traz a peça por `join fetch` **antes** do lock (ADR-060, regra 4). `SUM` volta como `Long`: converter com `Math.toIntExact`.
 4. **Lock das peças numa consulta só.** Método novo em `PecaRepository` com `PESSIMISTIC_WRITE`, `where p.id in :ids order by p.id` (ADR-047, regra 5). Se voltarem menos peças que ids, lançar `IllegalStateException`: a FK impede, e seguir em frente perderia estoque. OS sem peças não chama a consulta nem `registrar` (STS-12).
 5. **Movimentação.** `registrar(peca, AJUSTE, +total, "Cancelamento da OS <id>", autor, ordem)`, com o prefixo em constante. Nunca `registrarManual`: ali 2 significaria "o saldo final é 2".
@@ -147,6 +148,7 @@ Dado pessoal: o único gravado é `movimentacoes_estoque.usuario_id`, já tratad
 1. **Peça já consumida.** O sistema devolve ao saldo tudo o que está na OS, mesmo o que foi instalado ou usado (óleo, por exemplo). Está fora do escopo do card, mas deixa saldo maior que a prateleira até alguém fazer o ajuste manual. A tela deve avisar antes de confirmar.
 2. **Refatoração que leia antes do lock** volta ao cenário C1 sem erro visível. O IT concorrente existe para isso.
 3. **Saldo acima de 2.147.483.647** falha em `Math.addExact`, responde 500 e desfaz tudo. Não é alcançável no uso real.
+4. **Log de estoque antes do commit.** `MovimentacaoEstoqueService.registrar` (F16) escreve `estoque.movimentar` antes do commit. No cancelamento desfeito, a linha `tipo=AJUSTE` aparece sem movimentação gravada (visto em execução em 2026-12-24). O banco fica certo; quem investigar pelo log precisa conferir a tabela. Corrigir afeta F14, F16 e F19: fica para card próprio.
 
 ### Confirmação
 
@@ -156,6 +158,7 @@ ITs com Testcontainers e MySQL 8.4, com transações reais (sem `@Transactional`
 * Dois `PATCH` para `CANCELADA` soltos juntos, repetidos 20 vezes: um 200, um 422 e uma devolução só.
 * Cancelamento e remoção de item soltos juntos, repetidos 20 vezes: a consulta de auditoria devolve 0 linhas nas duas ordens possíveis.
 * Falha forçada ao gravar a **segunda** movimentação: status, saldos e contagem de movimentações iguais aos de antes.
+* Falha forçada no `UPDATE` do status, depois de todas as movimentações: status, saldos e contagem iguais, sem linha `ACEITA`.
 * OS sem peças: 200 e 0 movimentações. Peça inativa: devolvida.
 * Teste unitário: transição recusada não chama a soma, o lock de peças nem `registrar`.
 * Revisão de PR: `OrdemServicoStatusService` não injeta `MovimentacaoEstoqueRepository`, e a primeira consulta é `buscarParaAtualizar`.
