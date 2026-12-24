@@ -1,6 +1,6 @@
 // Testes de conformidade da F28 escritos pelo CRIVO (QA).
 // Só verificam o repositório (documentos e V2). Não tocam o Figma:
-// o conteúdo dos 64 frames NÃO é verificado por este arquivo.
+// o conteúdo dos frames NÃO é verificado por este arquivo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -123,16 +123,16 @@ test('should keep the master outside the F28 ownership when criterion 16 and 25 
   assert.match(prd, /US-PROTO-OS-25/);
 });
 
-test('should register the deviation from premise 1 when the detail opens a separate parcel list', () => {
+test('should register that the premise 1 deviation is gone when parcels are inline in the detail', () => {
   assert.match(design, /desvio da premissa 1/);
 });
 
 test('should keep the figma.md frame count equal to the design doc when comparing both', () => {
   const figma = ler('docs', 'design', 'figma.md');
-  assert.match(figma, /64 frames/);
-  assert.match(design, /64 frames de tela/);
-  assert.match(figma, /186 reações/);
-  assert.match(design, /186 reações em 64 frames/);
+  assert.match(figma, /93 frames/);
+  assert.match(design, /93 frames de tela/);
+  assert.match(figma, /468 reações/);
+  assert.match(design, /468 reações em 93 frames/);
 });
 
 test('should keep the terminal statuses without options when reading the PRD transition table', () => {

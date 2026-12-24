@@ -4,7 +4,7 @@ Uma chave por texto de interface dos frames da seção `170:2912`. Reaproveita o
 
 Fora do dicionário: dados fictícios (nomes, placas, veículos, serviços, peças, motivo digitado), valores isolados, rótulos dos frames no canvas e o quadro T7 (documentação, não é tela).
 
-As chaves ficam neste arquivo; dentro dos frames, as anotações citam só as principais.
+As chaves ficam neste arquivo, e o cartão de anotação de cada tela cita as chaves dos textos dela (o T7 é referência). `os.desconto.editar` é nome acessível, sem texto visível.
 
 | Chave | Texto |
 |---|---|
@@ -42,7 +42,7 @@ As chaves ficam neste arquivo; dentro dos frames, as anotações citam só as pr
 | `os.lista.filtro.vazio.descricao` | Não há ordens com este status no momento. |
 | `os.lista.filtro.vazio.emAndamento` | Nenhuma OS em andamento |
 | `os.lista.filtro.vazio.mudou` | A OS #{numero} passou para Finalizada. Não há outras ordens neste filtro. |
-| `os.lista.filtro.verTodas` | Ver todas as OS |
+| `os.lista.filtro.limpar` | Limpar filtro |
 | `os.lista.busca.semResultado.titulo` | Nenhuma OS para “{termo}” |
 | `os.lista.busca.semResultado.descricao` | Confira o nome do cliente ou a placa digitada. |
 | `os.lista.busca.limpar` | Limpar busca |
@@ -63,15 +63,18 @@ As chaves ficam neste arquivo; dentro dos frames, as anotações citam só as pr
 | `os.criar.abrir` | Abrir OS |
 | `os.criar.cancelar` | Cancelar |
 | `os.criar.abrindo` | Abrindo OS… |
-| `os.criar.erro.resumo` | Corrija os 3 campos destacados para abrir a OS. |
+| `os.criar.erro.resumo.um` | Corrija 1 campo destacado para abrir a OS. |
+| `os.criar.erro.resumo.varios` | Corrija os {quantidade} campos destacados para abrir a OS. |
+| `os.criar.erro.clienteObrigatorio` | Escolha o cliente. |
 | `os.criar.erro.veiculoObrigatorio` | Escolha o veículo do cliente. |
 | `os.criar.erro.problemaObrigatorio` | Informe a descrição do problema. |
+| `os.criar.erro.previsaoObrigatoria` | Informe a previsão de entrega. |
 | `os.criar.erro.previsaoPassada` | A previsão não pode ser anterior a hoje ({data}). |
 | `os.criar.erro.salvar` | Não foi possível abrir a OS. Seus dados foram mantidos. Tente de novo. |
 | `os.criar.carregando` | Carregando clientes e veículos… |
 | `os.criar.erro.carregar.titulo` | Não foi possível carregar clientes e veículos |
 | `os.criar.sucesso.titulo` | OS aberta |
-| `os.criar.sucesso` | OS #{numero} aberta com sucesso. |
+| `os.criar.sucesso.mensagem` | OS #{numero} aberta com sucesso. |
 | `os.criar.sucesso.acaoDetalhe` | Ver detalhe da OS |
 | `os.criar.sucesso.acaoLista` | Voltar para a lista |
 | `os.detalhe.cliente` | Cliente |
@@ -86,7 +89,7 @@ As chaves ficam neste arquivo; dentro dos frames, as anotações citam só as pr
 | `os.detalhe.item.calculo` | {quantidade} × {valor} |
 | `os.detalhe.adicionarServico` | Adicionar serviço |
 | `os.detalhe.adicionarPeca` | Adicionar peça |
-| `os.detalhe.desconto` | Desconto |
+| `os.detalhe.desconto.rotulo` | Desconto |
 | `os.detalhe.desconto.acao` | Editar |
 | `os.detalhe.total` | Total |
 | `os.detalhe.parcelas.titulo` | Parcelas |
@@ -100,8 +103,6 @@ As chaves ficam neste arquivo; dentro dos frames, as anotações citam só as pr
 | `os.detalhe.entregue.avisoCurto` | OS entregue: não é possível alterar o status nem os itens. |
 | `os.detalhe.cancelada.aviso` | OS cancelada em {data}. Motivo: {motivo}. O status é final e não pode ser alterado. |
 | `os.detalhe.finalizada.aviso` | OS finalizada: aguardando a entrega ao cliente. |
-| `os.detalhe.verParcelas` | Ver parcelas |
-| `os.detalhe.verParcelasContagem` | Ver parcelas ({total}) |
 | `os.detalhe.carregando` | Carregando a OS… |
 | `os.detalhe.erro.titulo` | Não foi possível carregar a OS |
 | `os.detalhe.erro.voltar` | Voltar para a lista |
@@ -116,33 +117,44 @@ As chaves ficam neste arquivo; dentro dos frames, as anotações citam só as pr
 | `os.detalhe.item.valorCongeladoServico` | Valor congelado nesta OS: {valor} (preço do catálogo hoje). |
 | `os.detalhe.item.valorCongeladoPeca` | Valor congelado nesta OS: {quantidade} × {valor} = {total} (preço do catálogo hoje) |
 | `os.detalhe.item.adicionar.confirmar` | Adicionar à OS |
+| `os.detalhe.item.adicionar.cancelar` | Cancelar |
+| `os.detalhe.item.adicionar.salvando` | Adicionando… |
+| `os.detalhe.item.adicionar.erroServico` | Não foi possível adicionar o serviço. Nada mudou na OS. |
+| `os.detalhe.item.adicionar.erroPeca` | Não foi possível adicionar a peça. Nada mudou na OS. |
 | `os.desconto.editar` | Editar desconto |
 | `os.desconto.titulo` | Desconto da OS #{numero} |
-| `os.desconto.valor` | Desconto (R$) |
+| `os.desconto.campo.rotulo` | Desconto (R$) |
 | `os.desconto.aviso` | O desconto vale em reais e não pode passar da soma de serviços e peças ({maximo}). |
 | `os.desconto.salvar` | Salvar desconto |
-| `os.desconto.erro` | O desconto não pode ser maior que {maximo}. |
+| `os.desconto.salvando` | Salvando… |
+| `os.desconto.cancelar` | Cancelar |
+| `os.desconto.erro.salvar` | Não foi possível salvar o desconto. O valor digitado foi mantido. |
+| `os.desconto.erro.acimaDoMaximo` | O desconto não pode ser maior que {maximo}. |
 | `os.desconto.erro.resumo` | Corrija o desconto. Enquanto ele for inválido, o total não muda. |
 | `os.status.titulo` | Alterar status |
 | `os.status.atual` | OS #{numero} · Status atual |
 | `os.status.proximo` | Escolha o próximo status |
 | `os.status.aguardandoPeca.ajuda` | A OS fica parada até a peça chegar. |
 | `os.status.finalizada.ajuda` | O serviço terminou. As parcelas passam a ficar disponíveis. |
-| `os.status.cancelada.ajuda` | Encerra a OS. Você informa o motivo e não dá para voltar atrás. |
+| `os.status.cancelada.ajuda` | Encerra a OS. O motivo é opcional e não dá para voltar atrás. |
 | `os.status.emAnalise.ajuda` | A oficina está avaliando o problema do veículo. |
+| `os.status.emAndamento.ajuda` | O serviço está sendo feito. |
+| `os.status.entregue.ajuda` | O veículo foi entregue ao cliente. Depois disso a OS não muda mais. |
 | `os.status.confirmar` | Confirmar transição |
 | `os.status.final.aviso` | Esta OS foi entregue e não tem próximo status. OS entregues ou canceladas ficam só para consulta. |
 | `os.status.voltar` | Voltar para a OS |
 | `os.status.salvando` | Salvando… |
 | `os.status.erro.salvar` | Não foi possível alterar o status. Sua escolha foi mantida. Tente de novo. |
 | `os.status.sucesso` | Status alterado para {status}. |
+| `os.status.semParcelamento` | Esta OS ainda não tem parcelamento definido. |
+| `os.status.desistir` | Cancelar |
+| `os.status.matriz.titulo` | Matriz de transições de status da OS (provisória até a F20) |
 | `os.cancelar.titulo` | Cancelar OS |
 | `os.cancelar.aviso` | Cancelar encerra a OS. Depois disso ela fica só para consulta e não volta a ser editada. |
 | `os.cancelar.motivo` | Motivo do cancelamento (opcional) |
 | `os.cancelar.confirmar` | Confirmar |
 | `os.cancelar.voltar` | Voltar |
 | `os.parcela.titulo` | Parcelas |
-| `os.parcela.subtitulo` | OS #{numero} · {status} |
 | `os.parcela.totalOs` | Total da OS |
 | `os.parcela.recebido` | Recebido |
 | `os.parcela.emAberto` | Em aberto |
@@ -180,6 +192,8 @@ As chaves ficam neste arquivo; dentro dos frames, as anotações citam só as pr
 | `financeiro.pagamento.forma.boleto` | Boleto |
 | `financeiro.pagamento.registrar` | Registrar pagamento |
 | `financeiro.pagamento.registrando` | Registrando… |
+| `financeiro.pagamento.cancelar` | Cancelar |
+| `financeiro.pagamento.semSaldo` | Esta parcela não tem saldo em aberto. Não há pagamento para registrar. |
 | `financeiro.pagamento.erro.acimaDoSaldo` | O valor não pode ser maior que o saldo da parcela ({saldo}). |
 | `financeiro.pagamento.erro.registrar` | Não foi possível registrar o pagamento. Seus dados foram mantidos. Tente de novo. |
 | `financeiro.pagamento.erro.valorInvalido` | Informe um valor válido. |
@@ -187,3 +201,6 @@ As chaves ficam neste arquivo; dentro dos frames, as anotações citam só as pr
 | `financeiro.pagamento.erro.valorZero` | O valor precisa ser maior que R$ 0,00. |
 | `financeiro.pagamento.sucessoTotal` | Parcela {numero} de {total}: PAGO. Recebido {recebido}, saldo {saldo}. |
 | `financeiro.pagamento.sucessoParcial` | Parcela {numero} de {total}: PARCIAL. Recebido {recebido}, falta {saldo}. |
+| `prototipo.foraDoRoteiro.titulo` | Fora do roteiro |
+| `prototipo.foraDoRoteiro.descricao` | Este passo não faz parte do roteiro do protótipo. Nada foi alterado. |
+| `prototipo.foraDoRoteiro.fechar` | Fechar |
