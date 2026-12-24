@@ -24,6 +24,13 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F20 — OS: transição de status validada (API) — branch `feat/f20-f06d-os-transicao-de-status-validada`
+
+Só API; a tela é da F42. Referência: `docs/api/ordens-servico.md`. Sem migration.
+
+- Adicionado: `PATCH /api/v1/ordens-servico/{id}/status` e `GET .../transicoes`, com o erro `OS_TRANSICAO_INVALIDA` (422).
+- Adicionado: cancelar a OS devolve as peças ao estoque por um `AJUSTE` por peça, na mesma transação.
+
 ### F19 — OS: detalhe com itens de serviço e peça (API) — branch `feat/f19-f06c-os-detalhe-com-itens-de-servico-e-p`
 
 Só API; a tela é da F42. Referência: `docs/api/ordens-servico.md`. Sem migration.
