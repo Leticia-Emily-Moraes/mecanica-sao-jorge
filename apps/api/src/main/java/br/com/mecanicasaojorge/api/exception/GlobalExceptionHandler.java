@@ -1,5 +1,6 @@
 package br.com.mecanicasaojorge.api.exception;
 
+import br.com.mecanicasaojorge.api.dto.ParcelasChaves;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.time.OffsetDateTime;
@@ -103,7 +104,8 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(AppError.class)
   public ResponseEntity<ErrorResponse> handleAppError(AppError ex, HttpServletRequest request) {
-    return buildResponse(HttpStatus.UNPROCESSABLE_ENTITY, ex.getCodigo(), ex.getMessage(), request);
+    return buildResponse(
+        HttpStatus.UNPROCESSABLE_ENTITY, ex.getCodigo(), ex.getMessage(), request, ex.getErros());
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -223,6 +225,7 @@ public class GlobalExceptionHandler {
   private static String juntarMensagens(List<FieldError> campos) {
     return campos.stream()
         .map(FieldError::getDefaultMessage)
+        .map(ParcelasChaves::texto)
         .distinct()
         .reduce((primeira, segunda) -> primeira + "; " + segunda)
         .orElse("Dados invalidos");
