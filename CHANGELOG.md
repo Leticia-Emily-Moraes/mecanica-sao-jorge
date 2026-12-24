@@ -24,6 +24,14 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F18 — OS: abrir a partir de cliente e veículo (API) — branch `feat/f18-f06b-os-criar-a-partir-de-cliente-e-veic`
+
+Só API; a tela é da F42. Referência: `docs/api/ordens-servico.md`.
+
+- Adicionado: `POST /api/v1/ordens-servico`, com migration V15 (`descricao_problema`).
+- Alterado: as mensagens 404 passam a ser "Cliente não encontrado" e "Veículo não encontrado" (com acento) em todas as rotas; o `codigo` não muda.
+- Segurança: loggers que imprimiam o corpo da requisição, o `Authorization` ou valores gravados ficam fixados em `INFO`.
+
 ### F12 — Serviços: editar (API) — branch `feat/f12-f05c-servicos-editar`
 
 Só API e contrato. A tela de edição, o toggle e o indicador "Inativo" são da F36.
