@@ -18,6 +18,11 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
+  editable: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
   label: {
     fontFamily: typography.rowLabel.fontFamily,
     fontSize: typography.rowLabel.fontSize,
