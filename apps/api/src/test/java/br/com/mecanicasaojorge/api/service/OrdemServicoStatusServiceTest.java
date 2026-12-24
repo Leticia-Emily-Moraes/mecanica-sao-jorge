@@ -23,11 +23,19 @@ import br.com.mecanicasaojorge.api.repository.OrdemServicoRepository;
 import br.com.mecanicasaojorge.api.repository.PecaRepository;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /** Regras da mudanca de status e da devolucao de pecas (F20). Dados ficticios. */
+@ExtendWith(OutputCaptureExtension.class)
 class OrdemServicoStatusServiceTest {
 
   private static final long OS = 7L;
@@ -41,6 +49,32 @@ class OrdemServicoStatusServiceTest {
 
   private final OrdemServicoStatusService service =
       new OrdemServicoStatusService(ordens, itensPeca, pecas, estoque, detalhe);
+
+  @BeforeEach
+  void abrirSincronizacao() {
+    TransactionSynchronizationManager.initSynchronization();
+  }
+
+  @AfterEach
+  void fecharSincronizacao() {
+    TransactionSynchronizationManager.clearSynchronization();
+  }
+
+  @Test
+  void shouldLogAcceptedOnlyWhenTransactionCommits(CapturedOutput saida) {
+    ordemEm(StatusOS.ABERTA);
+
+    mudar(StatusOS.EM_ANALISE);
+
+    assertThat(saida.getOut()).doesNotContain("resultado=ACEITA");
+
+    TransactionSynchronizationManager.getSynchronizations()
+        .forEach(TransactionSynchronization::afterCommit);
+
+    assertThat(saida.getOut())
+        .contains(
+            "ordens-servico.status ordemId=7 origem=ABERTA destino=EM_ANALISE resultado=ACEITA");
+  }
 
   @Test
   void shouldChangeStatusWithoutTouchingStockWhenTransitionIsCommon() {
