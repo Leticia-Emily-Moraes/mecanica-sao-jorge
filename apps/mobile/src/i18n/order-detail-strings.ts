@@ -40,4 +40,38 @@ export const orderDetailStrings = {
   'os.detalhe.naoEncontrada.titulo': 'OS não encontrada', // F55
   'os.detalhe.naoEncontrada.descricao': 'Ela pode ter sido removida ou o endereço está errado.', // F55
   'os.lista.cartao.dica': 'Abre o detalhe da OS', // F55
+
+  'os.detalhe.alterarStatus': 'Alterar status',
+  'os.status.titulo': 'Alterar status',
+  'os.status.atual': 'OS #{numero} · Status atual',
+  'os.status.atual.rotulo': 'OS #{numero}, status atual: {status}', // F55
+  'os.status.proximo': 'Escolha o próximo status',
+  'os.status.emAnalise.ajuda': 'A oficina está avaliando o problema do veículo.',
+  'os.status.aguardandoPeca.ajuda': 'A OS fica parada até a peça chegar.',
+  'os.status.emAndamento.ajuda': 'O serviço está sendo feito.',
+  'os.status.finalizada.ajuda': 'O serviço terminou. As parcelas passam a ficar disponíveis.',
+  'os.status.entregue.ajuda': 'O veículo foi entregue ao cliente. Depois disso a OS não muda mais.',
+  'os.status.cancelada.ajudaSemMotivo': 'Encerra a OS. Não dá para voltar atrás.', // F55
+  'os.status.opcao.rotulo': '{status}. {ajuda}', // F55
+  'os.status.confirmar': 'Confirmar transição',
+  'os.status.desistir': 'Cancelar',
+  'os.status.salvando': 'Salvando…',
+  'os.status.sucesso': 'Status alterado para {status}.',
+  'os.status.erro.salvar':
+    'Não foi possível alterar o status. Sua escolha foi mantida. Tente de novo.',
+  'os.status.erro.transicao': 'Essa mudança de status não é mais permitida. Atualizamos as opções.', // F55
+  'os.status.erro.carregar': 'Não foi possível carregar as opções de status.', // F55
+  'os.status.carregando': 'Carregando opções de status…', // F55
+  'os.status.escolha.obrigatoria': 'Escolha o próximo status.', // F55
+  'os.status.final.aviso':
+    'Esta OS foi entregue e não tem próximo status. OS entregues ou canceladas ficam só para consulta.',
+  'os.status.voltar': 'Voltar para a OS',
+  'os.cancelar.titulo': 'Cancelar OS',
+  'os.cancelar.aviso':
+    'Cancelar encerra a OS. Depois disso ela fica só para consulta e não volta a ser editada.',
+  'os.cancelar.confirmar': 'Confirmar',
+  'os.cancelar.voltar': 'Voltar',
+  'os.status.cancelar.salvando': 'Cancelando OS…', // F55
+  'os.detalhe.erro.gravacaoSimultanea':
+    'Outra pessoa alterou esta OS. Confira os dados e tente de novo.', // F55
 } as const;

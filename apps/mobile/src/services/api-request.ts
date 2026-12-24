@@ -9,7 +9,7 @@ import {
 import { fetchAutenticado, SessaoExpiradaError } from './http-client';
 import { isRecord, isTextoOuNulo } from './type-guards';
 
-export type MetodoHttp = 'GET' | 'POST' | 'PUT';
+export type MetodoHttp = 'GET' | 'POST' | 'PUT' | 'PATCH';
 
 export interface PedidoApi<T> {
   readonly caminho: string;

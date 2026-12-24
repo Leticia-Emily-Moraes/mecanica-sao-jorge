@@ -58,6 +58,18 @@ export const APRESENTACAO_DO_STATUS: Readonly<Record<StatusOs, Apresentacao>> = 
   },
 };
 
+/** Nome do status para frases e leitor de tela ("Em andamento"), sem a caixa alta do selo. */
+export function nomeDoStatusDaOs(status: StatusOs): string {
+  return t(APRESENTACAO_DO_STATUS[status].filtro);
+}
+
+/** Status vindo de parâmetro de rota: só um valor do contrato passa. */
+export function lerStatusDaRota(
+  parametro: string | readonly string[] | undefined,
+): StatusOs | null {
+  return isStatusOs(parametro) ? parametro : null;
+}
+
 /** Itens e desconto só mudam antes da finalização (ADR-059); a API é quem recusa de fato. */
 export function osPermiteEdicao(status: string): boolean {
   return status !== 'FINALIZADA' && status !== 'ENTREGUE' && status !== 'CANCELADA';

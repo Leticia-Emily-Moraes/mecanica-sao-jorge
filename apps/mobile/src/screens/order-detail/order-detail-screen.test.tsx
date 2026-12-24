@@ -11,10 +11,16 @@ jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
+const mockPush = jest.fn();
 let mockPodeVoltar = true;
 let mockParametros: Record<string, string> = {};
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: mockBack, replace: mockReplace, canGoBack: () => mockPodeVoltar }),
+  useRouter: () => ({
+    back: mockBack,
+    replace: mockReplace,
+    push: mockPush,
+    canGoBack: () => mockPodeVoltar,
+  }),
   useLocalSearchParams: () => mockParametros,
   useFocusEffect: jest.fn(),
 }));
@@ -61,8 +67,22 @@ const SEM_ITENS = {
   valorTotal: 0,
 };
 
+const semRede = (): Promise<Response> => Promise.reject(new TypeError('Network request failed'));
+const resposta = (corpo: unknown, status = 200): Promise<Response> =>
+  Promise.resolve(fakeResponse(status, corpo));
+
 describe('OrdemDetalheScreen', () => {
   let fetchMock: jest.Mock;
+  let transicoes: () => Promise<Response>;
+
+  /** A OS responde com o que o teste pedir; os próximos status, à parte. */
+  function responderOrdem(ordem: () => Promise<Response>): void {
+    fetchMock.mockImplementation((url: string) =>
+      url.endsWith('/transicoes') ? transicoes() : ordem(),
+    );
+  }
+  const comOrdem = (corpo: unknown, status = 200): void =>
+    responderOrdem(() => resposta(corpo, status));
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -73,10 +93,12 @@ describe('OrdemDetalheScreen', () => {
       tratarSessaoExpirada,
     } as unknown as ReturnType<typeof useAuth>);
     fetchMock = mockFetch();
+    transicoes = () => resposta(['FINALIZADA', 'CANCELADA']);
   });
 
   it('should announce loading and offer no edit action while fetching', () => {
-    fetchMock.mockReturnValue(new Promise(() => undefined));
+    transicoes = () => new Promise(() => undefined);
+    responderOrdem(() => new Promise(() => undefined));
 
     renderWithSafeArea(<OrdemDetalheScreen />);
 
@@ -87,7 +109,7 @@ describe('OrdemDetalheScreen', () => {
   });
 
   it('should show the data, items and totals sent by the API', async () => {
-    fetchMock.mockResolvedValue(fakeResponse(200, ORDEM));
+    comOrdem(ORDEM);
 
     renderWithSafeArea(<OrdemDetalheScreen />);
 
@@ -108,7 +130,7 @@ describe('OrdemDetalheScreen', () => {
   });
 
   it('should show each empty section and a zero total when there are no items', async () => {
-    fetchMock.mockResolvedValue(fakeResponse(200, SEM_ITENS));
+    comOrdem(SEM_ITENS);
 
     renderWithSafeArea(<OrdemDetalheScreen />);
 
@@ -118,7 +140,8 @@ describe('OrdemDetalheScreen', () => {
   });
 
   it('should warn that items no longer change when the order was delivered', async () => {
-    fetchMock.mockResolvedValue(fakeResponse(200, { ...SEM_ITENS, status: 'ENTREGUE' }));
+    transicoes = () => resposta([]);
+    comOrdem({ ...SEM_ITENS, status: 'ENTREGUE' });
 
     renderWithSafeArea(<OrdemDetalheScreen />);
 
@@ -127,9 +150,7 @@ describe('OrdemDetalheScreen', () => {
   });
 
   it('should say the order was not found and go back to the list when the API answers 404', async () => {
-    fetchMock.mockResolvedValue(
-      fakeResponse(404, { codigo: 'ORDEM_SERVICO_NAO_ENCONTRADA', mensagem: 'nao existe' }),
-    );
+    comOrdem({ codigo: 'ORDEM_SERVICO_NAO_ENCONTRADA', mensagem: 'nao existe' }, 404);
     mockPodeVoltar = false;
 
     renderWithSafeArea(<OrdemDetalheScreen />);
@@ -140,8 +161,8 @@ describe('OrdemDetalheScreen', () => {
   });
 
   it('should offer to try again when the network fails', async () => {
-    fetchMock.mockRejectedValueOnce(new TypeError('Network request failed'));
-    fetchMock.mockResolvedValue(fakeResponse(200, ORDEM));
+    let tentativas = 0;
+    responderOrdem(() => (tentativas++ === 0 ? semRede() : resposta(ORDEM)));
 
     renderWithSafeArea(<OrdemDetalheScreen />);
     fireEvent.press(await screen.findByRole('button', { name: 'Tentar novamente' }));
@@ -150,11 +171,66 @@ describe('OrdemDetalheScreen', () => {
   });
 
   it('should drop the session when the API answers 401', async () => {
-    fetchMock.mockResolvedValue(fakeResponse(401, { codigo: 'NAO_AUTENTICADO' }));
+    comOrdem({ codigo: 'NAO_AUTENTICADO' }, 401);
 
     renderWithSafeArea(<OrdemDetalheScreen />);
 
     await screen.findByRole('progressbar');
     expect(tratarSessaoExpirada).toHaveBeenCalled();
+  });
+
+  it('should open the status screen when there is a next status', async () => {
+    comOrdem(ORDEM);
+
+    renderWithSafeArea(<OrdemDetalheScreen />);
+    fireEvent.press(await screen.findByRole('button', { name: 'Alterar status' }));
+
+    expect(mockPush).toHaveBeenCalledWith('/ordens-servico/207/status');
+  });
+
+  it('should offer no status action when there is no next status', async () => {
+    transicoes = () => resposta([]);
+    comOrdem({ ...ORDEM, status: 'CANCELADA' });
+
+    renderWithSafeArea(<OrdemDetalheScreen />);
+    await screen.findByText('Cliente Ficticio');
+
+    expect(screen.queryByRole('button', { name: 'Alterar status' })).toBeNull();
+  });
+
+  it('should let the person retry when the next statuses cannot be loaded', async () => {
+    transicoes = semRede;
+    comOrdem(ORDEM);
+    renderWithSafeArea(<OrdemDetalheScreen />);
+    const tentar = await screen.findByRole('button', { name: 'Tentar novamente' });
+    transicoes = () => resposta(['FINALIZADA']);
+
+    fireEvent.press(tentar);
+
+    expect(await screen.findByRole('button', { name: 'Alterar status' })).toBeTruthy();
+  });
+
+  it('should confirm the status change that brought the person back', async () => {
+    mockParametros = {
+      ordemId: '207',
+      aviso: 'statusAlterado',
+      avisoId: '1',
+      statusNovo: 'FINALIZADA',
+    };
+    comOrdem({ ...ORDEM, status: 'FINALIZADA' });
+
+    renderWithSafeArea(<OrdemDetalheScreen />);
+
+    expect(await screen.findByText('Status alterado para Finalizada.')).toBeTruthy();
+  });
+
+  it('should ignore a status that is not part of the contract in the route', async () => {
+    mockParametros = { ordemId: '207', aviso: 'statusAlterado', avisoId: '1', statusNovo: 'x' };
+    comOrdem(ORDEM);
+
+    renderWithSafeArea(<OrdemDetalheScreen />);
+    await screen.findByText('Cliente Ficticio');
+
+    expect(screen.queryByTestId('inline-notice')).toBeNull();
   });
 });

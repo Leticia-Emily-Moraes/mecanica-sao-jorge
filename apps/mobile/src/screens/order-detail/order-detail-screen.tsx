@@ -2,16 +2,25 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { ReactElement } from 'react';
 
 import { OrderDetailView } from '@/components/ordens/order-detail-view';
+import { OrderStatusAction } from '@/components/ordens/order-status-action';
+import { InlineNotice } from '@/components/ui/inline-notice';
 import { NotFoundState } from '@/components/ui/not-found-state';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { StateView } from '@/components/ui/state-view';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { formatarNumeroDaOs } from '@/formatters/order-number';
-import { formatarStatusDaOs, tomDoStatusDaOs } from '@/formatters/os-status';
+import {
+  formatarStatusDaOs,
+  lerStatusDaRota,
+  nomeDoStatusDaOs,
+  tomDoStatusDaOs,
+} from '@/formatters/os-status';
 import { useOrderDetail } from '@/hooks/use-order-detail';
+import { useOrderTransitions } from '@/hooks/use-order-transitions';
+import { useRouteNotice } from '@/hooks/use-route-notice';
 import { t } from '@/i18n/strings';
-import { lerIdDaRota } from '@/navigation/route-params';
+import { lerAviso, lerAvisoId, lerIdDaRota } from '@/navigation/route-params';
 
 /**
  * Detalhe da OS (F28, D1–D7). Só o id vem da rota; tudo o que a tela mostra,
@@ -19,10 +28,26 @@ import { lerIdDaRota } from '@/navigation/route-params';
  */
 export default function OrdemDetalheScreen(): ReactElement {
   const router = useRouter();
-  const parametros = useLocalSearchParams<{ ordemId?: string }>();
+  const parametros = useLocalSearchParams<{
+    ordemId?: string;
+    aviso?: string;
+    avisoId?: string;
+    statusNovo?: string;
+  }>();
   const ordemId = lerIdDaRota(parametros.ordemId);
   const ordem = useOrderDetail(ordemId);
+  const transicoes = useOrderTransitions(ordemId);
+  const notice = useRouteNotice(lerAviso(parametros.aviso), lerAvisoId(parametros.avisoId));
+  const statusNovo = lerStatusDaRota(parametros.statusNovo);
   const estado = ordem.estado;
+  const situacaoDoStatus =
+    transicoes.estado.tipo === 'sucesso'
+      ? transicoes.estado.dados.length > 0
+        ? 'disponivel'
+        : 'semOpcoes'
+      : transicoes.estado.tipo === 'erroConexao'
+        ? 'erro'
+        : 'carregando';
 
   function voltar(): void {
     if (router.canGoBack()) {
@@ -77,7 +102,26 @@ export default function OrdemDetalheScreen(): ReactElement {
         ) : null}
 
         {estado.tipo === 'sucesso' ? (
-          <OrderDetailView ordem={estado.dados} falhaAoAtualizar={ordem.falhaAoAtualizar} />
+          <OrderDetailView
+            ordem={estado.dados}
+            falhaAoAtualizar={ordem.falhaAoAtualizar || transicoes.falhaAoAtualizar}
+            aviso={
+              notice.aviso === 'statusAlterado' && statusNovo !== null ? (
+                <InlineNotice
+                  message={t('os.status.sucesso', { status: nomeDoStatusDaOs(statusNovo) })}
+                  onDismiss={notice.dispensar}
+                  dismissLabel={t('comum.aviso.dispensar')}
+                />
+              ) : undefined
+            }
+            acaoDeStatus={
+              <OrderStatusAction
+                situacao={situacaoDoStatus}
+                onAlterar={() => router.push(`/ordens-servico/${estado.dados.id}/status`)}
+                onTentarDeNovo={transicoes.tentarNovamente}
+              />
+            }
+          />
         ) : null}
       </ScreenContainer>
     </>
