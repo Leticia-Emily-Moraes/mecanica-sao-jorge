@@ -1,5 +1,5 @@
 ---
-status: proposto
+status: aceito
 date: 2026-12-24
 decision-makers: [CARTOGRAFO (Arquiteto), pessoa dona do produto (aceite)]
 consulted: []
@@ -11,10 +11,11 @@ informed: [REGENTE, BUSSOLA, ESPRESSO, CRIVO, VIGIA]
 Histórico de status:
 
 * 2026-12-24: proposto (F22, CARTOGRAFO).
+* 2026-12-24: aceito pela pessoa dona do produto, na revisão da F22. A concorrência entra no escopo e a premissa 6 do card muda.
 
 Vínculos: F22 e F43. Par do [ADR-064](ADR-064-gravar-pagamento-e-lancamento-financeiro-numa-transacao-unica-pelo-financeiroservice.md) (transação única). Mesmo mecanismo do ADR-047 (peça, espera de 3 s) e do ADR-060 (OS). Usa sem mudar o ADR-027 (409 sem nova tentativa).
 
-**Divergência de escopo.** A premissa 6 do card da F22 deixa a concorrência fora desta fase. A instrução do comandante pede a proteção. Este ADR segue a instrução: o custo é um método de repository, e o erro evitado é dinheiro registrado a mais, que não tem estorno nesta fase.
+**Mudança de escopo.** A premissa 6 original do card da F22 deixava a concorrência fora desta fase. A instrução do comandante pediu a proteção, e o aceite a confirmou. O texto novo está em [`F22-registro-pagamento.md`](../../product/F22-registro-pagamento.md). O motivo: o custo é um método de repository, e o erro evitado é dinheiro registrado a mais, que não tem estorno nesta fase.
 
 ## Contexto e problema
 
@@ -151,5 +152,5 @@ ITs com Testcontainers e MySQL 8.4, com transações reais (sem `@Transactional`
 ## Mais informações
 
 * Contrato, ameaças e fluxo de dado pessoal: seção da F22 em [`arquitetura-backend.md`](../arquitetura-backend.md).
-* Pendências: aceite da pessoa; BUSSOLA atualiza a premissa 6 do card.
+* Pendência: copiar a premissa 6 nova para o card, que fica no app da squad, fora do repositório.
 * Revisitar se a D2 reabrir, se aparecer 409 em uso normal ou se a oficina relatar pagamento parcial em dobro (aí a opção E entra).

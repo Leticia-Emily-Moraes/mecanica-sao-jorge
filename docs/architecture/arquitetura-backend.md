@@ -261,9 +261,9 @@ Exige JWT. Transação única com o lançamento (ADR-064) e lock na parcela (ADR
 
 | Campo de entrada | Regra |
 |---|---|
-| `valor` | obrigatório, número maior que zero, até 8 inteiros e 2 casas |
+| `valor` | obrigatório, número JSON maior que zero, até 8 inteiros e 2 casas. Zero à direita conta como casa: `10.000` é recusado |
 | `formaPagamento` | obrigatório, texto exato: `DINHEIRO`, `PIX`, `CARTAO` ou `BOLETO`. `forma_pagamento` também é aceito |
-| `data` | opcional, `AAAA-MM-DD`; ausente ou `null` é hoje em `America/Sao_Paulo`; não pode ser futura |
+| `data` | opcional, `AAAA-MM-DD`; ausente ou `null` é hoje em `America/Sao_Paulo`; não pode ser futura; ano a partir de 1000, o mínimo do `DATE` do MySQL |
 
 Resposta 201 (exemplo ilustrativo):
 
@@ -283,18 +283,24 @@ Resposta 201 (exemplo ilustrativo):
 | Status | Código | Quando | Mensagem |
 |---|---|---|---|
 | 400 | `VALIDACAO_CAMPO` | `valor` zero ou negativo | Valor do pagamento deve ser maior que zero |
-| 400 | `VALIDACAO_CAMPO` | `valor` ausente ou com mais de 2 casas | texto do campo `valor` |
+| 400 | `VALIDACAO_CAMPO` | `valor` ausente ou que não é número | Informe um valor válido |
+| 400 | `VALIDACAO_CAMPO` | `valor` com mais de 2 casas ou mais de 8 inteiros | Valor do pagamento deve ter no máximo 8 dígitos inteiros e 2 casas decimais |
 | 400 | `VALIDACAO_CAMPO` | `formaPagamento` ausente | Forma de pagamento é obrigatória |
 | 400 | `VALIDACAO_CAMPO` | `formaPagamento` fora da lista, em outra caixa ou de outro tipo | Forma de pagamento inválida |
 | 400 | `VALIDACAO_CAMPO` | `data` futura | Data do pagamento não pode ser futura |
-| 400 | `CORPO_INVALIDO` | JSON ilegível; `data` como `""`, número ou data e hora | a que já existe |
+| 400 | `CORPO_INVALIDO` | JSON ilegível; `data` fora do formato `AAAA-MM-DD`, inclusive `""`, número ou data e hora | a que já existe |
 | 401 | `NAO_AUTENTICADO` | sem token ou token inválido | a que já existe |
 | 404 | `PARCELA_NAO_ENCONTRADA` (novo) | parcela inexistente | Parcela não encontrada |
 | 409 | `GRAVACAO_SIMULTANEA` | espera do lock passou de 3 s, ou deadlock | a que já existe |
 | 422 | `PARCELA_QUITADA` (novo) | saldo zero antes do pagamento | Parcela já está quitada |
 | 422 | `PAGAMENTO_EXCEDE_SALDO` (novo) | `valor` maior que o saldo | Valor do pagamento excede o saldo da parcela |
 
-`data` não usa os desserializadores `...OuNulo`: eles transformariam uma data malformada em "hoje" sem avisar.
+Leitura do corpo:
+
+- **`data`:** desserializador próprio, que aceita só texto no formato exato `AAAA-MM-DD` e lança erro no resto (vazio, espaços, data e hora, número, lista, dia inexistente, ano menor que 1000). Não usa os `...OuNulo` nem o leitor padrão do Jackson: um nulo aqui viraria "hoje" sem avisar.
+- **`formaPagamento`:** no DTO é `String`, para separar as duas mensagens. Ausente ou `null` cai no `@NotNull` ("obrigatória"); outro texto cai no `@Pattern` ("inválida"). Valor que não é texto é lido como texto vazio, e por isso também é "inválida". A conversão para o enum fica no mapper. Um teste percorre `FormaPagamento.values()` para o padrão não se afastar do enum.
+- **`valor`:** `DecimalEstritoOuNuloDeserializer`, que já existe, com `@NotNull`.
+- **Mensagens:** texto em português direto na anotação, como em `OrdemServicoCreateRequest` (F18), sem catálogo novo. `erros[]` leva o `campo` e a `chave` nula. A data futura é julgada no service, por uma subclasse de `CampoInvalidoException` com o campo `data`.
 
 #### Ameaças e dado pessoal (F22)
 
