@@ -15,6 +15,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Generated;
+import org.hibernate.generator.EventType;
 
 /**
  * Item de servico de uma OS (tabela {@code ordens_servico_servicos}, migration V2).
@@ -43,12 +45,13 @@ public class OrdemServicoServico {
   @JoinColumn(name = "servico_id", nullable = false)
   private Servico servico;
 
-  @Column(name = "valor_cobrado", nullable = false, precision = 10, scale = 2)
+  @Column(name = "valor_cobrado", nullable = false, updatable = false, precision = 10, scale = 2)
   private BigDecimal valorCobrado;
 
-  @Column(nullable = false)
+  @Column(nullable = false, updatable = false)
   private int quantidade;
 
+  @Generated(event = EventType.INSERT)
   @Column(insertable = false, updatable = false, precision = 10, scale = 2)
   private BigDecimal subtotal;
 }

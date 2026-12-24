@@ -15,6 +15,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Generated;
+import org.hibernate.generator.EventType;
 
 /**
  * Item de peca de uma OS (tabela {@code ordens_servico_pecas}, migration V2).
@@ -44,12 +46,18 @@ public class OrdemServicoPeca {
   @JoinColumn(name = "peca_id", nullable = false)
   private Peca peca;
 
-  @Column(name = "valor_unitario_cobrado", nullable = false, precision = 10, scale = 2)
+  @Column(
+      name = "valor_unitario_cobrado",
+      nullable = false,
+      updatable = false,
+      precision = 10,
+      scale = 2)
   private BigDecimal valorUnitarioCobrado;
 
-  @Column(nullable = false)
+  @Column(nullable = false, updatable = false)
   private int quantidade;
 
+  @Generated(event = EventType.INSERT)
   @Column(insertable = false, updatable = false, precision = 10, scale = 2)
   private BigDecimal subtotal;
 }
