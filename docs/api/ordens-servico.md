@@ -1,6 +1,6 @@
 # API de Ordens de Serviço
 
-Referência dos endpoints de ordens de serviço (OS): abertura (F18), detalhe, itens e desconto (F19), status (F20) e listagem (F06a).
+Referência dos endpoints de ordens de serviço (OS): abertura (F18), detalhe, itens e desconto (F19), status (F20), geração de parcelas (F21) e listagem (F06a).
 
 ## Detalhe, itens e desconto (F19)
 
@@ -98,6 +98,54 @@ Regras:
 | 422 | `OS_TRANSICAO_INVALIDA` | "Transição de status inválida" |
 
 Dados pessoais: o `PATCH` devolve o mesmo detalhe da seção anterior; o `GET /transicoes` não devolve dado pessoal. O log leva `ordemId`, `origem`, `destino` e `resultado`.
+
+## Geração de parcelas (F21)
+
+Escrita a partir do código e do teste `OrdemServicoParcelaIT`; o exemplo é ilustrativo, não saiu de um `curl`. **Autenticação:** obrigatória.
+
+`POST /api/v1/ordens-servico/{id}/parcelas`
+
+```json
+{ "numeroParcelas": 3, "periodicidade": "MENSAL", "diaVencimento": 10 }
+```
+
+| Campo | Regra |
+|---|---|
+| `numeroParcelas` | inteiro de 1 a 12 |
+| `periodicidade` | `MENSAL` ou `SEMANAL` |
+| `diaVencimento` | inteiro de 1 a 31; obrigatório em `MENSAL`, proibido em `SEMANAL` |
+
+Resposta 201, gerada em 2026-11-05 para um total de 100,00:
+
+```json
+[
+  { "numero": 1, "totalParcelas": 3, "valorPrevisto": 33.33, "dataVencimento": "2026-11-10" },
+  { "numero": 2, "totalParcelas": 3, "valorPrevisto": 33.33, "dataVencimento": "2026-12-10" },
+  { "numero": 3, "totalParcelas": 3, "valorPrevisto": 33.34, "dataVencimento": "2027-01-10" }
+]
+```
+
+Regras:
+
+- Só OS `FINALIZADA` ou `ENTREGUE`, com total maior que zero, uma única vez. Não há edição, exclusão nem nova geração.
+- Valor: total dividido e arredondado para baixo em 2 casas; a última parcela recebe o restante.
+- A data de geração é hoje em `America/Sao_Paulo`, também para OS `ENTREGUE`.
+- `MENSAL`: a primeira vence no mês da geração se o dia não passou (hoje conta); senão no mês seguinte. Mês curto usa o último dia, sem alterar o dia dos meses seguintes.
+- `SEMANAL`: a parcela n vence 7 × n dias depois da geração.
+- A resposta não tem status de parcela (F07) nem id.
+
+| HTTP | `codigo` | Quando |
+|---|---|---|
+| 400 | `VALIDACAO_CAMPO` | campo inválido (`erros[].campo` e `erros[].chave`) |
+| 400 | `CORPO_INVALIDO` | corpo ausente ou JSON malformado |
+| 400 | `PARAMETRO_INVALIDO` | `id` não numérico, zero ou negativo |
+| 404 | `ORDEM_SERVICO_NAO_ENCONTRADA` | OS inexistente |
+| 409 | `OS_PARCELAS_STATUS_INVALIDO` | "A OS precisa estar FINALIZADA ou ENTREGUE para gerar parcelas" |
+| 409 | `OS_PARCELAS_JA_GERADAS` | "Parcelas já geradas para esta OS" |
+| 409 | `GRAVACAO_SIMULTANEA` | espera de lock esgotada |
+| 422 | `OS_PARCELAS_TOTAL_ZERO` | "OS com total zero não pode gerar parcelas" |
+
+Dados pessoais: a rota não recebe nem devolve dado pessoal. O log leva só ids de OS e de parcela e o motivo da recusa. Retenção e base legal no registro LGPD.
 
 ## POST /api/v1/ordens-servico
 

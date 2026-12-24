@@ -244,6 +244,14 @@ Exige JWT. Parâmetros: `status` (nome exato de `StatusOS`), `q` (até 100 carac
 
 ### Financeiro / Pagamentos
 `ParcelaController`, `ParcelaService`/`Impl`, `ParcelaRepository`, `Parcela`, `ParcelaResponseDTO` (com `StatusParcela` calculado em runtime, não persistido).
+
+Entregue na F07a (listagem): `ParcelaController`, `ParcelaService` (classe concreta), `CalculoStatusParcela`, `ParcelaRepository.buscarPorSituacao`, `ParcelaSaldo` (projeção), `ParcelaListResponse` (o `ParcelaResponse` é a saída da geração, F21) e `StatusParcela` no pacote `entity`. Sem migration.
+
+#### Contrato: `GET /api/v1/parcelas` (F07a)
+
+Exige JWT. Parâmetros: `status` (`PENDENTE`, `PARCIAL`, `PAGO`, `ATRASADO`; sem ele vêm só as em aberto), `page` (base 0, padrão 0) e `size` (padrão 20; acima de 100 é reduzido a 100, diferente das demais listagens, que respondem 400). Ordem fixa: `vencimento` e `id`, crescentes. Resposta 200 no envelope do ADR-017 (`itens`, `pagina`, `tamanho`, `totalItens`, `totalPaginas`). Cada item traz `id`, `ordemServicoId`, `clienteNome`, `numeroParcela`, `totalParcelas`, `vencimento`, `valorPrevisto`, `valorPago`, `saldo` e `status`. Erros no formato padrão: 400, 401 e 500.
+
+Status, nesta ordem de precedência: `PAGO` (pago >= previsto), `ATRASADO` (vencimento anterior a hoje em `America/Sao_Paulo`), `PARCIAL` (pago > 0), `PENDENTE`. `saldo = max(previsto - pago, 0)`. A precedência existe só em `CalculoStatusParcela`; o banco calcula os três fatos e filtra pelos códigos que o service informa. A F22 (estorno) deve ignorar pagamentos cancelados na subconsulta de `ParcelaRepository`.
 `PagamentoController`, `PagamentoService`/`Impl`, `PagamentoRepository`, `Pagamento`, `PagamentoRequestDTO`. Ao registrar um `Pagamento`, o service dispara a criação do lançamento em `Financeiro` (regra já definida no `CLAUDE.md`).
 `FinanceiroController`, `FinanceiroService`/`Impl`, `FinanceiroRepository`, `Financeiro`, `FinanceiroResponseDTO` — aceita lançamento manual sem OS associada (despesas).
 
@@ -280,6 +288,7 @@ GET    /api/v1/ordens-servico/{id}
 PATCH  /api/v1/ordens-servico/{id}/status
 
 GET    /api/v1/ordens-servico/{id}/parcelas
+GET    /api/v1/parcelas
 POST   /api/v1/parcelas/{id}/pagamentos
 
 GET    /api/v1/financeiro
