@@ -27,7 +27,10 @@ const sinal = new AbortController().signal;
 function cpfFicticio(): string {
   const digitos = Array.from({ length: 9 }, () => Math.floor(Math.random() * 10));
   for (let i = 0; i < 2; i += 1) {
-    const soma = digitos.reduce((total, d, posicao) => total + d * (digitos.length + 1 - posicao), 0);
+    const soma = digitos.reduce(
+      (total, d, posicao) => total + d * (digitos.length + 1 - posicao),
+      0,
+    );
     digitos.push(((soma * 10) % 11) % 10);
   }
   return digitos.join('');
@@ -63,7 +66,12 @@ descrever('contrato da OS com a API real', () => {
       descricaoProblema: 'Problema ficticio de contrato',
       previsaoEntrega: '2099-01-15',
     });
-    await adicionarItem(id, { tipo: 'servico', catalogoId: servicoId, quantidade: 1 }, token, sinal);
+    await adicionarItem(
+      id,
+      { tipo: 'servico', catalogoId: servicoId, quantidade: 1 },
+      token,
+      sinal,
+    );
     await adicionarItem(id, { tipo: 'peca', catalogoId: pecaId, quantidade: 1 }, token, sinal);
     return id;
   }
@@ -71,9 +79,8 @@ descrever('contrato da OS com a API real', () => {
   const obter = (id: number) => obterOrdem(id, token, sinal);
 
   beforeAll(async () => {
-    token = (
-      await autenticar(process.env.QA_F55_EMAIL ?? '', process.env.QA_F55_SENHA ?? '')
-    ).token;
+    token = (await autenticar(process.env.QA_F55_EMAIL ?? '', process.env.QA_F55_SENHA ?? ''))
+      .token;
     clienteId = await criar('/clientes', {
       nome: 'Cliente Ficticio Contrato',
       cpf: cpfFicticio(),
