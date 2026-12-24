@@ -1,20 +1,27 @@
 package br.com.mecanicasaojorge.api.mapper;
 
 import br.com.mecanicasaojorge.api.dto.ClienteResumo;
+import br.com.mecanicasaojorge.api.dto.ItemPecaResponse;
+import br.com.mecanicasaojorge.api.dto.ItemServicoResponse;
 import br.com.mecanicasaojorge.api.dto.OrdemServicoCreateRequest;
+import br.com.mecanicasaojorge.api.dto.OrdemServicoDetalheResponse;
 import br.com.mecanicasaojorge.api.dto.OrdemServicoListResponse;
 import br.com.mecanicasaojorge.api.dto.OrdemServicoResponse;
+import br.com.mecanicasaojorge.api.dto.VeiculoOsDetalhe;
 import br.com.mecanicasaojorge.api.dto.VeiculoResumo;
 import br.com.mecanicasaojorge.api.entity.Cliente;
 import br.com.mecanicasaojorge.api.entity.OrdemServico;
+import br.com.mecanicasaojorge.api.entity.OrdemServicoPeca;
+import br.com.mecanicasaojorge.api.entity.OrdemServicoServico;
 import br.com.mecanicasaojorge.api.entity.Veiculo;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
-/** Mapeia {@link OrdemServico} para o DTO de listagem (ADR-007, ADR-037, ADR-039). */
+/** Mapeia {@link OrdemServico} e seus itens para os DTOs (ADR-007, ADR-037, ADR-039, ADR-059). */
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface OrdemServicoMapper {
 
@@ -37,6 +44,33 @@ public interface OrdemServicoMapper {
   @Mapping(target = "desconto", ignore = true)
   @Mapping(target = "valorTotal", ignore = true)
   OrdemServico toEntity(OrdemServicoCreateRequest request, Cliente cliente, Veiculo veiculo);
+
+  @Mapping(source = "ordem.id", target = "id")
+  @Mapping(source = "ordem.status", target = "status")
+  @Mapping(source = "ordem.dataAbertura", target = "dataAbertura")
+  @Mapping(source = "ordem.dataPrevisaoEntrega", target = "previsaoEntrega")
+  @Mapping(source = "ordem.descricaoProblema", target = "descricaoProblema")
+  @Mapping(source = "ordem.cliente", target = "cliente")
+  @Mapping(source = "ordem.veiculo", target = "veiculo")
+  @Mapping(source = "ordem.subtotalServicos", target = "subtotalServicos")
+  @Mapping(source = "ordem.subtotalPecas", target = "subtotalPecas")
+  @Mapping(source = "ordem.desconto", target = "desconto")
+  @Mapping(source = "ordem.valorTotal", target = "valorTotal")
+  OrdemServicoDetalheResponse toDetalhe(
+      OrdemServico ordem,
+      List<OrdemServicoServico> itensServico,
+      List<OrdemServicoPeca> itensPecas);
+
+  @Mapping(source = "servico.id", target = "servicoId")
+  @Mapping(source = "servico.nome", target = "nome")
+  ItemServicoResponse toItemServico(OrdemServicoServico item);
+
+  @Mapping(source = "peca.id", target = "pecaId")
+  @Mapping(source = "peca.nome", target = "nome")
+  @Mapping(source = "peca.codigo", target = "codigo")
+  ItemPecaResponse toItemPeca(OrdemServicoPeca item);
+
+  VeiculoOsDetalhe toVeiculoDetalhe(Veiculo veiculo);
 
   ClienteResumo toClienteResumo(Cliente cliente);
 
