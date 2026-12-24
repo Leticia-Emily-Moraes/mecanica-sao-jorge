@@ -1,9 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { forwardRef, type ReactElement, type ReactNode } from 'react';
+import { forwardRef, type ReactElement, type ReactNode, useEffect } from 'react';
 import type { KeyboardTypeOptions, TextInputProps } from 'react-native';
-import { Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Text, TextInput, View } from 'react-native';
 
-import { useAnnounce } from '@/hooks/use-announce';
 import { useFocusRing } from '@/theme/use-focus-ring';
 
 import { styles, TOUCH_SLOP, visual } from './text-field.styles';
@@ -71,7 +70,11 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
   ref,
 ): ReactElement {
   const { focused, onFocus, onBlur } = useFocusRing();
-  useAnnounce(errorMessage ?? null);
+  useEffect(() => {
+    if (errorMessage !== undefined) {
+      AccessibilityInfo.announceForAccessibility(errorMessage);
+    }
+  }, [errorMessage]);
   const hasError = invalid || Boolean(errorMessage);
   const highlighted = focused || hasError;
   const detail =
