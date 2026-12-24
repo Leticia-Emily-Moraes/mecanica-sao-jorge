@@ -1,6 +1,67 @@
 # API de Ordens de Serviço
 
-Referência dos endpoints de ordens de serviço (OS). Hoje existe um só: a listagem (F06a).
+Referência dos endpoints de ordens de serviço (OS): abertura (F18) e listagem (F06a).
+
+## POST /api/v1/ordens-servico
+
+Abre uma OS para um cliente e um veículo dele. **Autenticação:** obrigatória, como na listagem.
+
+Esta seção foi escrita a partir do código e do teste `OrdemServicoCriarIT`; o exemplo é ilustrativo, não saiu de um `curl`.
+
+### Corpo (`application/json`)
+
+| Campo | Nome aceito também | Regra |
+|---|---|---|
+| `clienteId` | `cliente_id` | Obrigatório, inteiro positivo. Decimal, texto e zero são recusados. |
+| `veiculoId` | `veiculo_id` | Obrigatório, inteiro positivo. O veículo precisa ser do cliente. |
+| `descricaoProblema` | `descricao_problema` | Obrigatório, não pode ser só espaços, até 16.383 caracteres. As pontas são aparadas. |
+| `previsaoEntrega` | `previsao_entrega` | Obrigatória, `AAAA-MM-DD`, de hoje em diante. "Hoje" é o de `America/Sao_Paulo`. |
+
+`id`, `status`, `dataAbertura` e valores enviados no corpo são ignorados.
+
+```json
+{ "clienteId": 1, "veiculoId": 1, "descricaoProblema": "Freio falhando", "previsaoEntrega": "2026-12-30" }
+```
+
+### Resposta 201
+
+Cabeçalho `Location: /api/v1/ordens-servico/{id}`. A consulta por id **ainda não existe**: não siga o `Location`.
+
+```json
+{
+  "id": 4,
+  "status": "ABERTA",
+  "dataAbertura": "2026-12-24T12:00:00Z",
+  "previsaoEntrega": "2026-12-30",
+  "descricaoProblema": "Freio falhando",
+  "valorTotal": 0.00,
+  "cliente": { "id": 1, "nome": "Maria Souza" },
+  "veiculo": { "id": 1, "placa": "ABC1234", "modelo": "Gol" }
+}
+```
+
+Um veículo pode ter várias OS não encerradas: a nova é criada sem aviso e as anteriores não mudam. A API não bloqueia envio repetido; dois envios criam duas OS.
+
+### Erros
+
+| HTTP | `codigo` | Quando | `erros[]` |
+|---|---|---|---|
+| 400 | `VALIDACAO_CAMPO` | campo ausente ou inválido | `campo` em camelCase (`clienteId`, `veiculoId`, `descricaoProblema`, `previsaoEntrega`), mesmo se o envio usou snake_case; `chave` vem `null` |
+| 400 | `VALIDACAO_CAMPO` | previsão anterior a hoje | `previsaoEntrega`, chave `os.form.previsaoEntrega.passada` |
+| 400 | `CORPO_INVALIDO` | JSON malformado, data impossível ou tipo errado em `descricaoProblema` | vazio |
+| 401 | `NAO_AUTENTICADO` | sem token válido | vazio |
+| 404 | `CLIENTE_NAO_ENCONTRADO` / `VEICULO_NAO_ENCONTRADO` | id inexistente ("Cliente não encontrado" / "Veículo não encontrado") | vazio |
+| 415 | `TIPO_CONTEUDO_NAO_SUPORTADO` | `Content-Type` diferente de `application/json` | vazio |
+| 422 | `VEICULO_DE_OUTRO_CLIENTE` | "Veículo não pertence ao cliente informado" | vazio |
+
+A previsão no passado é checada antes de buscar cliente e veículo. Nenhum erro repete o valor enviado.
+
+### Dados pessoais e log
+
+- `descricaoProblema` é texto livre e pode conter dado pessoal. Finalidade: identificar o serviço pedido. Base legal: execução de contrato (LGPD, art. 7º, V). Retenção: anonimizar 5 anos após `ENTREGUE`/`CANCELADA` (provisório, confirmar com o contador; a rotina ainda não existe).
+- A descrição não vai para o log. O `application.yml` fixa em `INFO` os loggers que, em `DEBUG`/`TRACE`, a imprimiam (bind e core do Hibernate, `HandlerMethod`, `ExceptionHandlerExceptionResolver`) e o `org.apache.coyote.http11`, que imprimia a requisição crua, inclusive o `Authorization`. Não baixe o nível desses loggers em produção.
+
+Daqui para baixo, a listagem (F06a).
 
 Os exemplos abaixo vêm de execução real: a API (`api.jar`: os de sucesso em 2026-11-24, do ramo `docs/f06a-cartografo-adrs`; os de erro em 2026-12-23, da `main`) contra um MySQL 8.4 descartável em Docker, com dados fictícios. Os valores de `dataAbertura` foram gravados direto no banco para o exemplo ser estável.
 
