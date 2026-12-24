@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { OrderItemRow } from '@/components/ordens/order-item-row';
 import { OrderItemsSection } from '@/components/ordens/order-items-section';
@@ -15,6 +15,10 @@ export interface OrderDetailViewProps {
   readonly ordem: OrdemDetalhe;
   /** A releitura falhou; o que está na tela pode estar desatualizado. */
   readonly falhaAoAtualizar: boolean;
+  /** Aviso de ação concluída, no topo (F28 T6). */
+  readonly aviso?: ReactNode;
+  /** "Alterar status", entre o resumo e os itens. */
+  readonly acaoDeStatus?: ReactNode;
 }
 
 /** Aviso do topo nas OS que não aceitam mais mudança nos itens. */
@@ -25,15 +29,24 @@ const AVISO_DO_STATUS: Partial<Record<StatusOs, ChaveTexto>> = {
 };
 
 /** Conteúdo do detalhe da OS (F28 D1, D4, D6 e D7), de cima para baixo. */
-export function OrderDetailView({ ordem, falhaAoAtualizar }: OrderDetailViewProps): ReactElement {
+export function OrderDetailView({
+  ordem,
+  falhaAoAtualizar,
+  aviso,
+  acaoDeStatus,
+}: OrderDetailViewProps): ReactElement {
   const editavel = osPermiteEdicao(ordem.status);
-  const aviso = AVISO_DO_STATUS[ordem.status];
+  const avisoDoStatus = AVISO_DO_STATUS[ordem.status];
 
   return (
     <DetailScroll gap="compact">
+      {aviso}
       {falhaAoAtualizar ? <InlineAlert message={t('os.detalhe.erroAtualizar')} flush /> : null}
-      {aviso === undefined ? null : <InlineAlert message={t(aviso)} tone="info" flush />}
+      {avisoDoStatus === undefined ? null : (
+        <InlineAlert message={t(avisoDoStatus)} tone="info" flush />
+      )}
       <OrderSummaryCard ordem={ordem} />
+      {acaoDeStatus}
       <OrderItemsSection
         title={t('os.detalhe.servicos')}
         note={t('os.detalhe.valorCongelado')}

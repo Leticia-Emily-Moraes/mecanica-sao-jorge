@@ -25,9 +25,11 @@ export type AvisoDeSucesso =
   | 'servicoAtualizado'
   | 'pecaCadastrada'
   | 'movimentacaoRegistrada'
-  | 'osAberta';
+  | 'osAberta'
+  | 'statusAlterado';
 
 const AVISOS_VALIDOS: readonly AvisoDeSucesso[] = [
+  'statusAlterado',
   'criado',
   'editado',
   'veiculoCriado',

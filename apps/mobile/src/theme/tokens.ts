@@ -235,6 +235,9 @@ export const size = {
   summaryLabel: 84,
   /** Altura mínima da linha de item da OS (F28 D1); cresce com o texto. */
   orderItem: 60,
+  /** Círculo de opção e miolo marcado em "Alterar status" (F28 T1). */
+  radio: 22,
+  radioDot: 12,
 } as const;
 
 /**
