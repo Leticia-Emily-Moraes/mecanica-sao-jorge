@@ -2,9 +2,12 @@ package br.com.mecanicasaojorge.api.repository;
 
 import br.com.mecanicasaojorge.api.entity.OrdemServico;
 import br.com.mecanicasaojorge.api.entity.StatusOS;
+import jakarta.persistence.LockModeType;
+import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -40,4 +43,17 @@ public interface OrdemServicoRepository extends JpaRepository<OrdemServico, Long
       @Param("texto") String texto,
       @Param("placa") String placa,
       Pageable pageable);
+
+  /**
+   * Le a OS com lock pessimista de escrita (ADR-060). Toda escrita numa OS existente comeca por
+   * aqui, antes de qualquer outra leitura: uma leitura comum antes fixaria o snapshot e o total
+   * sairia errado. Sem {@code join fetch}, para nao travar cliente e veiculo.
+   */
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select o from OrdemServico o where o.id = :id")
+  Optional<OrdemServico> buscarParaAtualizar(@Param("id") Long id);
+
+  /** OS com cliente e veiculo, para o detalhe. */
+  @Query("select o from OrdemServico o join fetch o.cliente join fetch o.veiculo where o.id = :id")
+  Optional<OrdemServico> buscarDetalhe(@Param("id") Long id);
 }

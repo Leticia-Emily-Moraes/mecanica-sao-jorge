@@ -35,7 +35,15 @@ class CodigoErroTest {
             "PECA_CODIGO_DUPLICADO",
             "PECA_NAO_ENCONTRADA",
             "ESTOQUE_INSUFICIENTE",
-            "VEICULO_DE_OUTRO_CLIENTE");
+            "VEICULO_DE_OUTRO_CLIENTE",
+            "ORDEM_SERVICO_NAO_ENCONTRADA",
+            "OS_ITEM_NAO_ENCONTRADO",
+            "OS_STATUS_NAO_EDITAVEL",
+            "SERVICO_INATIVO",
+            "PECA_INATIVA",
+            "OS_DESCONTO_MAIOR_QUE_ITENS",
+            "OS_DESCONTO_IMPEDE_REMOCAO",
+            "OS_VALOR_ACIMA_DO_LIMITE");
   }
 
   @Test
