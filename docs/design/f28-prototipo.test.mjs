@@ -25,8 +25,8 @@ const linhasFrames = [...secao('## 5. Os frames', '## 6.').matchAll(/\| ([ODNTP]
 
 const unicos = new Map(linhasFrames.map((l) => [l.codigo, l.id]));
 
-test('should list the 50 frames with a node id each when reading section 5', () => {
-  assert.equal(unicos.size, 50);
+test('should list the 64 frames with a node id each when reading section 5', () => {
+  assert.equal(unicos.size, 64);
   for (const id of unicos.values()) assert.match(id, /^\d+:\d+$/);
 });
 
@@ -38,7 +38,7 @@ test('should not repeat a node id when listing the frames', () => {
 test('should cover the five groups of screens when listing the codes', () => {
   const prefixos = new Set([...unicos.keys()].map((c) => c[0]));
   assert.deepEqual([...prefixos].sort(), ['D', 'N', 'O', 'P', 'T']);
-  for (const c of ['O1', 'O6', 'N6', 'D13', 'T7', 'P14', 'P16', 'P18']) assert.ok(unicos.has(c), 'falta ' + c);
+  for (const c of ['O1', 'O6', 'N6', 'D13', 'T7', 'P14', 'P16', 'P18', 'N7', 'N9', 'O7', 'D14', 'T8', 'P19']) assert.ok(unicos.has(c), 'falta ' + c);
 });
 
 test('should cover the four states in the list screens when reading section 5', () => {
@@ -113,4 +113,11 @@ test('should register the F28 section in figma.md when the document is linked', 
   assert.match(figma, /F28 · Protótipo de alta fidelidade das Ordens de Serviço/);
   assert.match(figma, /170:2912/);
   assert.match(figma, /docs\/design\/F28-prototipo-os\.md/);
+});
+
+test('should use unique area.componente.texto keys when reading the i18n dictionary', () => {
+  const chaves = [...ler('F28-textos-i18n.md').matchAll(/^\| `([^`]+)` \|/gm)].map((m) => m[1]);
+  assert.ok(chaves.length > 0);
+  assert.equal(new Set(chaves).size, chaves.length);
+  for (const c of chaves) assert.match(c, /^[a-z]+(\.[a-zA-Z]+){2,}$/);
 });
