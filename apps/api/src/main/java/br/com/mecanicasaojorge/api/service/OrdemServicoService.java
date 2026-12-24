@@ -1,6 +1,7 @@
 package br.com.mecanicasaojorge.api.service;
 
 import br.com.mecanicasaojorge.api.dto.OrdemServicoCreateRequest;
+import br.com.mecanicasaojorge.api.dto.OrdemServicoDetalheResponse;
 import br.com.mecanicasaojorge.api.dto.OrdemServicoListResponse;
 import br.com.mecanicasaojorge.api.dto.OrdemServicoResponse;
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
@@ -9,12 +10,15 @@ import br.com.mecanicasaojorge.api.entity.OrdemServico;
 import br.com.mecanicasaojorge.api.entity.StatusOS;
 import br.com.mecanicasaojorge.api.entity.Veiculo;
 import br.com.mecanicasaojorge.api.exception.ClienteNaoEncontradoException;
+import br.com.mecanicasaojorge.api.exception.OrdemServicoNaoEncontradaException;
 import br.com.mecanicasaojorge.api.exception.PrevisaoEntregaNoPassadoException;
 import br.com.mecanicasaojorge.api.exception.VeiculoDeOutroClienteException;
 import br.com.mecanicasaojorge.api.exception.VeiculoNaoEncontradoException;
 import br.com.mecanicasaojorge.api.mapper.OrdemServicoMapper;
 import br.com.mecanicasaojorge.api.repository.ClienteRepository;
+import br.com.mecanicasaojorge.api.repository.OrdemServicoPecaRepository;
 import br.com.mecanicasaojorge.api.repository.OrdemServicoRepository;
+import br.com.mecanicasaojorge.api.repository.OrdemServicoServicoRepository;
 import br.com.mecanicasaojorge.api.repository.VeiculoRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -27,7 +31,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Regras de negocio das ordens de servico: listagem (F06a) e abertura (F18). */
+/** Regras de negocio das ordens de servico: listagem (F06a), abertura (F18) e detalhe (F19). */
 @Service
 public class OrdemServicoService {
 
@@ -44,6 +48,8 @@ public class OrdemServicoService {
   private final ClienteRepository clienteRepository;
   private final VeiculoRepository veiculoRepository;
   private final OrdemServicoMapper ordemServicoMapper;
+  private final OrdemServicoServicoRepository itemServicoRepository;
+  private final OrdemServicoPecaRepository itemPecaRepository;
   private final Clock clock;
 
   public OrdemServicoService(
@@ -51,7 +57,11 @@ public class OrdemServicoService {
       ClienteRepository clienteRepository,
       VeiculoRepository veiculoRepository,
       OrdemServicoMapper ordemServicoMapper,
+      OrdemServicoServicoRepository itemServicoRepository,
+      OrdemServicoPecaRepository itemPecaRepository,
       Clock clock) {
+    this.itemServicoRepository = itemServicoRepository;
+    this.itemPecaRepository = itemPecaRepository;
     this.ordemServicoRepository = ordemServicoRepository;
     this.clienteRepository = clienteRepository;
     this.veiculoRepository = veiculoRepository;
@@ -100,6 +110,21 @@ public class OrdemServicoService {
         veiculo.getId(),
         usuarioId);
     return ordemServicoMapper.toResponse(salva);
+  }
+
+  /**
+   * Detalhe da OS em tres consultas no mesmo snapshot (ADR-060, regra 11). Sem lock.
+   *
+   * @throws OrdemServicoNaoEncontradaException OS inexistente (404)
+   */
+  @Transactional(readOnly = true)
+  public OrdemServicoDetalheResponse detalhar(Long id) {
+    OrdemServico ordem =
+        ordemServicoRepository
+            .buscarDetalhe(id)
+            .orElseThrow(OrdemServicoNaoEncontradaException::new);
+    return ordemServicoMapper.toDetalhe(
+        ordem, itemServicoRepository.listarPorOrdem(id), itemPecaRepository.listarPorOrdem(id));
   }
 
   /**

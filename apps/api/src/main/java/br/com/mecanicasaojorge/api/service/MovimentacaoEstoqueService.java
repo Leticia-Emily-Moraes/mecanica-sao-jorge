@@ -4,6 +4,7 @@ import br.com.mecanicasaojorge.api.dto.MovimentacaoEstoqueRequest;
 import br.com.mecanicasaojorge.api.dto.MovimentacaoEstoqueResponse;
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
 import br.com.mecanicasaojorge.api.entity.MovimentacaoEstoque;
+import br.com.mecanicasaojorge.api.entity.OrdemServico;
 import br.com.mecanicasaojorge.api.entity.Peca;
 import br.com.mecanicasaojorge.api.entity.TipoMovimentacao;
 import br.com.mecanicasaojorge.api.exception.CampoInvalidoException;
@@ -157,6 +158,18 @@ public class MovimentacaoEstoqueService {
   @Transactional(propagation = Propagation.REQUIRED)
   public MovimentacaoEstoque registrar(
       Peca peca, TipoMovimentacao tipo, int quantidade, String motivo, Long usuarioId) {
+    return registrar(peca, tipo, quantidade, motivo, usuarioId, null);
+  }
+
+  /** Como a anterior, ligando a movimentacao a uma OS (F19). */
+  @Transactional(propagation = Propagation.REQUIRED)
+  public MovimentacaoEstoque registrar(
+      Peca peca,
+      TipoMovimentacao tipo,
+      int quantidade,
+      String motivo,
+      Long usuarioId,
+      OrdemServico ordem) {
     conferirSinal(tipo, quantidade);
     if (motivo == null || motivo.isBlank()) {
       throw new IllegalArgumentException("Motivo da movimentacao e obrigatorio");
@@ -170,6 +183,7 @@ public class MovimentacaoEstoqueService {
     MovimentacaoEstoque movimentacao =
         MovimentacaoEstoque.builder()
             .peca(peca)
+            .ordem(ordem)
             .usuario(usuarioRepository.getReferenceById(usuarioId))
             .tipo(tipo)
             .quantidade(quantidade)

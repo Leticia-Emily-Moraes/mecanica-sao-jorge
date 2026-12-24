@@ -1,6 +1,68 @@
 # API de Ordens de Serviço
 
-Referência dos endpoints de ordens de serviço (OS): abertura (F18) e listagem (F06a).
+Referência dos endpoints de ordens de serviço (OS): abertura (F18), detalhe, itens e desconto (F19) e listagem (F06a).
+
+## Detalhe, itens e desconto (F19)
+
+Escrita a partir do código e dos testes `OrdemServicoItemIT` e `OrdemServicoItemConcorrenciaIT`; o exemplo é ilustrativo, não saiu de um `curl`. Contrato: ADR-059. Transação e concorrência: ADR-060. **Autenticação:** obrigatória em todas as rotas.
+
+| Rota (sob `/api/v1/ordens-servico/{id}`) | Corpo | Sucesso |
+|---|---|---|
+| `GET` | — | 200 com o detalhe |
+| `POST /itens-servico` | `{"servicoId": 1, "quantidade": 2}` | 201, `Location` da OS e o detalhe |
+| `POST /itens-pecas` | `{"pecaId": 1, "quantidade": 3}` | 201, `Location` da OS e o detalhe |
+| `DELETE /itens-servico/{itemId}` | — | 204 |
+| `DELETE /itens-pecas/{itemId}` | — | 204 |
+| `PATCH /desconto` | `{"desconto": 50.00}` | 200 com o detalhe |
+
+`servico_id` e `peca_id` também são aceitos. `quantidade` é inteiro maior que zero. `desconto` é valor em reais, zero ou mais, com até 2 casas. Campos a mais no corpo, como `valorCobrado`, são ignorados.
+
+```json
+{
+  "id": 4,
+  "status": "ABERTA",
+  "dataAbertura": "2026-12-24T12:00:00Z",
+  "previsaoEntrega": "2026-12-30",
+  "descricaoProblema": "Freio falhando",
+  "cliente": { "id": 1, "nome": "Maria Souza" },
+  "veiculo": { "id": 1, "placa": "ABC1234", "marca": "Marca", "modelo": "Gol" },
+  "itensServico": [
+    { "id": 1, "servicoId": 1, "nome": "Troca de pastilhas", "valorCobrado": 80.00, "quantidade": 2, "subtotal": 160.00 }
+  ],
+  "itensPecas": [
+    { "id": 1, "pecaId": 1, "nome": "Pastilha", "codigo": "PA-1", "valorUnitarioCobrado": 25.00, "quantidade": 3, "subtotal": 75.00 }
+  ],
+  "subtotalServicos": 160.00,
+  "subtotalPecas": 75.00,
+  "desconto": 0.00,
+  "valorTotal": 235.00
+}
+```
+
+Regras:
+
+- O valor do item é o do catálogo no momento da inclusão. Mudar o preço depois não altera o item. Cada inclusão cria um item novo, e a API não bloqueia envio repetido: dois toques gravam dois itens e baixam o estoque duas vezes.
+- `subtotal` é coluna gerada pelo banco. Total = soma dos subtotais − desconto.
+- Itens e desconto só mudam em `ABERTA`, `EM_ANALISE`, `AGUARDANDO_PECA` e `EM_ANDAMENTO`. A consulta vale em qualquer status.
+- Incluir peça grava uma `SAIDA` ("Uso na OS {id}") e remover grava uma `ENTRADA` ("Estorno da OS {id}"), na mesma transação do item.
+
+Erros (os de autenticação e formato seguem o padrão geral):
+
+| HTTP | `codigo` | Quando |
+|---|---|---|
+| 400 | `VALIDACAO_CAMPO` | `servicoId`, `pecaId`, `quantidade` ou `desconto` inválido (`erros[].campo`) |
+| 400 | `PARAMETRO_INVALIDO` | `id` ou `itemId` não numérico, zero ou negativo |
+| 404 | `ORDEM_SERVICO_NAO_ENCONTRADA`, `SERVICO_NAO_ENCONTRADO`, `PECA_NAO_ENCONTRADA` | registro inexistente |
+| 404 | `OS_ITEM_NAO_ENCONTRADO` | item inexistente ou de outra OS |
+| 409 | `OS_STATUS_NAO_EDITAVEL` | OS `FINALIZADA`, `ENTREGUE` ou `CANCELADA` |
+| 409 | `GRAVACAO_SIMULTANEA` | espera de lock esgotada |
+| 422 | `SERVICO_INATIVO`, `PECA_INATIVA` | item do catálogo inativo |
+| 422 | `ESTOQUE_INSUFICIENTE` | saldo menor que a quantidade (`erros[]` vazio; na movimentação manual o mesmo código sai com 400) |
+| 422 | `OS_DESCONTO_MAIOR_QUE_ITENS` | desconto acima da soma dos itens |
+| 422 | `OS_DESCONTO_IMPEDE_REMOCAO` | a remoção deixaria o desconto acima dos itens |
+| 422 | `OS_VALOR_ACIMA_DO_LIMITE` | a soma passaria de 99.999.999,99 |
+
+Dados pessoais: o detalhe devolve `cliente.nome`, `veiculo.placa` e `descricaoProblema`; CPF, telefone, e-mail e endereço não saem. O log das escritas leva só ids e o valor do desconto.
 
 ## POST /api/v1/ordens-servico
 
@@ -25,7 +87,7 @@ Esta seção foi escrita a partir do código e do teste `OrdemServicoCriarIT`; o
 
 ### Resposta 201
 
-Cabeçalho `Location: /api/v1/ordens-servico/{id}`. A consulta por id **ainda não existe**: não siga o `Location`.
+Cabeçalho `Location: /api/v1/ordens-servico/{id}`, caminho da consulta por id (F19).
 
 ```json
 {
@@ -77,7 +139,7 @@ Lista as OS, da mais recente para a mais antiga, com filtro por status e busca p
 
 | Nome | Tipo | Padrão | Regra |
 |---|---|---|---|
-| `status` | texto | sem filtro | Nome exato de um valor de `StatusOS`, em maiúsculas (ex.: `ABERTA`). Hoje existem `ABERTA` e `EM_ANALISE`. Minúsculas dão 400. |
+| `status` | texto | sem filtro | Nome exato de um valor de `StatusOS`, em maiúsculas (ex.: `ABERTA`). Valores: `ABERTA`, `EM_ANALISE`, `AGUARDANDO_PECA`, `EM_ANDAMENTO`, `FINALIZADA`, `ENTREGUE`, `CANCELADA` (a mudança de status é da F20). Minúsculas dão 400. |
 | `q` | texto | sem busca | Trecho do nome do cliente ou da placa. Até 100 caracteres. Não diferencia maiúsculas. Na placa, hífen e espaço são ignorados. `%`, `_` e `!` valem como texto comum. |
 | `page` | inteiro | `0` | Base 0. Mínimo 0. |
 | `size` | inteiro | `20` | De 1 a 100. |
@@ -98,7 +160,7 @@ Regras de combinação:
 | `itens[].status` | texto | Valor de `StatusOS`. |
 | `itens[].dataAbertura` | texto | Instante em UTC, formato ISO-8601 com `Z`. |
 | `itens[].previsaoEntrega` | texto ou `null` | Data (`AAAA-MM-DD`). O campo sempre aparece; vem `null` sem previsão. |
-| `itens[].valorTotal` | número | Lido da coluna `valor_total`. Vem `0.00` enquanto a OS não tem itens (itens entram na F06c). |
+| `itens[].valorTotal` | número | Lido da coluna `valor_total`. Vem `0.00` enquanto a OS não tem itens. |
 | `itens[].cliente` | objeto | Só `id` e `nome`. CPF, telefone, e-mail e endereço não saem. |
 | `itens[].veiculo` | objeto | Só `id`, `placa` e `modelo`. |
 | `pagina` | número | Página devolvida (base 0). |

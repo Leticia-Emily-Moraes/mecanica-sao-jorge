@@ -2,6 +2,7 @@ package br.com.mecanicasaojorge.api.controller;
 
 import br.com.mecanicasaojorge.api.config.OpenApiConfig;
 import br.com.mecanicasaojorge.api.dto.OrdemServicoCreateRequest;
+import br.com.mecanicasaojorge.api.dto.OrdemServicoDetalheResponse;
 import br.com.mecanicasaojorge.api.dto.OrdemServicoListResponse;
 import br.com.mecanicasaojorge.api.dto.OrdemServicoResponse;
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
@@ -18,6 +19,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.net.URI;
 import org.springframework.http.MediaType;
@@ -25,6 +27,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -53,7 +56,7 @@ public class OrdemServicoController {
               + "descricao_problema e previsao_entrega como nomes alternativos.")
   @ApiResponse(
       responseCode = "201",
-      description = "OS criada; Location traz o caminho da OS (a consulta por id ainda nao existe)",
+      description = "OS criada; Location traz o caminho da consulta por id",
       content = @Content(schema = @Schema(implementation = OrdemServicoResponse.class)))
   @ApiResponse(
       responseCode = "400",
@@ -79,6 +82,25 @@ public class OrdemServicoController {
       @Valid @RequestBody OrdemServicoCreateRequest request, @AuthenticationPrincipal Jwt jwt) {
     OrdemServicoResponse criada = ordemServicoService.criar(request, jwt.getSubject());
     return ResponseEntity.created(URI.create("/api/v1/ordens-servico/" + criada.id())).body(criada);
+  }
+
+  @GetMapping("/{id}")
+  @Operation(summary = "Detalha uma ordem de servico com itens, desconto e total")
+  @ApiResponse(responseCode = "200", description = "Detalhe da OS, sem CPF nem endereco")
+  @ApiResponse(
+      responseCode = "400",
+      description = "Id invalido",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "401",
+      description = "Token ausente, invalido ou expirado",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "404",
+      description = "OS inexistente",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  public ResponseEntity<OrdemServicoDetalheResponse> detalhar(@PathVariable @Positive Long id) {
+    return ResponseEntity.ok(ordemServicoService.detalhar(id));
   }
 
   @GetMapping

@@ -23,7 +23,9 @@ import br.com.mecanicasaojorge.api.exception.VeiculoDeOutroClienteException;
 import br.com.mecanicasaojorge.api.exception.VeiculoNaoEncontradoException;
 import br.com.mecanicasaojorge.api.mapper.OrdemServicoMapper;
 import br.com.mecanicasaojorge.api.repository.ClienteRepository;
+import br.com.mecanicasaojorge.api.repository.OrdemServicoPecaRepository;
 import br.com.mecanicasaojorge.api.repository.OrdemServicoRepository;
+import br.com.mecanicasaojorge.api.repository.OrdemServicoServicoRepository;
 import br.com.mecanicasaojorge.api.repository.VeiculoRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -57,6 +59,8 @@ class OrdemServicoServiceTest {
           clienteRepository,
           veiculoRepository,
           mapper,
+          mock(OrdemServicoServicoRepository.class),
+          mock(OrdemServicoPecaRepository.class),
           Clock.fixed(Instant.parse("2026-12-25T02:00:00Z"), ZoneOffset.UTC));
 
   private static final LocalDate HOJE_EM_SAO_PAULO = LocalDate.of(2026, 12, 24);
