@@ -34,7 +34,8 @@ class CodigoErroTest {
             "SERVICO_NAO_ENCONTRADO",
             "PECA_CODIGO_DUPLICADO",
             "PECA_NAO_ENCONTRADA",
-            "ESTOQUE_INSUFICIENTE");
+            "ESTOQUE_INSUFICIENTE",
+            "VEICULO_DE_OUTRO_CLIENTE");
   }
 
   @Test

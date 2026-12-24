@@ -201,7 +201,7 @@ class ClienteControllerTest {
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.status").value(404))
             .andExpect(jsonPath("$.erro").value("Not Found"))
-            .andExpect(jsonPath("$.mensagem").value("Cliente nao encontrado"))
+            .andExpect(jsonPath("$.mensagem").value("Cliente não encontrado"))
             .andExpect(jsonPath("$.path").value(URL + "/999999"))
             .andExpect(jsonPath("$.timestamp").exists())
             .andReturn()

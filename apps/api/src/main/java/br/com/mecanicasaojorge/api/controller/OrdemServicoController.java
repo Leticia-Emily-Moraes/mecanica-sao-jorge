@@ -1,7 +1,9 @@
 package br.com.mecanicasaojorge.api.controller;
 
 import br.com.mecanicasaojorge.api.config.OpenApiConfig;
+import br.com.mecanicasaojorge.api.dto.OrdemServicoCreateRequest;
 import br.com.mecanicasaojorge.api.dto.OrdemServicoListResponse;
+import br.com.mecanicasaojorge.api.dto.OrdemServicoResponse;
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
 import br.com.mecanicasaojorge.api.entity.StatusOS;
 import br.com.mecanicasaojorge.api.exception.ErrorResponse;
@@ -13,13 +15,18 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
+import java.net.URI;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -35,6 +42,43 @@ public class OrdemServicoController {
 
   public OrdemServicoController(OrdemServicoService ordemServicoService) {
     this.ordemServicoService = ordemServicoService;
+  }
+
+  @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+  @Operation(
+      summary = "Abre uma ordem de servico para um cliente e um veiculo dele",
+      description =
+          "A OS nasce ABERTA, com valores zerados e data de abertura do servidor; status e data "
+              + "enviados no corpo sao ignorados. Aceita cliente_id, veiculo_id, "
+              + "descricao_problema e previsao_entrega como nomes alternativos.")
+  @ApiResponse(
+      responseCode = "201",
+      description = "OS criada; Location traz o caminho da OS (a consulta por id ainda nao existe)",
+      content = @Content(schema = @Schema(implementation = OrdemServicoResponse.class)))
+  @ApiResponse(
+      responseCode = "400",
+      description = "Campo ausente ou invalido, ou JSON malformado; nunca repete o valor enviado",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "401",
+      description = "Token ausente, invalido ou expirado",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "404",
+      description = "Cliente ou veiculo inexistente",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "415",
+      description = "Content-Type diferente de application/json",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "422",
+      description = "Veiculo nao pertence ao cliente informado",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  public ResponseEntity<OrdemServicoResponse> criar(
+      @Valid @RequestBody OrdemServicoCreateRequest request, @AuthenticationPrincipal Jwt jwt) {
+    OrdemServicoResponse criada = ordemServicoService.criar(request, jwt.getSubject());
+    return ResponseEntity.created(URI.create("/api/v1/ordens-servico/" + criada.id())).body(criada);
   }
 
   @GetMapping

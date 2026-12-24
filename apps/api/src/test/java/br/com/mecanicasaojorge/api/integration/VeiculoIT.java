@@ -329,7 +329,7 @@ class VeiculoIT {
   void shouldReturn404AndStoreNothingWhenClientDoesNotExist() throws Exception {
     criar(999999L, corpo(PLACA))
         .andExpect(status().isNotFound())
-        .andExpect(jsonPath("$.mensagem").value("Cliente nao encontrado"));
+        .andExpect(jsonPath("$.mensagem").value("Cliente não encontrado"));
 
     assertThat(totalVeiculos()).isZero();
   }
@@ -577,7 +577,7 @@ class VeiculoIT {
   void shouldReturn404WhenEditingMissingVehicle() throws Exception {
     editar(999999L, corpo(PLACA))
         .andExpect(status().isNotFound())
-        .andExpect(jsonPath("$.mensagem").value("Veiculo nao encontrado"));
+        .andExpect(jsonPath("$.mensagem").value("Veículo não encontrado"));
   }
 
   // US-VEI-03: detalhe (criterios 19 e 20)
@@ -625,7 +625,7 @@ class VeiculoIT {
     mockMvc
         .perform(get("/api/v1/veiculos/999999").with(jwt()))
         .andExpect(status().isNotFound())
-        .andExpect(jsonPath("$.mensagem").value("Veiculo nao encontrado"));
+        .andExpect(jsonPath("$.mensagem").value("Veículo não encontrado"));
   }
 
   // US-VEI-04: lista do cliente (criterios 21 a 23)
@@ -658,7 +658,7 @@ class VeiculoIT {
     mockMvc
         .perform(get("/api/v1/clientes/999999/veiculos").with(jwt()))
         .andExpect(status().isNotFound())
-        .andExpect(jsonPath("$.mensagem").value("Cliente nao encontrado"));
+        .andExpect(jsonPath("$.mensagem").value("Cliente não encontrado"));
   }
 
   // US-VEI-05: log mascarado (criterio 24)
@@ -779,7 +779,8 @@ class VeiculoIT {
     inserirVeiculo(clienteId, PLACA);
 
     assertThat(versoes)
-        .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14");
+        .containsExactly(
+            "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15");
     assertThat(
             jdbcTemplate.queryForList(
                 "SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE "
