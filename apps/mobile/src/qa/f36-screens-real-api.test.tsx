@@ -537,6 +537,7 @@ suite('F36 telas contra a API real', () => {
 
       const linhas = await screen.findAllByLabelText(/^Item do histórico/);
 
+      expect(anuncios).toContain('Movimentação registrada.');
       expect(linhas.map((l) => String(l.props.accessibilityLabel).split(', ')[2])).toEqual([
         'contagem ficticia',
         'uso ficticio',
