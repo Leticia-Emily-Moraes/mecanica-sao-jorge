@@ -202,7 +202,7 @@ Observados no teste de integração `OrdemServicoListagemIT` (relato do ESPRESSO
 ### Não verificado
 
 - Desempenho de `like %termo%` com muitas OS: sem teste de carga. O ADR-037 diz quando criar índice.
-- Token de usuário desativado ainda recebe 200 até expirar (visto em 2026-12-23). A correção está no ADR-058 (proposto, sem código).
-- A busca por placa conta com a V7 da F04, na `main`: o banco recusa placa com hífen ou minúscula, e o cadastro grava `abc-1d23` como `ABC1D23`. Conferido em 2026-12-23 com a API rodando; falta teste automatizado desse caminho.
+- Token de usuário desativado ou inexistente recebe 401 (ADR-058, ainda proposto). Coberto por `OrdemServicoListagemSegurancaIT`.
+- A busca por placa conta com a V7 da F04, na `main`: o banco recusa placa com hífen ou minúscula, e o cadastro grava `abc-1d23` como `ABC1D23`. Coberto por `OrdemServicoListagemIT`.
 - Os exemplos usam `-03:00` no `timestamp` de erro porque o servidor local roda nesse fuso. Só `dataAbertura` é garantido em UTC, e o instante sai certo também com o servidor MySQL em -03:00 (ADR-039).
 - Os dados de teste foram inseridos por SQL com cliente de linha de comando. O nome "João Lima" saiu com acento corrompido na resposta (efeito da codificação da carga de teste, não investigado), por isso o exemplo 1 não o mostra.
