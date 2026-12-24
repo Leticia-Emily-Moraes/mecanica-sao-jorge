@@ -16,20 +16,27 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.web.servlet.ResultActions;
 
 /** Atomicidade e corrida do cancelamento da OS (F20, ADR-062). */
+@ExtendWith(OutputCaptureExtension.class)
 class OrdemServicoStatusConcorrenciaIT extends OrdemServicoItemSuporte {
 
   private static final String RESTRICAO = "ck_teste_falha_no_cancelamento";
 
-  private boolean restricaoCriada;
+  private static final String RESTRICAO_STATUS = "ck_teste_falha_no_status";
+
+  private String tabelaRestrita;
+  private String restricaoCriada;
 
   @AfterEach
   void removerRestricao() {
-    if (restricaoCriada) {
-      jdbcTemplate.execute("ALTER TABLE movimentacoes_estoque DROP CHECK " + RESTRICAO);
-      restricaoCriada = false;
+    if (restricaoCriada != null) {
+      jdbcTemplate.execute("ALTER TABLE " + tabelaRestrita + " DROP CHECK " + restricaoCriada);
+      restricaoCriada = null;
     }
   }
 
@@ -41,11 +48,8 @@ class OrdemServicoStatusConcorrenciaIT extends OrdemServicoItemSuporte {
     incluirPeca(os, pecaB, 1).andExpect(status().isCreated());
     jdbcTemplate.update("UPDATE ordens_servico SET status = 'EM_ANDAMENTO' WHERE id = ?", os);
     // So a devolucao de 1 unidade falha: a da peca B, gravada depois da peca A.
-    jdbcTemplate.execute(
-        "ALTER TABLE movimentacoes_estoque ADD CONSTRAINT "
-            + RESTRICAO
-            + " CHECK (motivo NOT LIKE 'Cancelamento%' OR quantidade <> 1)");
-    restricaoCriada = true;
+    restringir(
+        "movimentacoes_estoque", RESTRICAO, "motivo NOT LIKE 'Cancelamento%' OR quantidade <> 1");
 
     cancelar(os).andExpect(status().is5xxServerError());
 
@@ -58,7 +62,28 @@ class OrdemServicoStatusConcorrenciaIT extends OrdemServicoItemSuporte {
     assertThat(contar("movimentacoes_estoque")).isEqualTo(2);
   }
 
-  @RepeatedTest(10)
+  @Test
+  void shouldNotLogAcceptedWhenTransactionIsRolledBackAfterAdjustments(CapturedOutput saida)
+      throws Exception {
+    long peca = peca("25.00", 10, true);
+    incluirPeca(os, peca, 2).andExpect(status().isCreated());
+    // Falha so no UPDATE do status, depois de gravadas as movimentacoes.
+    restringir("ordens_servico", RESTRICAO_STATUS, "status <> 'CANCELADA'");
+    int inicio = saida.getOut().length();
+
+    cancelar(os).andExpect(status().is5xxServerError());
+
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT status FROM ordens_servico WHERE id = ?", String.class, os))
+        .isEqualTo("ABERTA");
+    assertThat(saldo(peca)).isEqualTo(8);
+    assertThat(contar("movimentacoes_estoque")).isEqualTo(1);
+    assertThat(saida.getOut().substring(inicio))
+        .doesNotContain("ordens-servico.status ordemId=" + os + " ");
+  }
+
+  @RepeatedTest(20)
   void shouldReturnPartsOnceWhenTwoCancellationsRunTogether() throws Exception {
     long peca = peca("25.00", 10, true);
     incluirPeca(os, peca, 2).andExpect(status().isCreated());
@@ -70,7 +95,7 @@ class OrdemServicoStatusConcorrenciaIT extends OrdemServicoItemSuporte {
     assertThat(contar("movimentacoes_estoque")).isEqualTo(2);
   }
 
-  @RepeatedTest(10)
+  @RepeatedTest(20)
   void shouldReturnPartsOnceWhenCancellationRacesItemRemoval() throws Exception {
     long peca = peca("25.00", 10, true);
     String json = incluirPeca(os, peca, 2).andReturn().getResponse().getContentAsString();
@@ -99,6 +124,13 @@ class OrdemServicoStatusConcorrenciaIT extends OrdemServicoItemSuporte {
     assertThat(respostas).containsExactly(200, 200);
     assertThat(saldo(pecaA)).isEqualTo(10);
     assertThat(saldo(pecaB)).isEqualTo(10);
+  }
+
+  private void restringir(String tabela, String nome, String condicao) {
+    jdbcTemplate.execute(
+        "ALTER TABLE " + tabela + " ADD CONSTRAINT " + nome + " CHECK (" + condicao + ")");
+    tabelaRestrita = tabela;
+    restricaoCriada = nome;
   }
 
   private ResultActions cancelar(long ordem) throws Exception {

@@ -21,6 +21,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Mudanca de status da OS (F20). Unico ponto, depois da abertura, que grava o status. Status,
@@ -87,8 +89,19 @@ public class OrdemServicoStatusService {
       devolverPecas(ordem, autor);
     }
     ordem.setStatus(destino);
-    LOG.info(LOG_TRANSICAO, ordemId, origem, destino, "ACEITA");
+    registrarAceiteAposCommit(ordemId, origem, destino);
     return ordemServicoService.detalhar(ordemId);
+  }
+
+  /** {@code ACEITA} so vale depois do commit: transacao desfeita nao deixa a linha (ADR-061). */
+  private static void registrarAceiteAposCommit(Long ordemId, StatusOS origem, StatusOS destino) {
+    TransactionSynchronizationManager.registerSynchronization(
+        new TransactionSynchronization() {
+          @Override
+          public void afterCommit() {
+            LOG.info(LOG_TRANSICAO, ordemId, origem, destino, "ACEITA");
+          }
+        });
   }
 
   /** Destinos possiveis agora. Sem lock: orienta a tela, quem decide e o PATCH. */
