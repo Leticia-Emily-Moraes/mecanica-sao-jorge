@@ -1,4 +1,5 @@
 import { catalogStrings } from './catalog-strings';
+import { ordersStrings } from './orders-strings';
 
 /**
  * Dicionário de textos de interface, por chave `area.componente.texto`
@@ -12,6 +13,7 @@ import { catalogStrings } from './catalog-strings';
  */
 const strings = {
   ...catalogStrings,
+  ...ordersStrings,
   'login.titulo': 'MECÂNICA SÃO JORGE',
   'login.subtitulo': 'Gestão da oficina',
   'login.campoEmail.rotulo': 'Usuário',

@@ -5,7 +5,18 @@ import { Text, View } from 'react-native';
 import { iconByTone, labelStyleByTone, styles, toneStyle, visual } from './status-badge.styles';
 
 /** `neutral` é o selo de status ainda sem desenho próprio: contorno e o nome do status. */
-export type StatusTone = 'inProgress' | 'success' | 'neutral' | 'lowStock' | 'active' | 'inactive';
+export type StatusTone =
+  | 'osOpen'
+  | 'osAnalysis'
+  | 'osWaitingPart'
+  | 'osFinished'
+  | 'osCanceled'
+  | 'inProgress'
+  | 'success'
+  | 'neutral'
+  | 'lowStock'
+  | 'active'
+  | 'inactive';
 
 export interface StatusBadgeProps {
   /** Texto do status; o selo nunca depende só da cor para dizer o que é. */

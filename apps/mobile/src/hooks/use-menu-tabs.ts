@@ -9,17 +9,20 @@ export interface MenuTabs {
   readonly selectTab: (key: MenuTabKey) => void;
 }
 
-/** Aba escolhida a partir do caminho; só Clientes e Catálogo têm rota. */
+/** Aba escolhida a partir do caminho; Financeiro ainda não tem rota. */
 export function tabDoCaminho(caminho: string): MenuTabKey | null {
+  if (caminho === '/ordens-servico' || caminho.startsWith('/ordens-servico/')) {
+    return 'ordens';
+  }
   if (caminho === '/clientes' || caminho.startsWith('/clientes/')) {
     return 'clientes';
   }
   return caminho === '/catalogo' || caminho.startsWith('/catalogo/') ? 'catalogo' : null;
 }
 
-/** Telas raiz do menu: `/inicio`, a lista `/clientes` (F35) e `/catalogo` (F36). */
+/** Telas raiz do menu: `/inicio`, `/ordens-servico`, `/clientes` e `/catalogo`. */
 export function mostrarTabBar(caminho: string): boolean {
-  return caminho === '/inicio' || caminho === '/clientes' || caminho === '/catalogo';
+  return ['/inicio', '/ordens-servico', '/clientes', '/catalogo'].includes(caminho);
 }
 
 /** Liga a tab bar à navegação: qual aba está ativa e para onde cada toque leva. */
@@ -31,6 +34,9 @@ export function useMenuTabs(): MenuTabs {
     selectedTab: tabDoCaminho(pathname),
     showTabBar: mostrarTabBar(pathname),
     selectTab: (key) => {
+      if (key === 'ordens') {
+        router.navigate('/ordens-servico');
+      }
       if (key === 'clientes') {
         router.navigate('/clientes');
       }

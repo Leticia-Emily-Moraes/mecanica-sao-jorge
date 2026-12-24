@@ -3,13 +3,14 @@ import { useCallback, useRef, useState } from 'react';
 import {
   ErroDeValidacaoError,
   RecursoNaoEncontradoError,
+  RegraDeNegocioError,
   RequisicaoCanceladaError,
 } from '@/services/api-errors';
 
 import { useAuthenticatedRequest } from './use-authenticated-request';
 
 export type EstadoDeEnvio =
-  'idle' | 'enviando' | 'erroConexao' | 'erroValidacao' | 'naoEncontrado' | 'salvo';
+  'idle' | 'enviando' | 'erroConexao' | 'erroValidacao' | 'erroRegra' | 'naoEncontrado' | 'salvo';
 
 export interface FormSubmitOptions<Valores, Salvo> {
   readonly iniciais: Valores;
@@ -25,6 +26,8 @@ export interface FormSubmit<Valores, Salvo> {
   readonly errosDeCampo: Readonly<Partial<Record<keyof Valores, string>>>;
   /** Recusa da API que não aponta um campo do formulário. */
   readonly recusaGeral: boolean;
+  /** Mensagem do contrato no 404 e no 422; `null` nos demais estados. */
+  readonly mensagemDaApi: string | null;
   /** Sobe a cada envio recusado; a tela usa para focar o primeiro campo inválido. */
   readonly recusas: number;
   readonly temAlteracao: boolean;
@@ -48,6 +51,7 @@ export function useFormSubmit<Valores extends object, Salvo>(
   const [errosDeCampo, setErrosDeCampo] = useState<Partial<Record<keyof Valores, string>>>({});
   const [recusaGeral, setRecusaGeral] = useState(false);
   const [recusas, setRecusas] = useState(0);
+  const [mensagemDaApi, setMensagemDaApi] = useState<string | null>(null);
   const [salvo, setSalvo] = useState<Salvo | null>(null);
   const ocupadoRef = useRef(false);
   const opcoesRef = useRef(opcoes);
@@ -86,6 +90,7 @@ export function useFormSubmit<Valores extends object, Salvo>(
       ocupadoRef.current = true;
       setErrosDeCampo({});
       setRecusaGeral(false);
+      setMensagemDaApi(null);
       setEstadoEnvio('enviando');
       const resultado = await executar(
         (token, signal) => opcoesRef.current.salvar(enviados, token, signal),
@@ -105,7 +110,13 @@ export function useFormSubmit<Valores extends object, Salvo>(
         return;
       }
       if (erro instanceof RecursoNaoEncontradoError) {
+        setMensagemDaApi(erro.mensagemDaApi);
         setEstadoEnvio('naoEncontrado');
+        return;
+      }
+      if (erro instanceof RegraDeNegocioError) {
+        setMensagemDaApi(erro.mensagemDaApi);
+        setEstadoEnvio('erroRegra');
         return;
       }
       if (erro instanceof ErroDeValidacaoError && !(erro.status === 409 && !erro.campos.length)) {
@@ -136,6 +147,7 @@ export function useFormSubmit<Valores extends object, Salvo>(
     estadoEnvio,
     errosDeCampo,
     recusaGeral,
+    mensagemDaApi,
     recusas,
     temAlteracao,
     salvo,

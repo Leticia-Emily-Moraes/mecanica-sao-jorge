@@ -32,11 +32,32 @@ export class RequisicaoCanceladaError extends Error {
   }
 }
 
-/** 404: o registro não existe (mais). Repetir a chamada não resolve. */
+/**
+ * 404: o registro não existe (mais). Repetir a chamada não resolve.
+ * `mensagemDaApi` é o texto do contrato, para a tela que o exibe; nunca vai em `message`.
+ */
 export class RecursoNaoEncontradoError extends Error {
-  constructor() {
+  readonly codigo: string | null;
+  readonly mensagemDaApi: string | null;
+
+  constructor(codigo: string | null = null, mensagemDaApi: string | null = null) {
     super('Recurso não encontrado.');
     this.name = 'RecursoNaoEncontradoError';
+    this.codigo = codigo;
+    this.mensagemDaApi = mensagemDaApi;
+  }
+}
+
+/** 422: regra de negócio recusou o pedido. `codigo` é estável; a mensagem é a do contrato. */
+export class RegraDeNegocioError extends Error {
+  readonly codigo: string | null;
+  readonly mensagemDaApi: string;
+
+  constructor(codigo: string | null, mensagemDaApi: string) {
+    super('A API recusou a operação.');
+    this.name = 'RegraDeNegocioError';
+    this.codigo = codigo;
+    this.mensagemDaApi = mensagemDaApi;
   }
 }
 
@@ -60,4 +81,8 @@ export class ErroDeValidacaoError extends Error {
 }
 
 export type ErroDeApi =
-  FalhaDeConexaoError | RequisicaoCanceladaError | RecursoNaoEncontradoError | ErroDeValidacaoError;
+  | FalhaDeConexaoError
+  | RequisicaoCanceladaError
+  | RecursoNaoEncontradoError
+  | ErroDeValidacaoError
+  | RegraDeNegocioError;

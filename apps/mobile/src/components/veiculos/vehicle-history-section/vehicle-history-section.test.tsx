@@ -38,7 +38,7 @@ describe('VehicleHistorySection', () => {
     expect(screen.getByText('OS #2')).toBeTruthy();
     expect(screen.getByText('ENTREGUE')).toBeTruthy();
     expect(screen.getByText('OS #1')).toBeTruthy();
-    expect(screen.getByText('EM ANALISE')).toBeTruthy();
+    expect(screen.getByText('EM ANÁLISE')).toBeTruthy();
     expect(screen.getByText(/455,00/)).toBeTruthy();
     expect(screen.getByText(/1\.200,50/)).toBeTruthy();
   });

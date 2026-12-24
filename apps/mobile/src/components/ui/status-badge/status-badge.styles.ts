@@ -32,6 +32,26 @@ export const styles = StyleSheet.create({
 });
 
 export const toneStyle = StyleSheet.create({
+  osOpen: {
+    backgroundColor: color.status.open,
+    borderColor: color.status.open,
+  },
+  osAnalysis: {
+    backgroundColor: color.status.analysis,
+    borderColor: color.status.analysis,
+  },
+  osWaitingPart: {
+    backgroundColor: color.status.waitingPart,
+    borderColor: color.status.waitingPart,
+  },
+  osFinished: {
+    backgroundColor: color.status.finished,
+    borderColor: color.status.finished,
+  },
+  osCanceled: {
+    backgroundColor: color.status.canceled,
+    borderColor: color.status.canceled,
+  },
   inProgress: {
     backgroundColor: color.status.inProgress,
     borderColor: color.status.inProgress,
@@ -59,6 +79,11 @@ export const toneStyle = StyleSheet.create({
 });
 
 export const labelStyleByTone = {
+  osOpen: styles.labelFilled,
+  osAnalysis: styles.labelFilled,
+  osWaitingPart: styles.labelFilled,
+  osFinished: styles.labelFilled,
+  osCanceled: styles.labelFilled,
   inProgress: styles.labelFilled,
   success: styles.labelFilled,
   neutral: styles.labelNeutral,

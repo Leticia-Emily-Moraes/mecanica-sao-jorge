@@ -3,6 +3,7 @@ import {
   ErroDeValidacaoError,
   FalhaDeConexaoError,
   RecursoNaoEncontradoError,
+  RegraDeNegocioError,
   RequisicaoCanceladaError,
 } from './api-errors';
 import { fetchAutenticado, SessaoExpiradaError } from './http-client';
@@ -42,9 +43,25 @@ async function lerJson(resposta: Response): Promise<unknown> {
   }
 }
 
+/** Teto do texto da API que pode chegar à tela. */
+const MAX_MENSAGEM = 200;
+
+function textoDoContrato(corpo: unknown, campo: 'codigo' | 'mensagem'): string | null {
+  const valor = isRecord(corpo) ? corpo[campo] : undefined;
+  return typeof valor === 'string' && valor !== '' ? valor.slice(0, MAX_MENSAGEM) : null;
+}
+
 async function traduzirErro(resposta: Response): Promise<Error> {
-  if (resposta.status === 404) {
-    return new RecursoNaoEncontradoError();
+  if (resposta.status === 404 || resposta.status === 422) {
+    const corpo = await lerJson(resposta);
+    const codigo = textoDoContrato(corpo, 'codigo');
+    const mensagem = textoDoContrato(corpo, 'mensagem');
+    if (resposta.status === 404) {
+      return new RecursoNaoEncontradoError(codigo, mensagem);
+    }
+    return mensagem === null
+      ? new FalhaDeConexaoError('servidor')
+      : new RegraDeNegocioError(codigo, mensagem);
   }
   if (resposta.status === 400 || resposta.status === 409) {
     const corpo = await lerJson(resposta);

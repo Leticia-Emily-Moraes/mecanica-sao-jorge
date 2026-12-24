@@ -1,7 +1,7 @@
 import { mostrarTabBar, tabDoCaminho } from './use-menu-tabs';
 
 describe('mostrarTabBar', () => {
-  it.each(['/inicio', '/clientes', '/catalogo'])(
+  it.each(['/inicio', '/ordens-servico', '/clientes', '/catalogo'])(
     'should show the tab bar on the root screen %s',
     (caminho) => {
       expect(mostrarTabBar(caminho)).toBe(true);
@@ -14,6 +14,7 @@ describe('mostrarTabBar', () => {
     '/clientes/12/editar',
     '/clientes/veiculos/5',
     '/perfil',
+    '/ordens-servico/nova',
     '/catalogo/servicos/novo',
     '/catalogo/servicos/1/editar',
   ])('should hide the tab bar on %s', (caminho) => {
@@ -33,6 +34,13 @@ describe('tabDoCaminho', () => {
     'should select Catálogo when the path is %s',
     (caminho) => {
       expect(tabDoCaminho(caminho)).toBe('catalogo');
+    },
+  );
+
+  it.each(['/ordens-servico', '/ordens-servico/nova'])(
+    'should select Ordens when the path is %s',
+    (caminho) => {
+      expect(tabDoCaminho(caminho)).toBe('ordens');
     },
   );
 

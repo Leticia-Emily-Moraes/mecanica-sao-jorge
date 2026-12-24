@@ -19,6 +19,7 @@ export const styles = StyleSheet.create({
     width: '100%',
     maxWidth: layout.dialogMaxWidth,
     marginTop: spacing.lg,
+    gap: spacing.sm,
   },
 });
 
