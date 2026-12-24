@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import type { TestStyle } from '@/test-utils/flat-style';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -109,6 +109,14 @@ describe('ScreenHeader', () => {
     expect(tree.indexOf('"Voltar"')).toBeGreaterThan(-1);
     expect(tree.indexOf('"Voltar"')).toBeLessThan(tree.indexOf('"Meio"'));
     expect(tree.indexOf('"Meio"')).toBeLessThan(tree.indexOf('"Perfil"'));
+  });
+
+  it('should read the badge after the title when one is given', () => {
+    renderHeader({ title: 'OS #0207', badge: <Text>EM ANDAMENTO</Text> });
+
+    const tree = JSON.stringify(screen.toJSON());
+
+    expect(tree.indexOf('"OS #0207"')).toBeLessThan(tree.indexOf('"EM ANDAMENTO"'));
   });
 
   it('should keep the bar 56 high', () => {

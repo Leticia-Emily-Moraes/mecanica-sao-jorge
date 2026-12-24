@@ -14,10 +14,11 @@ import { styles } from './order-card.styles';
 
 export interface OrderCardProps {
   readonly ordem: OrdemResumo;
+  readonly onAbrir: (id: number) => void;
 }
 
-/** Cartão de OS da lista (F28). Não é tocável: o detalhe ainda não existe. */
-export function OrderCard({ ordem }: OrderCardProps): ReactElement {
+/** Cartão de OS da lista (F28). O toque abre o detalhe. */
+export function OrderCard({ ordem, onAbrir }: OrderCardProps): ReactElement {
   const numero = formatarNumeroDaOs(ordem.id);
   const status = formatarStatusDaOs(ordem.status);
   const total = formatarMoeda(ordem.valorTotal);
@@ -36,6 +37,8 @@ export function OrderCard({ ordem }: OrderCardProps): ReactElement {
         previsao: dia === null ? semPrevisao : t('os.cartao.previsao', { data: dia }),
         total,
       })}
+      accessibilityHint={t('os.lista.cartao.dica')}
+      onPress={() => onAbrir(ordem.id)}
     >
       <View style={styles.header}>
         <Text style={styles.number}>{t('os.cartao.numero', { numero })}</Text>

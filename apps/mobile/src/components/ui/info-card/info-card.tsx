@@ -18,6 +18,11 @@ export interface InfoCardProps {
   readonly rows: readonly InfoRow[];
   /** `card` (Perfil, raio 1) ou `detail` (detalhes de cliente e veículo no F26, raio 2). */
   readonly elevation?: InfoCardElevation;
+  /**
+   * `spread` empurra o valor para a direita; `aligned` alinha os valores numa
+   * coluna ao lado do rótulo (resumo da OS, F28 D1), para textos que quebram linha.
+   */
+  readonly layout?: 'spread' | 'aligned';
   /** Cabeçalho do cartão: avatar ou ícone à esquerda e o nome em destaque. */
   readonly header?: {
     readonly leading: ReactNode;
@@ -32,9 +37,18 @@ export interface InfoCardProps {
  * rótulo (Flint) à esquerda e valor (petro) à direita. Cada linha é lida de
  * uma vez ("Usuário: joao.silva"); o título do cabeçalho é um cabeçalho.
  */
-export function InfoCard({ rows, header, elevation = 'card' }: InfoCardProps): ReactElement {
+export function InfoCard({
+  rows,
+  header,
+  elevation = 'card',
+  layout = 'spread',
+}: InfoCardProps): ReactElement {
+  const aligned = layout === 'aligned';
   return (
-    <View style={[styles.card, elevationStyle(elevation)]}>
+    <View
+      testID="info-card"
+      style={[styles.card, elevationStyle(elevation), aligned && styles.cardAligned]}
+    >
       {header ? (
         <View style={styles.header}>
           {header.leading}
@@ -53,10 +67,14 @@ export function InfoCard({ rows, header, elevation = 'card' }: InfoCardProps): R
           key={row.label}
           accessible
           accessibilityLabel={row.accessibilityLabel ?? `${row.label}: ${row.value}`}
-          style={styles.row}
+          style={[styles.row, aligned && styles.rowAligned]}
         >
-          <Text style={styles.label}>{row.label}</Text>
-          <Text style={[styles.value, row.muted && styles.valueMuted]}>{row.value}</Text>
+          <Text style={[styles.label, aligned && styles.labelAligned]}>{row.label}</Text>
+          <Text
+            style={[styles.value, aligned && styles.valueAligned, row.muted && styles.valueMuted]}
+          >
+            {row.value}
+          </Text>
         </View>
       ))}
     </View>

@@ -80,6 +80,10 @@ export default function OrdensScreen(): ReactElement {
     router.push('/ordens-servico/nova');
   }
 
+  function abrirOrdem(id: number): void {
+    router.push(`/ordens-servico/${id}`);
+  }
+
   return (
     <>
       <ScreenHeader
@@ -173,6 +177,7 @@ export default function OrdensScreen(): ReactElement {
             onAtualizar={lista.atualizar}
             onCarregarMais={lista.carregarMais}
             onNova={novaOrdem}
+            onAbrir={abrirOrdem}
           />
         ) : null}
       </ScreenContainer>

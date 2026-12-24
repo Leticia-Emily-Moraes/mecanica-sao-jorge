@@ -13,6 +13,16 @@ const LINHAS = [
 ];
 
 describe('InfoCard', () => {
+  it('should align the values in a column when the layout is aligned', () => {
+    render(<InfoCard rows={LINHAS} layout="aligned" />);
+
+    const value = StyleSheet.flatten(screen.getByText('joao.silva').props.style as TestStyle);
+    const label = StyleSheet.flatten(screen.getByText('Usuário').props.style as TestStyle);
+
+    expect(value).toMatchObject({ flex: 1, textAlign: 'left' });
+    expect(label).toMatchObject({ minWidth: 84, fontSize: 12 });
+  });
+
   it('should show each label with its value', () => {
     render(<InfoCard rows={LINHAS} />);
 

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 import type { TestStyle } from '@/test-utils/flat-style';
 
 import { color } from '@/theme/tokens';
@@ -20,6 +20,27 @@ describe('InlineAlert', () => {
     render(<InlineAlert message={MENSAGEM} />);
 
     expect(screen.getByRole('alert').props.accessibilityLiveRegion).toBe('polite');
+  });
+
+  it.each(['default', 'warning'] as const)(
+    'should announce the message for VoiceOver when the tone is %s',
+    (tone) => {
+      const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+      announce.mockClear();
+
+      render(<InlineAlert message={MENSAGEM} tone={tone} />);
+
+      expect(announce).toHaveBeenCalledWith(MENSAGEM);
+    },
+  );
+
+  it('should not interrupt the screen reader when the tone is info', () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    announce.mockClear();
+
+    render(<InlineAlert message={MENSAGEM} tone="info" />);
+
+    expect(announce).not.toHaveBeenCalled();
   });
 
   it('should draw the alert icon hidden from the accessibility tree, next to the text', () => {
@@ -68,6 +89,14 @@ describe('InlineAlert', () => {
 
     expect(box).toMatchObject({ backgroundColor: '#F6E7E5', borderColor: '#E2B5B0' });
     expect(text.color).toBe('#923631');
+  });
+
+  it('should drop the bottom margin when the container already spaces the blocks', () => {
+    render(<InlineAlert message={MENSAGEM} flush />);
+
+    const box = StyleSheet.flatten(screen.getByRole('alert').props.style as TestStyle);
+
+    expect(box.marginBottom).toBe(0);
   });
 
   it('should have no fixed height: it grows with the text (R-03)', () => {

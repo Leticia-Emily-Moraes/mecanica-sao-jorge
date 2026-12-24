@@ -1,4 +1,15 @@
-import { formatarMoeda } from './currency';
+import { formatarMoeda, preverDiferenca, preverProduto } from './currency';
+
+describe('prévias em centavos', () => {
+  it('should multiply and subtract without floating point error', () => {
+    expect(preverProduto(85.1, 3)).toBe(255.3);
+    expect(preverDiferenca(0.3, 0.1)).toBe(0.2);
+  });
+
+  it('should go below zero when the part is larger than the value', () => {
+    expect(preverDiferenca(70, 120)).toBe(-50);
+  });
+});
 
 describe('formatarMoeda', () => {
   it('should format a value in reais with a comma for cents', () => {
