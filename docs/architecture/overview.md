@@ -88,6 +88,10 @@ evitar fluxo órfão) em [`diagrams/navegacao-wireframe-f24.md`](diagrams/navega
 | [ADR-056](adr/ADR-056-iniciar-o-front-de-cada-modulo-so-depois-de-prototipo-de-alta-fidelidade-aprovado-com-versao-nomeada-no-figma.md) | Iniciar o front de cada módulo só depois de protótipo de alta fidelidade aprovado pela pessoa dona do produto, com data e versão nomeada do Figma registradas em `docs/design/figma.md`, exceção registrada e reaprovação dos frames alterados (F25 a F28, F34 a F36, F39, F41, F45; complementa o ADR-014; substitui a citação "ADR-007 do briefing") | Proposto | 2026-12-22 |
 | [ADR-057](adr/ADR-057-manter-na-edicao-de-servico-a-unicidade-de-nome-entre-ativos-e-inativos-do-adr-048.md) | Manter na edição de serviço a unicidade de nome entre ativos e inativos do ADR-048, com 409 `SERVICO_NOME_DUPLICADO`, em vez da regra "só ativos" do card da F12 (F12; aplica o ADR-042 e o ADR-048 sem mudá-los) | Aceito | 2026-12-23 |
 | [ADR-058](adr/ADR-058-recusar-no-jwtdecoder-token-de-usuario-inativo-ou-inexistente.md) | Recusar no `JwtDecoder`, com 401, token de usuário inativo ou inexistente, com consulta por chave primária a cada requisição (F06a, critério 10; vale para toda rota protegida; complementa o ADR-004; o emissor fica no card F-API-9) | Proposto | 2026-12-23 |
+| [ADR-059](adr/ADR-059-fixar-o-contrato-de-detalhe-itens-e-desconto-da-os-com-valor-congelado-do-catalogo.md) | Fixar o contrato de detalhe, itens e desconto da OS com valor congelado do catálogo e detalhe completo como resposta das escritas (F19; bloqueia F20, F21 e F42) | Proposto | 2026-12-24 |
+| [ADR-060](adr/ADR-060-serializar-as-escritas-da-os-com-lock-na-os-antes-da-peca-e-recalcular-o-total-na-mesma-transacao.md) | Serializar as escritas da OS com lock na linha da OS antes da peça e recalcular o total na mesma transação da baixa de estoque (F19, F20, F21; complementa o ADR-047) | Proposto | 2026-12-24 |
+
+**Números 059 e 060 (2026-12-24, F19).** Conferido com `git log --all -- docs/architecture/adr/`: o maior número em qualquer ramo era 058.
 
 **Número 058 (2026-12-23, F06a).** Conferido com `git log --all -- docs/architecture/adr/`: nenhum ramo usava 058 nem 059.
 
@@ -235,11 +239,11 @@ coluna a coluna por CARTOGRAFO em 2026-11-12, lendo os três arquivos SQL.
 |---|---|---|
 | `clientes` | nenhuma (só nomes divergem, ver abaixo) | n/a |
 | `veiculos` | `data_cadastro` — **fechada na F04: não adotada** (nenhuma tela ou regra da F04 usa; coluna nova só quando a feature de histórico pedir). Linha `veiculos.placa` (UNIQUE + CHECK) fechada pela V7 | F04 |
-| `servicos` | `nome VARCHAR(150) NOT NULL` — **fechada na F05a pela V9** ([ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md); `ServicoNomeMigrationIT` verde em 2026-11-27). **Conferido em 2026-12-22 (F05a, CARTOGRAFO), lendo V2, V9 e V12 no HEAD `d6e4e7f`: nenhuma coluna nova é necessária para F05a, F11 ou F12.** `valor_padrao_mao_obra` (`NOT NULL`), `tempo_estimado_horas` (`NULL`) e `ativo` vêm da V2, `nome` da V9, `uk_servicos_nome` e o `CHECK` de pontas da V12. Recomendado para a F12, sem coluna nova: `ck_servicos_valor_padrao_mao_obra_positivo CHECK (valor_padrao_mao_obra > 0)` e `ck_servicos_tempo_estimado_horas_positivo CHECK (tempo_estimado_horas > 0)`, com `NULL` ainda aceito em `tempo_estimado_horas` e contagem prévia de linhas que violariam. Isso é defesa em profundidade do `@Positive` dos DTOs; nenhum critério exige. Resta `descricao VARCHAR(255)`, que nenhum critério pede. Sem coluna de versão, `PUT` concorrente de serviço é last-write-wins | F12 (V15 provisória, só os dois `CHECK`s); `descricao` só quando uma tela pedir |
+| `servicos` | `nome VARCHAR(150) NOT NULL` — **fechada na F05a pela V9** ([ADR-033](adr/ADR-033-acrescentar-servicos-nome-por-migration-aditiva-v9-sem-tocar-nas-colunas-geradas.md); `ServicoNomeMigrationIT` verde em 2026-11-27). **Conferido em 2026-12-22 (F05a, CARTOGRAFO), lendo V2, V9 e V12 no HEAD `d6e4e7f`: nenhuma coluna nova é necessária para F05a, F11 ou F12.** `valor_padrao_mao_obra` (`NOT NULL`), `tempo_estimado_horas` (`NULL`) e `ativo` vêm da V2, `nome` da V9, `uk_servicos_nome` e o `CHECK` de pontas da V12. Recomendado para a F12, sem coluna nova: `ck_servicos_valor_padrao_mao_obra_positivo CHECK (valor_padrao_mao_obra > 0)` e `ck_servicos_tempo_estimado_horas_positivo CHECK (tempo_estimado_horas > 0)`, com `NULL` ainda aceito em `tempo_estimado_horas` e contagem prévia de linhas que violariam. Isso é defesa em profundidade do `@Positive` dos DTOs; nenhum critério exige. Resta `descricao VARCHAR(255)`, que nenhum critério pede. Sem coluna de versão, `PUT` concorrente de serviço é last-write-wins | F12 (V16 provisória, só os dois `CHECK`s; era V15 até 2026-12-24); `descricao` só quando uma tela pedir |
 | `pecas` | `nome VARCHAR(150) NOT NULL` (especificada na V10 da F17 pelo [ADR-036](adr/ADR-036-acrescentar-pecas-nome-por-v10-e-fixar-collation-ai-ci-em-toda-a-tabela.md); **fechada**: V10 na `main` (86c9bbc), provada pelo `PecaNomeMigrationIT` em 2026-11-24; conferido com `git ls-tree origin/main` em 2026-11-30. `codigo`, `preco_venda`, `quantidade_estoque` e `estoque_minimo`, que a listagem também usa, já estão na V2), `categoria VARCHAR(80)`, `fabricante VARCHAR(100)`, `unidade VARCHAR(20) NOT NULL DEFAULT 'UN'` | F17 (`nome`) / F14 / F15 (`categoria`, `fabricante`, `unidade`, se o formulário pedir) |
-| `ordens_servico` | `data_abertura TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP` e `data_previsao_entrega DATE NULL` (especificadas na V11 da F06a pelo [ADR-038](adr/ADR-038-criar-data-abertura-e-data-previsao-entrega-da-os-pela-migration-v11-da-f06a.md); parte fechada: a V11 está na `main` desde 2026-11-26), `descricao_problema TEXT` (fechada pela V15 da F18), `diagnostico TEXT`, `data_fechamento` | F06a (`data_abertura`, `data_previsao_entrega`; antes F18) / F18 / F19 / F20 |
-| `ordens_servico_servicos` | nenhuma | n/a |
-| `ordens_servico_pecas` | nenhuma | n/a |
+| `ordens_servico` | `data_abertura TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP` e `data_previsao_entrega DATE NULL` (especificadas na V11 da F06a pelo [ADR-038](adr/ADR-038-criar-data-abertura-e-data-previsao-entrega-da-os-pela-migration-v11-da-f06a.md); parte fechada: a V11 está na `main` desde 2026-11-26), `descricao_problema TEXT` (fechada pela V15 da F18), `diagnostico TEXT`, `data_fechamento`. **Conferido em 2026-12-24 (F19), lendo V2, V11 e V15 no HEAD `231c370`: a F19 não precisa de coluna nova.** `subtotal_servicos`, `subtotal_pecas`, `desconto` e `valor_total` vêm da V2. `diagnostico` não é pedido por nenhum critério da F19 e fica sem dona até uma tela pedir | F06a (`data_abertura`, `data_previsao_entrega`; antes F18) / F18 / F19 / F20 |
+| `ordens_servico_servicos` | nenhuma (conferido em 2026-12-24, F19: valor congelado, quantidade e `subtotal` gerado já estão na V2) | n/a |
+| `ordens_servico_pecas` | nenhuma (idem) | n/a |
 | `movimentacoes_estoque` | `quantidade INT NOT NULL` (delta com sinal), `data_movimento TIMESTAMP NOT NULL`, `usuario_id` (FK sem `ON DELETE`, fora do script), `motivo NOT NULL` com `CHECK` ([ADR-045](adr/ADR-045-reservar-versoes-flyway-do-catalogo-por-trilha-com-movimentacoes-estoque-criada-pela-f14.md); DDL normativo no [ADR-050](adr/ADR-050-criar-peca-e-entrada-de-estoque-inicial-numa-transacao-unica-pelo-ponto-de-gravacao-de-movimentacao-da-f16.md), provado em MySQL 8.4 em 2026-11-27). **Fechada**: conferido em 2026-12-22 (F05a, CARTOGRAFO) nos arquivos do HEAD `d6e4e7f`, que está na `origin/main`. `quantidade`, `data_movimento`, `usuario_id` e `motivo NOT NULL` vêm da V13; `quantidade_anterior` e `quantidade_posterior` vêm da V14 (PR #88) | F14 (era F16 até 2026-11-27); F15 e F16 sem migration |
 | `parcelas` | nenhuma (`numero` corresponde a `numero_parcela`) | n/a |
 | `pagamentos` | `data_pagamento` | F22 |
@@ -258,8 +262,8 @@ copiadas do script às cegas: `CASCADE` apaga histórico.
 | `veiculos.placa` | sem índice, sem formato | V7: `UNIQUE uk_veiculos_placa` + `CHECK ck_veiculos_placa_formato` (padrão antigo, Mercosul ou `ANON<1..6 dígitos>`, `REGEXP_LIKE` com `'c'`) | F04 |
 | `pecas.codigo` | `NULL`, `UNIQUE` | `NOT NULL`, `UNIQUE uq_pecas_codigo` (V2), collation `utf8mb4_0900_ai_ci` (V10) | F14: aparo no DTO, `ck_pecas_codigo_preenchido` e `ck_pecas_codigo_sem_espaco_nas_pontas` na V13 provisória, 409 `PECA_CODIGO_DUPLICADO` ([ADR-049](adr/ADR-049-garantir-codigo-de-peca-unico-sem-caixa-e-sem-espaco-nas-pontas-com-uq-pecas-codigo-e-409-no-ponto-unico-de-gravacao.md)); a mesma migration traz os `CHECK`s de não negativo de `pecas` e o de pontas de `pecas.nome` |
 | `ordens_servico.status` | `VARCHAR(30) DEFAULT 'ABERTA'` | `VARCHAR(20)`, sem default | F18 / F20 |
-| `ordens_servico_servicos.ordem_id`, `ordens_servico_pecas.ordem_id` | `ON DELETE CASCADE` | sem ação | F19 |
-| `movimentacoes_estoque.ordem_id` | `ON DELETE SET NULL` | sem ação | Sprint 04 (F19): OS não é excluída, é `CANCELADA` (ADR-045) |
+| `ordens_servico_servicos.ordem_id`, `ordens_servico_pecas.ordem_id` | `ON DELETE CASCADE` | sem ação — **F19: `CASCADE` não adotado**; a OS não é excluída, é `CANCELADA`, e apagar item por cascata não estornaria o estoque | F19 |
+| `movimentacoes_estoque.ordem_id` | `ON DELETE SET NULL` | sem ação — **F19: `SET NULL` não adotado**; perderia o vínculo da auditoria | F19: OS não é excluída, é `CANCELADA` (ADR-045) |
 | `parcelas.ordem_id` | `ON DELETE CASCADE` | sem ação | F21 |
 | `parcelas.numero`, `parcelas.total_parcelas` | `DEFAULT 1` | sem default | F21 |
 | `pagamentos.parcela_id` | `ON DELETE CASCADE` | sem ação | F22 |
@@ -324,7 +328,9 @@ Regra do ADR-044 (ramo da F17), aplicada ao Catálogo pelo [ADR-045](adr/ADR-045
 | V12 | F11 | `servicos` | aparo prévio, `ck_servicos_nome_sem_espaco_nas_pontas` e `uk_servicos_nome` ([ADR-048](adr/ADR-048-garantir-nome-de-servico-unico-entre-ativos-e-inativos-com-indice-uk-servicos-nome-na-collation-ai-ci.md), aceito); `descricao` fica livre, a F11 não a pede | definitiva pela regra "maior da `main` + 1" (V11 + 1), escrita em `feat/f11-servicos-criar-main` (fc27159); **na `main`** (conferido em 2026-12-22) |
 | V13 | F14 | `pecas`, `movimentacoes_estoque` | `CHECK`s de `pecas` (ADR-049) e colunas de movimentação (ADR-045; modelo do ADR-053, que substitui o bloco de `movimentacoes_estoque` do ADR-050) | DDL normativo no ADR-053, provado em MySQL 8.4 em 2026-11-27; o arquivo do ramo `feat/f14-pecas-criar` (`26eebe9`) ainda não tem `quantidade_anterior`, `quantidade_posterior` nem `ck_mov_tipo_exato`; **na `main`** (conferido em 2026-12-22), e o que faltava veio pela V14 |
 | V14 | F14 | `movimentacoes_estoque` | `quantidade_anterior`, `quantidade_posterior`, `ck_mov_tipo_exato`, `ck_mov_quantidade_conforme_tipo_estrito`, `ck_mov_saldo_encadeado` e `ck_mov_saldos_nao_negativos` ([ADR-053](adr/ADR-053-registrar-movimentacao-de-estoque-como-linha-imutavel-com-delta-e-saldo-anterior-e-posterior.md)), com pré-condição de tabela vazia | **na `main`** pelo PR #88 (`d6e4e7f`) e imutável desde então (ADR-003); ver o achado V14 na seção "Conferência da F05a em 2026-12-22" |
-| V15 | F12 | `servicos` | só `ck_servicos_valor_padrao_mao_obra_positivo` e `ck_servicos_tempo_estimado_horas_positivo`, sem coluna nova (recomendação da F05a na matriz de reconciliação) | provisória; o número definitivo é o maior da `main` + 1 no rebase da F12 |
+| V15 | F18 | `ordens_servico` | `descricao_problema TEXT` | no ramo da F18, base desta branch (HEAD `231c370`, conferido em 2026-12-24) |
+| V16 | F12 | `servicos` | só `ck_servicos_valor_padrao_mao_obra_positivo` e `ck_servicos_tempo_estimado_horas_positivo`, sem coluna nova (recomendação da F05a na matriz de reconciliação) | provisória (era V15 até 2026-12-24; a F18 usou esse número); o número definitivo é o maior da `main` + 1 no rebase da F12 |
+| nenhuma | F19 | n/a | sem migration (ADR-059 e ADR-060) | conferido em 2026-12-24 |
 
 Ordem de merge fechada em 2026-11-27 com o aceite do ADR-048: V12 (F11) antes da V13 (F14), conforme a seção "Ordem de integração dos ADR-041 a 052 na main".
 
@@ -553,6 +559,24 @@ Contrato normativo no [ADR-034](adr/ADR-034-listar-pecas-com-busca-em-nome-ou-co
 
 Contrato normativo no [ADR-037](adr/ADR-037-listar-ordens-de-servico-com-filtro-de-status-e-busca-por-nome-do-cliente-ou-placa-com-join-fetch.md), que herda o do ADR-017 e o do ADR-032 sem mudá-los: `GET /api/v1/ordens-servico` com `status` opcional (`StatusOS`; valor fora do enum responde 400 `Parametro invalido: status` pelo handler que já existe), `q` (até 100, trecho do nome do cliente ou da placa; na placa ignora hífen, espaço e caixa), `page` (base 0) e `size` (1 a 100, padrão 20). Ordem fixa por `dataAbertura` desc e `id` desc. Corpo `PaginaResponse<OrdemServicoListResponse>` com itens `id`, `status`, `dataAbertura` (ISO-8601 UTC com `Z`, [ADR-039](adr/ADR-039-representar-data-e-hora-na-api-como-instant-utc-com-fuso-da-conexao-fixado.md)), `previsaoEntrega` (`AAAA-MM-DD` ou `null`), `valorTotal`, `cliente` (`id`, `nome`) e `veiculo` (`id`, `placa`, `modelo`). Uma consulta com `join fetch` de cliente e veículo mais a contagem, com o mesmo `where`. As colunas de data vêm da V11 ([ADR-038](adr/ADR-038-criar-data-abertura-e-data-previsao-entrega-da-os-pela-migration-v11-da-f06a.md)). Log sem `q`, nome nem placa; STRIDE e fluxo de dado pessoal no ADR-037. Erros com `codigo` e, no 400 e no 401, `erros` vazio. Token de usuário inativo ou inexistente deve receber 401 pela regra do [ADR-058](adr/ADR-058-recusar-no-jwtdecoder-token-de-usuario-inativo-ou-inexistente.md), ainda não implementada: hoje recebe 200. Status: código na `main` desde 2026-11-26 (#57), depois das V5 a V10; os ADR-037, 038 e 039 seguem **propostos**, à espera do aceite da pessoa dona do produto.
 
+## Contrato de API — Ordens de Serviço: detalhe, itens e desconto (F19)
+
+Contrato normativo no [ADR-059](adr/ADR-059-fixar-o-contrato-de-detalhe-itens-e-desconto-da-os-com-valor-congelado-do-catalogo.md); transação, locks e total no [ADR-060](adr/ADR-060-serializar-as-escritas-da-os-com-lock-na-os-antes-da-peca-e-recalcular-o-total-na-mesma-transacao.md). Status: **proposto**; o ESPRESSO só começa depois do aceite dos dois.
+
+| Método e rota (sob `/api/v1/ordens-servico`) | Corpo | Sucesso |
+|---|---|---|
+| `GET /{id}` | nenhum | 200, detalhe |
+| `POST /{id}/itens-servico` | `{servicoId, quantidade}` | 201, detalhe |
+| `POST /{id}/itens-pecas` | `{pecaId, quantidade}` | 201, detalhe |
+| `DELETE /{id}/itens-servico/{itemId}` | nenhum | 204 |
+| `DELETE /{id}/itens-pecas/{itemId}` | nenhum | 204 |
+| `PATCH /{id}/desconto` | `{desconto}` | 200, detalhe |
+
+* O preço vem sempre do catálogo e fica congelado no item. Valor enviado no corpo é ignorado.
+* Itens e desconto só mudam em `ABERTA`, `EM_ANALISE`, `AGUARDANDO_PECA` e `EM_ANDAMENTO`; nos demais, 409 `OS_STATUS_NAO_EDITAVEL`.
+* Toda escrita trava a OS como primeira consulta e só depois a peça. Item, saldo, movimentação e total confirmam ou desfazem juntos.
+* F20 e F21 usam a mesma porta de entrada (`OrdemServicoRepository.buscarParaAtualizar`).
+
 ## Contrato de API — Clientes detalhe (F03b)
 
 Decisões em [ADR-018](adr/ADR-018-guardar-cpf-e-endereco-do-cliente-como-colunas-opcionais.md) (colunas) e [ADR-019](adr/ADR-019-mapear-recurso-nao-encontrado-para-404-por-excecao-de-dominio.md) (404); PRD em `docs/product/F03b-clientes-detalhe.md`. Status: **proposto**, o ESPRESSO só começa depois do aceite dos dois ADRs.
@@ -717,6 +741,20 @@ Schema conferido em 2026-11-19: `veiculos` vem da `V2__criar_schema_oficina.sql`
 Os erros de rota (400 de parâmetro, 404, 405 e 415) viram chave constante por tipo só se a F35 pedir, em ADR novo (ADR-023, regra 5). Nenhum erro devolve placa, valor rejeitado, id ou dono de outro veículo.
 
 Pontos de integração (pacotes existentes, ADR-001): `controller.VeiculoController`, `service.VeiculoService` (`gravar` com tradução de `uk_veiculos_placa`), `repository.VeiculoRepository` (só `findByClienteIdOrderByPlacaAscIdAsc`, sem `existsByPlaca`), `mapper.VeiculoMapper` (`ReportingPolicy.ERROR`), `dto.VeiculoRequest`, `dto.VeiculoChaves`, `dto.AnoInteiroDeserializer` (novo, ADR-028), `exception.PlacaJaCadastradaException` e `exception.GlobalExceptionHandler` (mapa fixo do ADR-028). Nada muda no C4 de contêineres: sem contêiner, fila ou dependência externa nova.
+
+## Threat model — detalhe, itens e desconto da OS (STRIDE, F19)
+
+Onde o dado pessoal entra, circula e sai: nenhum entra, porque os corpos levam só ids, quantidade e desconto. Nome do cliente, placa e descrição do problema são lidos do banco, passam pelo service e pelo mapper e saem no corpo do `GET`, do `POST` e do `PATCH`, só para o app. Nunca vão para log, mensagem de erro nem motivo de movimentação. Base legal e retenção: `docs/security/lgpd-registro-dados-pessoais.md`.
+
+| Ameaça (STRIDE) | Vetor | Mitigação | Risco residual |
+|---|---|---|---|
+| Spoofing | Chamar sem token ou com token expirado | Rotas fora de `PUBLIC_PATHS`; 401 antes do controller | Token de usuário inativo vale até expirar enquanto o ADR-058 não for implementado |
+| Tampering | Mandar `valorCobrado` ou `subtotal` no corpo; quantidade negativa para aumentar o saldo; `itemId` de outra OS | Preço lido do catálogo; `@Positive` com desserializador estrito; item buscado por `id` e `ordem.id`, com 404 | Quem edita o catálogo muda o preço dos itens futuros |
+| Tampering (concorrência) | Duas requisições para passar do saldo ou deixar o desconto maior que a soma | Lock na OS e na peça, checagem sob lock (ADR-060) | Refatoração que leia antes do lock; coberta por IT |
+| Repudiation | Negar baixa, remoção ou desconto | Movimentação imutável com autor e OS; log com `ordemId`, valores e `usuarioId` | Remoção de serviço e desconto só ficam no log, sem persistência |
+| Information disclosure | Nome, placa ou descrição em log ou erro; custo da peça na resposta | DTO fechado sem custo; `toString()` só com id; mensagens fixas; `Cache-Control: no-store` | Descrição é texto livre e pode trazer dado que a API não detecta |
+| Denial of service | Segurar o lock da mesma OS com muitas requisições; quantidade gigante | Espera de 3 s por lock e 409; limite de valor com 422 | Até 6 s por conexão do pool; sem rate limiting (backlog) |
+| Elevation of privilege | FUNCIONARIO dar desconto em qualquer OS | Não se aplica: perfis sem diferença nesta fase (CLAUDE.md) | Aceito; reavaliar o desconto quando houver permissão por perfil |
 
 ## Threat model — veículos (STRIDE, F04)
 
@@ -885,6 +923,11 @@ dele.
 17. **F06a, handler de `status` inválido**: as tarefas 4 e 6 do card pedem tratamento próprio; o `MethodArgumentTypeMismatchException` já responde 400 só com o nome do parâmetro, então não há handler novo, só teste (ADR-037).
 18. **F06a, decisões D7 e D8 do PRD**: D7 sugeria data e hora sem fuso no fuso do servidor; o ADR-039 propõe `Instant` em UTC com `Z`. D8 sugeria converter a collation de `veiculos`; o ADR-037 não converte, porque a placa já chega em maiúsculas ASCII nos dois lados (V7 da F04). Recomendação do CARTOGRAFO em 2026-12-23: manter as duas como estão na `main`. As duas ficam para o aceite da pessoa.
 19. **F06a, normalização da placa**: o PRD pede escapar o padrão de placa; o ADR-037 aceita só `[A-Z0-9]` depois de tirar hífen e espaço, o que dá o mesmo resultado para toda placa que a V7 aceita e dispensa o escape.
+20. **F19, número do ADR de subtotal** (2026-12-24): o card cita o ADR-003 para a coluna gerada; a decisão está no ADR-005. Vale o ADR-005.
+21. **F19, `ESTOQUE_INSUFICIENTE` com dois status** (2026-12-24): 400 em `POST /pecas/{id}/movimentacoes` (ADR-055, regra 7) e 422 na inclusão de peça na OS (critério 8 da F19). O código é o mesmo; o status depende da rota (ADR-059, regra 9).
+22. **F19, 400 com texto em vez de chave** (2026-12-24): o critério 22 pede mensagem em pt-BR; a OS segue o padrão da F18, com `erros[].chave` nula, diferente do Catálogo (ADR-055). O app decide por `codigo` e `campo` (ADR-059, regra 5).
+23. **F19, erro fora do card** (2026-12-24): `OS_VALOR_ACIMA_DO_LIMITE` (422) evita um 500 quando a soma passa de `DECIMAL(10,2)`. A BUSSOLA pode recusar no aceite do ADR-059.
+24. **F19, `StatusOS` completo antes da Sprint 04 fechar o fluxo** (2026-12-24): o enum ganha os sete status na F19 porque a trava de edição precisa deles; as transições continuam na F20. O filtro `status` da F06a passa a aceitar os cinco novos.
 
 ## Sem Springfox
 
