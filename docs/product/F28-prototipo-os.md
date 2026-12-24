@@ -324,7 +324,7 @@ Cenário: Pendência impede o início do front
 
 # US-PROTO-OS-23 — bloqueio sem wireframe aprovado
 Cenário: F39 não aprovada
-  Dado o wireframe redesenhado pela F39 sem linha "Aprovado" na seção 11 do PRD dela
+  Dado o wireframe redesenhado pela F39 sem linha "Aprovado" na seção 12 do PRD dela
   Quando o protótipo de alta fidelidade é iniciado
   Então a feature fica bloqueada até a aprovação da F39 existir
 
@@ -363,7 +363,7 @@ Cenário: Componente da F29 ainda não existe
 
 ## 9. Estado de bloqueio e verificação da premissa 7
 
-Li a seção 11 do PRD da F39 (`docs/product/F39-redesenho-wireframes-navegacao-figma.md`): a tabela "Registro de execução" tem uma única linha, "Aguardando entrega de ESQUADRO… Pendente". **Não há linha "Aprovado".** O próprio PRD diz que aprovação verbal não conta. O `docs/design/figma.md` repete, para F26 e F27, "a F39 ainda não está aprovada". O quadro marca a F39 como "Concluída": isso **contradiz** o que está no repositório. Peço ao REGENTE que concilie. A tarefa 1 fica **aberta**.
+Li a seção 12 do PRD da F39 (`docs/product/F39-redesenho-wireframes-navegacao-figma.md`): a tabela "Registro de execução" tem uma única linha, "Aguardando entrega de ESQUADRO… Pendente". **Não há linha "Aprovado".** O próprio PRD diz que aprovação verbal não conta. O `docs/design/figma.md` repete, para F26 e F27, "a F39 ainda não está aprovada". O quadro marca a F39 como "Concluída": isso **contradiz** o que está no repositório. Peço ao REGENTE que concilie. A tarefa 1 fica **aberta**.
 
 ## 10. Dados pessoais (LGPD)
 

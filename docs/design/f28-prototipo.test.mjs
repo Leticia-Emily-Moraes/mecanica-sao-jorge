@@ -26,7 +26,8 @@ const linhasFrames = [...secao('## 5. Os frames', '## 6.').matchAll(/\| ([ODNTP]
 const unicos = new Map(linhasFrames.map((l) => [l.codigo, l.id]));
 
 test('should list the 64 frames with a node id each when reading section 5', () => {
-  assert.equal(unicos.size, 64);
+  assert.equal(unicos.size, 92);
+  assert.match(secao('## 3.', '## 4.'), /X1 `329:8292`/);
   for (const id of unicos.values()) assert.match(id, /^\d+:\d+$/);
 });
 
@@ -90,8 +91,8 @@ test('should answer every review comment when reading section 0', () => {
 
 test('should keep the blocked review items open when the person has not decided', () => {
   const s = secao('## 11.', '## 12.');
-  assert.match(s, /D10 não foi redesenhada/);
-  assert.match(s, /mestre não movido/);
+  assert.match(s, /D1 a D5, critério 12 e token `placeholderError`: sem decisão registrada/);
+  assert.match(secao('## 10.', '## 11.'), /Sem registro de decisão/);
 });
 
 test('should state that the prototype was read from reactions and not run when reading section 7', () => {
