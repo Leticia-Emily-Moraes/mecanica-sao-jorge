@@ -63,6 +63,8 @@ logging:
     # O nivel por logger vence um DEBUG/TRACE ligado no pacote ou na raiz.
     org.hibernate.orm.jdbc.bind: INFO
     org.hibernate.orm.core: INFO
+    org.hibernate.orm.jdbc.extract: INFO # o valor lido, inclusive na listagem
+    org.hibernate.orm.resource.registry: INFO # o PreparedStatement com os valores
     org.apache.coyote.http11: INFO # a requisicao crua: corpo e cabecalho Authorization
     org.springframework.web.method.HandlerMethod: INFO
     org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver: INFO

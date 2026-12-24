@@ -307,7 +307,15 @@ class OrdemServicoCriarIT {
   void shouldKeepDescriptionOutOfEveryLogLineAndErrorBody() throws Exception {
     Logger raiz = (Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
     Level nivelAnterior = raiz.getLevel();
-    ListAppender<ILoggingEvent> logs = new ListAppender<>();
+    // Formata na hora do log: depois, o PreparedStatement fechado nao mostra mais os valores.
+    ListAppender<ILoggingEvent> logs =
+        new ListAppender<>() {
+          @Override
+          protected void append(ILoggingEvent evento) {
+            evento.getFormattedMessage();
+            super.append(evento);
+          }
+        };
     logs.start();
     raiz.addAppender(logs);
     raiz.setLevel(Level.TRACE);
@@ -315,6 +323,8 @@ class OrdemServicoCriarIT {
     try {
       String texto = "Cliente informou CPF " + CPF;
       abrir(corpo(cliente, veiculo, texto, hoje().toString())).andExpect(status().isCreated());
+      // A listagem le a entidade inteira, descricao incluida.
+      mockMvc.perform(get(URL).with(jwt())).andExpect(status().isOk());
       for (String invalido :
           new String[] {
             corpo(cliente, veiculo, texto + "a".repeat(16_384), hoje().toString()),

@@ -59,7 +59,7 @@ A previsão no passado é checada antes de buscar cliente e veículo. Nenhum err
 ### Dados pessoais e log
 
 - `descricaoProblema` é texto livre e pode conter dado pessoal. Finalidade: identificar o serviço pedido. Base legal: execução de contrato (LGPD, art. 7º, V). Retenção: anonimizar 5 anos após `ENTREGUE`/`CANCELADA` (provisório, confirmar com o contador; a rotina ainda não existe).
-- A descrição não vai para o log. O `application.yml` fixa em `INFO` os loggers que, em `DEBUG`/`TRACE`, a imprimiam (bind e core do Hibernate, `HandlerMethod`, `ExceptionHandlerExceptionResolver`) e o `org.apache.coyote.http11`, que imprimia a requisição crua, inclusive o `Authorization`. Não baixe o nível desses loggers em produção.
+- A descrição não vai para o log. O `application.yml` fixa em `INFO` os loggers que, em `DEBUG`/`TRACE`, a imprimiam (bind, extract, resource registry e core do Hibernate, `HandlerMethod`, `ExceptionHandlerExceptionResolver`) e o `org.apache.coyote.http11`, que imprimia a requisição crua, inclusive o `Authorization`. Não baixe o nível desses loggers em produção.
 
 Daqui para baixo, a listagem (F06a).
 
