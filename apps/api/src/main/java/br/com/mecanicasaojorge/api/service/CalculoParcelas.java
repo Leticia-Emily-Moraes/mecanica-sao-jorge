@@ -29,8 +29,8 @@ final class CalculoParcelas {
   }
 
   /**
-   * Mensal: primeira no mes de {@code geracao} se o dia ainda nao passou (igual a hoje conta), senao
-   * no mes seguinte. Cada vencimento parte do mes-base, ajustando ao ultimo dia do mes curto.
+   * Mensal: primeira no mes de {@code geracao} se o dia ainda nao passou (igual a hoje conta),
+   * senao no mes seguinte. Cada vencimento parte do mes-base, ajustando ao ultimo dia do mes curto.
    */
   static List<LocalDate> vencimentosMensais(LocalDate geracao, int dia, int numeroParcelas) {
     YearMonth mesDaGeracao = YearMonth.from(geracao);
