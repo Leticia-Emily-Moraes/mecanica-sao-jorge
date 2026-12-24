@@ -92,8 +92,9 @@ evitar fluxo órfão) em [`diagrams/navegacao-wireframe-f24.md`](diagrams/navega
 | [ADR-060](adr/ADR-060-serializar-as-escritas-da-os-com-lock-na-os-antes-da-peca-e-recalcular-o-total-na-mesma-transacao.md) | Serializar as escritas da OS com lock na linha da OS antes da peça e recalcular o total na mesma transação da baixa de estoque (F19, F20, F21; complementa o ADR-047) | Proposto | 2026-12-24 |
 | [ADR-061](adr/ADR-061-validar-as-transicoes-de-status-da-os-num-mapa-unico-no-service-usado-pelo-patch-e-pelo-get.md) | Validar as transições de status da OS num mapa único no service, usado pelo PATCH e pelo GET, com 422 `OS_TRANSICAO_INVALIDA` (F20; bloqueia F21 e a tela de status) | Proposto | 2026-12-24 |
 | [ADR-062](adr/ADR-062-devolver-as-pecas-no-cancelamento-da-os-com-um-ajuste-por-peca-na-mesma-transacao-sob-o-lock-da-os.md) | Devolver as peças no cancelamento da OS com um `AJUSTE` por peça, na mesma transação e sob o lock da OS, sem devolução em dobro (F20; aplica o ADR-047, o ADR-053 e o ADR-060) | Proposto | 2026-12-24 |
+| [ADR-063](adr/ADR-063-gravar-data-fechamento-da-os-ao-entrar-em-entregue-ou-cancelada.md) | Gravar `data_fechamento` da OS ao entrar em `ENTREGUE` ou `CANCELADA`, por migration aditiva (F20; responde ao T10 do ADR-061; nada é implementado antes do aceite) | Proposto | 2026-12-24 |
 
-**Números 061 e 062 (2026-12-24, F20).** Conferido com `git log --all -- docs/architecture/adr/`: o maior número em qualquer ramo era 060.
+**Números 061, 062 e 063 (2026-12-24, F20).** Conferido com `git log --all -- docs/architecture/adr/`: o maior número em qualquer ramo era 060 antes do 061. O 063 foi conferido no mesmo dia e estava livre. O 061 e o 062 foram revistos no mesmo dia, ainda propostos.
 
 **Números 059 e 060 (2026-12-24, F19).** Conferido com `git log --all -- docs/architecture/adr/`: o maior número em qualquer ramo era 058.
 
@@ -335,7 +336,7 @@ Regra do ADR-044 (ramo da F17), aplicada ao Catálogo pelo [ADR-045](adr/ADR-045
 | V15 | F18 | `ordens_servico` | `descricao_problema TEXT` | no ramo da F18, base desta branch (HEAD `231c370`, conferido em 2026-12-24) |
 | V16 | F12 | `servicos` | só `ck_servicos_valor_padrao_mao_obra_positivo` e `ck_servicos_tempo_estimado_horas_positivo`, sem coluna nova (recomendação da F05a na matriz de reconciliação) | provisória (era V15 até 2026-12-24; a F18 usou esse número); o número definitivo é o maior da `main` + 1 no rebase da F12 |
 | nenhuma | F19 | n/a | sem migration (ADR-059 e ADR-060) | conferido em 2026-12-24 |
-| nenhuma | F20 | n/a | sem migration (ADR-061 e ADR-062); `data_fechamento` da OS à espera de decisão (ADR-061, T10) | conferido em 2026-12-24 |
+| nenhuma | F20 | n/a | sem migration (ADR-061 e ADR-062); `data_fechamento` da OS à espera do aceite do ADR-063: se aceito, usa o maior número da `main` mais 1 | conferido em 2026-12-24 |
 
 Ordem de merge fechada em 2026-11-27 com o aceite do ADR-048: V12 (F11) antes da V13 (F14), conforme a seção "Ordem de integração dos ADR-041 a 052 na main".
 
@@ -592,7 +593,8 @@ Matriz, contrato e erros no [ADR-061](adr/ADR-061-validar-as-transicoes-de-statu
 | `GET /{id}/transicoes` | nenhum | 200, array de status permitidos agora; vazio em `ENTREGUE` e `CANCELADA` |
 
 * As duas rotas leem o mesmo mapa (`service.TransicoesStatusOS`). O `GET` só orienta a tela; quem decide é o `PATCH`, sob o lock da OS.
-* Transição recusada: 422 `OS_TRANSICAO_INVALIDA`. Status ausente ou fora do enum: 400 com `erros[].campo` = `status`.
+* Transição recusada: 422 `OS_TRANSICAO_INVALIDA`. Corpo de zero byte, status ausente ou fora do enum: 400 com `erros[].campo` = `status`.
+* O log `resultado=ACEITA` só sai depois do commit (ADR-061, regra 10).
 * Cancelar grava um `AJUSTE` positivo por peça distinta, pelo `MovimentacaoEstoqueService.registrar`, na mesma transação do status.
 * Sem dependência externa, contêiner ou migration nova: o C4 de contêineres não muda.
 
@@ -952,10 +954,11 @@ dele.
 23. **F19, erro fora do card** (2026-12-24): `OS_VALOR_ACIMA_DO_LIMITE` (422) evita um 500 quando a soma passa de `DECIMAL(10,2)`. A BUSSOLA pode recusar no aceite do ADR-059.
 24. **F19, `StatusOS` completo antes da Sprint 04 fechar o fluxo** (2026-12-24): o enum ganha os sete status na F19 porque a trava de edição precisa deles; as transições continuam na F20. O filtro `status` da F06a passa a aceitar os cinco novos.
 25. **F20, cancelar OS `FINALIZADA`** (2026-12-24): o card recusa; o CLAUDE.md e o protótipo F28 (D2) permitem. Vale o card até a pessoa dona do produto responder (ADR-061, T1). O CLAUDE.md e o F28 não foram alterados.
-26. **F20, `data_fechamento` sem dona efetiva** (2026-12-24): o ADR-038 e a matriz de reconciliação a atribuem à F20, mas o card não a pede. Sem ela, a retenção de 5 anos após `ENTREGUE` ou `CANCELADA` não é calculável, e a data não se recupera depois. Decidir antes do merge (ADR-061, T10).
+26. **F20, `data_fechamento` sem dona efetiva** (2026-12-24): o ADR-038 e a matriz de reconciliação a atribuem à F20, mas o card não a pede. Sem ela, a retenção de 5 anos após `ENTREGUE` ou `CANCELADA` não é calculável, e a data não se recupera depois. Decidir antes do merge: proposta no ADR-063.
 27. **F20, "chave de mensagem"** (2026-12-24): o card pede chave; a API não tem `MessageSource`. Vale o `codigo` do erro como chave estável e o texto numa constante única (ADR-061).
 28. **F20, log sem `usuarioId`** (2026-12-24): o card limita a linha a quatro campos, ao contrário das escritas da F19 (ADR-061, risco residual 1).
-29. **F20, "corpo vazio" do STS-03** (2026-12-24): lido como objeto JSON vazio. Corpo de zero byte responde 400 `CORPO_INVALIDO` sem o campo (ADR-061, risco residual 3).
+29. **F20, "corpo vazio" do STS-03** (2026-12-24): definido na revisão humana. Corpo de zero byte deve responder 400 `VALIDACAO_CAMPO` com `erros[].campo` = `status`, só nesta rota (ADR-061, regra 6). As outras rotas seguem com `CORPO_INVALIDO`.
+30. **Log de estoque antes do commit** (2026-12-24): `estoque.movimentar` (F16) sai mesmo quando a transação é desfeita. Não afeta o banco; correção em card próprio (ADR-062, risco residual 4).
 
 ## Sem Springfox
 

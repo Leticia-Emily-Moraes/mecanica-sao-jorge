@@ -11,6 +11,7 @@ informed: [REGENTE, BUSSOLA, PRUMO, ESPRESSO, CRIVO, VIGIA, ORLA]
 Histórico de status:
 
 * 2026-12-24: proposto (F20, CARTOGRAFO). VIGIA ainda não revisou.
+* 2026-12-24: revisto, ainda proposto, depois da revisão humana das 10:02. Mudaram as regras 6 e 10, a tabela de erros, o risco residual 3 e a Confirmação. A matriz não mudou.
 
 Vínculos: F20 (F06d; US-OS-21 a 26, US-OS-STS-01 a 10). Par do ADR-062 (efeito do cancelamento no estoque). Bloqueia a F21 (parcelas ao finalizar) e a tela de status. Usa sem mudar: ADR-006 (enum como texto), ADR-041 (`codigo` do erro), ADR-054 (desserializador estrito), ADR-059 (detalhe como resposta) e ADR-060 (lock da OS).
 
@@ -91,24 +92,27 @@ stateDiagram-v2
 4. **PATCH.** `PATCH /api/v1/ordens-servico/{id}/status`, `application/json`, corpo com o campo `status`. Responde 200 com `OrdemServicoDetalheResponse`, como as outras escritas da OS (ADR-059, regra 3).
 5. **Corpo extensível.** `TransicaoStatusRequest` é um objeto com o campo `status`. Campo desconhecido é ignorado, como no resto da API. A F21 acrescenta campos opcionais sem mudar este contrato.
 6. **Leitura estrita do `status`.** `@NotNull` mais um desserializador próprio, no molde de `TipoMovimentacaoEstritoOuNuloDeserializer`: só aceita texto igual, com a mesma caixa, a um nome do enum. `PAGO`, `em_analise`, número, objeto e `null` viram nulo e dão 400 `VALIDACAO_CAMPO` com `erros[].campo` igual a `status`. Isso também impede que um número seja lido como posição do enum.
+   * **Corpo ausente** (zero byte ou o literal JSON `null`) recebe o mesmo 400. O controller lê o corpo como opcional (`required = false`) e o service, antes de qualquer consulta, lança `CampoInvalidoException` com o campo `status` e a chave `TransicaoStatusRequest.STATUS_INVALIDO`, que o handler já converte. O OpenAPI continua mostrando o corpo como obrigatório. JSON malformado, inclusive só espaços, segue como `CORPO_INVALIDO`.
 7. **GET.** `GET /api/v1/ordens-servico/{id}/transicoes` responde 200 com um array JSON de textos, na ordem de declaração do enum. Para `EM_ANALISE`: `AGUARDANDO_PECA`, `EM_ANDAMENTO`, `CANCELADA`. Status final devolve array vazio. O card não fixa o formato: escolhi o array por ser a leitura direta de "lista de status". O custo é que acrescentar rótulo ou motivo por item, no futuro, quebra o contrato.
 8. **Transação.** O `PATCH` abre `@Transactional` no service e começa por `buscarParaAtualizar` (ADR-060, regra 2). A origem é o status lido sob esse lock. O `GET` usa `readOnly = true`, sem lock: a resposta é orientação para a tela, e quem decide é o `PATCH`.
 9. **Transição comum só grava `status`.** Itens, valores, desconto, totais e estoque ficam iguais. Só `CANCELADA` tem efeito extra, no ADR-062.
-10. **Log.** Uma linha por transição, aceita ou recusada: `ordens-servico.status ordemId= origem= destino= resultado=`, com `ACEITA` ou `RECUSADA`. A recusa é logada antes de lançar a exceção. O card limita a linha a esses quatro campos, por isso ela **não** leva `usuarioId`, ao contrário das linhas da F19 (risco residual 1).
+10. **Log.** Uma linha por transição, aceita ou recusada: `ordens-servico.status ordemId= origem= destino= resultado=`, com `ACEITA` ou `RECUSADA`. O card limita a linha a esses quatro campos, por isso ela **não** leva `usuarioId`, ao contrário das linhas da F19 (risco residual 1).
+    * **`ACEITA` só sai depois do commit**, num `afterCommit` de `TransactionSynchronization` registrado pelo próprio service, com id e status já copiados. Transação desfeita não gera `ACEITA` nem um terceiro resultado: o 500 já é logado pelo handler, e o 409 segue sem log, como no resto da API.
+    * `RECUSADA` é logada antes de lançar a exceção, porque continua verdadeira com o rollback.
 
 ### Erros
 
 | HTTP | `codigo` | Mensagem | Quando |
 |---|---|---|---|
-| 400 | `VALIDACAO_CAMPO` | texto pt-BR da anotação, `erros[].campo` = `status` | `status` ausente, nulo ou fora do enum |
-| 400 | `CORPO_INVALIDO` | a do handler, `erros` vazio | JSON malformado ou corpo de zero byte |
+| 400 | `VALIDACAO_CAMPO` | `erros[].campo` = `status` e `erros[].chave` = `os.form.status.invalido` | corpo de zero byte ou `null`; `status` ausente, nulo ou fora do enum |
+| 400 | `CORPO_INVALIDO` | a do handler, `erros` vazio | JSON malformado ou só espaços |
 | 400 | `PARAMETRO_INVALIDO` | a do handler | `id` não numérico, zero ou negativo |
 | 401 | `NAO_AUTENTICADO` | a do entry point | antes do controller; nada é lido nem gravado |
 | 404 | `ORDEM_SERVICO_NAO_ENCONTRADA` | a que já existe | OS inexistente, no `PATCH` e no `GET` |
 | 409 | `GRAVACAO_SIMULTANEA` | a do handler | espera de lock acima de 3 s ou deadlock (ADR-027) |
 | 422 | `OS_TRANSICAO_INVALIDA` (novo) | Transição de status inválida | par recusado na matriz |
 
-Ordem das checagens: 401, 400, 404, 422. A exceção nova estende `AppError`, que o handler já responde com 422: o handler não muda. O código novo entra em `CodigoErro`, `CodigoErroTest` e `docs/api/erros.md`. A mensagem não cita origem nem destino.
+Ordem das checagens: 401, 400, 404, 422. Corpo ausente numa OS inexistente responde 400, não 404. A exceção nova estende `AppError`, que o handler já responde com 422: o handler não muda. O código novo entra em `CodigoErro`, `CodigoErroTest` e `docs/api/erros.md`. A mensagem não cita origem nem destino.
 
 **Chave de mensagem.** O card pede que erro e motivo venham de chave, "não de string solta". A API não tem `MessageSource`, e as mensagens da OS são texto pt-BR (ADR-059, regra 5). Mantenho o padrão: a chave estável é o `codigo`, e cada texto fica uma vez só, na exceção ou em constante nomeada. Criar `MessageSource` só para a F20 deixaria dois padrões na mesma API.
 
@@ -139,11 +143,19 @@ O STS-10 manda seguir a matriz, então nenhum dos 49 pares fica sem resposta na 
 | T7 | Finalizar OS sem itens ou com total zero | aceita: nenhum critério impede | pessoa; afeta a F21 (parcela de zero) |
 | T8 | Entregar OS com pagamento pendente | aceita: pagamento é separado do status (CLAUDE.md) | pessoa; F21 e F22 |
 | T9 | Itens, desconto e total da OS cancelada | ficam gravados como estavam; relatório de faturamento precisa filtrar por status | F31 e financeiro |
-| T10 | `data_fechamento`: o ADR-038 e o `overview.md` a atribuem à F20, e a retenção de 5 anos conta a partir de `ENTREGUE` ou `CANCELADA`. O card não a cita | **não é gravada** (risco residual 2) | pessoa e VIGIA, antes do merge |
+| T10 | `data_fechamento`: o ADR-038 e o `overview.md` a atribuem à F20, e a retenção de 5 anos conta a partir de `ENTREGUE` ou `CANCELADA`. O card não a cita | **não é gravada** (risco residual 2); proposta no ADR-063 | pessoa e VIGIA, antes do merge |
 
 Os outros nove dos 17 pares não trazem dúvida de negócio aparente: `ABERTA`, `EM_ANALISE`, `AGUARDANDO_PECA` e `EM_ANDAMENTO` → `ENTREGUE`; `EM_ANALISE` e `AGUARDANDO_PECA` → `FINALIZADA`; `FINALIZADA` → `ABERTA`, `EM_ANALISE` e `AGUARDANDO_PECA`.
 
 Entre as aceitas, `EM_ANDAMENTO` → `FINALIZADA` e `FINALIZADA` → `ENTREGUE` só têm o STS-10 como cenário.
+
+### Decisões pedidas à pessoa antes do merge
+
+| Decisão | Recomendação | Se a resposta for a outra |
+|---|---|---|
+| Aceitar este ADR e o ADR-062 | aceitar os dois. O ADR-059 e o ADR-060, dos quais dependem, também estão `Proposto` | a F20 não pode ser mesclada: o código segue os dois |
+| Cancelar OS `FINALIZADA` (T1, D3 do card) | manter recusada. Liberar depois só acrescenta um destino; retirar depois quebra quem já usa. O custo é que uma OS finalizada por engano só sai para `ENTREGUE` | mudam o mapa, o teste dos 49 pares e a regra 3, e a F21 define o destino das parcelas |
+| Gravar `data_fechamento` (T10) | gravar agora, pelo ADR-063: a data não se recupera depois | rejeitar o ADR-063 e registrar a perda no inventário LGPD |
 
 ### Ameaças e dado pessoal
 
@@ -171,8 +183,8 @@ Dado pessoal: nenhum entra. O `PATCH` devolve ao app os dados pessoais que o det
 ### Risco residual
 
 1. **Transição sem autor.** Só o cancelamento com peças guarda quem fez, na movimentação. As demais ficam numa linha de log sem usuário, e o histórico está fora do escopo (D1). Recomendo a feature de histórico: uma tabela, uma migration e uma linha por transição.
-2. **Data de encerramento perdida.** Sem `data_fechamento`, a API não sabe quando a OS foi entregue ou cancelada, e o prazo de retenção não pode ser calculado. O dado **não se recupera depois**. Recomendo uma coluna `TIMESTAMP NULL`, preenchida ao entrar em `ENTREGUE` ou `CANCELADA`: uma migration aditiva, um campo na entidade e um teste. Não incluí porque está fora do card.
-3. **Corpo de zero byte.** Pela leitura do handler, responde 400 `CORPO_INVALIDO` sem `erros[].campo`. O STS-03 pede o campo para "corpo vazio": tratei como objeto JSON vazio. Se a intenção for zero byte, falta código próprio.
+2. **Data de encerramento perdida.** Sem `data_fechamento`, a API não sabe quando a OS foi entregue ou cancelada, e o prazo de retenção não pode ser calculado. O dado **não se recupera depois**. Está fora do card; a proposta pronta para aceite é o ADR-063.
+3. **Linha `ACEITA` perdida.** Se o processo cair entre o commit e o log, a mudança vale e não deixa linha. O log é apoio; a fonte da verdade é o banco.
 
 ### Confirmação
 
@@ -180,7 +192,10 @@ Dado pessoal: nenhum entra. O `PATCH` devolve ao app os dados pessoais que o det
 * Teste unitário da regra 3 nos sete status.
 * IT (Testcontainers, MySQL 8.4) por API: para cada status, o conjunto do `GET` é igual ao conjunto de destinos que o `PATCH` aceita.
 * IT de `PAGO`, `em_analise`, número, nulo e objeto vazio: 400 com `erros[].campo` = `status` e status igual no banco.
+* IT de corpo de zero byte e de `null`: 400 `VALIDACAO_CAMPO` com `erros[0].campo` = `status` e status igual no banco. JSON malformado continua `CORPO_INVALIDO`.
+* IT de token expirado, assinado com a chave certa e de usuário ativo, no `PATCH` e no `GET`: 401 e status igual no banco. Um token igual, dentro da validade, responde 200, para provar que a causa do 401 é o prazo.
 * IT de log: linha aceita e linha recusada com os quatro campos e sem nome, telefone, CPF nem placa.
+* IT de log com falha **depois** de gravadas as movimentações: `CHECK` temporário em `ordens_servico` que recusa `CANCELADA`. Resposta 500, status e saldo iguais, nenhuma linha `resultado=ACEITA`. O teste precisa falhar no código anterior à regra 10. A falha na segunda movimentação não serve de prova: ela ocorre antes do ponto em que o log era escrito (executado em 2026-12-24: a linha já não aparecia).
 * Revisão de PR: fora da criação (F18), só `OrdemServicoStatusService` grava o status da OS.
 
 ## Prós e contras das opções
@@ -218,6 +233,7 @@ Dado pessoal: nenhum entra. O `PATCH` devolve ao app os dados pessoais que o det
 ## Mais informações
 
 * Pendências: aceite da pessoa; respostas de T1 a T5 e T10; revisão do VIGIA. Se T1 for confirmada como recusada, ajustar o CLAUDE.md (fluxo e lista do enum, que ainda cita dois valores) e a tabela D2 do `docs/product/F28-prototipo-os.md`.
+* Alternativas ao `afterCommit` (regra 10): `@TransactionalEventListener` faz o mesmo com um evento e uma classe a mais; logar no controller exigiria devolver o status de origem para uma camada que não deve conhecê-lo.
 * O protótipo F28 (D10) registra que detalhe e status não têm feature de front visível. O PRUMO precisa apontar a dona.
 * Revisitar se T1, T2 ou T3 mudarem, se surgir permissão por perfil ou se a oficina pedir histórico.
 * ADRs relacionados: [ADR-006](ADR-006-persistir-enum-de-dominio-como-string.md), [ADR-041](ADR-041-acrescentar-codigo-estavel-ao-corpo-de-erro-com-catalogo-fechado-em-codigoerro.md), [ADR-054](ADR-054-identificar-o-campo-no-400-de-tipo-errado-da-criacao-de-peca-com-desserializador-estrito-que-devolve-nulo.md), [ADR-059](ADR-059-fixar-o-contrato-de-detalhe-itens-e-desconto-da-os-com-valor-congelado-do-catalogo.md), [ADR-060](ADR-060-serializar-as-escritas-da-os-com-lock-na-os-antes-da-peca-e-recalcular-o-total-na-mesma-transacao.md) e [ADR-062](ADR-062-devolver-as-pecas-no-cancelamento-da-os-com-um-ajuste-por-peca-na-mesma-transacao-sob-o-lock-da-os.md).
