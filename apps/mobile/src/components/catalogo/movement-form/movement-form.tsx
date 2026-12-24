@@ -115,7 +115,11 @@ export function MovementForm({ peca }: MovementFormProps): ReactElement {
       footer={
         <FormActions>
           <Button
-            label={t('catalogo.movimentacao.registrar')}
+            label={
+              form.estadoEnvio === 'erroConexao' && form.gravacaoSimultanea
+                ? t('catalogo.acao.tentarNovamente')
+                : t('catalogo.movimentacao.registrar')
+            }
             onPress={() => void form.enviar()}
             loading={enviando}
             loadingLabel={t('catalogo.movimentacao.registrando')}

@@ -36,7 +36,7 @@ export function SegmentedControl<Value extends string>({
     <View
       accessibilityRole={kind === 'tab' ? 'tablist' : 'radiogroup'}
       accessibilityLabel={label}
-      style={[styles.group, invalid && styles.invalid]}
+      style={[styles.group, kind === 'tab' && styles.tabs, invalid && styles.invalid]}
     >
       {options.map((option) => (
         <Segment
@@ -68,20 +68,23 @@ function Segment({
   const { focusRingStyle, onFocus, onBlur } = useFocusRing();
 
   return (
-    <Pressable
-      accessibilityRole={kind}
-      accessibilityLabel={label}
-      accessibilityState={
-        kind === 'tab' ? { selected, disabled } : { checked: selected, selected, disabled }
-      }
-      disabled={disabled}
-      hitSlop={SEGMENT_SLOP}
-      onPress={onPress}
-      onFocus={onFocus}
-      onBlur={onBlur}
-      style={[styles.segment, selected && styles.selected, focusRingStyle]}
-    >
-      <Text style={[styles.label, selected && styles.labelSelected]}>{label}</Text>
-    </Pressable>
+    // O anel fica por fora: no mesmo nó, ele apagaria o fundo do segmento escolhido.
+    <View style={[styles.ring, focusRingStyle]}>
+      <Pressable
+        accessibilityRole={kind}
+        accessibilityLabel={label}
+        accessibilityState={
+          kind === 'tab' ? { selected, disabled } : { checked: selected, selected, disabled }
+        }
+        disabled={disabled}
+        hitSlop={SEGMENT_SLOP}
+        onPress={onPress}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        style={[styles.segment, selected && styles.selected]}
+      >
+        <Text style={[styles.label, selected && styles.labelSelected]}>{label}</Text>
+      </Pressable>
+    </View>
   );
 }

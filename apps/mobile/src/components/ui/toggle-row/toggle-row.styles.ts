@@ -1,8 +1,23 @@
 import { StyleSheet } from 'react-native';
 
-import { borderWidth, color, radius, size, spacing, typography } from '@/theme/tokens';
+import {
+  borderWidth,
+  color,
+  focusRingOffset,
+  focusRingRadius,
+  focusRingWidth,
+  radius,
+  size,
+  spacing,
+  typography,
+} from '@/theme/tokens';
 
 export const styles = StyleSheet.create({
+  ring: {
+    borderRadius: focusRingRadius,
+    margin: -(focusRingWidth + focusRingOffset),
+    marginBottom: spacing.s12 - (focusRingWidth + focusRingOffset),
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -13,7 +28,6 @@ export const styles = StyleSheet.create({
     borderColor: color.border.divider,
     borderRadius: radius.sm,
     backgroundColor: color.surface.default,
-    marginBottom: spacing.s12,
   },
   texts: {
     flexShrink: 1,
