@@ -1,5 +1,119 @@
 # F28: QA do CRIVO
 
+## Rodada 3 (2026-12-24, commit avaliado 156ece4)
+
+**A aprovação é da pessoa.** Resultado: 10 critérios passam, 10 parciais, 3 falham.
+
+**Bloqueio:** sem ferramentas do Figma na sessão. A evidência são as 93 capturas geradas pelo ESQUADRO (`docs/design/f28-capturas/`), todas abertas, mais os documentos e testes. Não é conferência independente no arquivo. Não verificados: cliques e percurso em Present, instâncias e detach, variáveis vinculadas, anotações de `aria-live` e i18n, ordem de foco, leitor de tela, área de toque. Capturas de frames altos estão reduzidas a 1024 px de altura.
+
+### Critérios
+
+| # | Resultado | Evidência |
+|---|---|---|
+| 1 | Passou | 93 capturas; petro e primary medidos no pixel. Vínculo de variável não verificado |
+| 2 | Falhou | M2, M3; catálogo vazio sem frame em D9 e D14 |
+| 3 | Passou | O2, O5 ("Limpar filtro"), O7 ("Limpar busca") |
+| 4 | Passou | T8, T13 |
+| 5 | Passou | T2, D6, D7, D17, D24, D29 |
+| 6 | Parcial | T3, T9, D24 conferidos; efeito de "Voltar" não clicável |
+| 7 | Parcial | Percurso não verificável; ligações para X1 (M7) |
+| 8 | Parcial | N5 e D15 coerentes; clique não verificado |
+| 9 | Passou | N2, N11, N12: mensagem por campo, contagem variável, foco no primeiro inválido |
+| 10 | Passou | D13: valores exatos |
+| 11 | Passou | D12: erro em texto, total não negativo (ver M1) |
+| 12 | Parcial | D10 confere; decisão da pessoa sobre "Ver parcelas" pendente |
+| 13 | Passou | D1, D4, D8, D15, D16, D25 a D28, D30 |
+| 14 | Parcial | P16 PARCIAL "falta R$ 60,00", P10 e P18 PAGO; ponto de retorno e anúncio não verificados (M5, M6) |
+| 15 | Parcial | P13, P19: erro por campo, foco e "Cancelar"; "nada registrado" não verificável |
+| 16 | Parcial | Mesmo layout em F29-secao; instância e detach não verificáveis; mestre provisório (D1) |
+| 17 | Parcial | Foco visto só em O14, O15 e campos inválidos; contraste é medição do ESQUADRO; toque não verificado |
+| 18 | Parcial | Anotações não verificáveis; faltam estados de sucesso (M4) |
+| 19 | Parcial | Formatos de moeda e data corretos; status sem chave (B3); anotações não verificáveis |
+| 20 | Passou | 93 capturas e F29: dados fictícios, sem telefone, CPF ou e-mail |
+| 21 | Falhou | Sem aprovação da pessoa |
+| 22 | Passou | Entrega não aprovada; `git ls-files apps/mobile \| grep -iE "ordem\|ordens\|parcela\|pagamento"` vazio |
+| 23 | Falhou | PRD da F39, seção 12: aprovação não registrada |
+
+PRD: US-24 parcial (PAGO sem botão em D6 e D10; retorno não verificado). US-25: mestre da F29 só provisório.
+
+### Achados
+
+| Id | Sev. | Achado | Passos (abrir a captura) | Esperado | Obtido |
+|---|---|---|---|---|---|
+| A1 | Alta | Protótipo sem a F39 aprovada | PRD da F39, seção 12 | "Aprovado" | "não registrada" |
+| M1 | Média | Desconto some no erro | D11, depois D12 (OS #0207) | Desconto R$ 30,00, total R$ 455,00 (banner: "o total não muda") | Desconto R$ 0,00, total R$ 485,00 |
+| M2 | Média | Parcelas como tela avulsa | P3, P4, P5 | Seção dentro do detalhe (decisão 1 do design) | Telas "Parcelas"; carregando e erro da seção não desenhados no detalhe |
+| M3 | Média | Estados de envio ausentes | T3, T9, D5, P2 | Salvando (e erro no cancelamento) | Sem salvando em T3, T9, D5, P2; sem erro em T3, T9 |
+| M4 | Média | Sem resultado de sucesso anunciado | Procurar o frame posterior a: adicionar serviço, adicionar peça, remover item, salvar desconto, gerar parcelas, cancelar, entregar | Confirmação | Não há (só o aviso permanente de status) |
+| M5 | Média | Pagamento parcial se perde no roteiro | P16, depois P18 (passo 9) | Parcela 1 PARCIAL, recebido R$ 140,00 | Parcela 1 PENDENTE com R$ 0,00, recebido R$ 100,00 |
+| M6 | Média | Retorno não cai na seção de parcelas | Documento de design, seção 7 (relato, não testado) | Seção de parcelas visível | Figma não rola até ela |
+| M7 | Média | Botões levam a X1 | Documento de design, seção 7 (relato) e X1 | Destino real | "Fora do roteiro" |
+| M8 | Média | Previsão de entrega some do detalhe | D1, D4, D6, D7, D10, D13, D16, D17, D24 a D29 | Previsão visível (obrigatória na abertura) | Só D15 e D30 |
+| M9 | Média | LGPD: motivo (texto livre) e data do cancelamento | D7, D17, D24; PRD, seção 10; migrations | Coluna, base legal e retenção | Nenhuma das três |
+| B1 | Baixa | "R$" separa do número | D5, D11, D22, D23, P7, P10, P16, P18, P23 | Espaço não separável | Quebra de linha |
+| B2 | Baixa | Erro de remoção incompleto | Comparar D8 com D1 | "Tentar novamente" (US-02), "Editar" do desconto, título "Parcelas" | Ausentes |
+| B3 | Baixa | Status sem chave e rótulo Pix | P6 a P9, P13, P15, P19, P20, P22 | Chave i18n; "PIX" (premissa 9) | "Atrasada", "Pendente", "Parcial" sem chave; "Pix" |
+| B4 | Baixa | Dados inconsistentes | D6, D7 com O5, D13 com O9, N5 | Mesma base em todas as telas | D6 vence 05/10/2026 em OS aberta em 05/11/2026; #0203 cancelada e O5 sem canceladas; #0213 fora de O9; #0211 em nenhuma lista |
+| B5 | Baixa | Aba ativa e esqueleto fora dos tokens | O1; D2, N8, P4; identidade-visual.md | Aba em primary; esqueleto visível | #EE8279 (primary sobre petro dá 2,2:1: atualizar o documento); #F1F5F9 sobre #F7F5F2 |
+| B6 | Baixa | Dado inválido sem frame | D9, D14, P2, D11 | Quantidade 0, parcelas 0, data passada, desconto negativo | Não desenhados |
+
+Permissão: não há frame de 401, 403 ou sessão expirada (os perfis têm o mesmo acesso). Log: não há código de produto nesta feature.
+
+### Rodada 2: situação
+
+Corrigidos: A4, M1, M2, M6, B1, B2, B4, B5. Abertos: A1, A2 (mestre provisório, D1), M4 (agora M9), B3 (D4). Parcial: M3 (anel visto em O14 e O15; Present não). Não verificáveis: A3, M5.
+
+### Frames (93)
+
+| Frames | Resultado |
+|---|---|
+| O1 a O4, O6 a O8, O10 a O15; N1 a N4, N6, N7, N9 a N12; D3, D15, D18 a D21, D30; T1, T2, T4 a T8, T10 a T13; P11, P12, P14, P17, P21; X1 | Sem achado visual |
+| O5, O9, N5 | B4 |
+| D1, D4, D10, D16, D25 a D29 | M8 |
+| D2, N8 | B5 |
+| D5 | M3, B1 |
+| D6, D13 | M8, B4 |
+| D7 | M8, M9, B4 |
+| D8 | B2 |
+| D9, D14 | catálogo vazio (crit. 2), B6 |
+| D11 | M1, B1, B6 |
+| D12 | M1 |
+| D17, D24 | M8, M9 |
+| D22, D23 | B1 |
+| T3, T9 | M3 |
+| P2 | M3, B6 |
+| P3, P5 | M2 |
+| P4 | M2, B5 |
+| P6, P8, P9, P13, P15, P19, P20, P22 | B3 |
+| P7 | B1, B3 |
+| P10, P18, P23 | B1 |
+| P16 | M5, B1 |
+
+M4, M6 e M7 são de fluxo; B5 (aba) vale para todo frame com barra inferior.
+
+### Testes
+
+`docs/design/f28-capturas.test.mjs` (novo): 93 capturas, petro, primary, aba ativa, carregando sem primary; 2 lacunas em `todo`. Em `f28-crivo-conformidade.test.mjs`, três `todo` resolvidos viraram regressão. Sem cobertura: navegação, componentes, variáveis, anotações, leitor de tela. Sem regra de produto, não há unitário, integração nem ponta a ponta desta feature.
+
+```
+$ node --test docs/design/f28-crivo-conformidade.test.mjs docs/design/f28-capturas.test.mjs
+ℹ tests 33
+ℹ pass 30
+ℹ fail 0
+ℹ skipped 0
+ℹ todo 3
+
+$ node --test "docs/**/*.test.mjs"
+ℹ tests 160
+ℹ pass 156
+ℹ fail 1
+ℹ todo 3
+✖ should list as nonexistent only the files proposed as new when reading verdicts   (conferência F27 x F40, fora da F28)
+✖ should have an i18n key when the payment summary shows the parcel status          (todo)
+✖ should label PIX as the PRD premise 9 does when the payment methods are listed    (todo)
+✖ should have an interface text when installments are weekly                        (todo, aguarda a D4)
+```
+
 ## Rodada 2 (2026-12-24, commit avaliado 3b6cf20)
 
 **Veredito: não apresentar para aprovação.** Sem ferramentas do Figma na sessão: **0 de 64 frames abertos ou capturados**, modo Present e leitor de tela não testados. O que segue vem de documentos, migrations e testes. O que é "documentado" é relato do ESQUADRO, não conferência.

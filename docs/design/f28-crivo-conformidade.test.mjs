@@ -98,19 +98,25 @@ test('should agree with the F39 PRD about the missing approval when comparing bo
   assert.equal(designDizNaoAprovada, !temAprovacaoF39(f39), 'documento de design e PRD da F39 divergem sobre a aprovação');
 });
 
-// Lacunas abertas, conferidas no dicionário de textos (não no Figma). `todo` não derruba a suíte.
+// Textos conferidos no dicionário (não no Figma).
 const textos = ler('docs', 'design', 'F28-textos-i18n.md');
-const lacunas = [
+
+// Regressão dos achados M1 e B2 das rodadas anteriores, já corrigidos.
+const corrigidos = [
   ['client is missing', /`os\.criar\.erro\.clienteObrigatorio`/],
   ['delivery date is missing', /`os\.criar\.erro\.previsaoObrigatoria`/],
   ['payment is cancelled', /`financeiro\.pagamento\.cancelar`/],
-  ['installments are weekly', /semana/i],
 ];
-for (const [quando, padrao] of lacunas) {
-  test(`should have an interface text when ${quando}`, { todo: 'lacuna aberta da F28' }, () => {
+for (const [quando, padrao] of corrigidos) {
+  test(`should have an interface text when ${quando}`, () => {
     assert.match(textos, padrao);
   });
 }
+
+// Lacuna aberta (D4): `todo` não derruba a suíte.
+test('should have an interface text when installments are weekly', { todo: 'aguarda a D4' }, () => {
+  assert.match(textos, /semana/i);
+});
 
 test('should state the F39 gate in the PRD and the design doc when criterion 23 applies', () => {
   assert.match(prd, /US-PROTO-OS-23/);
