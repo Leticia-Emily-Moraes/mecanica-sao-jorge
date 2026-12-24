@@ -13,6 +13,7 @@ import br.com.mecanicasaojorge.api.dto.LoginResponse;
 import br.com.mecanicasaojorge.api.dto.UsuarioResumo;
 import br.com.mecanicasaojorge.api.entity.Perfil;
 import br.com.mecanicasaojorge.api.exception.CredenciaisInvalidasException;
+import br.com.mecanicasaojorge.api.repository.UsuarioRepository;
 import br.com.mecanicasaojorge.api.security.JwtConfig;
 import br.com.mecanicasaojorge.api.security.RestAuthenticationEntryPoint;
 import br.com.mecanicasaojorge.api.security.SecurityConfig;
@@ -52,6 +53,7 @@ class AuthControllerTest {
   @Autowired private JwtEncoder jwtEncoder;
 
   @MockitoBean private AuthService authService;
+  @MockitoBean private UsuarioRepository usuarioRepository;
 
   @Test
   void shouldReturnOkWithTokenWhenCredentialsAreValid() throws Exception {
@@ -146,6 +148,8 @@ class AuthControllerTest {
 
   @Test
   void shouldReturnUnauthorizedInStandardFormatWhenTokenIsExpired() throws Exception {
+    // Usuario ativo: o 401 tem que vir do vencimento, nao do ADR-058.
+    given(usuarioRepository.existsByIdAndAtivoTrue(1L)).willReturn(true);
     Instant emitidoEm = Instant.now().minus(8, ChronoUnit.DAYS);
     Instant expiradoEm = emitidoEm.plus(7, ChronoUnit.DAYS);
     JwtClaimsSet claims =

@@ -15,6 +15,7 @@ import br.com.mecanicasaojorge.api.dto.ClienteRequest;
 import br.com.mecanicasaojorge.api.exception.ClienteNaoEncontradoException;
 import br.com.mecanicasaojorge.api.exception.CpfJaCadastradoException;
 import br.com.mecanicasaojorge.api.exception.EmailJaCadastradoException;
+import br.com.mecanicasaojorge.api.repository.UsuarioRepository;
 import br.com.mecanicasaojorge.api.security.JwtConfig;
 import br.com.mecanicasaojorge.api.security.RestAuthenticationEntryPoint;
 import br.com.mecanicasaojorge.api.security.SecurityConfig;
@@ -46,6 +47,7 @@ class ClienteAtualizarControllerTest {
   @Autowired private MockMvc mockMvc;
 
   @MockitoBean private ClienteService clienteService;
+  @MockitoBean private UsuarioRepository usuarioRepository;
 
   @Test
   void shouldReturn200WithBodyAndUseOnlyPathIdWhenRequestIsValid() throws Exception {

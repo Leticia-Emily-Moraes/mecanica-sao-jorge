@@ -111,6 +111,7 @@ class VeiculoSegurancaIT {
 
   @Test
   void shouldReturn200OnReadRoutesWhenTokenIsValidAndSignedWithApplicationKey() throws Exception {
+    UsuarioFixture.garantirAtivo(jdbcTemplate, 1);
     String token = assinar(jwtEncoder, MacAlgorithm.HS256, Instant.now().plus(1, ChronoUnit.HOURS));
 
     mockMvc
