@@ -49,6 +49,13 @@ export default function OrdemDetalheScreen(): ReactElement {
         ? 'erro'
         : 'carregando';
 
+  const mensagemDoAviso =
+    notice.aviso === 'descontoSalvo'
+      ? t('os.desconto.sucesso')
+      : notice.aviso === 'statusAlterado' && statusNovo !== null
+        ? t('os.status.sucesso', { status: nomeDoStatusDaOs(statusNovo) })
+        : null;
+
   function voltar(): void {
     if (router.canGoBack()) {
       router.back();
@@ -106,14 +113,15 @@ export default function OrdemDetalheScreen(): ReactElement {
             ordem={estado.dados}
             onRecarregar={ordem.atualizar}
             falhaAoAtualizar={ordem.falhaAoAtualizar || transicoes.falhaAoAtualizar}
+            onEditarDesconto={() => router.push(`/ordens-servico/${estado.dados.id}/desconto`)}
             aviso={
-              notice.aviso === 'statusAlterado' && statusNovo !== null ? (
+              mensagemDoAviso === null ? undefined : (
                 <InlineNotice
-                  message={t('os.status.sucesso', { status: nomeDoStatusDaOs(statusNovo) })}
+                  message={mensagemDoAviso}
                   onDismiss={notice.dispensar}
                   dismissLabel={t('comum.aviso.dispensar')}
                 />
-              ) : undefined
+              )
             }
             acaoDeStatus={
               <OrderStatusAction

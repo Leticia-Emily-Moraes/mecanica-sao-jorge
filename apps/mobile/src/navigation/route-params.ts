@@ -26,10 +26,12 @@ export type AvisoDeSucesso =
   | 'pecaCadastrada'
   | 'movimentacaoRegistrada'
   | 'osAberta'
-  | 'statusAlterado';
+  | 'statusAlterado'
+  | 'descontoSalvo';
 
 const AVISOS_VALIDOS: readonly AvisoDeSucesso[] = [
   'statusAlterado',
+  'descontoSalvo',
   'criado',
   'editado',
   'veiculoCriado',

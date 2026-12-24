@@ -356,6 +356,38 @@ describe('OrderDetailEditor', () => {
     },
   );
 
+  it('should offer to edit the discount when the order is editable and has items', () => {
+    const onEditarDesconto = jest.fn();
+    renderWithSafeArea(
+      <OrderDetailEditor
+        ordem={ORDEM}
+        falhaAoAtualizar={false}
+        onRecarregar={onRecarregar}
+        onEditarDesconto={onEditarDesconto}
+      />,
+    );
+
+    fireEvent.press(botao('Editar desconto'));
+
+    expect(onEditarDesconto).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['finished', com({ status: 'FINALIZADA' })],
+    ['empty', com({ itensServico: [] })],
+  ])('should not offer to edit the discount when the order is %s', (_caso, ordem) => {
+    renderWithSafeArea(
+      <OrderDetailEditor
+        ordem={ordem}
+        falhaAoAtualizar={false}
+        onRecarregar={onRecarregar}
+        onEditarDesconto={jest.fn()}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'Editar desconto' })).toBeNull();
+  });
+
   it('should announce the total only after it changes', () => {
     const anunciar = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
     const metricas = {

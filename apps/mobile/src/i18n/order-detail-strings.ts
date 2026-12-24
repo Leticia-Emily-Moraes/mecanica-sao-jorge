@@ -25,6 +25,20 @@ export const orderDetailStrings = {
   'os.detalhe.desconto.rotulo': 'Desconto',
   'os.detalhe.desconto.valor': '− {valor}', // F55
   'os.detalhe.total': 'Total',
+  'os.desconto.editar': 'Editar desconto',
+  'os.desconto.editar.texto': 'Editar', // F55
+  'os.desconto.titulo': 'Desconto da OS #{numero}',
+  'os.desconto.campo.rotulo': 'Desconto (R$)',
+  'os.desconto.aviso':
+    'O desconto vale em reais e não pode passar da soma de serviços e peças ({maximo}).',
+  'os.desconto.salvar': 'Salvar desconto',
+  'os.desconto.salvando': 'Salvando…',
+  'os.desconto.cancelar': 'Cancelar',
+  'os.desconto.sucesso': 'Desconto salvo.', // F55
+  'os.desconto.erro.salvar': 'Não foi possível salvar o desconto. O valor digitado foi mantido.',
+  'os.desconto.erro.invalido': 'Informe um valor igual ou maior que zero, com até 2 casas.', // F55
+  'os.desconto.erro.acimaDoMaximo': 'O desconto não pode ser maior que {maximo}.',
+  'os.desconto.erro.resumo': 'Corrija o desconto. Enquanto ele for inválido, o total não muda.',
   'os.detalhe.parcelas.titulo': 'Parcelas',
   'os.detalhe.parcelas.aviso': 'As parcelas ficam disponíveis quando a OS for finalizada.',
   'os.detalhe.parcelas.cancelada':

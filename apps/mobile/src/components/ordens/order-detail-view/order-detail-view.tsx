@@ -30,6 +30,8 @@ export interface OrderDetailViewProps {
   /** Há uma gravação em andamento. */
   readonly bloqueado?: boolean;
   readonly sinalDeTopo?: number;
+  /** "Editar" do desconto: só em OS editável e com ao menos um item. */
+  readonly onEditarDesconto?: () => void;
 }
 
 /** Aviso do topo nas OS que não aceitam mais mudança nos itens. */
@@ -51,8 +53,10 @@ export function OrderDetailView({
   itemEmConfirmacao = null,
   bloqueado = false,
   sinalDeTopo,
+  onEditarDesconto,
 }: OrderDetailViewProps): ReactElement {
   const editavel = osPermiteEdicao(ordem.status);
+  const temItem = ordem.itensServico.length > 0 || ordem.itensPecas.length > 0;
   const avisoDoStatus = AVISO_DO_STATUS[ordem.status];
 
   function linha(item: ItemNaOs): ReactElement {
@@ -117,6 +121,7 @@ export function OrderDetailView({
         subtotalPecas={ordem.subtotalPecas}
         desconto={ordem.desconto}
         valorTotal={ordem.valorTotal}
+        onEditarDesconto={editavel && temItem ? onEditarDesconto : undefined}
       />
     </DetailScroll>
   );

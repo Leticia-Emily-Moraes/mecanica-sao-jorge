@@ -22,6 +22,7 @@ export interface OrderDetailEditorProps {
   readonly acaoDeStatus?: ReactNode;
   /** Relê a OS sem tirar o que está na tela. */
   readonly onRecarregar: () => void;
+  readonly onEditarDesconto?: () => void;
 }
 
 /** O detalhe da OS com inclusão e remoção de itens (F28 D1, D5, D8, D9 e D14). */
@@ -31,6 +32,7 @@ export function OrderDetailEditor({
   aviso,
   acaoDeStatus,
   onRecarregar,
+  onEditarDesconto,
 }: OrderDetailEditorProps): ReactElement {
   const editor = useOrderItemEditor(ordem, onRecarregar);
   const botaoServico = useRestoreFocusOnClose(editor.formulario?.tipo === 'servico');
@@ -106,6 +108,7 @@ export function OrderDetailEditor({
         itemEmConfirmacao={editor.aRemover}
         bloqueado={ocupado}
         sinalDeTopo={editor.sinalDeTopo}
+        onEditarDesconto={ocupado ? undefined : onEditarDesconto}
       />
 
       {editor.formulario === null ? null : (
