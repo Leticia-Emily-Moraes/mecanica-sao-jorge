@@ -19,6 +19,8 @@ interface EmptyStateBaseProps {
   readonly message?: string;
   /** Ícone da ilustração; o padrão é o de documento do Início. */
   readonly icon?: StateIconName;
+  /** `secondary` para ação que não cria nada, como limpar a busca. */
+  readonly actionVariant?: 'primary' | 'secondary';
 }
 
 /** `actionLabel` e `onAction` andam juntos: ou os dois, ou nenhum. */
@@ -76,6 +78,7 @@ function EmptyState({
   icon = 'document-text-outline',
   actionLabel,
   onAction,
+  actionVariant = 'primary',
 }: EmptyStateProps): ReactElement {
   return (
     <View testID="state-view-empty" style={styles.centered}>
@@ -88,7 +91,7 @@ function EmptyState({
       />
       {actionLabel && onAction ? (
         <View style={styles.emptyAction}>
-          <Button label={actionLabel} onPress={onAction} variant="primary" />
+          <Button label={actionLabel} onPress={onAction} variant={actionVariant} />
         </View>
       ) : null}
     </View>

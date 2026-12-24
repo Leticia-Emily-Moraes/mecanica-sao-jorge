@@ -1,0 +1,60 @@
+import { StyleSheet } from 'react-native';
+
+import {
+  borderWidth,
+  color,
+  focusRingOffset,
+  focusRingRadius,
+  focusRingWidth,
+  minTouchTarget,
+  radius,
+  size,
+  spacing,
+  typography,
+} from '@/theme/tokens';
+
+const SEGMENT_HEIGHT = size.button - 2 * (spacing.xs + borderWidth.hairline);
+const SLOP = (minTouchTarget - SEGMENT_HEIGHT) / 2;
+
+export const SEGMENT_SLOP = { top: SLOP, bottom: SLOP };
+
+export const styles = StyleSheet.create({
+  group: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    padding: spacing.xs,
+    borderWidth: borderWidth.hairline,
+    borderColor: color.border.default,
+    borderRadius: radius.dialog,
+    backgroundColor: color.surface.default,
+  },
+  tabs: {
+    marginTop: spacing.s14,
+  },
+  invalid: {
+    borderColor: color.border.error,
+  },
+  ring: {
+    flex: 1,
+    borderRadius: focusRingRadius,
+    margin: -(focusRingWidth + focusRingOffset),
+  },
+  segment: {
+    minHeight: SEGMENT_HEIGHT,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.sm,
+  },
+  selected: {
+    backgroundColor: color.surface.brand,
+  },
+  label: {
+    fontFamily: typography.rowLabel.fontFamily,
+    fontSize: typography.rowLabel.fontSize,
+    color: color.text.primary,
+  },
+  labelSelected: {
+    fontFamily: typography.label.fontFamily,
+    color: color.text.onBrand,
+  },
+});

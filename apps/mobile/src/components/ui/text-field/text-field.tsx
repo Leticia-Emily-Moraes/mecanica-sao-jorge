@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { forwardRef, type ReactElement, type ReactNode } from 'react';
 import type { KeyboardTypeOptions, TextInputProps } from 'react-native';
 import { Text, TextInput, View } from 'react-native';
@@ -32,6 +33,8 @@ export interface TextFieldProps {
   readonly autoCorrect?: boolean;
   readonly returnKeyType?: TextInputProps['returnKeyType'];
   readonly onSubmitEditing?: () => void;
+  /** Erro da F27: fundo tingido, ícone de alerta e a ajuda continua visível. */
+  readonly detailedError?: boolean;
 }
 
 /**
@@ -62,13 +65,17 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
     autoCorrect,
     returnKeyType,
     onSubmitEditing,
+    detailedError = false,
   },
   ref,
 ): ReactElement {
   const { focused, onFocus, onBlur } = useFocusRing();
   const hasError = invalid || Boolean(errorMessage);
   const highlighted = focused || hasError;
-  const detail = errorMessage ?? helperText;
+  const detail =
+    detailedError && errorMessage && helperText
+      ? `${errorMessage}, ${helperText}`
+      : (errorMessage ?? helperText);
   const inputAccessibilityLabel = accessibilityLabel ?? (detail ? `${label}, ${detail}` : label);
 
   return (
@@ -81,6 +88,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
           multiline && styles.inputRowMultiline,
           highlighted ? styles.inputRowHighlighted : styles.inputRowIdle,
           !editable && styles.inputRowDisabled,
+          detailedError && hasError && styles.inputRowTinted,
         ]}
       >
         <TextInput
@@ -111,10 +119,18 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
         {rightAccessory}
       </View>
       {errorMessage ? (
-        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>
-          {errorMessage}
-        </Text>
-      ) : helperText ? (
+        <View style={styles.errorRow}>
+          {detailedError ? (
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Ionicons name="warning-outline" size={visual.errorIconSize} color={visual.error} />
+            </View>
+          ) : null}
+          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>
+            {errorMessage}
+          </Text>
+        </View>
+      ) : null}
+      {helperText && (!errorMessage || detailedError) ? (
         <Text style={styles.helper}>{helperText}</Text>
       ) : null}
     </View>
