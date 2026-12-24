@@ -76,8 +76,7 @@ class OrdemServicoServiceTest {
     assertThat(salva.getValue().getDataAbertura()).isNull();
     assertThat(salva.getValue().getCliente()).isSameAs(cliente);
     assertThat(salva.getValue().getDescricaoProblema()).isEqualTo("Freio falhando");
-    assertThat(salva.getValue().getDataPrevisaoEntrega())
-        .isEqualTo(HOJE_EM_SAO_PAULO.plusDays(3));
+    assertThat(salva.getValue().getDataPrevisaoEntrega()).isEqualTo(HOJE_EM_SAO_PAULO.plusDays(3));
     assertThat(
             List.of(
                 salva.getValue().getSubtotalServicos(),
@@ -120,8 +119,7 @@ class OrdemServicoServiceTest {
 
   @Test
   void shouldThrowNotFoundWhenVehicleDoesNotExist() {
-    when(clienteRepository.findById(7L))
-        .thenReturn(Optional.of(Cliente.builder().id(7L).build()));
+    when(clienteRepository.findById(7L)).thenReturn(Optional.of(Cliente.builder().id(7L).build()));
     OrdemServicoCreateRequest pedido = pedido(HOJE_EM_SAO_PAULO);
 
     assertThatThrownBy(() -> service.criar(pedido, "u1"))
