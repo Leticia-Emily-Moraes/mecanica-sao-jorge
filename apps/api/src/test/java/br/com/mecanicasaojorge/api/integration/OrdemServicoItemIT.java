@@ -403,6 +403,31 @@ class OrdemServicoItemIT extends OrdemServicoItemSuporte {
   }
 
   @Test
+  void shouldFollowStandardErrorsWhenRequestFormatIsInvalid() throws Exception {
+    enviar(post(URL + os + "/itens-servico"), "{")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.codigo").value("CORPO_INVALIDO"));
+    enviar(post(URL + os + "/itens-servico"), "{\"quantidade\":1}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.erros[0].campo").value("servicoId"));
+    enviar(post(URL + os + "/itens-pecas"), "{\"quantidade\":1}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.erros[0].campo").value("pecaId"));
+    mockMvc
+        .perform(
+            post(URL + os + "/itens-pecas")
+                .with(usuario())
+                .contentType(MediaType.TEXT_PLAIN)
+                .content("x"))
+        .andExpect(status().isUnsupportedMediaType())
+        .andExpect(jsonPath("$.codigo").value("TIPO_CONTEUDO_NAO_SUPORTADO"));
+    mockMvc
+        .perform(delete(URL + os + "/itens-pecas/abc").with(usuario()))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.codigo").value("PARAMETRO_INVALIDO"));
+  }
+
+  @Test
   void shouldKeepClientNameAndPlateOutOfLogs(CapturedOutput saida) throws Exception {
     long item = idDoItem(incluirPeca(os, peca("25.00", 10, true), 1), "$.itensPecas[0].id");
     incluirServico(os, servico("80.00", true), 1).andExpect(status().isCreated());
