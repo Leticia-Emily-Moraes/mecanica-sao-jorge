@@ -108,7 +108,7 @@ export function OrderStatusView({
       {erro === null ? null : (
         <InlineAlert
           message={mensagemDoErro(erro)}
-          tone={erro.tipo === 'recusada' || erro.tipo === 'conflito' ? 'warning' : 'default'}
+          tone={erro.tipo === 'escolhaObrigatoria' ? 'default' : 'warning'}
           flush
         />
       )}
