@@ -43,7 +43,8 @@ class CodigoErroTest {
             "PECA_INATIVA",
             "OS_DESCONTO_MAIOR_QUE_ITENS",
             "OS_DESCONTO_IMPEDE_REMOCAO",
-            "OS_VALOR_ACIMA_DO_LIMITE");
+            "OS_VALOR_ACIMA_DO_LIMITE",
+            "OS_TRANSICAO_INVALIDA");
   }
 
   @Test

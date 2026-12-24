@@ -90,6 +90,11 @@ evitar fluxo órfão) em [`diagrams/navegacao-wireframe-f24.md`](diagrams/navega
 | [ADR-058](adr/ADR-058-recusar-no-jwtdecoder-token-de-usuario-inativo-ou-inexistente.md) | Recusar no `JwtDecoder`, com 401, token de usuário inativo ou inexistente, com consulta por chave primária a cada requisição (F06a, critério 10; vale para toda rota protegida; complementa o ADR-004; o emissor fica no card F-API-9) | Proposto | 2026-12-23 |
 | [ADR-059](adr/ADR-059-fixar-o-contrato-de-detalhe-itens-e-desconto-da-os-com-valor-congelado-do-catalogo.md) | Fixar o contrato de detalhe, itens e desconto da OS com valor congelado do catálogo e detalhe completo como resposta das escritas (F19; bloqueia F20, F21 e F42) | Proposto | 2026-12-24 |
 | [ADR-060](adr/ADR-060-serializar-as-escritas-da-os-com-lock-na-os-antes-da-peca-e-recalcular-o-total-na-mesma-transacao.md) | Serializar as escritas da OS com lock na linha da OS antes da peça e recalcular o total na mesma transação da baixa de estoque (F19, F20, F21; complementa o ADR-047) | Proposto | 2026-12-24 |
+| [ADR-061](adr/ADR-061-validar-as-transicoes-de-status-da-os-num-mapa-unico-no-service-usado-pelo-patch-e-pelo-get.md) | Validar as transições de status da OS num mapa único no service, usado pelo PATCH e pelo GET, com 422 `OS_TRANSICAO_INVALIDA` (F20; bloqueia F21 e a tela de status) | Proposto | 2026-12-24 |
+| [ADR-062](adr/ADR-062-devolver-as-pecas-no-cancelamento-da-os-com-um-ajuste-por-peca-na-mesma-transacao-sob-o-lock-da-os.md) | Devolver as peças no cancelamento da OS com um `AJUSTE` por peça, na mesma transação e sob o lock da OS, sem devolução em dobro (F20; aplica o ADR-047, o ADR-053 e o ADR-060) | Proposto | 2026-12-24 |
+| [ADR-063](adr/ADR-063-gravar-data-fechamento-da-os-ao-entrar-em-entregue-ou-cancelada.md) | Gravar `data_fechamento` da OS ao entrar em `ENTREGUE` ou `CANCELADA`, por migration aditiva (F20; responde ao T10 do ADR-061; nada é implementado antes do aceite) | Proposto | 2026-12-24 |
+
+**Números 061, 062 e 063 (2026-12-24, F20).** Conferido com `git log --all -- docs/architecture/adr/`: o maior número em qualquer ramo era 060 antes do 061. O 063 foi conferido no mesmo dia e estava livre. O 061 e o 062 foram revistos no mesmo dia, ainda propostos.
 
 **Números 059 e 060 (2026-12-24, F19).** Conferido com `git log --all -- docs/architecture/adr/`: o maior número em qualquer ramo era 058.
 
@@ -211,8 +216,8 @@ pela F00 (`usuarios`, PK `id`, snake_case). O script é referência de **estrutu
 | Financeiro | `financeiro` | V2 | `tipo` VARCHAR (enum ENTRADA/SAIDA); FK `ordem_id?`, `pagamento_id?` (origem do lançamento) |
 
 Enums (todos `@Enumerated(EnumType.STRING)` + VARCHAR):
-`Perfil` (ADMIN, FUNCIONARIO) · `StatusOS` (ABERTA, EM_ANALISE, ... — enum da
-Sprint 04) · `FormaPagamento` (DINHEIRO, PIX, CARTAO, BOLETO) ·
+`Perfil` (ADMIN, FUNCIONARIO) · `StatusOS` (ABERTA, EM_ANALISE, AGUARDANDO_PECA, EM_ANDAMENTO,
+FINALIZADA, ENTREGUE, CANCELADA; transições no ADR-061) · `FormaPagamento` (DINHEIRO, PIX, CARTAO, BOLETO) ·
 `TipoMovimentacao` (ENTRADA, SAIDA, AJUSTE) · `TipoLancamento` (ENTRADA, SAIDA).
 
 Colunas geradas ([[adr/ADR-005-subtotais-da-os-como-coluna-gerada-no-banco]]):
@@ -261,7 +266,7 @@ copiadas do script às cegas: `CASCADE` apaga histórico.
 | `veiculos.modelo`, `veiculos.marca` | `NULL` | `NOT NULL` (mais restrito) — **F04: mantido**, o DTO exige os dois | F04 |
 | `veiculos.placa` | sem índice, sem formato | V7: `UNIQUE uk_veiculos_placa` + `CHECK ck_veiculos_placa_formato` (padrão antigo, Mercosul ou `ANON<1..6 dígitos>`, `REGEXP_LIKE` com `'c'`) | F04 |
 | `pecas.codigo` | `NULL`, `UNIQUE` | `NOT NULL`, `UNIQUE uq_pecas_codigo` (V2), collation `utf8mb4_0900_ai_ci` (V10) | F14: aparo no DTO, `ck_pecas_codigo_preenchido` e `ck_pecas_codigo_sem_espaco_nas_pontas` na V13 provisória, 409 `PECA_CODIGO_DUPLICADO` ([ADR-049](adr/ADR-049-garantir-codigo-de-peca-unico-sem-caixa-e-sem-espaco-nas-pontas-com-uq-pecas-codigo-e-409-no-ponto-unico-de-gravacao.md)); a mesma migration traz os `CHECK`s de não negativo de `pecas` e o de pontas de `pecas.nome` |
-| `ordens_servico.status` | `VARCHAR(30) DEFAULT 'ABERTA'` | `VARCHAR(20)`, sem default | F18 / F20 |
+| `ordens_servico.status` | `VARCHAR(30) DEFAULT 'ABERTA'` | `VARCHAR(20)`, sem default — **F20: mantido** (conferido em 2026-12-24): o maior valor tem 15 caracteres, e a F18 grava `ABERTA` no service | F18 / F20 |
 | `ordens_servico_servicos.ordem_id`, `ordens_servico_pecas.ordem_id` | `ON DELETE CASCADE` | sem ação — **F19: `CASCADE` não adotado**; a OS não é excluída, é `CANCELADA`, e apagar item por cascata não estornaria o estoque | F19 |
 | `movimentacoes_estoque.ordem_id` | `ON DELETE SET NULL` | sem ação — **F19: `SET NULL` não adotado**; perderia o vínculo da auditoria | F19: OS não é excluída, é `CANCELADA` (ADR-045) |
 | `parcelas.ordem_id` | `ON DELETE CASCADE` | sem ação | F21 |
@@ -331,6 +336,7 @@ Regra do ADR-044 (ramo da F17), aplicada ao Catálogo pelo [ADR-045](adr/ADR-045
 | V15 | F18 | `ordens_servico` | `descricao_problema TEXT` | no ramo da F18, base desta branch (HEAD `231c370`, conferido em 2026-12-24) |
 | V16 | F12 | `servicos` | só `ck_servicos_valor_padrao_mao_obra_positivo` e `ck_servicos_tempo_estimado_horas_positivo`, sem coluna nova (recomendação da F05a na matriz de reconciliação) | provisória (era V15 até 2026-12-24; a F18 usou esse número); o número definitivo é o maior da `main` + 1 no rebase da F12 |
 | nenhuma | F19 | n/a | sem migration (ADR-059 e ADR-060) | conferido em 2026-12-24 |
+| nenhuma | F20 | n/a | sem migration (ADR-061 e ADR-062); `data_fechamento` da OS à espera do aceite do ADR-063: se aceito, usa o maior número da `main` mais 1 | conferido em 2026-12-24 |
 
 Ordem de merge fechada em 2026-11-27 com o aceite do ADR-048: V12 (F11) antes da V13 (F14), conforme a seção "Ordem de integração dos ADR-041 a 052 na main".
 
@@ -577,6 +583,21 @@ Contrato normativo no [ADR-059](adr/ADR-059-fixar-o-contrato-de-detalhe-itens-e-
 * Toda escrita trava a OS como primeira consulta e só depois a peça. Item, saldo, movimentação e total confirmam ou desfazem juntos.
 * F20 e F21 usam a mesma porta de entrada (`OrdemServicoRepository.buscarParaAtualizar`).
 
+## Contrato de API — Ordens de Serviço: status (F20)
+
+Matriz, contrato e erros no [ADR-061](adr/ADR-061-validar-as-transicoes-de-status-da-os-num-mapa-unico-no-service-usado-pelo-patch-e-pelo-get.md); devolução de peças no [ADR-062](adr/ADR-062-devolver-as-pecas-no-cancelamento-da-os-com-um-ajuste-por-peca-na-mesma-transacao-sob-o-lock-da-os.md). Status: **proposto**; o código depende do aceite dos dois.
+
+| Método e rota (sob `/api/v1/ordens-servico`) | Corpo | Sucesso |
+|---|---|---|
+| `PATCH /{id}/status` | campo `status` | 200, detalhe (ADR-059) |
+| `GET /{id}/transicoes` | nenhum | 200, array de status permitidos agora; vazio em `ENTREGUE` e `CANCELADA` |
+
+* As duas rotas leem o mesmo mapa (`service.TransicoesStatusOS`). O `GET` só orienta a tela; quem decide é o `PATCH`, sob o lock da OS.
+* Transição recusada: 422 `OS_TRANSICAO_INVALIDA`. Corpo de zero byte, status ausente ou fora do enum: 400 com `erros[].campo` = `status`.
+* O log `resultado=ACEITA` só sai depois do commit (ADR-061, regra 10).
+* Cancelar grava um `AJUSTE` positivo por peça distinta, pelo `MovimentacaoEstoqueService.registrar`, na mesma transação do status.
+* Sem dependência externa, contêiner ou migration nova: o C4 de contêineres não muda.
+
 ## Contrato de API — Clientes detalhe (F03b)
 
 Decisões em [ADR-018](adr/ADR-018-guardar-cpf-e-endereco-do-cliente-como-colunas-opcionais.md) (colunas) e [ADR-019](adr/ADR-019-mapear-recurso-nao-encontrado-para-404-por-excecao-de-dominio.md) (404); PRD em `docs/product/F03b-clientes-detalhe.md`. Status: **proposto**, o ESPRESSO só começa depois do aceite dos dois ADRs.
@@ -756,6 +777,10 @@ Onde o dado pessoal entra, circula e sai: nenhum entra, porque os corpos levam s
 | Denial of service | Segurar o lock da mesma OS com muitas requisições; quantidade gigante | Espera de 3 s por lock e 409; limite de valor com 422 | Até 6 s por conexão do pool; sem rate limiting (backlog) |
 | Elevation of privilege | FUNCIONARIO dar desconto em qualquer OS | Não se aplica: perfis sem diferença nesta fase (CLAUDE.md) | Aceito; reavaliar o desconto quando houver permissão por perfil |
 
+## Threat model — status e cancelamento da OS (STRIDE, F20)
+
+Tabelas STRIDE na seção "Ameaças e dado pessoal" do ADR-061 (rotas e log) e do ADR-062 (estoque). Nenhum dado pessoal novo entra. O detalhe da OS sai para o app como na F19, e a movimentação do cancelamento grava `usuario_id`, já inventariado. O log da transição leva só id da OS, origem, destino e resultado. Risco residual principal: transição sem cancelamento de peças não guarda autor.
+
 ## Threat model — veículos (STRIDE, F04)
 
 Onde o dado pessoal entra, circula e sai. **Entra:** placa, marca, modelo, ano e cor pelo corpo do POST e do PUT, por HTTPS fora do ambiente local, digitados no balcão. A placa é dado pessoal do dono, e marca, modelo, ano e cor são dado pessoal por associação (política rev 8, base legal art. 7º, V; retenção pelo cliente dono, R1 ou R2; descarte com placa `ANON<id>`). **Circula:** só em memória, do `VeiculoRequest` (normalização e `strip` no construtor, `toString` fixo) para a entidade e para o `INSERT` ou `UPDATE` parametrizado. **Sai:** para o MySQL (`veiculos`) e de volta ao app no corpo do 201 ou do 200; o detalhe leva também `clienteNome`. Em log só vão `veiculoId`, `clienteId`, `usuarioId`, `total`, `placaAlterada` e a placa mascarada (`MascaraDadoPessoal.placa`). Nunca vão para log marca, modelo, ano, cor, nome do dono, corpo ou `getMessage()`. A placa nunca vai em URL.
@@ -928,6 +953,12 @@ dele.
 22. **F19, 400 com texto em vez de chave** (2026-12-24): o critério 22 pede mensagem em pt-BR; a OS segue o padrão da F18, com `erros[].chave` nula, diferente do Catálogo (ADR-055). O app decide por `codigo` e `campo` (ADR-059, regra 5).
 23. **F19, erro fora do card** (2026-12-24): `OS_VALOR_ACIMA_DO_LIMITE` (422) evita um 500 quando a soma passa de `DECIMAL(10,2)`. A BUSSOLA pode recusar no aceite do ADR-059.
 24. **F19, `StatusOS` completo antes da Sprint 04 fechar o fluxo** (2026-12-24): o enum ganha os sete status na F19 porque a trava de edição precisa deles; as transições continuam na F20. O filtro `status` da F06a passa a aceitar os cinco novos.
+25. **F20, cancelar OS `FINALIZADA`** (2026-12-24): o card recusa; o CLAUDE.md e o protótipo F28 (D2) permitem. Vale o card até a pessoa dona do produto responder (ADR-061, T1). O CLAUDE.md e o F28 não foram alterados.
+26. **F20, `data_fechamento` sem dona efetiva** (2026-12-24): o ADR-038 e a matriz de reconciliação a atribuem à F20, mas o card não a pede. Sem ela, a retenção de 5 anos após `ENTREGUE` ou `CANCELADA` não é calculável, e a data não se recupera depois. Decidir antes do merge: proposta no ADR-063.
+27. **F20, "chave de mensagem"** (2026-12-24): o card pede chave; a API não tem `MessageSource`. Vale o `codigo` do erro como chave estável e o texto numa constante única (ADR-061).
+28. **F20, log sem `usuarioId`** (2026-12-24): o card limita a linha a quatro campos, ao contrário das escritas da F19 (ADR-061, risco residual 1).
+29. **F20, "corpo vazio" do STS-03** (2026-12-24): definido na revisão humana. Corpo de zero byte deve responder 400 `VALIDACAO_CAMPO` com `erros[].campo` = `status`, só nesta rota (ADR-061, regra 6). As outras rotas seguem com `CORPO_INVALIDO`.
+30. **Log de estoque antes do commit** (2026-12-24): `estoque.movimentar` (F16) sai mesmo quando a transação é desfeita. Não afeta o banco; correção em card próprio (ADR-062, risco residual 4).
 
 ## Sem Springfox
 
