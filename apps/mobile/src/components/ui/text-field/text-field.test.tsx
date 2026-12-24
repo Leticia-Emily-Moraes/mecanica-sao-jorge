@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { createRef } from 'react';
-import { StyleSheet, Text, type TextInput } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text, type TextInput } from 'react-native';
 
 import { findFixedWidths } from '@/test-utils/find-fixed-widths';
 import type { TestStyle } from '@/test-utils/flat-style';
@@ -59,6 +59,24 @@ describe('TextField', () => {
 
     expect(screen.getByText('Informe seu usuário')).toBe(alert);
     expect(alert.props.accessibilityLiveRegion).toBe('polite');
+  });
+
+  it('should announce the error for VoiceOver only when it appears', () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    announce.mockClear();
+    const { rerender } = render(<TextField label="Usuário" value="" onChangeText={jest.fn()} />);
+    expect(announce).not.toHaveBeenCalled();
+
+    rerender(
+      <TextField
+        label="Usuário"
+        value=""
+        onChangeText={jest.fn()}
+        errorMessage="Informe seu usuário"
+      />,
+    );
+
+    expect(announce).toHaveBeenCalledWith('Informe seu usuário');
   });
 
   it('should not render the alert when there is no error', () => {

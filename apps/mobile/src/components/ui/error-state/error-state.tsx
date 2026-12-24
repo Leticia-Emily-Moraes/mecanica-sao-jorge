@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { StateIllustration } from '@/components/ui/state-illustration';
+import { useAnnounce } from '@/hooks/use-announce';
 
 import { styles, visual } from './error-state.styles';
 
@@ -29,6 +30,9 @@ export function ErrorState({
   secondaryLabel,
   onSecondaryPress,
 }: ErrorStateProps): ReactElement {
+  // A região viva abaixo só vale no Android; o iOS precisa do anúncio explícito.
+  useAnnounce(`${title}. ${message}`);
+
   return (
     <View
       testID="error-state"
