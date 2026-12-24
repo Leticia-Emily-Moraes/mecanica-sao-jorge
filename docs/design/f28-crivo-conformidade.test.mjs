@@ -1,6 +1,6 @@
 // Testes de conformidade da F28 escritos pelo CRIVO (QA).
 // Só verificam o repositório (documentos e V2). Não tocam o Figma:
-// o conteúdo dos 44 frames NÃO é verificado por este arquivo.
+// o conteúdo dos 50 frames NÃO é verificado por este arquivo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -104,10 +104,10 @@ test('should register the deviation from premise 1 when the detail opens a separ
 
 test('should keep the figma.md frame count equal to the design doc when comparing both', () => {
   const figma = ler('docs', 'design', 'figma.md');
-  assert.match(figma, /44 frames/);
-  assert.match(design, /44 frames de tela/);
-  assert.match(figma, /118 reações/);
-  assert.match(design, /118 reações em 44 frames/);
+  assert.match(figma, /50 frames/);
+  assert.match(design, /50 frames de tela/);
+  assert.match(figma, /132 reações/);
+  assert.match(design, /132 reações em 50 frames/);
 });
 
 test('should keep the terminal statuses without options when reading the PRD transition table', () => {
