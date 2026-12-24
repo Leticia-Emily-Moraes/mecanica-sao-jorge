@@ -41,7 +41,7 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 | `PECA_NAO_ENCONTRADA` (novo, F15) | 404 | `PUT /pecas/{id}`, `POST` e `GET /pecas/{id}/movimentacoes` | — | sim (F16) |
 | `ESTOQUE_INSUFICIENTE` (novo, F16) | 400 | `POST /pecas/{id}/movimentacoes` | `quantidade`, chave `movimentacao.form.quantidade.insuficiente` | sim |
 | `ESTOQUE_INSUFICIENTE` (F19) | 422 | `POST /ordens-servico/{id}/itens-pecas` | — | não (coberto por `OrdemServicoItemIT`) |
-| `ORDEM_SERVICO_NAO_ENCONTRADA` (novo, F19) | 404 | `GET /ordens-servico/{id}` e rotas de itens e desconto | — | não (idem) |
+| `ORDEM_SERVICO_NAO_ENCONTRADA` (novo, F19) | 404 | `GET /ordens-servico/{id}` e rotas de itens, desconto, status e transições | — | não (idem) |
 | `OS_ITEM_NAO_ENCONTRADO` (novo, F19) | 404 | `DELETE` de item da OS | — | não (idem) |
 | `OS_STATUS_NAO_EDITAVEL` (novo, F19) | 409 | rotas de itens e desconto | — | não (idem) |
 | `SERVICO_INATIVO` (novo, F19) | 422 | `POST /ordens-servico/{id}/itens-servico` | — | não (idem) |
@@ -49,6 +49,7 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 | `OS_DESCONTO_MAIOR_QUE_ITENS` (novo, F19) | 422 | `PATCH /ordens-servico/{id}/desconto` | — | não (idem) |
 | `OS_DESCONTO_IMPEDE_REMOCAO` (novo, F19) | 422 | `DELETE` de item da OS | — | não (idem) |
 | `OS_VALOR_ACIMA_DO_LIMITE` (novo, F19) | 422 | inclusão de item na OS | — | não (idem) |
+| `OS_TRANSICAO_INVALIDA` (novo, F20) | 422 | `PATCH /ordens-servico/{id}/status` | — | não (coberto por `OrdemServicoStatusIT`) |
 
 `SERVICO_NAO_ENCONTRADO` e `PECA_NAO_ENCONTRADA` também saem na inclusão de item na OS.
 
