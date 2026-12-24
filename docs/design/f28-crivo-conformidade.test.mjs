@@ -80,12 +80,37 @@ test('should not store the installment status when reading the V2 parcelas table
   assert.match(design, /Status da parcela é calculado/);
 });
 
-test('should agree with the F39 PRD about the missing approval when comparing both documents', () => {
-  const secao11 = f39.slice(f39.indexOf('## 11.'), f39.indexOf('## 12.'));
-  const f39Aprovada = /\|\s*Aprovad[oa]\s*\|/i.test(secao11);
-  const designDizNaoAprovada = /não tem registro "Aprovado"/.test(design);
-  assert.equal(designDizNaoAprovada, !f39Aprovada, 'documento de design e PRD da F39 divergem sobre a aprovação');
+// A aprovação da F39 é registrada na seção 12 do PRD dela (US-WFR-07).
+const temAprovacaoF39 = (texto) => {
+  const inicio = texto.indexOf('## 12.');
+  const fim = texto.indexOf('## 13.');
+  assert.ok(inicio >= 0 && fim > inicio, 'seção 12 do PRD da F39 não encontrada');
+  return /\|\s*Aprovad[oa]\s*\|/i.test(texto.slice(inicio, fim));
+};
+
+test('should detect the F39 approval when the row is registered in section 12', () => {
+  const ficticio = '## 11. Débitos\n\n## 12. Registro\n| 1 | 2026-01-01 | Aprovado | versão 1 |\n## 13. Gates\n';
+  assert.equal(temAprovacaoF39(ficticio), true);
 });
+
+test('should agree with the F39 PRD about the missing approval when comparing both documents', () => {
+  const designDizNaoAprovada = /não tem registro "Aprovado"/.test(design);
+  assert.equal(designDizNaoAprovada, !temAprovacaoF39(f39), 'documento de design e PRD da F39 divergem sobre a aprovação');
+});
+
+// Lacunas abertas, conferidas no dicionário de textos (não no Figma). `todo` não derruba a suíte.
+const textos = ler('docs', 'design', 'F28-textos-i18n.md');
+const lacunas = [
+  ['client is missing', /`os\.criar\.erro\.clienteObrigatorio`/],
+  ['delivery date is missing', /`os\.criar\.erro\.previsaoObrigatoria`/],
+  ['payment is cancelled', /`financeiro\.pagamento\.cancelar`/],
+  ['installments are weekly', /semana/i],
+];
+for (const [quando, padrao] of lacunas) {
+  test(`should have an interface text when ${quando}`, { todo: 'lacuna aberta da F28' }, () => {
+    assert.match(textos, padrao);
+  });
+}
 
 test('should state the F39 gate in the PRD and the design doc when criterion 23 applies', () => {
   assert.match(prd, /US-PROTO-OS-23/);
