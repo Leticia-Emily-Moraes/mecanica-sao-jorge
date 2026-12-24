@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.Statement;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -230,6 +232,25 @@ class OrdemServicoParcelaBordaIT extends OrdemServicoItemSuporte {
         .andExpect(jsonPath("$[0].valorPrevisto").value(100.0))
         .andExpect(jsonPath("$[0].dataVencimento").value("2027-01-07"))
         .andExpect(jsonPath("$[0].status").doesNotExist());
+  }
+
+  @Test
+  void shouldReturn409WhenOrderStaysLockedByAnotherTransaction() throws Exception {
+    long ordem = osComTotal("FINALIZADA", "100.00");
+
+    try (Connection outra = jdbcTemplate.getDataSource().getConnection()) {
+      outra.setAutoCommit(false);
+      try (Statement consulta = outra.createStatement()) {
+        consulta.executeQuery("SELECT id FROM ordens_servico WHERE id = " + ordem + " FOR UPDATE");
+        gerar(ordem, TRES_SEMANAIS)
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.codigo").value("GRAVACAO_SIMULTANEA"));
+      } finally {
+        outra.rollback();
+      }
+    }
+
+    assertThat(contar("parcelas")).isZero();
   }
 
   @Test
