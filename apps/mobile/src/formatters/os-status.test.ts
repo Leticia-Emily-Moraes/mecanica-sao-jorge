@@ -1,6 +1,17 @@
 import { STATUS_OS } from '@/services/orders-types';
 
-import { formatarStatusDaOs, tomDoStatusDaOs } from './os-status';
+import { formatarStatusDaOs, osPermiteEdicao, tomDoStatusDaOs } from './os-status';
+
+describe('osPermiteEdicao', () => {
+  it('should allow item changes only when the order is not finished', () => {
+    expect(STATUS_OS.filter(osPermiteEdicao)).toEqual([
+      'ABERTA',
+      'EM_ANALISE',
+      'AGUARDANDO_PECA',
+      'EM_ANDAMENTO',
+    ]);
+  });
+});
 
 describe('formatarStatusDaOs', () => {
   it.each([

@@ -27,6 +27,7 @@ function renderLista(props: Partial<OrderListProps> = {}): void {
       onAtualizar={jest.fn()}
       onCarregarMais={jest.fn()}
       onNova={jest.fn()}
+      onAbrir={jest.fn()}
       {...props}
     />,
   );

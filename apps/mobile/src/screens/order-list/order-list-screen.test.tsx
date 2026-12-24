@@ -69,6 +69,15 @@ describe('OrdensScreen', () => {
     expect(screen.queryByRole('radio')).toBeNull();
   });
 
+  it('should open the detail when an order card is pressed', async () => {
+    fetchMock.mockResolvedValue(pagina([ORDEM]));
+
+    renderWithSafeArea(<OrdensScreen />);
+    fireEvent.press(await screen.findByRole('button', { name: /^OS 0210/ }));
+
+    expect(mockPush).toHaveBeenCalledWith('/ordens-servico/210');
+  });
+
   it('should show a connection error with a retry that loads again', async () => {
     fetchMock.mockResolvedValueOnce(fakeResponse(500, {}));
     fetchMock.mockResolvedValue(pagina([ORDEM]));

@@ -58,6 +58,11 @@ export const APRESENTACAO_DO_STATUS: Readonly<Record<StatusOs, Apresentacao>> = 
   },
 };
 
+/** Itens e desconto só mudam antes da finalização (ADR-059); a API é quem recusa de fato. */
+export function osPermiteEdicao(status: string): boolean {
+  return status !== 'FINALIZADA' && status !== 'ENTREGUE' && status !== 'CANCELADA';
+}
+
 /** Nome do status para a tela; um status fora do contrato aparece sem o sublinhado. */
 export function formatarStatusDaOs(status: string): string {
   return isStatusOs(status)

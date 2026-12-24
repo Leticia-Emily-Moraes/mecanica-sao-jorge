@@ -10,6 +10,8 @@ export interface InlineAlertProps {
   readonly message: string;
   /** F27: `warning` (triângulo, anúncio imediato) e `info` (aviso neutro). */
   readonly tone?: 'default' | 'warning' | 'info';
+  /** Sem a margem de baixo, quando o contêiner já espaça os blocos. */
+  readonly flush?: boolean;
 }
 
 /**
@@ -18,7 +20,11 @@ export interface InlineAlertProps {
  * texto — nunca só cor — e anunciada como alerta ao leitor de tela. A altura
  * vem da margem e do texto (sem altura fixa): 1 linha ≈ 48, 2 linhas = 67.
  */
-export function InlineAlert({ message, tone = 'default' }: InlineAlertProps): ReactElement {
+export function InlineAlert({
+  message,
+  tone = 'default',
+  flush = false,
+}: InlineAlertProps): ReactElement {
   // Aviso neutro faz parte da tela e é lido na ordem; só erro interrompe.
   useEffect(() => {
     if (tone !== 'info') {
@@ -32,7 +38,7 @@ export function InlineAlert({ message, tone = 'default' }: InlineAlertProps): Re
       accessibilityLiveRegion={tone === 'warning' ? 'assertive' : 'polite'}
       accessible
       accessibilityLabel={message}
-      style={[styles.container, tone === 'info' && styles.info]}
+      style={[styles.container, tone === 'info' && styles.info, flush && styles.flush]}
     >
       {tone === 'default' ? (
         <AlertIcon />

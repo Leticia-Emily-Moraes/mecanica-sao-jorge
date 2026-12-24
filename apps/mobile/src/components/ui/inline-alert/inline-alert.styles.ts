@@ -21,6 +21,9 @@ export const styles = StyleSheet.create({
     fontSize: typography.banner.fontSize,
     lineHeight: typography.banner.lineHeight,
   },
+  flush: {
+    marginBottom: 0,
+  },
   info: {
     backgroundColor: color.surface.neutral,
     borderColor: color.border.divider,

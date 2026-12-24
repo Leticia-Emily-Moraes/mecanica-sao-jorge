@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import type { OrdemResumo } from '@/services/orders-types';
 
@@ -15,7 +15,7 @@ const ORDEM: OrdemResumo = {
 
 describe('OrderCard', () => {
   it('should show number, status text, client, vehicle, date and total in pt-BR', () => {
-    render(<OrderCard ordem={ORDEM} />);
+    render(<OrderCard ordem={ORDEM} onAbrir={jest.fn()} />);
 
     expect(screen.getByText('OS #0210')).toBeTruthy();
     expect(screen.getByText('CANCELADA')).toBeTruthy();
@@ -25,21 +25,24 @@ describe('OrderCard', () => {
   });
 
   it('should be read as one block with the status as text when focused', () => {
-    render(<OrderCard ordem={ORDEM} />);
+    render(<OrderCard ordem={ORDEM} onAbrir={jest.fn()} />);
 
     expect(
       screen.getByLabelText(/^OS 0210, CANCELADA, cliente Cliente Ficticio, veículo Gol placa/),
     ).toBeTruthy();
   });
 
-  it('should have no touch action while there is no detail screen', () => {
-    render(<OrderCard ordem={ORDEM} />);
+  it('should ask to open the order when the card is pressed', () => {
+    const onAbrir = jest.fn();
+    render(<OrderCard ordem={ORDEM} onAbrir={onAbrir} />);
 
-    expect(screen.queryByRole('button')).toBeNull();
+    fireEvent.press(screen.getByRole('button'));
+
+    expect(onAbrir).toHaveBeenCalledWith(210);
   });
 
   it('should say there is no expected date when the API sends null', () => {
-    render(<OrderCard ordem={{ ...ORDEM, previsaoEntrega: null }} />);
+    render(<OrderCard ordem={{ ...ORDEM, previsaoEntrega: null }} onAbrir={jest.fn()} />);
 
     expect(screen.getByText('ABC1D23 Gol · Sem previsão')).toBeTruthy();
   });

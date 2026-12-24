@@ -91,6 +91,14 @@ describe('InlineAlert', () => {
     expect(text.color).toBe('#923631');
   });
 
+  it('should drop the bottom margin when the container already spaces the blocks', () => {
+    render(<InlineAlert message={MENSAGEM} flush />);
+
+    const box = StyleSheet.flatten(screen.getByRole('alert').props.style as TestStyle);
+
+    expect(box.marginBottom).toBe(0);
+  });
+
   it('should have no fixed height: it grows with the text (R-03)', () => {
     render(<InlineAlert message={MENSAGEM} />);
 

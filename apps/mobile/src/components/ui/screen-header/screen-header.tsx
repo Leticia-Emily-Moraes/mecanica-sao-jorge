@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -25,6 +25,8 @@ export interface ScreenHeaderProps {
   readonly user?: ScreenHeaderAction;
   /** Ação de ícone no canto direito (ex.: lápis de editar); vale no lugar de `user`. */
   readonly action?: ScreenHeaderIconAction;
+  /** Selo depois do título (status da OS no detalhe, F28 D1). */
+  readonly badge?: ReactNode;
 }
 
 /**
@@ -32,7 +34,13 @@ export interface ScreenHeaderProps {
  * ordem da leitura: seta de voltar, título, botão de usuário. A barra de
  * status fica com ícones claros porque o fundo atrás dela é petro.
  */
-export function ScreenHeader({ title, back, user, action }: ScreenHeaderProps): ReactElement {
+export function ScreenHeader({
+  title,
+  back,
+  user,
+  action,
+  badge,
+}: ScreenHeaderProps): ReactElement {
   const insets = useSafeAreaInsets();
   const trailing: ScreenHeaderIconAction | undefined =
     action ?? (user ? { ...user, icon: 'person-outline' } : undefined);
@@ -51,6 +59,8 @@ export function ScreenHeader({ title, back, user, action }: ScreenHeaderProps): 
         <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>
           {title}
         </Text>
+        {/* O invólucro centraliza o selo: ele se alinha ao topo quando está solto na linha. */}
+        {badge === undefined ? null : <View>{badge}</View>}
         {trailing ? (
           <HeaderIconButton
             icon={trailing.icon}
