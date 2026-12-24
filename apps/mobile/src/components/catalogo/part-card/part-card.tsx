@@ -46,7 +46,7 @@ export function PartCard({ peca, onMovimentar }: PartCardProps): ReactElement {
         {alerta === null ? null : <StatusBadge label={alerta} tone="lowStock" />}
       </View>
       <Text style={styles.secondary}>{codigo}</Text>
-      <Text style={styles.secondary}>{estoque}</Text>
+      <Text style={styles.stock}>{estoque}</Text>
       <View style={styles.priceRow}>
         <Text style={styles.secondary}>{rotuloPreco}</Text>
         <Text style={styles.value}>{preco}</Text>

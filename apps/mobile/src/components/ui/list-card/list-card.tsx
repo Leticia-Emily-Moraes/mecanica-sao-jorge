@@ -29,25 +29,28 @@ export function ListCard({
   const { focusRingStyle, onFocus, onBlur } = useFocusRing();
 
   return (
-    <View testID="list-card" style={[styles.card, muted && styles.muted, focusRingStyle]}>
-      {onPress ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={accessibilityLabel}
-          accessibilityHint={accessibilityHint}
-          onPress={onPress}
-          onFocus={onFocus}
-          onBlur={onBlur}
-          style={({ pressed }) => [styles.body, pressed && styles.pressed]}
-        >
-          {children}
-        </Pressable>
-      ) : (
-        <View accessible accessibilityLabel={accessibilityLabel} style={styles.body}>
-          {children}
-        </View>
-      )}
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+    // O anel fica por fora: no mesmo nó, ele apagaria a borda e o fundo do cartão.
+    <View style={[styles.ring, focusRingStyle]}>
+      <View testID="list-card" style={[styles.card, muted && styles.muted]}>
+        {onPress ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={accessibilityLabel}
+            accessibilityHint={accessibilityHint}
+            onPress={onPress}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            style={({ pressed }) => [styles.body, pressed && styles.pressed]}
+          >
+            {children}
+          </Pressable>
+        ) : (
+          <View accessible accessibilityLabel={accessibilityLabel} style={styles.body}>
+            {children}
+          </View>
+        )}
+        {footer ? <View style={styles.footer}>{footer}</View> : null}
+      </View>
     </View>
   );
 }

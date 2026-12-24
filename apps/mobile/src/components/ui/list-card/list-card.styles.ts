@@ -1,8 +1,22 @@
 import { StyleSheet } from 'react-native';
 
-import { borderWidth, color, minTouchTarget, opacity, radius, spacing } from '@/theme/tokens';
+import {
+  borderWidth,
+  color,
+  focusRingOffset,
+  focusRingRadius,
+  focusRingWidth,
+  minTouchTarget,
+  opacity,
+  radius,
+  spacing,
+} from '@/theme/tokens';
 
 export const styles = StyleSheet.create({
+  ring: {
+    borderRadius: focusRingRadius,
+    margin: -(focusRingWidth + focusRingOffset),
+  },
   card: {
     borderWidth: borderWidth.hairline,
     borderColor: color.border.divider,

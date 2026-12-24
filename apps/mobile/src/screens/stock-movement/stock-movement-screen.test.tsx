@@ -139,13 +139,19 @@ describe('StockMovementScreen', () => {
   });
 
   it.each([
-    ['offline', () => Promise.reject(new TypeError('offline')), /Não conseguimos registrar/],
+    [
+      'offline',
+      () => Promise.reject(new TypeError('offline')),
+      /Não conseguimos registrar/,
+      'Registrar movimentação',
+    ],
     [
       'a concurrent write',
       () => Promise.resolve(fakeResponse(409, { mensagem: 'recusado', erros: [] })),
       /Outra gravação está em andamento/,
+      'Tentar novamente',
     ],
-  ])('should keep the data and explain when there is %s', async (_caso, resposta, texto) => {
+  ])('should keep the data and explain when there is %s', async (_caso, resposta, texto, botao) => {
     fetchMock.mockImplementation(resposta);
     renderWithSafeArea(<StockMovementScreen />);
     preencher('Entrada', '2', 'Compra');
@@ -153,6 +159,7 @@ describe('StockMovementScreen', () => {
     await registrar();
 
     expect(screen.getByText(texto)).toBeTruthy();
+    expect(screen.getByRole('button', { name: botao })).toBeTruthy();
     expect(screen.getByLabelText(/^Motivo \*/).props.value).toBe('Compra');
   });
 

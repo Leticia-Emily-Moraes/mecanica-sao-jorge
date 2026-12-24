@@ -21,6 +21,11 @@ export const styles = StyleSheet.create({
     fontSize: typography.rowLabel.fontSize,
     color: color.text.secondary,
   },
+  stock: {
+    fontFamily: typography.label.fontFamily,
+    fontSize: typography.label.fontSize,
+    color: color.text.primary,
+  },
   priceRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

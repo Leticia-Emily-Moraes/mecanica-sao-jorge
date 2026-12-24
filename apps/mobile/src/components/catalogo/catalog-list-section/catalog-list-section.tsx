@@ -138,7 +138,7 @@ export function CatalogListSection<Item extends ItemDeLista>({
             }
           />
           <View style={styles.newAction}>
-            <Button label={textos.novo} icon="add" onPress={onNovo} />
+            <Button label={textos.novo} onPress={onNovo} />
           </View>
         </>
       ) : null}

@@ -5,6 +5,8 @@ import { color, minTouchTarget, spacing, typography } from '@/theme/tokens';
 export const styles = StyleSheet.create({
   group: {
     gap: spacing.s6,
+    marginTop: spacing.s6,
+    marginBottom: spacing.s12,
   },
   groupLabel: {
     fontFamily: typography.fieldLabel.fontFamily,

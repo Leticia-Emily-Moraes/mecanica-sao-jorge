@@ -3,6 +3,9 @@ import { StyleSheet } from 'react-native';
 import {
   borderWidth,
   color,
+  focusRingOffset,
+  focusRingRadius,
+  focusRingWidth,
   minTouchTarget,
   radius,
   size,
@@ -25,11 +28,18 @@ export const styles = StyleSheet.create({
     borderRadius: radius.dialog,
     backgroundColor: color.surface.default,
   },
+  tabs: {
+    marginTop: spacing.s14,
+  },
   invalid: {
     borderColor: color.border.error,
   },
-  segment: {
+  ring: {
     flex: 1,
+    borderRadius: focusRingRadius,
+    margin: -(focusRingWidth + focusRingOffset),
+  },
+  segment: {
     minHeight: SEGMENT_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
@@ -39,11 +49,12 @@ export const styles = StyleSheet.create({
     backgroundColor: color.surface.brand,
   },
   label: {
-    fontFamily: typography.label.fontFamily,
-    fontSize: typography.label.fontSize,
+    fontFamily: typography.rowLabel.fontFamily,
+    fontSize: typography.rowLabel.fontSize,
     color: color.text.primary,
   },
   labelSelected: {
+    fontFamily: typography.label.fontFamily,
     color: color.text.onBrand,
   },
 });
