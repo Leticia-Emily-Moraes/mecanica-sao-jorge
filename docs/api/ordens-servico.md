@@ -90,8 +90,8 @@ Regras:
 
 | HTTP | `codigo` | Quando |
 |---|---|---|
-| 400 | `VALIDACAO_CAMPO` | `status` ausente, nulo ou fora do enum (`erros[].campo` = `status`, chave `os.form.status.invalido`) |
-| 400 | `CORPO_INVALIDO` | JSON malformado ou corpo vazio (zero byte) |
+| 400 | `VALIDACAO_CAMPO` | sem corpo (zero byte ou `null`), ou `status` ausente, nulo ou fora do enum (`erros[].campo` = `status`, chave `os.form.status.invalido`) |
+| 400 | `CORPO_INVALIDO` | JSON malformado ou corpo só com espaços |
 | 400 | `PARAMETRO_INVALIDO` | `id` não numérico, zero ou negativo |
 | 404 | `ORDEM_SERVICO_NAO_ENCONTRADA` | OS inexistente |
 | 409 | `GRAVACAO_SIMULTANEA` | espera de lock esgotada |

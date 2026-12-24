@@ -13,6 +13,7 @@ import br.com.mecanicasaojorge.api.entity.OrdemServico;
 import br.com.mecanicasaojorge.api.entity.Peca;
 import br.com.mecanicasaojorge.api.entity.StatusOS;
 import br.com.mecanicasaojorge.api.entity.TipoMovimentacao;
+import br.com.mecanicasaojorge.api.exception.CampoInvalidoException;
 import br.com.mecanicasaojorge.api.exception.OrdemServicoNaoEncontradaException;
 import br.com.mecanicasaojorge.api.exception.TokenInvalidoException;
 import br.com.mecanicasaojorge.api.exception.TransicaoStatusInvalidaException;
@@ -117,6 +118,15 @@ class OrdemServicoStatusServiceTest {
     assertThatThrownBy(() -> service.listarTransicoes(OS))
         .isInstanceOf(OrdemServicoNaoEncontradaException.class);
     verifyNoInteractions(itensPeca, pecas, estoque, detalhe);
+  }
+
+  @Test
+  void shouldPointStatusFieldWhenRequestHasNoBody() {
+    assertThatThrownBy(() -> service.mudarStatus(OS, null, USUARIO))
+        .isInstanceOfSatisfying(
+            CampoInvalidoException.class,
+            erro -> assertThat(erro.getErro().campo()).isEqualTo("status"));
+    verifyNoInteractions(ordens, itensPeca, pecas, estoque, detalhe);
   }
 
   @Test
