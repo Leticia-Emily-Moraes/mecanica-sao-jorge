@@ -73,8 +73,7 @@ class OrdemServicoStatusConcorrenciaIT extends OrdemServicoItemSuporte {
   @RepeatedTest(10)
   void shouldReturnPartsOnceWhenCancellationRacesItemRemoval() throws Exception {
     long peca = peca("25.00", 10, true);
-    String json =
-        incluirPeca(os, peca, 2).andReturn().getResponse().getContentAsString();
+    String json = incluirPeca(os, peca, 2).andReturn().getResponse().getContentAsString();
     long item = JsonPath.<Integer>read(json, "$.itensPecas[0].id");
 
     List<Integer> respostas = emParalelo(() -> cancelar(os), () -> removerPeca(os, item));
