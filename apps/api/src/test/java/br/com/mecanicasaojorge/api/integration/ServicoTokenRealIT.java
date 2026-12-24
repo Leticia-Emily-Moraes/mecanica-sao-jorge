@@ -56,9 +56,12 @@ class ServicoTokenRealIT {
 
   @Autowired private MockMvc mockMvc;
   @Autowired private JwtEncoder jwtEncoder;
+  @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
 
   @Test
   void shouldReturnOkWhenTokenIsSignedWithServerKeyAndNotExpired() throws Exception {
+    UsuarioFixture.garantirAtivo(jdbcTemplate, 1);
+
     mockMvc
         .perform(get(URL).header("Authorization", "Bearer " + token(jwtEncoder, 1)))
         .andExpect(status().isOk())

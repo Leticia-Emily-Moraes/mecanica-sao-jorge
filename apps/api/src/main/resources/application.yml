@@ -12,7 +12,7 @@ spring:
     hikari:
       connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:3000}
       validation-timeout: 1000
-      # ADR-039: instante lido do banco igual em qualquer fuso de JVM.
+      # ADR-039: instante lido e gravado certo em qualquer fuso do servidor MySQL.
       data-source-properties:
         connectTimeout: 2000
         connectionTimeZone: UTC

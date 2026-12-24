@@ -11,8 +11,9 @@ informed: [REGENTE, ESPRESSO, VIGIA, CRIVO, PERGAMINHO, PRUMO, ORLA]
 Histórico de status:
 
 * 2026-11-24: proposto (F06a, etapa do CARTOGRAFO), ramo `docs/f06a-cartografo-adrs`, empilhado sobre `docs/f06a-bussola-prd-os-listar`.
+* 2026-12-23: revisão 1, ainda proposto, depois da revisão humana de 24/11 (23:21). O código está na `main` desde 2026-11-26 (#57), antes do aceite deste ADR. Atualiza a dependência da V7 (resolvida), registra a prova da busca com placa digitada com hífen e minúscula, confirma o envelope e o nome do DTO, liga o 401 de usuário inativo ao ADR-058 e corrige a descrição do corpo de erro, que não batia com o código (decisão D10). O contrato publicado não mudou.
 
-Vínculos: F06a ([PRD](../../product/F06a-os-listar.md), US-OS-LST-01 a 14 e acréscimos com letra), card F06, consumida pela F42 (tela). Aplica o [ADR-017](ADR-017-padronizar-listagem-com-busca-e-paginacao.md) e o [ADR-032](ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md) sem mudá-los e segue o padrão de nome do [ADR-034](ADR-034-listar-pecas-com-busca-em-nome-ou-codigo-sem-filtro-de-ativo-e-sem-custo.md). Depende do [ADR-038](ADR-038-criar-data-abertura-e-data-previsao-entrega-da-os-pela-migration-v11-da-f06a.md) (colunas de data) e do [ADR-039](ADR-039-representar-data-e-hora-na-api-como-instant-utc-com-fuso-da-conexao-fixado.md) (formato de `dataAbertura`). Complementa o ADR-006 (enum como STRING), o ADR-007 (DTO + MapStruct) e o ADR-011 (handler global). Depende da V7 da F04 (placa normalizada, ADRs 022 a 031 no ramo `feat/f04-veiculos`, fora da `main` em 2026-11-24).
+Vínculos: F06a ([PRD](../../product/F06a-os-listar.md), US-OS-LST-01 a 14 e acréscimos com letra), card F06, consumida pela F42 (tela). Aplica o [ADR-017](ADR-017-padronizar-listagem-com-busca-e-paginacao.md) e o [ADR-032](ADR-032-reaproveitar-contrato-de-listagem-do-adr-017-com-paginacao-extraida-no-service.md) sem mudá-los e segue o padrão de nome do [ADR-034](ADR-034-listar-pecas-com-busca-em-nome-ou-codigo-sem-filtro-de-ativo-e-sem-custo.md). Depende do [ADR-038](ADR-038-criar-data-abertura-e-data-previsao-entrega-da-os-pela-migration-v11-da-f06a.md) (colunas de data) e do [ADR-039](ADR-039-representar-data-e-hora-na-api-como-instant-utc-com-fuso-da-conexao-fixado.md) (formato de `dataAbertura`). Complementa o ADR-006 (enum como STRING), o ADR-007 (DTO + MapStruct) e o ADR-011 (handler global). Depende da V7 da F04 (placa normalizada, [ADR-022](ADR-022-normalizar-placa-no-dto-e-garantir-unicidade-pelo-indice-uk-veiculos-placa-da-v7.md)), na `main` desde 2026-11-24, dois dias antes da F06a. O 401 de token de usuário inativo é do [ADR-058](ADR-058-recusar-no-jwtdecoder-token-de-usuario-inativo-ou-inexistente.md).
 
 ## Contexto e problema
 
@@ -36,7 +37,7 @@ Os itens em negrito são decisões novas. Este ADR fecha o contrato do endpoint,
 
 ## Fatores de decisão
 
-* F1: a página com 20 itens sai com no máximo **2 comandos SQL** (página + contagem) e **zero** carga extra de entidade (`Statistics.getEntityFetchCount() == 0`), porque cada item mostra cliente e veículo (US-OS-LST-12).
+* F1: a página com 20 itens sai com no máximo **2 comandos SQL** (página + contagem) e **zero** carga extra de entidade (`Statistics.getEntityFetchCount() == 0`), porque cada item mostra cliente e veículo (US-OS-LST-12). A conta é da listagem: com o ADR-058 implementado, toda requisição com token real faz mais 1 comando, o da conferência do usuário, igual em qualquer página.
 * F2: nenhum termo de busca, nome ou placa em log, mensagem de erro ou `toString()` que possa parar em log (H3 do PRD; política de dados, seção 6).
 * F3: reaproveitar `Paginacao`, `TermoBusca`, `PaginaResponse` e o handler global sem mudar o comportamento deles nas listas já entregues (clientes, serviços, peças).
 * F4: convenção da casa: DTO + MapStruct (ADR-007), regra no service, consulta parametrizada, nenhuma dependência nova.
@@ -82,7 +83,7 @@ Resposta 200: `PaginaResponse<OrdemServicoListResponse>`.
 
 Nada além disso: sem telefone, CPF, endereço, marca, cor, quilometragem nem subtotais (minimização, LGPD art. 6º, III).
 
-Erros: 400 (parâmetro inválido; mensagem só com o nome do parâmetro, decisão D10 do PRD: se o `erros[]` da F04 já estiver na `main` quando a F06a for codificada, ele é preenchido com o campo e sem valor; senão, só a mensagem), 401 (token ausente, inválido ou expirado), 405, 500. Página além do fim: 200 com `itens` vazio e o total real.
+Erros, no formato do ADR-011 com `codigo` (ADR-041): 400 `PARAMETRO_INVALIDO` (mensagem só com o nome do parâmetro, sem valor), 401 `NAO_AUTENTICADO` (token ausente, inválido ou expirado; também de usuário inativo ou inexistente quando o ADR-058 entrar), 405 e 500. No 400 e no 401 `erros` vem presente e **vazio**. O PRD (D10) pedia preencher `erros` com o campo; o handler global só preenche em erro de corpo, e isso vale para todo parâmetro de consulta da API. Mudar é decisão do handler, para todas as listas, e não desta feature. Página além do fim: 200 com `itens` vazio e o total real.
 
 ### Classes (pacotes do ADR-001)
 
@@ -182,7 +183,7 @@ sequenceDiagram
 
 | Ameaça | Cenário | Controle | Risco residual |
 |---|---|---|---|
-| S, falsificação | chamada sem token ou com token forjado lista OS de todos os clientes | resource server JWT (ADR-004); 401 sem corpo de dado | token roubado de aparelho vale até expirar (ADR-004) |
+| S, falsificação | chamada sem token ou com token forjado lista OS de todos os clientes | resource server JWT (ADR-004); 401 sem corpo de dado | token de usuário ativo roubado de aparelho vale até expirar (ADR-004); o de usuário **inativo** também passa até o ADR-058 ser implementado |
 | T, adulteração | `q` com `%`, `_`, `!` ou trecho SQL para ampliar a busca ou injetar | parâmetro ligado em JPQL; escape `!` no nome; placa só `[A-Z0-9]` | nenhum conhecido |
 | T, adulteração | `sort` ou nome de coluna vindo da requisição | ordem fixa no service; nenhum parâmetro de ordenação é lido | nenhum |
 | R, repúdio | quem buscou o quê | `usuarioId` no log de cada chamada | o log não guarda o termo (de propósito), então não diz quem procurou qual cliente; aceito pela minimização |
@@ -201,14 +202,14 @@ Base legal e retenção (proposta, a confirmar pela VIGIA na decisão D9 do PRD)
 * Bom, porque `status` como enum no controller reaproveita o 400 que já existe, sem handler novo; o card pedia handler próprio (tarefas 4 e 6), que fica dispensado e substituído por teste.
 * Bom, porque o `toString()` novo de `TermoBusca` fecha um vazamento latente nas quatro listas.
 * Ruim, porque a contagem também faz as duas junções; é o custo de filtrar por nome e placa (sem `q` as junções são por PK e baratas).
-* Ruim, porque a busca por placa depende da V7 da F04 (placa gravada em maiúsculas, sem hífen). Sem ela, placa antiga com hífen ou minúscula não é achada (risco P7 do PRD). Por isso não há `CONVERT` em `veiculos` aqui: com a V7, a comparação é entre ASCII maiúsculo dos dois lados e independe da collation; sem a V7, nem o `CONVERT` resolveria o hífen.
+* Ruim, porque a busca por placa depende da V7 da F04 (placa gravada em maiúsculas, sem hífen). O risco P7 do PRD (placa antiga com hífen ou minúscula que a busca não acha) está fechado: o `ck_veiculos_placa_formato` recusa essa linha no banco. Por isso não há `CONVERT` em `veiculos` aqui: com a V7, a comparação é entre ASCII maiúsculo dos dois lados e independe da collation; sem a V7, nem o `CONVERT` resolveria o hífen.
 * Ruim, porque `like %termo%` não usa índice; aceito para o porte (ver Mais informações).
 * Neutro, porque o Spring Data pula a contagem quando a página vem incompleta na primeira página ou é a última; o total continua certo, mas o teste de comandos SQL precisa contar com isso.
 
 ### Confirmação
 
 * Revisão de PR: a `@Query` de `buscar` tem `join fetch` e `countQuery` com a constante `FILTRO`; todo `like` tem `escape '!'` (busca por `like` sem `escape` no pacote `repository` retorna vazio).
-* Teste de integração (Testcontainers, ADR-010) da contagem de comandos, com `hibernate.generate_statistics` ligado só no perfil de teste: 21 OS de clientes e veículos distintos; chamar `page=0&size=20` e `page=0&size=1` (as duas obrigam a contagem); esperar `getPrepareStatementCount() == 2` e `getEntityFetchCount() == 0` em cada chamada.
+* Teste de integração (Testcontainers, ADR-010) da contagem de comandos, com `hibernate.generate_statistics` ligado só no perfil de teste: 21 OS de clientes e veículos distintos; chamar `page=0&size=20` e `page=0&size=1` (as duas obrigam a contagem); esperar `getPrepareStatementCount() == 2` e `getEntityFetchCount() == 0` em cada chamada. Vale com o `jwt()` simulado, que pula o decoder; com token real, o ADR-058 acrescenta 1 comando.
 * Teste unitário de `TermoBusca`: `abc-1d23`, ` ABC 1D23 `, `-`, `José`, `%`, termo com 11 caracteres alfanuméricos, e `toString()` sem o termo.
 * Teste de integração do controller: `status=aberta` e `status=XYZ` dão 400 com `Parametro invalido: status` e sem o valor no corpo; `status=` e `status` repetido têm o comportamento observado registrado no teste.
 * Teste de log (capturar o appender, como nas outras listas): a linha `ordens-servico.listar` não contém o termo, o nome nem a placa da massa.
@@ -245,7 +246,9 @@ Base legal e retenção (proposta, a confirmar pela VIGIA na decisão D9 do PRD)
 ## Mais informações
 
 * Pendências que ESPRESSO resolve por teste e registra no PR, sem decisão nova: comportamento de `status=` (o conversor de enum do Spring tende a devolver `null` para texto vazio, o que lista todos) e de `status` repetido (tende a usar o primeiro valor). Se o observado for outro (por exemplo 400), o teste fixa o observado e o CARTOGRAFO revisa este ADR.
-* Merge: a F06a só vai para a `main` depois da F04 (V7, entidade `Veiculo` com placa normalizada). Se a ordem se inverter, a busca por placa funciona só para placas já gravadas em maiúsculas sem hífen.
+* Merge, resolvido: V5 e V6 (#25), V7 (#27, F04) e V8 (#30) entraram na `main` em 2026-11-24, V9 e V10 (#53 e #54) em 2026-11-26 e a V11 da F06a (#57) por último, em 2026-11-26 (conferido com `git log origin/main` em 2026-12-23).
+* Prova da placa, critério 7 (2026-12-23, `api.jar` da `main` contra `mysql:8.4`): `INSERT` por SQL de `abc-1234` e de `abc1234` falha com o erro 3819, `ck_veiculos_placa_formato`. `POST` do veículo com `abc-1d23` responde 201 e grava `ABC1D23`, e a OS dele aparece com `q=abc-1d`, `q=ABC1D` e `q=abc1d`. Falta o teste automatizado do mesmo caminho.
+* Nomes confirmados por este ADR, para o aceite: envelope `itens`, `pagina`, `tamanho`, `totalItens`, `totalPaginas` (o do ADR-017, aceito) e DTO `OrdemServicoListResponse`. Trocar qualquer um agora quebraria o padrão das outras três listas.
 * Índice: não cria `idx_ordem_status` nem índice em `data_abertura` agora (decisão D8 do PRD, parte do índice). Revisitar quando `ordens_servico` passar de 50 mil linhas ou a lista passar de 300 ms no p95 medido; o candidato é `(status, data_abertura, id)`.
-* Collation de `veiculos`: diverge da sugestão do PRD (D8, converter a tabela como a V10 fez em `pecas`). O custo de converter seria uma reconstrução da tabela com a `uk_veiculos_placa` da F04 dentro de uma migration de outra feature, sem efeito na busca, porque o padrão já chega em maiúsculas ASCII. Se um dia a busca incluir `modelo` ou `marca`, a feature que fizer isso fixa a collation de `veiculos`.
+* Collation de `veiculos` (D8), recomendação: **não converter**. Diverge da sugestão do PRD (converter a tabela como a V10 fez em `pecas`). O custo de converter seria uma reconstrução da tabela com a `uk_veiculos_placa` da F04 dentro de uma migration de outra feature, sem efeito na busca, porque o padrão já chega em maiúsculas ASCII. Se um dia a busca incluir `modelo` ou `marca`, a feature que fizer isso fixa a collation de `veiculos`.
 * Revisitar este ADR quando: entrar filtro por período ou ordenação escolhida pela pessoa (fora do escopo, PRD seção 3), houver permissão por perfil, ou a F18 precisar de coleção na lista.

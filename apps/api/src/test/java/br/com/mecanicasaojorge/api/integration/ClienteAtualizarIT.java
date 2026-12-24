@@ -454,6 +454,7 @@ class ClienteAtualizarIT {
       throws Exception {
     // Controle positivo do W3: sem ele, os 401 acima poderiam vir de outro defeito do token.
     Instant agora = Instant.now();
+    UsuarioFixture.garantirAtivo(jdbcTemplate, 1);
 
     enviarComToken(tokenHs256(SEGREDO_IT, agora, agora.plusSeconds(600)))
         .andExpect(status().isOk());

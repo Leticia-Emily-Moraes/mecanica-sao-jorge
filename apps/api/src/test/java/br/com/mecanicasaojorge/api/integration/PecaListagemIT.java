@@ -365,6 +365,7 @@ class PecaListagemIT {
   @Test
   void shouldReturnOkWhenTokenIsValidAndSignedWithServerKey() throws Exception {
     inserir("Filtro de óleo", "FO-100", 10, 5);
+    UsuarioFixture.garantirAtivo(jdbcTemplate, 1);
     String valido =
         emitirToken(
             "it-test-secret-nao-usar-em-producao-0123456789", Instant.now().plusSeconds(600));
