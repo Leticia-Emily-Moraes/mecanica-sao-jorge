@@ -39,3 +39,6 @@ Thumbs.db
 # Rascunho de schema SQL manual, obsoleto e divergente do schema oficial Flyway
 # (apps/api/src/main/resources/db/migration). Nao versionar; nao executar.
 docs/script.sql
+
+# Massa local do teste contra a API real (pode conter senha)
+*.local.json

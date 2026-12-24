@@ -17,9 +17,24 @@ export function lerIdDaRota(parametro: ParametroDeRota): number | null {
 }
 
 /** Avisos de sucesso que uma tela pode receber pela rota (lista fechada, ADR-029 D2). */
-export type AvisoDeSucesso = 'criado' | 'editado' | 'veiculoCriado';
+export type AvisoDeSucesso =
+  | 'criado'
+  | 'editado'
+  | 'veiculoCriado'
+  | 'servicoCadastrado'
+  | 'servicoAtualizado'
+  | 'pecaCadastrada'
+  | 'movimentacaoRegistrada';
 
-const AVISOS_VALIDOS: readonly AvisoDeSucesso[] = ['criado', 'editado', 'veiculoCriado'];
+const AVISOS_VALIDOS: readonly AvisoDeSucesso[] = [
+  'criado',
+  'editado',
+  'veiculoCriado',
+  'servicoCadastrado',
+  'servicoAtualizado',
+  'pecaCadastrada',
+  'movimentacaoRegistrada',
+];
 
 /**
  * Lê o parâmetro `aviso`. Valor fora da lista vira `null`: nada que venha de um

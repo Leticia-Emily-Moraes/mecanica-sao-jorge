@@ -23,6 +23,10 @@ const TOUCH_SLOP_Y = Math.max(0, (minTouchTarget - size.button) / 2);
 
 export const TOUCH_SLOP = { top: TOUCH_SLOP_Y, bottom: TOUCH_SLOP_Y };
 
+const COMPACT_SLOP_Y = (minTouchTarget - size.buttonCompact) / 2;
+
+export const COMPACT_TOUCH_SLOP = { top: COMPACT_SLOP_Y, bottom: COMPACT_SLOP_Y };
+
 export const styles = StyleSheet.create({
   // A moldura do anel de foco (borda + respiro) é reservada em volta do botão;
   // a margem negativa a devolve para fora do layout, então o botão visível mede
@@ -37,6 +41,9 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
+  },
+  compact: {
+    height: size.buttonCompact,
   },
   primary: {
     backgroundColor: color.action.primaryBackground,

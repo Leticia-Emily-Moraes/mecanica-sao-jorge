@@ -71,8 +71,17 @@ export const styles = StyleSheet.create({
     fontSize: typography.input.fontSize,
     color: color.text.primary,
   },
-  error: {
+  inputRowTinted: {
+    backgroundColor: color.surface.errorTint,
+  },
+  errorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
     marginTop: spacing.xs,
+  },
+  error: {
+    flexShrink: 1,
     fontFamily: typography.caption.fontFamily,
     fontSize: typography.caption.fontSize,
     color: color.text.error,
@@ -81,4 +90,6 @@ export const styles = StyleSheet.create({
 
 export const visual = {
   placeholder: color.text.placeholder,
+  error: color.text.error,
+  errorIconSize: typography.badge.fontSize,
 } as const;

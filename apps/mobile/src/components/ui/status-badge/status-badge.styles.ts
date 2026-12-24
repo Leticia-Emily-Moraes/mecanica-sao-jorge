@@ -4,6 +4,9 @@ import { borderWidth, color, radius, spacing, typography } from '@/theme/tokens'
 
 export const styles = StyleSheet.create({
   badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
     alignSelf: 'flex-start',
     paddingHorizontal: spacing.s10,
     paddingVertical: spacing.xs,
@@ -20,6 +23,12 @@ export const styles = StyleSheet.create({
   labelNeutral: {
     color: color.text.primary,
   },
+  labelLowStock: {
+    color: color.text.error,
+  },
+  labelActive: {
+    color: color.feedback.success,
+  },
 });
 
 export const toneStyle = StyleSheet.create({
@@ -35,4 +44,34 @@ export const toneStyle = StyleSheet.create({
     backgroundColor: color.surface.default,
     borderColor: color.border.default,
   },
+  lowStock: {
+    backgroundColor: color.surface.default,
+    borderColor: color.border.error,
+  },
+  active: {
+    backgroundColor: color.surface.default,
+    borderColor: color.feedback.success,
+  },
+  inactive: {
+    backgroundColor: color.surface.neutral,
+    borderColor: color.text.primary,
+  },
 });
+
+export const labelStyleByTone = {
+  inProgress: styles.labelFilled,
+  success: styles.labelFilled,
+  neutral: styles.labelNeutral,
+  lowStock: styles.labelLowStock,
+  active: styles.labelActive,
+  inactive: styles.labelNeutral,
+} as const;
+
+export const iconByTone: Partial<
+  Record<keyof typeof labelStyleByTone, { name: 'warning-outline' | 'pause'; color: string }>
+> = {
+  lowStock: { name: 'warning-outline', color: color.text.error },
+  inactive: { name: 'pause', color: color.text.primary },
+};
+
+export const visual = { iconSize: typography.badge.fontSize } as const;

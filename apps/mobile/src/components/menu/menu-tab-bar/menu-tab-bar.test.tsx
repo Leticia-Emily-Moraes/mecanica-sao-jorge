@@ -23,7 +23,7 @@ function renderMenuTabBar(props: MenuTabBarProps = {}): ReturnType<typeof render
 const ROTULOS = [
   'Ordens, indisponível nesta versão',
   'Clientes',
-  'Catálogo, indisponível nesta versão',
+  'Catálogo',
   'Financeiro, indisponível nesta versão',
 ];
 
@@ -52,13 +52,16 @@ describe('MenuTabBar', () => {
     expect(screen.queryByText('Clientes e Veículos')).toBeNull();
   });
 
-  it('should enable only Clientes and keep the other three disabled', () => {
+  it('should enable Clientes and Catálogo and keep the other two disabled', () => {
     renderMenuTabBar();
 
-    expect(screen.getByRole('tab', { name: 'Clientes' }).props.accessibilityState).toMatchObject({
-      disabled: false,
-    });
-    for (const rotulo of ROTULOS.filter((nome) => nome !== 'Clientes')) {
+    const habilitados = ['Clientes', 'Catálogo'];
+    for (const rotulo of habilitados) {
+      expect(screen.getByRole('tab', { name: rotulo }).props.accessibilityState).toMatchObject({
+        disabled: false,
+      });
+    }
+    for (const rotulo of ROTULOS.filter((nome) => !habilitados.includes(nome))) {
       const item = screen.getByRole('tab', { name: rotulo });
       expect(item.props.accessibilityState).toMatchObject({ selected: false, disabled: true });
     }
@@ -91,11 +94,20 @@ describe('MenuTabBar', () => {
     expect(onSelect).toHaveBeenCalledWith('clientes');
   });
 
+  it('should call onSelect with catalogo when Catálogo is pressed', () => {
+    const onSelect = jest.fn();
+    renderMenuTabBar({ onSelect });
+
+    fireEvent.press(screen.getByRole('tab', { name: 'Catálogo' }));
+
+    expect(onSelect).toHaveBeenCalledWith('catalogo');
+  });
+
   it('should not call onSelect when a disabled item is pressed', () => {
     const onSelect = jest.fn();
     renderMenuTabBar({ onSelect });
 
-    fireEvent.press(screen.getByRole('tab', { name: 'Catálogo, indisponível nesta versão' }));
+    fireEvent.press(screen.getByRole('tab', { name: 'Ordens, indisponível nesta versão' }));
 
     expect(onSelect).not.toHaveBeenCalled();
   });

@@ -22,6 +22,8 @@ export interface ConfirmDialogProps {
    * o desenho lado a lado do diálogo de sair.
    */
   readonly stacked?: boolean;
+  /** F36, S12: confirmar em cima e em destaque, cancelar embaixo e sem X. */
+  readonly confirmFirst?: boolean;
 }
 
 /**
@@ -40,6 +42,7 @@ export function ConfirmDialog({
   onCancel,
   onConfirm,
   stacked = false,
+  confirmFirst = false,
 }: ConfirmDialogProps): ReactElement {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
@@ -50,27 +53,34 @@ export function ConfirmDialog({
           accessibilityRole="alert"
           accessibilityLiveRegion="assertive"
         >
-          <CloseButton label={closeLabel} onPress={onCancel} />
+          {confirmFirst ? null : <CloseButton label={closeLabel} onPress={onCancel} />}
           <Text accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
           {message ? <Text style={styles.message}>{message}</Text> : null}
-          <View style={stacked ? styles.actionsStacked : styles.actions}>
-            <View style={stacked ? undefined : styles.action}>
-              <Button
-                label={cancelLabel}
-                onPress={onCancel}
-                variant={stacked ? 'primary' : 'secondary'}
-              />
+          {confirmFirst ? (
+            <View style={styles.actionsStacked}>
+              <Button label={confirmLabel} onPress={onConfirm} variant="primary" />
+              <Button label={cancelLabel} onPress={onCancel} variant="secondary" />
             </View>
-            <View style={stacked ? undefined : styles.action}>
-              <Button
-                label={confirmLabel}
-                onPress={onConfirm}
-                variant={stacked ? 'secondary' : 'primary'}
-              />
+          ) : (
+            <View style={stacked ? styles.actionsStacked : styles.actions}>
+              <View style={stacked ? undefined : styles.action}>
+                <Button
+                  label={cancelLabel}
+                  onPress={onCancel}
+                  variant={stacked ? 'primary' : 'secondary'}
+                />
+              </View>
+              <View style={stacked ? undefined : styles.action}>
+                <Button
+                  label={confirmLabel}
+                  onPress={onConfirm}
+                  variant={stacked ? 'secondary' : 'primary'}
+                />
+              </View>
             </View>
-          </View>
+          )}
         </View>
       </View>
     </Modal>
