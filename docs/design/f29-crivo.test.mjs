@@ -52,6 +52,48 @@ describe('F29 foco', () => {
   });
 });
 
+// Segunda rodada do QA: defeitos abertos ficam em `todo` até a correção.
+describe('F29 formato com sinal', () => {
+  const brl = (opcoes) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', ...opcoes });
+
+  test('should glue a hyphen to the currency symbol when signDisplay formats a negative value', () => {
+    assert.equal(brl({ signDisplay: 'always' }).format(-86.9).replace(/\u00a0/g, ' '), '-R$ 86,90');
+  });
+
+  test(
+    'should not prescribe signDisplay when the Figma text separates sign and currency',
+    { todo: 'F29-12: a regra da seção 10 não produz o texto desenhado' },
+    () => assert.doesNotMatch(doc.match(/## 10\.[\s\S]+?\n## 11\./)[0], /signDisplay/),
+  );
+});
+
+describe('F29 lacunas de contrato e de texto', () => {
+  const migracoes = () => {
+    const pasta = path.join(aqui, '../../apps/api/src/main/resources/db/migration');
+    return fs.readdirSync(pasta).map((n) => fs.readFileSync(path.join(pasta, n), 'utf8')).join('\n');
+  };
+
+  test(
+    'should have a description column when the entry list shows a description',
+    { todo: 'F29-13: financeiro.descricao não existe e a F22 não a grava' },
+    () => assert.match(migracoes(), /ALTER TABLE financeiro[^;]*ADD COLUMN descricao/i),
+  );
+
+  test(
+    'should key the origin values when the detail shows them',
+    { todo: 'F29-14: "Pagamento da OS" e "Manual" sem chave' },
+    () => {
+      for (const texto of ['Pagamento da OS', 'Manual']) assert.ok([...chaves.values()].includes(texto), texto);
+    },
+  );
+
+  test(
+    'should have a message when the installment is already paid at submit time',
+    { todo: 'F29-15: 422 PARCELA_QUITADA sem desenho' },
+    () => assert.ok([...chaves.values()].some((texto) => /já está quitada/.test(texto))),
+  );
+});
+
 // Regra para a F43: vencimento é LocalDate ("2026-11-10"), não instante.
 describe('data de vencimento no fuso da oficina', () => {
   const formatar = (timeZone) =>
