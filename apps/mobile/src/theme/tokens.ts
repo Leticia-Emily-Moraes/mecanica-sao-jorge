@@ -231,6 +231,10 @@ export const size = {
   /** Escudo da marca no Login (`10:906`, 84 × 96). */
   brandShieldWidth: 84,
   brandShieldHeight: 96,
+  /** Coluna dos rótulos no resumo da OS (F28 D1). */
+  summaryLabel: 84,
+  /** Altura mínima da linha de item da OS (F28 D1); cresce com o texto. */
+  orderItem: 60,
 } as const;
 
 /**

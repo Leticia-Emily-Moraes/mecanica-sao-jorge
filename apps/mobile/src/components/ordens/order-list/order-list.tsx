@@ -19,6 +19,7 @@ export interface OrderListProps {
   readonly onAtualizar: () => void;
   readonly onCarregarMais: () => void;
   readonly onNova: () => void;
+  readonly onAbrir: (id: number) => void;
 }
 
 export function OrderList({
@@ -30,6 +31,7 @@ export function OrderList({
   onAtualizar,
   onCarregarMais,
   onNova,
+  onAbrir,
 }: OrderListProps): ReactElement {
   return (
     <View style={styles.container}>
@@ -38,7 +40,7 @@ export function OrderList({
         testID="order-list"
         data={ordens}
         keyExtractor={(ordem) => String(ordem.id)}
-        renderItem={({ item }) => <OrderCard ordem={item} />}
+        renderItem={({ item }) => <OrderCard ordem={item} onAbrir={onAbrir} />}
         ItemSeparatorComponent={Separator}
         refreshing={atualizando}
         onRefresh={onAtualizar}

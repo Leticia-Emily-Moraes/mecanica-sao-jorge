@@ -21,4 +21,12 @@ export const styles = StyleSheet.create({
     fontSize: typography.subtitle.fontSize,
     color: color.text.secondary,
   },
+  cardSingle: {
+    padding: spacing.s12,
+    borderStyle: 'dashed',
+    backgroundColor: color.surface.background,
+  },
+  messageSingle: {
+    textAlign: 'center',
+  },
 });

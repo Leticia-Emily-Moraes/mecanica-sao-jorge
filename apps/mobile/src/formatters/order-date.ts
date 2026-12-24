@@ -19,6 +19,11 @@ export function formatarDia(iso: string): string {
   return DIA.format(new Date(`${iso}T00:00:00Z`));
 }
 
+/** Instante UTC vira o dia `dd/mm/aaaa` no fuso da oficina (data de abertura da OS). */
+export function formatarDiaDoInstante(instante: string): string {
+  return DIA_DA_OFICINA.format(new Date(instante));
+}
+
 /** Máscara de digitação: só dígitos, com as barras entrando sozinhas. */
 export function mascararDia(texto: string): string {
   const digitos = texto.replace(/\D/g, '').slice(0, 8);

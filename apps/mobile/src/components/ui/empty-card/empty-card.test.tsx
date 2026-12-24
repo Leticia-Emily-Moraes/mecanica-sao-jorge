@@ -10,6 +10,13 @@ describe('EmptyCard', () => {
     expect(screen.getByText('Cadastre o primeiro.')).toBeTruthy();
   });
 
+  it('should show and read only the message when there is no title', () => {
+    render(<EmptyCard message="Nenhum serviço adicionado ainda." />);
+
+    expect(screen.getByLabelText('Nenhum serviço adicionado ainda.')).toBeTruthy();
+    expect(screen.queryByText(/undefined/)).toBeNull();
+  });
+
   it('should be read as a single element with title and message', () => {
     render(<EmptyCard title="Nenhuma OS" message="Aparecem aqui." />);
 

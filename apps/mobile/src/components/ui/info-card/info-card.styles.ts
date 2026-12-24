@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { borderWidth, color, radius, shadow, spacing, typography } from '@/theme/tokens';
+import { borderWidth, color, radius, shadow, size, spacing, typography } from '@/theme/tokens';
 
 /** Sombra do cartão: raio 1 no Perfil, raio 2 nos detalhes de cliente e veículo. */
 export function elevationStyle(elevation: 'card' | 'detail'): ViewStyle {
@@ -54,6 +54,24 @@ export const styles = StyleSheet.create({
     fontSize: typography.rowValue.fontSize,
     color: color.text.primary,
     textAlign: 'right',
+  },
+  cardAligned: {
+    padding: spacing.s12 - borderWidth.hairline,
+    gap: spacing.s6,
+  },
+  rowAligned: {
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+  },
+  labelAligned: {
+    minWidth: size.summaryLabel,
+    fontFamily: typography.caption.fontFamily,
+    fontSize: typography.caption.fontSize,
+  },
+  valueAligned: {
+    flex: 1,
+    textAlign: 'left',
   },
   valueMuted: {
     fontFamily: typography.rowLabel.fontFamily,
