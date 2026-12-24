@@ -169,18 +169,41 @@ public class ServicoController {
       summary = "Edita um servico, inclusive ativa e inativa",
       description =
           "Substituicao completa: nome, valorPadraoMaoObra, tempoEstimadoHoras e ativo sao "
-              + "obrigatorios. ativo=false inativa sem excluir. Codigos de erro estaveis: "
-              + "VALIDACAO_CAMPO (400), CORPO_INVALIDO (400), NAO_AUTENTICADO (401), "
+              + "obrigatorios. ativo=false inativa sem excluir; true reativa. O nome e gravado "
+              + "sem espacos nas pontas e e unico entre ativos e inativos (ADR-048), sem "
+              + "diferenciar caixa nem acento; o proprio servico nao conta. Codigos de erro "
+              + "estaveis: VALIDACAO_CAMPO (400), CORPO_INVALIDO (400), NAO_AUTENTICADO (401), "
               + "SERVICO_NAO_ENCONTRADO (404), SERVICO_NOME_DUPLICADO (409, campo nome), "
               + "GRAVACAO_SIMULTANEA (409), TIPO_CONTEUDO_NAO_SUPORTADO (415), ERRO_INTERNO (500).")
   @ApiResponse(
       responseCode = "200",
       description = "Servico atualizado",
-      content = @Content(schema = @Schema(implementation = ServicoResponse.class)))
+      content =
+          @Content(
+              schema = @Schema(implementation = ServicoResponse.class),
+              examples =
+                  @ExampleObject(
+                      value =
+                          """
+                          {"id": 2, "nome": "Alinhamento e balanceamento",
+                           "valorPadraoMaoObra": 120.00, "tempoEstimadoHoras": 1.5,
+                           "ativo": true}""")))
   @ApiResponse(
       responseCode = "400",
       description = "Campo invalido (VALIDACAO_CAMPO, campo e chave) ou corpo malformado",
-      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+      content =
+          @Content(
+              schema = @Schema(implementation = ErrorResponse.class),
+              examples =
+                  @ExampleObject(
+                      value =
+                          """
+                          {"timestamp": "2026-12-23T10:00:00-03:00", "status": 400,
+                           "erro": "Bad Request", "codigo": "VALIDACAO_CAMPO",
+                           "mensagem": "servico.form.ativo.obrigatorio",
+                           "path": "/api/v1/servicos/2",
+                           "erros": [{"campo": "ativo",
+                                      "chave": "servico.form.ativo.obrigatorio"}]}""")))
   @ApiResponse(
       responseCode = "401",
       description = "Token ausente, invalido ou expirado",
@@ -188,11 +211,33 @@ public class ServicoController {
   @ApiResponse(
       responseCode = "404",
       description = "Servico inexistente (SERVICO_NAO_ENCONTRADO)",
-      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+      content =
+          @Content(
+              schema = @Schema(implementation = ErrorResponse.class),
+              examples =
+                  @ExampleObject(
+                      value =
+                          """
+                          {"timestamp": "2026-12-23T10:00:00-03:00", "status": 404,
+                           "erro": "Not Found", "codigo": "SERVICO_NAO_ENCONTRADO",
+                           "mensagem": "Servico nao encontrado",
+                           "path": "/api/v1/servicos/999", "erros": []}""")))
   @ApiResponse(
       responseCode = "409",
       description = "Outro servico com nome equivalente ou disputa de gravacao",
-      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+      content =
+          @Content(
+              schema = @Schema(implementation = ErrorResponse.class),
+              examples =
+                  @ExampleObject(
+                      value =
+                          """
+                          {"timestamp": "2026-12-23T10:00:00-03:00", "status": 409,
+                           "erro": "Conflict", "codigo": "SERVICO_NOME_DUPLICADO",
+                           "mensagem": "Servico ja cadastrado com este nome",
+                           "path": "/api/v1/servicos/2",
+                           "erros": [{"campo": "nome",
+                                      "chave": "servico.form.nome.duplicado"}]}""")))
   @ApiResponse(
       responseCode = "415",
       description = "Content-Type diferente de application/json",
