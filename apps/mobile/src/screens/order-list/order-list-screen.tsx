@@ -11,12 +11,11 @@ import { StateView } from '@/components/ui/state-view';
 import { formatarNumeroDaOs } from '@/formatters/order-number';
 import { APRESENTACAO_DO_STATUS } from '@/formatters/os-status';
 import { useAnnounce } from '@/hooks/use-announce';
-import { useOrderList } from '@/hooks/use-order-list';
+import { type OrdemResumo, STATUS_OS, type StatusOs, useOrderList } from '@/hooks/use-order-list';
 import type { EstadoDeLista } from '@/hooks/use-paginated-list';
 import { useRouteNotice } from '@/hooks/use-route-notice';
 import { t } from '@/i18n/strings';
 import { lerAviso, lerAvisoId, lerIdDaRota } from '@/navigation/route-params';
-import { type OrdemResumo, STATUS_OS, type StatusOs } from '@/services/orders-types';
 
 const TODAS = 'todas';
 const MAX_BUSCA = 100;

@@ -90,8 +90,7 @@ export const ordersStrings = {
   'os.criar.erro.previsaoInvalida': 'Informe uma data válida no formato dd/mm/aaaa.', // F42
   'os.criar.erro.previsaoPassada': 'A previsão não pode ser anterior a hoje ({data}).',
   'os.criar.erro.campoRecusado': 'Confira este campo.', // F42
-  'os.criar.erro.salvar':
-    'Não foi possível abrir a OS. Seus dados foram mantidos. Tente de novo.',
+  'os.criar.erro.salvar': 'Não foi possível abrir a OS. Seus dados foram mantidos. Tente de novo.',
   'os.criar.carregando': 'Carregando clientes e veículos…',
   'os.criar.erro.carregar.titulo': 'Não foi possível carregar clientes e veículos',
   'os.criar.sucesso.mensagem': 'OS #{numero} aberta com sucesso.',

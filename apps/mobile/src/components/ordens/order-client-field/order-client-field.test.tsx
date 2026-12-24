@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
 
 import type { OrderClientOptions } from '@/hooks/use-order-client-options';
 import { renderWithSafeArea } from '@/test-utils/render-with-safe-area';
@@ -6,6 +7,10 @@ import { renderWithSafeArea } from '@/test-utils/render-with-safe-area';
 import { OrderClientField } from './order-client-field';
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
+jest.mock('react-native/Libraries/ReactNative/RendererProxy', () => ({
+  ...jest.requireActual('react-native/Libraries/ReactNative/RendererProxy'),
+  findNodeHandle: jest.fn((ref: unknown) => (ref ? 42 : null)),
+}));
 
 function opcoes(estado: OrderClientOptions['estado']): OrderClientOptions {
   return {
@@ -55,6 +60,15 @@ describe('OrderClientField', () => {
     abrir(opcoes({ tipo: 'semResultado' }));
 
     expect(screen.getByText('Nenhum cliente encontrado.')).toBeTruthy();
+  });
+
+  it('should return focus to the field when the picker closes', () => {
+    const setFocusSpy = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus');
+    abrir(opcoes({ tipo: 'semResultado' }));
+
+    fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
+
+    expect(setFocusSpy).toHaveBeenCalledWith(42);
   });
 
   it('should offer retry inside the picker when the search fails', () => {

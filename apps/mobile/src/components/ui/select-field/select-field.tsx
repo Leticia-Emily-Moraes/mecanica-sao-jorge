@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { forwardRef, type ReactElement, useImperativeHandle } from 'react';
+import { forwardRef, type ReactElement, type RefObject, useImperativeHandle, useRef } from 'react';
 import { AccessibilityInfo, findNodeHandle, Pressable, Text, View } from 'react-native';
 
-import { useRestoreFocusOnClose } from '@/hooks/use-restore-focus-on-close';
 import { useFocusRing } from '@/theme/use-focus-ring';
 
 import { styles, visual } from './select-field.styles';
@@ -19,18 +18,21 @@ export interface SelectFieldProps {
   readonly value?: string;
   readonly errorMessage?: string;
   readonly disabled?: boolean;
-  /** O seletor deste campo está aberto; ao fechar, o foco volta para cá. */
+  /** O seletor deste campo está aberto. */
   readonly open?: boolean;
+  /** Ref da caixa, para quem abre o seletor devolver o foco ao fechar. */
+  readonly boxRef?: RefObject<View | null>;
   readonly onPress: () => void;
 }
 
 /** Campo que abre uma lista de opções, com a caixa e o erro do `TextField`. */
 export const SelectField = forwardRef<SelectFieldHandle, SelectFieldProps>(function SelectField(
-  { label, placeholder, value, errorMessage, disabled = false, open = false, onPress },
+  { label, placeholder, value, errorMessage, disabled = false, open = false, boxRef, onPress },
   ref,
 ): ReactElement {
   const { focused, onFocus, onBlur } = useFocusRing();
-  const boxRef = useRestoreFocusOnClose(open);
+  const ownRef = useRef<View | null>(null);
+  const box = boxRef ?? ownRef;
   const hasError = Boolean(errorMessage);
   const shown = value ?? placeholder;
 
@@ -39,20 +41,20 @@ export const SelectField = forwardRef<SelectFieldHandle, SelectFieldProps>(funct
     () => ({
       focus: (): void => {
         onFocus();
-        const handle = findNodeHandle(boxRef.current);
+        const handle = findNodeHandle(box.current);
         if (typeof handle === 'number') {
           AccessibilityInfo.setAccessibilityFocus(handle);
         }
       },
     }),
-    [boxRef, onFocus],
+    [box, onFocus],
   );
 
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
       <Pressable
-        ref={boxRef}
+        ref={box}
         testID="select-field-box"
         accessibilityRole="button"
         accessibilityLabel={[label, shown, errorMessage].filter(Boolean).join(', ')}

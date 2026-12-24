@@ -1,9 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
 
 import { listarOrdens } from '@/services/orders-service';
-import type { OrdemResumo, StatusOs } from '@/services/orders-types';
+import { type OrdemResumo, STATUS_OS, type StatusOs } from '@/services/orders-types';
 
 import { type PaginatedList, usePaginatedList } from './use-paginated-list';
+
+/** Telas não importam serviços: os tipos e os status da lista saem daqui. */
+export { type OrdemResumo, STATUS_OS, type StatusOs };
 
 export interface OrderList extends PaginatedList<OrdemResumo> {
   /** `undefined` é "Todas". */
