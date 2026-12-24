@@ -3,6 +3,7 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { useAuth } from '@/hooks/use-auth';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 import { renderWithSafeArea } from '@/test-utils/render-with-safe-area';
+import { spyConsole } from '@/test-utils/spy-console';
 
 import OrdemDetalheScreen from './order-detail-screen';
 
@@ -72,15 +73,11 @@ describe('OrdemDetalheScreen writes', () => {
   });
 
   it('should write no personal data or token to the log when a write fails', async () => {
-    const logs = (['log', 'info', 'warn', 'error', 'debug'] as const).map((nivel) =>
-      jest.spyOn(console, nivel).mockImplementation(() => undefined),
-    );
+    const lerLog = spyConsole();
     remocao = () => Promise.reject(new TypeError('Network request failed'));
 
     await remover();
 
-    const escrito = JSON.stringify(logs.flatMap((espia) => espia.mock.calls));
-    expect(escrito).not.toMatch(/Sigiloso|sigiloso|ABC1D23/);
-    logs.forEach((espia) => espia.mockRestore());
+    expect(lerLog()).not.toMatch(/Sigiloso|sigiloso|ABC1D23/);
   });
 });

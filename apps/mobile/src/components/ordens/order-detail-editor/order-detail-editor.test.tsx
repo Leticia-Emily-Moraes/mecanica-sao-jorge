@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/use-auth';
 import type { OrdemDetalhe } from '@/services/order-detail-types';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 import { renderWithSafeArea } from '@/test-utils/render-with-safe-area';
+import { spyConsole } from '@/test-utils/spy-console';
 
 import { OrderDetailEditor } from './order-detail-editor';
 
@@ -210,6 +211,19 @@ describe('OrderDetailEditor', () => {
     await tocar('Adicionar à OS');
 
     expect(tratarSessaoExpirada).toHaveBeenCalled();
+  });
+
+  it('should write no personal data or token to the log when adding fails', async () => {
+    const lerLog = spyConsole();
+    gravar = semRede;
+    renderizar();
+    await escolher('serviço', /^Freios/);
+
+    await tocar('Adicionar à OS');
+
+    expect(lerLog()).not.toMatch(
+      new RegExp([ORDEM.cliente.nome, ORDEM.veiculo.placa, 'token-de-teste'].join('|')),
+    );
   });
 
   it('should clear the previous error while sending again', async () => {

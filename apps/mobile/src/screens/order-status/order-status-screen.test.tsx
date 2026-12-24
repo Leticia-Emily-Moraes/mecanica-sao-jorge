@@ -4,6 +4,7 @@ import { AccessibilityInfo } from 'react-native';
 import { useAuth } from '@/hooks/use-auth';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 import { renderWithSafeArea } from '@/test-utils/render-with-safe-area';
+import { spyConsole } from '@/test-utils/spy-console';
 
 import OrdemStatusScreen from './order-status-screen';
 
@@ -161,6 +162,22 @@ describe('OrdemStatusScreen', () => {
     expect(mockBack).not.toHaveBeenCalled();
     expect(gravacoes()).toEqual([]);
     expect(mockDismissTo).not.toHaveBeenCalled();
+  });
+
+  it('should write no personal data or token to the log when the change fails', async () => {
+    const lerLog = spyConsole();
+    patch = () => Promise.reject(new TypeError('Network request failed'));
+    await abrir();
+    escolher(/^Finalizada/);
+
+    await act(async () => {
+      tocar('Confirmar transição');
+    });
+
+    expect(gravacoes()).toEqual([{ status: 'FINALIZADA' }]);
+    expect(lerLog()).not.toMatch(
+      new RegExp([ORDEM.cliente.nome, ORDEM.veiculo.placa, 'token-de-teste'].join('|')),
+    );
   });
 
   it('should cancel the order only after the second confirmation', async () => {

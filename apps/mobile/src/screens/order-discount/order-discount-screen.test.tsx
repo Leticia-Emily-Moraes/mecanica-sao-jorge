@@ -3,6 +3,7 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { useAuth } from '@/hooks/use-auth';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 import { renderWithSafeArea } from '@/test-utils/render-with-safe-area';
+import { spyConsole } from '@/test-utils/spy-console';
 
 import OrdemDescontoScreen from './order-discount-screen';
 
@@ -148,6 +149,17 @@ describe('OrdemDescontoScreen', () => {
     expect(campo().props.value).toBe('50');
     expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeTruthy();
     expect(mockDismissTo).not.toHaveBeenCalled();
+  });
+
+  it('should write no personal data or token to the log when saving fails', async () => {
+    const lerLog = spyConsole();
+    patch = semRede;
+    await abrir();
+    fireEvent.changeText(campo(), '50');
+
+    await salvar();
+
+    expect(lerLog()).not.toMatch(/Ficticio|ABC1D23|token-de-teste/);
   });
 
   it('should show the limit when the API says the discount exceeds the items', async () => {
