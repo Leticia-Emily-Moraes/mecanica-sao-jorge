@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { InlineAlert } from '@/components/ui/inline-alert';
 import { PickerSheet } from '@/components/ui/picker-sheet';
 import { SelectField, type SelectFieldHandle } from '@/components/ui/select-field';
+import { useRestoreFocusOnClose } from '@/hooks/use-restore-focus-on-close';
 import type { OpcoesDeVeiculo } from '@/hooks/use-order-vehicle-options';
 import { type ChaveTexto, t } from '@/i18n/strings';
 import type { VeiculoDaOs } from '@/services/orders-types';
@@ -39,6 +40,7 @@ export const OrderVehicleField = forwardRef<SelectFieldHandle, OrderVehicleField
     ref,
   ): ReactElement {
     const [aberto, setAberto] = useState(false);
+    const boxRef = useRestoreFocusOnClose(aberto);
     const veiculos = opcoes.tipo === 'sucesso' ? opcoes.veiculos : [];
     const semVeiculo = opcoes.tipo === 'sucesso' && veiculos.length === 0;
     const escolhido = veiculos.find((veiculo) => veiculo.id === veiculoId);
@@ -54,6 +56,7 @@ export const OrderVehicleField = forwardRef<SelectFieldHandle, OrderVehicleField
       <>
         <SelectField
           ref={ref}
+          boxRef={boxRef}
           label={t('os.criar.veiculo.rotulo')}
           placeholder={placeholder()}
           value={escolhido ? descrever(escolhido) : undefined}

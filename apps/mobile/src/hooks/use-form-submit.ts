@@ -10,13 +10,7 @@ import {
 import { useAuthenticatedRequest } from './use-authenticated-request';
 
 export type EstadoDeEnvio =
-  | 'idle'
-  | 'enviando'
-  | 'erroConexao'
-  | 'erroValidacao'
-  | 'erroRegra'
-  | 'naoEncontrado'
-  | 'salvo';
+  'idle' | 'enviando' | 'erroConexao' | 'erroValidacao' | 'erroRegra' | 'naoEncontrado' | 'salvo';
 
 export interface FormSubmitOptions<Valores, Salvo> {
   readonly iniciais: Valores;

@@ -7,6 +7,7 @@ import { PickerSheet } from '@/components/ui/picker-sheet';
 import { SearchField } from '@/components/ui/search-field';
 import { SelectField, type SelectFieldHandle } from '@/components/ui/select-field';
 import { StateView } from '@/components/ui/state-view';
+import { useRestoreFocusOnClose } from '@/hooks/use-restore-focus-on-close';
 import type { OrderClientOptions } from '@/hooks/use-order-client-options';
 import { t } from '@/i18n/strings';
 import type { ClienteDaOs } from '@/services/orders-types';
@@ -30,6 +31,7 @@ export const OrderClientField = forwardRef<SelectFieldHandle, OrderClientFieldPr
     ref,
   ): ReactElement {
     const [aberto, setAberto] = useState(false);
+    const boxRef = useRestoreFocusOnClose(aberto);
     const { estado } = opcoes;
     const clientes = estado.tipo === 'sucesso' ? estado.itens : [];
 
@@ -49,6 +51,7 @@ export const OrderClientField = forwardRef<SelectFieldHandle, OrderClientFieldPr
       <>
         <SelectField
           ref={ref}
+          boxRef={boxRef}
           label={t('os.criar.cliente.rotulo')}
           placeholder={t('os.criar.cliente.placeholder')}
           value={cliente?.nome}
