@@ -66,10 +66,7 @@ export function useOrderDiscountForm(
       return;
     }
     // A resposta pode ter se perdido depois de gravar: a OS diz o que ficou.
-    const releitura = await executar(
-      (token, signal) => obterOrdem(id, token, signal),
-      'releitura',
-    );
+    const releitura = await executar((token, signal) => obterOrdem(id, token, signal), 'releitura');
     if (releitura.ok && releitura.valor.desconto === desconto) {
       onSalvo();
       return;
