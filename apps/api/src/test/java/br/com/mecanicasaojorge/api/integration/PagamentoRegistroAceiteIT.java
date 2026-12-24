@@ -1,6 +1,7 @@
 package br.com.mecanicasaojorge.api.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import java.math.BigDecimal;
@@ -14,7 +15,6 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -27,10 +27,8 @@ import org.springframework.test.web.servlet.MvcResult;
 
 /**
  * Aceite da F22 (registro de pagamento) pela borda HTTP, contra MySQL real. Colunas e nomes de
- * campo seguem os ADR-064 e ADR-065. Para rodar antes da implementacao: {@code
- * -Djunit.jupiter.conditions.deactivate=org.junit.*DisabledCondition}. Dados ficticios.
+ * campo seguem os ADR-064 e ADR-065. Dados ficticios.
  */
-@Disabled("F22 ainda sem implementacao: remover junto com a entrega do endpoint")
 @Import(PagamentoRegistroAceiteIT.Relogio.class)
 class PagamentoRegistroAceiteIT extends OrdemServicoItemSuporte {
 
@@ -126,14 +124,17 @@ class PagamentoRegistroAceiteIT extends OrdemServicoItemSuporte {
   @Test
   void shouldPersistNothingWhenFinancialEntryFails() throws Exception {
     long parcela = parcela("2026-12-20");
+    assertThat(status(pagar(parcela, corpo("40.00", "PIX")))).isEqualTo(201);
     jdbcTemplate.execute(
-        "ALTER TABLE financeiro ADD CONSTRAINT ck_qa_falha CHECK (tipo <> 'ENTRADA')");
+        "ALTER TABLE financeiro ADD CONSTRAINT ck_qa_falha CHECK (valor <> 60.00)");
     try {
-      MvcResult resposta = pagar(parcela, corpo("100.00", "PIX"));
+      MvcResult resposta = pagar(parcela, corpo("60.00", "PIX"));
 
-      assertThat(status(resposta)).isGreaterThanOrEqualTo(400).isNotEqualTo(404);
-      assertThat(contar("pagamentos")).isZero();
-      assertThat(contar("financeiro")).isZero();
+      assertThat(status(resposta)).isEqualTo(500);
+      assertThat(contar("pagamentos")).isEqualTo(1);
+      assertThat(contar("financeiro")).isEqualTo(1);
+      assertThat(texto(listarParcelas()))
+          .contains("\"valorPago\":40.00", "\"saldo\":60.00", "\"status\":\"PARCIAL\"");
     } finally {
       jdbcTemplate.execute("ALTER TABLE financeiro DROP CHECK ck_qa_falha");
     }
@@ -261,6 +262,10 @@ class PagamentoRegistroAceiteIT extends OrdemServicoItemSuporte {
     } catch (Exception e) {
       throw new IllegalStateException(e);
     }
+  }
+
+  private MvcResult listarParcelas() throws Exception {
+    return mockMvc.perform(get("/api/v1/parcelas").with(usuario())).andReturn();
   }
 
   private MvcResult pagar(long parcela, String corpo) throws Exception {
