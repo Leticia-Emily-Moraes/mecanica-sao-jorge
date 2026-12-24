@@ -429,7 +429,8 @@ class ClienteCriarIT {
             String.class);
 
     assertThat(versoes)
-        .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14");
+        .containsExactly(
+            "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15");
     assertThat(restricoes)
         .contains(
             "ck_clientes_cpf_digitos",
