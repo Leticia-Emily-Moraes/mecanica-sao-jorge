@@ -10,9 +10,9 @@ import java.time.LocalDate;
 import tools.jackson.databind.annotation.JsonDeserialize;
 
 /**
- * Entrada da abertura de OS (F18). Nao tem status, data de abertura nem valores: se vierem no corpo,
- * sao ignorados. Aceita tambem os nomes em snake_case do card. O {@link #toString()} nao imprime o
- * conteudo, porque a descricao pode ter dado pessoal.
+ * Entrada da abertura de OS (F18). Nao tem status, data de abertura nem valores: se vierem no
+ * corpo, sao ignorados. Aceita tambem os nomes em snake_case do card. O {@link #toString()} nao
+ * imprime o conteudo, porque a descricao pode ter dado pessoal.
  */
 @Schema(description = "Dados para abrir uma ordem de servico")
 public record OrdemServicoCreateRequest(
