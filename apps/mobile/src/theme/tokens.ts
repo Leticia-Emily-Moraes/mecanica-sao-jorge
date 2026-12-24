@@ -39,6 +39,10 @@ const primitiveColor = {
   moss: '#3E6E4A',
   /** Selo EM ANDAMENTO (F35), 8,55:1 com texto branco. */
   deepTeal: '#2C5258',
+  /** Selo AGUARDANDO PEÇA (F28), 5,02:1 com texto branco. */
+  bronze: '#8A6A2F',
+  /** Selo FINALIZADA (F28), 4,93:1 com texto branco. */
+  fern: '#4D7A58',
 } as const;
 
 export const color = {
@@ -97,9 +101,14 @@ export const color = {
   feedback: {
     success: primitiveColor.moss,
   },
-  /** Selos de status da ordem de serviço sem token próprio no FPdB8 (só EM ANDAMENTO). */
+  /** Fundos dos selos de status da ordem de serviço (F28), sempre com texto branco. */
   status: {
+    open: primitiveColor.flint,
+    analysis: primitiveColor.spectra,
+    waitingPart: primitiveColor.bronze,
     inProgress: primitiveColor.deepTeal,
+    finished: primitiveColor.fern,
+    canceled: primitiveColor.primary600,
   },
   focus: {
     ring: primitiveColor.petro900,
@@ -179,6 +188,12 @@ export const typography = {
   sectionTitle: { fontFamily: fontFamily.displaySemiBold, fontSize: 15, letterSpacing: 0.5 },
   /** Título do cartão de lista. */
   cardTitle: { fontFamily: fontFamily.bodySemiBold, fontSize: 15 },
+  /** Número da OS no cartão da lista (F28). */
+  orderNumber: { fontFamily: fontFamily.displaySemiBold, fontSize: 18 },
+  /** Nome do cliente no cartão da OS (F28). */
+  orderClient: { fontFamily: fontFamily.bodyMedium, fontSize: 15 },
+  chip: { fontFamily: fontFamily.bodyMedium, fontSize: 13 },
+  chipSelected: { fontFamily: fontFamily.bodySemiBold, fontSize: 13 },
   tabLabel: { fontFamily: fontFamily.bodyMedium, fontSize: 11 },
   tabLabelSelected: { fontFamily: fontFamily.bodySemiBold, fontSize: 11 },
 } as const;

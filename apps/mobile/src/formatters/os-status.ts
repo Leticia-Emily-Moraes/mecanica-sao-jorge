@@ -1,21 +1,71 @@
 import type { StatusTone } from '@/components/ui/status-badge';
+import { type ChaveTexto, t } from '@/i18n/strings';
+import { isStatusOs, type StatusOs } from '@/services/orders-types';
 
-/**
- * Nome do status como a API o devolve, sem o sublinhado (`EM_ANALISE` vira
- * `EM ANALISE`). O texto vem do servidor e o enum só fecha na Sprint 04, então
- * nada é traduzido nem corrigido aqui.
- */
+type Apresentacao = {
+  /** Texto do selo. */
+  readonly selo: ChaveTexto;
+  readonly tom: StatusTone;
+  /** Texto do chip de filtro. */
+  readonly filtro: ChaveTexto;
+  /** Título do estado vazio quando a lista está filtrada por este status. */
+  readonly vazio: ChaveTexto;
+};
+
+/** Um lugar só para o que a tela diz e pinta de cada status (frames do F28). */
+export const APRESENTACAO_DO_STATUS: Readonly<Record<StatusOs, Apresentacao>> = {
+  ABERTA: {
+    selo: 'os.status.aberta',
+    tom: 'osOpen',
+    filtro: 'os.status.aberta.filtro',
+    vazio: 'os.lista.filtro.vazio.aberta',
+  },
+  EM_ANALISE: {
+    selo: 'os.status.emAnalise',
+    tom: 'osAnalysis',
+    filtro: 'os.status.emAnalise.filtro',
+    vazio: 'os.lista.filtro.vazio.emAnalise',
+  },
+  AGUARDANDO_PECA: {
+    selo: 'os.status.aguardandoPeca',
+    tom: 'osWaitingPart',
+    filtro: 'os.status.aguardandoPeca.filtro',
+    vazio: 'os.lista.filtro.vazio.aguardandoPeca',
+  },
+  EM_ANDAMENTO: {
+    selo: 'os.status.emAndamento',
+    tom: 'inProgress',
+    filtro: 'os.lista.filtro.emAndamento',
+    vazio: 'os.lista.filtro.vazio.emAndamento',
+  },
+  FINALIZADA: {
+    selo: 'os.status.finalizada',
+    tom: 'osFinished',
+    filtro: 'os.status.finalizada.filtro',
+    vazio: 'os.lista.filtro.vazio.finalizada',
+  },
+  ENTREGUE: {
+    selo: 'os.status.entregue',
+    tom: 'success',
+    filtro: 'os.status.entregue.filtro',
+    vazio: 'os.lista.filtro.vazio.entregue',
+  },
+  CANCELADA: {
+    selo: 'os.status.cancelada',
+    tom: 'osCanceled',
+    filtro: 'os.status.cancelada.filtro',
+    vazio: 'os.lista.filtro.vazio.titulo',
+  },
+};
+
+/** Nome do status para a tela; um status fora do contrato aparece sem o sublinhado. */
 export function formatarStatusDaOs(status: string): string {
-  return status.replace(/_/g, ' ').trim();
+  return isStatusOs(status)
+    ? t(APRESENTACAO_DO_STATUS[status].selo)
+    : status.replace(/_/g, ' ').trim();
 }
 
-/**
- * Só EM_ANDAMENTO e ENTREGUE têm selo desenhado no Figma (F26). Qualquer outro
- * status usa o selo neutro com o nome dele, até os demais serem desenhados.
- */
+/** Tom do selo; um status fora do contrato usa o selo neutro. */
 export function tomDoStatusDaOs(status: string): StatusTone {
-  if (status === 'EM_ANDAMENTO') {
-    return 'inProgress';
-  }
-  return status === 'ENTREGUE' ? 'success' : 'neutral';
+  return isStatusOs(status) ? APRESENTACAO_DO_STATUS[status].tom : 'neutral';
 }

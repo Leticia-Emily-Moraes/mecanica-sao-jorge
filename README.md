@@ -40,6 +40,9 @@ op-002-app-mecanica-sao-jorge/
 >   telas na F35). Catálogo, Ordens de Serviço e Financeiro seguem sem
 >   endpoint: as tabelas existem no schema, mas não há regra de negócio sobre
 >   elas ainda.
+> - O app já tem a lista e a criação de Ordens de Serviço (F42). Os endpoints de
+>   OS que elas usam estão no `main` (F06/F18), não neste histórico. A F42 não
+>   vai a release sozinha: depende da feature de detalhe da OS.
 
 ## Requisitos
 

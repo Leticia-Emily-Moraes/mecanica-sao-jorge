@@ -24,7 +24,8 @@ export type AvisoDeSucesso =
   | 'servicoCadastrado'
   | 'servicoAtualizado'
   | 'pecaCadastrada'
-  | 'movimentacaoRegistrada';
+  | 'movimentacaoRegistrada'
+  | 'osAberta';
 
 const AVISOS_VALIDOS: readonly AvisoDeSucesso[] = [
   'criado',
@@ -34,6 +35,7 @@ const AVISOS_VALIDOS: readonly AvisoDeSucesso[] = [
   'servicoAtualizado',
   'pecaCadastrada',
   'movimentacaoRegistrada',
+  'osAberta',
 ];
 
 /**

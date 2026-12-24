@@ -20,12 +20,7 @@ function renderMenuTabBar(props: MenuTabBarProps = {}): ReturnType<typeof render
   );
 }
 
-const ROTULOS = [
-  'Ordens, indisponível nesta versão',
-  'Clientes',
-  'Catálogo',
-  'Financeiro, indisponível nesta versão',
-];
+const ROTULOS = ['Ordens', 'Clientes', 'Catálogo', 'Financeiro, indisponível nesta versão'];
 
 describe('MenuTabBar', () => {
   it('should show exactly the four Figma items and no Perfil item (D-05)', () => {
@@ -52,10 +47,10 @@ describe('MenuTabBar', () => {
     expect(screen.queryByText('Clientes e Veículos')).toBeNull();
   });
 
-  it('should enable Clientes and Catálogo and keep the other two disabled', () => {
+  it('should enable Ordens, Clientes and Catálogo and keep Financeiro disabled', () => {
     renderMenuTabBar();
 
-    const habilitados = ['Clientes', 'Catálogo'];
+    const habilitados = ['Ordens', 'Clientes', 'Catálogo'];
     for (const rotulo of habilitados) {
       expect(screen.getByRole('tab', { name: rotulo }).props.accessibilityState).toMatchObject({
         disabled: false,
@@ -80,7 +75,7 @@ describe('MenuTabBar', () => {
   });
 
   it('should never mark a disabled tab as selected', () => {
-    renderMenuTabBar({ selectedKey: 'ordens' });
+    renderMenuTabBar({ selectedKey: 'financeiro' });
 
     expect(screen.queryByRole('tab', { selected: true })).toBeNull();
   });
@@ -103,11 +98,20 @@ describe('MenuTabBar', () => {
     expect(onSelect).toHaveBeenCalledWith('catalogo');
   });
 
+  it('should call onSelect with ordens when Ordens is pressed', () => {
+    const onSelect = jest.fn();
+    renderMenuTabBar({ onSelect });
+
+    fireEvent.press(screen.getByRole('tab', { name: 'Ordens' }));
+
+    expect(onSelect).toHaveBeenCalledWith('ordens');
+  });
+
   it('should not call onSelect when a disabled item is pressed', () => {
     const onSelect = jest.fn();
     renderMenuTabBar({ onSelect });
 
-    fireEvent.press(screen.getByRole('tab', { name: 'Ordens, indisponível nesta versão' }));
+    fireEvent.press(screen.getByRole('tab', { name: 'Financeiro, indisponível nesta versão' }));
 
     expect(onSelect).not.toHaveBeenCalled();
   });

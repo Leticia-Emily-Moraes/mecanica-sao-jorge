@@ -21,6 +21,9 @@ interface EmptyStateBaseProps {
   readonly icon?: StateIconName;
   /** `secondary` para ação que não cria nada, como limpar a busca. */
   readonly actionVariant?: 'primary' | 'secondary';
+  /** Segunda ação, primária, abaixo da primeira (F28, filtro ou busca sem resultado). */
+  readonly extraActionLabel?: string;
+  readonly onExtraAction?: () => void;
 }
 
 /** `actionLabel` e `onAction` andam juntos: ou os dois, ou nenhum. */
@@ -79,6 +82,8 @@ function EmptyState({
   actionLabel,
   onAction,
   actionVariant = 'primary',
+  extraActionLabel,
+  onExtraAction,
 }: EmptyStateProps): ReactElement {
   return (
     <View testID="state-view-empty" style={styles.centered}>
@@ -92,6 +97,9 @@ function EmptyState({
       {actionLabel && onAction ? (
         <View style={styles.emptyAction}>
           <Button label={actionLabel} onPress={onAction} variant={actionVariant} />
+          {extraActionLabel && onExtraAction ? (
+            <Button label={extraActionLabel} onPress={onExtraAction} />
+          ) : null}
         </View>
       ) : null}
     </View>

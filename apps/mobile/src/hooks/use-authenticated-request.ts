@@ -5,6 +5,7 @@ import {
   type ErroDeApi,
   FalhaDeConexaoError,
   RecursoNaoEncontradoError,
+  RegraDeNegocioError,
   RequisicaoCanceladaError,
 } from '@/services/api-errors';
 import { SessaoExpiradaError } from '@/services/http-client';
@@ -31,7 +32,8 @@ function comoErroDeApi(erro: unknown): ErroDeApi {
     erro instanceof FalhaDeConexaoError ||
     erro instanceof RequisicaoCanceladaError ||
     erro instanceof RecursoNaoEncontradoError ||
-    erro instanceof ErroDeValidacaoError
+    erro instanceof ErroDeValidacaoError ||
+    erro instanceof RegraDeNegocioError
   ) {
     return erro;
   }
