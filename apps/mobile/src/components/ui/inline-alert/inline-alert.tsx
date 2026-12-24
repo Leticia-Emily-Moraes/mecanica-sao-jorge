@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 
 import { AlertIcon } from '@/components/ui/alert-icon';
+import { useAnnounce } from '@/hooks/use-announce';
 
 import { styles, visual } from './inline-alert.styles';
 
@@ -19,6 +20,9 @@ export interface InlineAlertProps {
  * vem da margem e do texto (sem altura fixa): 1 linha ≈ 48, 2 linhas = 67.
  */
 export function InlineAlert({ message, tone = 'default' }: InlineAlertProps): ReactElement {
+  // Aviso neutro faz parte da tela e é lido na ordem; só erro interrompe.
+  useAnnounce(tone === 'info' ? null : message);
+
   return (
     <View
       accessibilityRole="alert"
