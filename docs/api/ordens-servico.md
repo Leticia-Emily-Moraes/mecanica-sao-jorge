@@ -2,7 +2,7 @@
 
 Referência dos endpoints de ordens de serviço (OS). Hoje existe um só: a listagem (F06a).
 
-Os exemplos abaixo vêm de execução real: a API (`api.jar` gerado do ramo `docs/f06a-cartografo-adrs`) contra um MySQL 8.4 descartável em Docker, com dados fictícios. Os valores de `dataAbertura` foram gravados direto no banco para o exemplo ser estável.
+Os exemplos abaixo vêm de execução real: a API (`api.jar`: os de sucesso em 2026-11-24, do ramo `docs/f06a-cartografo-adrs`; os de erro em 2026-12-23, da `main`) contra um MySQL 8.4 descartável em Docker, com dados fictícios. Os valores de `dataAbertura` foram gravados direto no banco para o exemplo ser estável.
 
 Decisões de projeto: ADR-037 (contrato), ADR-038 (colunas de data) e ADR-039 (data e hora em UTC). Envelope de paginação: ADR-017.
 
@@ -147,17 +147,19 @@ Resposta `200` (formatada para leitura; o item `id: 2`, do cliente de fixture "J
 
 ### Erros
 
-Todos no formato padrão do handler global: `timestamp`, `status`, `erro`, `mensagem`, `path`. A mensagem nunca repete o valor enviado, porque `q` pode ter nome de pessoa.
+Todos no formato padrão do handler global: `timestamp`, `status`, `erro`, `codigo`, `mensagem`, `path`, `erros`. O `codigo` é o valor estável para o app decidir o que fazer; `mensagem` é texto para pessoa. Nos erros 400 e 401 deste endpoint, `erros` vem presente e vazio. A mensagem nunca repete o valor enviado, porque `q` pode ter nome de pessoa.
 
 **400, `status` fora do enum** (`?status=XYZ&q=souza`; note que `q` não aparece na resposta):
 
 ```json
 {
-  "timestamp": "2026-11-24T08:49:02.867165-03:00",
+  "timestamp": "2026-12-23T22:26:50.23657-03:00",
   "status": 400,
   "erro": "Bad Request",
+  "codigo": "PARAMETRO_INVALIDO",
   "mensagem": "Parametro invalido: status",
-  "path": "/api/v1/ordens-servico"
+  "path": "/api/v1/ordens-servico",
+  "erros": []
 }
 ```
 
@@ -165,15 +167,19 @@ Todos no formato padrão do handler global: `timestamp`, `status`, `erro`, `mens
 
 **400, `page` negativa** (`?page=-1`): mesma forma, com `"mensagem": "Parametro invalido: page"`.
 
+**400, `q` com mais de 100 caracteres:** mesma forma, com `"mensagem": "Parametro invalido: q"`.
+
 **401, sem token ou token inválido:**
 
 ```json
 {
-  "timestamp": "2026-11-24T08:49:02.903483-03:00",
+  "timestamp": "2026-12-23T22:26:50.331707-03:00",
   "status": 401,
   "erro": "Unauthorized",
+  "codigo": "NAO_AUTENTICADO",
   "mensagem": "Nao autenticado",
-  "path": "/api/v1/ordens-servico"
+  "path": "/api/v1/ordens-servico",
+  "erros": []
 }
 ```
 
@@ -196,6 +202,7 @@ Observados no teste de integração `OrdemServicoListagemIT` (relato do ESPRESSO
 ### Não verificado
 
 - Desempenho de `like %termo%` com muitas OS: sem teste de carga. O ADR-037 diz quando criar índice.
-- A busca por placa depende de a F04 (V7) gravar a placa em maiúsculas e sem hífen. Neste ramo a V7 não existe: a fixture usou placas já nesse formato.
-- Os exemplos usam `-03:00` no `timestamp` de erro porque o servidor local roda nesse fuso. Só `dataAbertura` é garantido em UTC.
+- Token de usuário desativado ainda recebe 200 até expirar (visto em 2026-12-23). A correção está no ADR-058 (proposto, sem código).
+- A busca por placa conta com a V7 da F04, na `main`: o banco recusa placa com hífen ou minúscula, e o cadastro grava `abc-1d23` como `ABC1D23`. Conferido em 2026-12-23 com a API rodando; falta teste automatizado desse caminho.
+- Os exemplos usam `-03:00` no `timestamp` de erro porque o servidor local roda nesse fuso. Só `dataAbertura` é garantido em UTC, e o instante sai certo também com o servidor MySQL em -03:00 (ADR-039).
 - Os dados de teste foram inseridos por SQL com cliente de linha de comando. O nome "João Lima" saiu com acento corrompido na resposta (efeito da codificação da carga de teste, não investigado), por isso o exemplo 1 não o mostra.
