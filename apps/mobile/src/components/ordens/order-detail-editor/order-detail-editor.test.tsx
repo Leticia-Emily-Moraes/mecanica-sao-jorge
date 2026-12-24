@@ -197,6 +197,21 @@ describe('OrderDetailEditor', () => {
     expect(screen.getByText(mensagem)).toBeTruthy();
   });
 
+  it('should drop the session when adding an item receives 401', async () => {
+    const tratarSessaoExpirada = jest.fn(async () => undefined);
+    jest.mocked(useAuth).mockReturnValue({
+      tokenAtual: 'token-de-teste',
+      tratarSessaoExpirada,
+    } as unknown as ReturnType<typeof useAuth>);
+    gravar = () => resposta({}, 401);
+    renderizar();
+    await escolher('serviço', /^Freios/);
+
+    await tocar('Adicionar à OS');
+
+    expect(tratarSessaoExpirada).toHaveBeenCalled();
+  });
+
   it('should clear the previous error while sending again', async () => {
     gravar = semRede;
     renderizar();
