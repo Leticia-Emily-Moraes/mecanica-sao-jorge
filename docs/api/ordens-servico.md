@@ -1,6 +1,6 @@
 # API de Ordens de Serviço
 
-Referência dos endpoints de ordens de serviço (OS): abertura (F18), detalhe, itens e desconto (F19) e listagem (F06a).
+Referência dos endpoints de ordens de serviço (OS): abertura (F18), detalhe, itens e desconto (F19), status (F20) e listagem (F06a).
 
 ## Detalhe, itens e desconto (F19)
 
@@ -63,6 +63,41 @@ Erros (os de autenticação e formato seguem o padrão geral):
 | 422 | `OS_VALOR_ACIMA_DO_LIMITE` | a soma passaria de 99.999.999,99 |
 
 Dados pessoais: o detalhe devolve `cliente.nome`, `veiculo.placa` e `descricaoProblema`; CPF, telefone, e-mail e endereço não saem. O log das escritas leva só ids e o valor do desconto.
+
+## Status e transições (F20)
+
+Escrita a partir do código e dos testes `OrdemServicoStatusIT` e `OrdemServicoStatusConcorrenciaIT`; os exemplos são ilustrativos, não saíram de um `curl`. Contrato: ADR-061. Cancelamento e estoque: ADR-062. **Autenticação:** obrigatória.
+
+| Rota (sob `/api/v1/ordens-servico/{id}`) | Corpo | Sucesso |
+|---|---|---|
+| `PATCH /status` | `{"status": "EM_ANALISE"}` | 200 com o detalhe no novo status |
+| `GET /transicoes` | — | 200 com a lista, ex.: `["AGUARDANDO_PECA","EM_ANDAMENTO","CANCELADA"]` |
+
+| De | Para |
+|---|---|
+| `ABERTA` | `EM_ANALISE`, `CANCELADA` |
+| `EM_ANALISE` | `AGUARDANDO_PECA`, `EM_ANDAMENTO`, `CANCELADA` |
+| `AGUARDANDO_PECA` | `EM_ANDAMENTO`, `CANCELADA` |
+| `EM_ANDAMENTO` | `AGUARDANDO_PECA`, `FINALIZADA`, `CANCELADA` |
+| `FINALIZADA` | `ENTREGUE` |
+| `ENTREGUE`, `CANCELADA` | nenhum (lista vazia) |
+
+Regras:
+
+- Mesmo status de origem e destino é recusado. Repetir um `PATCH` que deu certo devolve 422: releia o detalhe antes de mostrar erro.
+- Cancelar devolve as peças ao estoque: um `AJUSTE` positivo por peça, com o motivo "Cancelamento da OS {id}", na mesma transação do status. Itens e totais continuam na OS. O cancelamento não tem volta.
+- O `GET` orienta a tela e não trava a OS; quem decide é o `PATCH`.
+
+| HTTP | `codigo` | Quando |
+|---|---|---|
+| 400 | `VALIDACAO_CAMPO` | sem corpo (zero byte ou `null`), ou `status` ausente, nulo ou fora do enum (`erros[].campo` = `status`, chave `os.form.status.invalido`) |
+| 400 | `CORPO_INVALIDO` | JSON malformado ou corpo só com espaços |
+| 400 | `PARAMETRO_INVALIDO` | `id` não numérico, zero ou negativo |
+| 404 | `ORDEM_SERVICO_NAO_ENCONTRADA` | OS inexistente |
+| 409 | `GRAVACAO_SIMULTANEA` | espera de lock esgotada |
+| 422 | `OS_TRANSICAO_INVALIDA` | "Transição de status inválida" |
+
+Dados pessoais: o `PATCH` devolve o mesmo detalhe da seção anterior; o `GET /transicoes` não devolve dado pessoal. O log leva `ordemId`, `origem`, `destino` e `resultado`.
 
 ## POST /api/v1/ordens-servico
 
@@ -139,7 +174,7 @@ Lista as OS, da mais recente para a mais antiga, com filtro por status e busca p
 
 | Nome | Tipo | Padrão | Regra |
 |---|---|---|---|
-| `status` | texto | sem filtro | Nome exato de um valor de `StatusOS`, em maiúsculas (ex.: `ABERTA`). Valores: `ABERTA`, `EM_ANALISE`, `AGUARDANDO_PECA`, `EM_ANDAMENTO`, `FINALIZADA`, `ENTREGUE`, `CANCELADA` (a mudança de status é da F20). Minúsculas dão 400. |
+| `status` | texto | sem filtro | Nome exato de um valor de `StatusOS`, em maiúsculas (ex.: `ABERTA`). Valores: `ABERTA`, `EM_ANALISE`, `AGUARDANDO_PECA`, `EM_ANDAMENTO`, `FINALIZADA`, `ENTREGUE`, `CANCELADA` (para mudar, veja "Status e transições"). Minúsculas dão 400. |
 | `q` | texto | sem busca | Trecho do nome do cliente ou da placa. Até 100 caracteres. Não diferencia maiúsculas. Na placa, hífen e espaço são ignorados. `%`, `_` e `!` valem como texto comum. |
 | `page` | inteiro | `0` | Base 0. Mínimo 0. |
 | `size` | inteiro | `20` | De 1 a 100. |

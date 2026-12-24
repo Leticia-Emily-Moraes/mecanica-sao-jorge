@@ -16,7 +16,7 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 |---|---|---|---|
 | `VALIDACAO_CAMPO` | 400 | Bean Validation reprovou um ou mais campos | sim (POST /servicos) |
 | `PARAMETRO_INVALIDO` | 400 | parâmetro de rota ou query inválido | sim (GET /pecas/{id}/movimentacoes, `size` e `page`) |
-| `CORPO_INVALIDO` | 400 | JSON malformado, corpo vazio ou tipo errado (texto em número, número em texto; ADR-051) | sim (POST /servicos) |
+| `CORPO_INVALIDO` | 400 | JSON malformado, corpo vazio ou tipo errado (texto em número, número em texto; ADR-051). Exceção: no `PATCH /ordens-servico/{id}/status`, corpo vazio é `VALIDACAO_CAMPO` no campo `status` (ADR-061) | sim (POST /servicos) |
 | `NAO_AUTENTICADO` | 401 | token ausente, inválido, expirado ou com `sub` não numérico (F16) | sim (POST /servicos) |
 | `RECURSO_NAO_ENCONTRADO` | 404 | rota ou recurso sem código próprio (ex.: `DELETE /pecas/{id}/movimentacoes/{movId}`) | sim |
 | `METODO_NAO_PERMITIDO` | 405 | método HTTP não aceito pela rota (ex.: `PUT` e `DELETE` em `/pecas/{id}/movimentacoes`) | sim |
@@ -41,7 +41,7 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 | `PECA_NAO_ENCONTRADA` (novo, F15) | 404 | `PUT /pecas/{id}`, `POST` e `GET /pecas/{id}/movimentacoes` | — | sim (F16) |
 | `ESTOQUE_INSUFICIENTE` (novo, F16) | 400 | `POST /pecas/{id}/movimentacoes` | `quantidade`, chave `movimentacao.form.quantidade.insuficiente` | sim |
 | `ESTOQUE_INSUFICIENTE` (F19) | 422 | `POST /ordens-servico/{id}/itens-pecas` | — | não (coberto por `OrdemServicoItemIT`) |
-| `ORDEM_SERVICO_NAO_ENCONTRADA` (novo, F19) | 404 | `GET /ordens-servico/{id}` e rotas de itens e desconto | — | não (idem) |
+| `ORDEM_SERVICO_NAO_ENCONTRADA` (novo, F19) | 404 | `GET /ordens-servico/{id}` e rotas de itens, desconto, status e transições | — | não (idem) |
 | `OS_ITEM_NAO_ENCONTRADO` (novo, F19) | 404 | `DELETE` de item da OS | — | não (idem) |
 | `OS_STATUS_NAO_EDITAVEL` (novo, F19) | 409 | rotas de itens e desconto | — | não (idem) |
 | `SERVICO_INATIVO` (novo, F19) | 422 | `POST /ordens-servico/{id}/itens-servico` | — | não (idem) |
@@ -49,6 +49,7 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 | `OS_DESCONTO_MAIOR_QUE_ITENS` (novo, F19) | 422 | `PATCH /ordens-servico/{id}/desconto` | — | não (idem) |
 | `OS_DESCONTO_IMPEDE_REMOCAO` (novo, F19) | 422 | `DELETE` de item da OS | — | não (idem) |
 | `OS_VALOR_ACIMA_DO_LIMITE` (novo, F19) | 422 | inclusão de item na OS | — | não (idem) |
+| `OS_TRANSICAO_INVALIDA` (novo, F20) | 422 | `PATCH /ordens-servico/{id}/status` | — | não (coberto por `OrdemServicoStatusIT`) |
 
 `SERVICO_NAO_ENCONTRADO` e `PECA_NAO_ENCONTRADA` também saem na inclusão de item na OS.
 
