@@ -15,7 +15,7 @@ Esta seção foi escrita a partir do código e do teste `OrdemServicoCriarIT`; o
 | `clienteId` | `cliente_id` | Obrigatório, inteiro positivo. Decimal, texto e zero são recusados. |
 | `veiculoId` | `veiculo_id` | Obrigatório, inteiro positivo. O veículo precisa ser do cliente. |
 | `descricaoProblema` | `descricao_problema` | Obrigatório, não pode ser só espaços, até 16.383 caracteres. As pontas são aparadas. |
-| `previsaoEntrega` | `previsao_entrega` | Obrigatória, `AAAA-MM-DD`, de hoje em diante. "Hoje" é o de `America/Sao_Paulo`. |
+| `previsaoEntrega` | `previsao_entrega` | Obrigatória, `AAAA-MM-DD`, de hoje até `9999-12-31`. "Hoje" é o de `America/Sao_Paulo`. |
 
 `id`, `status`, `dataAbertura` e valores enviados no corpo são ignorados.
 
