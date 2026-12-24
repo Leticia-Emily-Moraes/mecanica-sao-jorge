@@ -9,7 +9,7 @@ import {
 import { fetchAutenticado, SessaoExpiradaError } from './http-client';
 import { isRecord, isTextoOuNulo } from './type-guards';
 
-export type MetodoHttp = 'GET' | 'POST' | 'PUT' | 'PATCH';
+export type MetodoHttp = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface PedidoApi<T> {
   readonly caminho: string;
@@ -74,7 +74,8 @@ async function traduzirErro(resposta: Response): Promise<Error> {
         resposta.status === 409 && campos.length === 0 && typeof corpo.mensagem === 'string'
           ? corpo.mensagem
           : null;
-      return new ErroDeValidacaoError(resposta.status, campos, conflito);
+      const codigo = textoDoContrato(corpo, 'codigo');
+      return new ErroDeValidacaoError(resposta.status, campos, conflito, codigo);
     }
     return new FalhaDeConexaoError(resposta.status === 400 ? 'respostaInesperada' : 'servidor');
   }

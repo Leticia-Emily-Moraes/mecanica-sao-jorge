@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Text } from 'react-native';
 
 import type { OrdemDetalhe } from '@/services/order-detail-types';
 
@@ -33,6 +34,59 @@ describe('OrderDetailView', () => {
     render(<OrderDetailView ordem={ORDEM} falhaAoAtualizar={false} />);
 
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('should place the section actions only when the order accepts item changes', () => {
+    const view = (status: OrdemDetalhe['status']) => (
+      <OrderDetailView
+        ordem={{ ...ORDEM, status }}
+        falhaAoAtualizar={false}
+        acaoDeServicos={<Text>Incluir serviço</Text>}
+        acaoDePecas={<Text>Incluir peça</Text>}
+      />
+    );
+    const tela = render(view('ABERTA'));
+    expect(screen.getByText('Incluir serviço')).toBeTruthy();
+    expect(screen.getByText('Incluir peça')).toBeTruthy();
+
+    tela.rerender(view('FINALIZADA'));
+
+    expect(screen.queryByText(/^Incluir/)).toBeNull();
+  });
+
+  it('should hand the removed item with the frozen unit value', () => {
+    const onRemover = jest.fn();
+    render(
+      <OrderDetailView
+        ordem={{
+          ...ORDEM,
+          itensPecas: [
+            {
+              id: 21,
+              pecaId: 4,
+              nome: 'Filtro',
+              codigo: 'F-1',
+              valorUnitarioCobrado: 25,
+              quantidade: 2,
+              subtotal: 50,
+            },
+          ],
+        }}
+        falhaAoAtualizar={false}
+        onRemover={onRemover}
+      />,
+    );
+
+    fireEvent.press(screen.getByRole('button', { name: 'Remover Filtro' }));
+
+    expect(onRemover).toHaveBeenCalledWith({
+      tipo: 'peca',
+      id: 21,
+      nome: 'Filtro',
+      quantidade: 2,
+      valor: 25,
+      subtotal: 50,
+    });
   });
 
   it('should say the order is cancelled when the status is CANCELADA', () => {

@@ -74,4 +74,56 @@ export const orderDetailStrings = {
   'os.status.cancelar.salvando': 'Cancelando OS…', // F55
   'os.detalhe.erro.gravacaoSimultanea':
     'Outra pessoa alterou esta OS. Confira os dados e tente de novo.', // F55
+
+  'os.detalhe.adicionarServico': 'Adicionar serviço',
+  'os.detalhe.adicionarPeca': 'Adicionar peça',
+  'os.detalhe.item.servico.rotulo': 'Serviço *',
+  'os.detalhe.item.peca.rotulo': 'Peça *',
+  'os.detalhe.item.quantidade.rotulo': 'Quantidade *',
+  'os.detalhe.item.valorCongeladoServico':
+    'Valor congelado nesta OS: {valor} (preço do catálogo hoje).',
+  'os.detalhe.item.valorCongeladoPeca':
+    'Valor congelado nesta OS: {quantidade} × {valor} = {total} (preço do catálogo hoje)',
+  'os.detalhe.item.adicionar.confirmar': 'Adicionar à OS',
+  'os.detalhe.item.adicionar.cancelar': 'Cancelar',
+  'os.detalhe.item.adicionar.salvando': 'Adicionando…',
+  'os.detalhe.item.adicionar.erroServico':
+    'Não foi possível adicionar o serviço. Nada mudou na OS.',
+  'os.detalhe.item.adicionar.erroPeca': 'Não foi possível adicionar a peça. Nada mudou na OS.',
+  'os.detalhe.item.servico.placeholder': 'Escolher serviço', // F55
+  'os.detalhe.item.peca.placeholder': 'Escolher peça', // F55
+  'os.detalhe.item.servico.busca': 'Buscar serviço', // F55
+  'os.detalhe.item.peca.busca': 'Buscar peça', // F55
+  'os.detalhe.item.opcao': '{nome} · {valor}', // F55
+  'os.detalhe.item.catalogo.carregando': 'Carregando o catálogo…', // F55
+  'os.detalhe.item.catalogo.erro': 'Não foi possível carregar o catálogo.', // F55
+  'os.detalhe.item.catalogo.semResultado': 'Nenhum item encontrado.', // F55
+  'os.detalhe.item.catalogoVazio.servico': 'Nenhum serviço ativo no catálogo.', // F55
+  'os.detalhe.item.catalogoVazio.peca': 'Nenhuma peça no catálogo.', // F55
+  'os.detalhe.item.escolher.servico': 'Escolha o serviço.', // F55
+  'os.detalhe.item.escolher.peca': 'Escolha a peça.', // F55
+  'os.detalhe.item.quantidade.invalida': 'Informe um número inteiro maior que zero.', // F55
+  'os.detalhe.item.semConfirmacao':
+    'Não foi possível confirmar se a mudança entrou. Confira a OS antes de tentar de novo.', // F55
+  'os.detalhe.item.adicionado': 'Item adicionado à OS.', // F55
+  'os.detalhe.item.removido': 'Item removido da OS.', // F55
+  'os.detalhe.item.removendo': 'Removendo…', // F55
+  'os.detalhe.item.remover.rotulo': 'Remover {item}', // F55
+  'os.detalhe.item.remover.titulo': 'Remover item?',
+  'os.detalhe.item.remover.descricao':
+    '“{item}” ({quantidade} × {valor}) sai da OS. O total passa de {totalAtual} para {totalNovo}.',
+  'os.detalhe.item.remover.descricaoSemTotal': '“{item}” ({quantidade} × {valor}) sai da OS.', // F55
+  'os.detalhe.item.remover.confirmar': 'Remover item',
+  'os.detalhe.item.remover.manter': 'Manter item',
+  'os.detalhe.item.remover.erro':
+    'Não foi possível remover o item. A OS não foi alterada. Tente de novo.',
+  'os.detalhe.item.remover.descontoImpede':
+    'Não é possível remover: o desconto ficaria maior que os itens. Reduza o desconto primeiro.', // F55
+  'os.detalhe.total.anuncio': 'Total atualizado: {total}', // F55
+  'os.detalhe.erro.estoque': 'Estoque insuficiente para esta quantidade.', // F55
+  'os.detalhe.erro.itemInativo': 'Este item está inativo no catálogo. Escolha outro.', // F55
+  'os.detalhe.erro.itemNaoExiste': 'Este item não existe mais. Atualizamos a tela.', // F55
+  'os.detalhe.erro.statusNaoEditavel':
+    'O status da OS mudou e ela não aceita mais alterações. Atualizamos a tela.', // F55
+  'os.detalhe.erro.valorLimite': 'O total da OS passaria do limite permitido.', // F55
 } as const;

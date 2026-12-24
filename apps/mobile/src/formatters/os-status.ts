@@ -70,9 +70,16 @@ export function lerStatusDaRota(
   return isStatusOs(parametro) ? parametro : null;
 }
 
+const STATUS_EDITAVEIS: readonly string[] = [
+  'ABERTA',
+  'EM_ANALISE',
+  'AGUARDANDO_PECA',
+  'EM_ANDAMENTO',
+] satisfies readonly StatusOs[];
+
 /** Itens e desconto só mudam antes da finalização (ADR-059); a API é quem recusa de fato. */
 export function osPermiteEdicao(status: string): boolean {
-  return status !== 'FINALIZADA' && status !== 'ENTREGUE' && status !== 'CANCELADA';
+  return STATUS_EDITAVEIS.includes(status);
 }
 
 /** Nome do status para a tela; um status fora do contrato aparece sem o sublinhado. */
