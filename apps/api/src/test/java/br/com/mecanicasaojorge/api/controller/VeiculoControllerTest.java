@@ -23,6 +23,7 @@ import br.com.mecanicasaojorge.api.dto.VeiculoResponse;
 import br.com.mecanicasaojorge.api.exception.ClienteNaoEncontradoException;
 import br.com.mecanicasaojorge.api.exception.PlacaJaCadastradaException;
 import br.com.mecanicasaojorge.api.exception.VeiculoNaoEncontradoException;
+import br.com.mecanicasaojorge.api.repository.UsuarioRepository;
 import br.com.mecanicasaojorge.api.security.JwtConfig;
 import br.com.mecanicasaojorge.api.security.RestAuthenticationEntryPoint;
 import br.com.mecanicasaojorge.api.security.SecurityConfig;
@@ -59,6 +60,7 @@ class VeiculoControllerTest {
   @Autowired private MockMvc mockMvc;
 
   @MockitoBean private VeiculoService veiculoService;
+  @MockitoBean private UsuarioRepository usuarioRepository;
 
   @Test
   void shouldReturn201WithLocationAndNormalizedPlateWhenRequestIsValid() throws Exception {
