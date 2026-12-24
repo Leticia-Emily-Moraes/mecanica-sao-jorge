@@ -6,7 +6,18 @@ Figma `FPdB8RymAnN81pbKfizdzE`, seção `170:2912`, lido sem alteração. A F28 
 
 ## Situação
 
-A paridade está conferida só para o que existe no app: detalhe, itens e status. Desconto e parcelas estão **pendentes**.
+A paridade está conferida por captura só para detalhe, itens e status, e **as capturas são anteriores ao código atual**. Desconto e o aviso de parcelas foram implementados depois e **não têm captura**: a tarefa 13 segue aberta. Geração e consulta de parcelas continuam bloqueadas.
+
+### Mudou no código depois das capturas (ORLA, sem verificação em simulador ou aparelho)
+
+- D1: "Editar" no desconto e seção "Parcelas" com o aviso (também D4, D7 e D8; não aparece em OS finalizada ou entregue).
+- D11, D12, D22 e D23: tela de desconto. O card de totais mostra os valores da API, sem prévia calculada no app.
+- D18: a faixa do erro anterior sai ao reenviar.
+- Seletor do catálogo: barra de status escura.
+- T5: ícone de alerta (`warning`).
+- Seguem abertas: esqueleto da D2 e posição dos botões da D3.
+
+Para recapturar: a subida de um Metro desta pasta e de uma API simulada não foi autorizada na sessão; o Metro e a API que estavam no ar são de outra cópia do repositório.
 
 ## Como as capturas foram feitas
 
@@ -57,9 +68,9 @@ A paridade está conferida só para o que existe no app: detalhe, itens e status
 | <img src="F55-capturas/catalogo-servico-app.png" width="260"> | Seletor do catálogo. **Defeito**: barra de status clara sobre fundo claro, quase ilegível. |
 | <img src="F55-capturas/item-adicionado-app.png" width="260"> | Aviso "Item adicionado à OS.". |
 
-## Pendente: desconto
+## Pendente: captura do desconto
 
-Nenhuma tela do app chama `PATCH /desconto`. Frames de referência:
+A tela existe (`screens/order-discount`), sem captura. Frames de referência:
 
 | D11 `226:5374` | D12 `226:5437` | D23 `329:7853` |
 |---|---|---|
@@ -71,47 +82,49 @@ D22 `329:7790` (salvando) não foi exportado.
 
 Sem captura do app: geração e consulta não existem (bloqueios B1 a B4). D10 `225:5316`, P2 a P5, P11 e P12 ficam para quando destravarem.
 
-## Evidência de teste (2026-12-24, com as alterações locais)
+## Evidência de teste (2026-12-24, código versionado)
 
-Em `apps/mobile`:
+Em `apps/mobile`, Jest sobre Node (sem simulador):
 
 | Comando | Saída |
 |---|---|
-| `npm test -- --silent --testPathIgnorePatterns=real-api /node_modules/` | 147 de 148 suítes e 1232 de 1233 testes passaram; 1 falha |
+| `npm test -- --silent --testPathIgnorePatterns=real-api /node_modules/` | 154 de 154 suítes, 1270 de 1270 testes |
 | `npm run typecheck` | sem erro |
 | `npm run lint` | 0 erros, 20 avisos |
 
-A falha é `src/integration/ui-structure.test.ts:70`: `order-item-catalog.styles.ts` está na pasta de outro componente (`order-add-item-sheet`). Os testes `real-api` não rodaram.
+Os testes `real-api` não rodaram.
 
 ## Testes por critério
 
-Ligação feita pelo nome do teste; não é avaliação do critério. `detail` = `screens/order-detail/order-detail-screen.test.tsx`, `status` = `screens/order-status/order-status-screen.test.tsx`, `editor` = `components/ordens/order-detail-editor/order-detail-editor.test.tsx`.
+Ligação feita pelo nome do teste; não é avaliação do critério. `detail` = `screens/order-detail/order-detail-screen.test.tsx`, `status` = `screens/order-status/order-status-screen.test.tsx`, `editor` = `components/ordens/order-detail-editor/order-detail-editor.test.tsx`, `writes` = `screens/order-detail/order-detail-writes.test.tsx`, `discount` = `screens/order-discount/order-discount-screen.test.tsx`, `parcels` = `components/ordens/order-parcels-section/order-parcels-section.test.tsx`.
 
-| US-OS-DET | Teste (arquivo:linha) |
-|---|---|
-| 01 | detail:111 |
-| 02 | detail:99 |
-| 03 | detail:152 |
-| 04 | detail:163 |
-| 05 | detail:173; status:265 |
-| 06 | detail:132; `order-items-section.test.tsx:13` |
-| 07, 08 | status:107; detail:182 e 191; `order-status-action.test.tsx:23` |
-| 09 | status:127; detail:213 |
-| 10 | status:166 |
-| 11 | status:178 e 219 |
-| 12 | editor:129 |
-| 13 | editor:148 |
-| 14 | editor:163 e 179 |
-| 15 | editor:189 e 229; `order-add-item-sheet.test.tsx:105` |
-| 16 | editor:214; status:127 |
-| 17 | editor:268, 289, 303 e 313 |
-| 18, 19 | **sem teste**: desconto não implementado |
-| 20 | editor:202 e 324; `order-detail-view.test.tsx:39`; `os-status.test.ts:6` |
-| 21 a 23 | **sem teste**: parcelas não implementadas |
-| 24 | parcial (rótulos): `order-item-row.test.tsx:44`; `order-items-section.test.tsx:24`; detail:99 |
-| 25 | parcial: status em texto (`status-option-group.test.tsx:12`), contraste (`theme/tokens.test.ts`); fonte 200% sem teste |
-| 26 | parcial: `currency.test.ts:15` e `:19`; `order-summary-card.test.tsx:24`; nenhum teste ligado acusa texto fixo |
-| 27 | **sem teste**; busca por `console.` em `src` não achou ocorrência |
+| US-OS-DET | Teste (arquivo:linha) | Sem cobertura |
+|---|---|---|
+| 01 | detail:111; `order-list-screen.test.tsx:78` | abrir da lista e conferir os campos num só teste; parcelas |
+| 02 | detail:99 | |
+| 03 | detail:152 | |
+| 04 | detail:163 | |
+| 05 | detail:173; status:282; editor:201; writes:67; discount:186 | parcelas |
+| 06 | detail:132; `order-items-section.test.tsx:13` | |
+| 07, 08 | status:108 e 250; detail:182 e 191 | |
+| 09 | status:128; detail:213 | status novo na lista |
+| 10 | status:149 e 183 | |
+| 11 | status:195 e 236 | |
+| 12 | editor:130 | |
+| 13 | editor:149 | |
+| 14 | editor:164 e 178 | |
+| 15 | editor:191 e 244 | |
+| 16 | editor:269; status:128 | geração de parcelas |
+| 17 | editor:323 e 344 | |
+| 18 | discount:89; detail:111 | total 450 na tela depois de salvar 50 sobre 500 |
+| 19 | discount:113 | |
+| 20 | editor:379 e 404; discount:175 e 197; `order-detail-view.test.tsx:41` | |
+| 21, 23 | **sem teste** | geração e consulta não implementadas |
+| 22 | parcels:8, 15 e 21 | o app não tem a ação em status nenhum |
+| 24 | parcial (rótulos): `order-item-row.test.tsx`; `order-items-section.test.tsx:24` | VoiceOver e TalkBack |
+| 25 | parcial: `status-option-group.test.tsx`, `theme/tokens.test.ts` | fonte 200% e capturas |
+| 26 | parcial: `currency.test.ts`, `order-summary-card.test.tsx` | texto fixo; ambiente do aparelho |
+| 27 | editor:216; status:167; discount:154; writes:75 | sucesso das ações e leituras; parcelas |
 
 ## Não verificado
 
