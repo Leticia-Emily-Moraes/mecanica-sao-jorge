@@ -23,6 +23,14 @@ class CalculoParcelasTest {
     assertSomaExata(new BigDecimal("99999999.99"), parcelas);
   }
 
+  @Test
+  void shouldCreateSingleInstallmentWithFullTotalWhenPaidAtOnce() {
+    assertThat(CalculoParcelas.dividir(new BigDecimal("250.00"), 1))
+        .containsExactly(new BigDecimal("250.00"));
+    assertThat(CalculoParcelas.vencimentosMensais(LocalDate.parse("2026-11-05"), 20, 1))
+        .containsExactlyElementsOf(datas("2026-11-20"));
+  }
+
   @ParameterizedTest
   @CsvSource({
     "2027-01-29, 29, 2027-01-29 2027-02-28 2027-03-29",
