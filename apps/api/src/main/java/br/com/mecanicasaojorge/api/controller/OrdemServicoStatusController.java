@@ -64,7 +64,12 @@ public class OrdemServicoStatusController {
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   public ResponseEntity<OrdemServicoDetalheResponse> mudarStatus(
       @PathVariable @Positive Long id,
-      @Valid @RequestBody TransicaoStatusRequest request,
+      // Opcional no binding para o corpo vazio chegar ao service, que aponta o campo (ADR-061);
+      // no contrato o corpo continua obrigatorio.
+      @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true)
+          @Valid
+          @RequestBody(required = false)
+          TransicaoStatusRequest request,
       @AuthenticationPrincipal Jwt jwt) {
     return ResponseEntity.ok(service.mudarStatus(id, request, jwt.getSubject()));
   }

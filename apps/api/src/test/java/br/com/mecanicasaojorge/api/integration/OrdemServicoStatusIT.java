@@ -7,6 +7,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -14,10 +16,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.test.web.servlet.ResultActions;
 
 /** Rotas de status e de transicoes da OS (F20) contra MySQL 8.4 real. Dados ficticios. */
@@ -33,6 +41,8 @@ class OrdemServicoStatusIT extends OrdemServicoItemSuporte {
           "FINALIZADA", List.of("ENTREGUE"),
           "ENTREGUE", List.of(),
           "CANCELADA", List.of());
+
+  @Autowired private JwtEncoder jwtEncoder;
 
   @ParameterizedTest
   @CsvSource({
@@ -131,13 +141,84 @@ class OrdemServicoStatusIT extends OrdemServicoItemSuporte {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"", "{\"status\":"})
-  void shouldReturn400WhenBodyIsEmptyOrMalformed(String corpo) throws Exception {
+  @ValueSource(strings = {"", "null"})
+  void shouldReturn400OnStatusFieldWhenBodyIsAbsent(String corpo) throws Exception {
+    enviar(patch(URL + os + "/status"), corpo)
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.codigo").value("VALIDACAO_CAMPO"))
+        .andExpect(jsonPath("$.erros[0].campo").value("status"))
+        .andExpect(jsonPath("$.erros[0].chave").value("os.form.status.invalido"));
+
+    assertThat(statusNoBanco(os)).isEqualTo("ABERTA");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"{\"status\":", "   "})
+  void shouldReturn400AsInvalidBodyWhenJsonIsMalformed(String corpo) throws Exception {
     enviar(patch(URL + os + "/status"), corpo)
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.codigo").value("CORPO_INVALIDO"));
 
     assertThat(statusNoBanco(os)).isEqualTo("ABERTA");
+  }
+
+  @Test
+  void shouldKeepBodyRequiredInOpenApiWhenDocsAreRead() throws Exception {
+    mockMvc
+        .perform(get("/v3/api-docs").with(usuario()))
+        .andExpect(status().isOk())
+        .andExpect(
+            jsonPath("$.paths['/api/v1/ordens-servico/{id}/status'].patch.requestBody.required")
+                .value(true));
+  }
+
+  @Test
+  void shouldReturn401AndKeepStatusWhenTokenIsExpired() throws Exception {
+    String expirado = "Bearer " + token(-1);
+
+    mockMvc
+        .perform(
+            patch(URL + os + "/status")
+                .header(HttpHeaders.AUTHORIZATION, expirado)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"CANCELADA\"}"))
+        .andExpect(status().isUnauthorized());
+    mockMvc
+        .perform(get(URL + os + "/transicoes").header(HttpHeaders.AUTHORIZATION, expirado))
+        .andExpect(status().isUnauthorized());
+
+    assertThat(statusNoBanco(os)).isEqualTo("ABERTA");
+    assertThat(contar("movimentacoes_estoque")).isZero();
+  }
+
+  @Test
+  void shouldAcceptTokenOfSameShapeWhenItIsStillValid() throws Exception {
+    String valido = "Bearer " + token(1);
+
+    mockMvc
+        .perform(get(URL + os + "/transicoes").header(HttpHeaders.AUTHORIZATION, valido))
+        .andExpect(status().isOk());
+    mockMvc
+        .perform(
+            patch(URL + os + "/status")
+                .header(HttpHeaders.AUTHORIZATION, valido)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"CANCELADA\"}"))
+        .andExpect(status().isOk());
+  }
+
+  /** Token real, assinado com a chave da aplicacao, do usuario ativo 3. */
+  private String token(long horasDeValidade) {
+    Instant agora = Instant.now();
+    JwtClaimsSet claims =
+        JwtClaimsSet.builder()
+            .subject("3")
+            .issuedAt(agora.minus(2, ChronoUnit.HOURS))
+            .expiresAt(agora.plus(horasDeValidade, ChronoUnit.HOURS))
+            .build();
+    return jwtEncoder
+        .encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
+        .getTokenValue();
   }
 
   @Test

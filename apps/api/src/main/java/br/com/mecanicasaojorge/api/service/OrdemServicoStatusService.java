@@ -6,6 +6,7 @@ import br.com.mecanicasaojorge.api.entity.OrdemServico;
 import br.com.mecanicasaojorge.api.entity.Peca;
 import br.com.mecanicasaojorge.api.entity.StatusOS;
 import br.com.mecanicasaojorge.api.entity.TipoMovimentacao;
+import br.com.mecanicasaojorge.api.exception.CampoInvalidoException;
 import br.com.mecanicasaojorge.api.exception.OrdemServicoNaoEncontradaException;
 import br.com.mecanicasaojorge.api.exception.TokenInvalidoException;
 import br.com.mecanicasaojorge.api.exception.TransicaoStatusInvalidaException;
@@ -59,13 +60,18 @@ public class OrdemServicoStatusService {
   /**
    * Muda o status sob o lock da OS; ao cancelar, devolve as pecas ao estoque.
    *
+   * @param request {@code null} quando a requisicao vem sem corpo
    * @param usuarioId {@code sub} do JWT, autor da devolucao
+   * @throws CampoInvalidoException sem corpo (400 no campo {@code status})
    * @throws OrdemServicoNaoEncontradaException OS inexistente (404)
    * @throws TransicaoStatusInvalidaException par fora da matriz, inclusive mesmo status (422)
    */
   @Transactional
   public OrdemServicoDetalheResponse mudarStatus(
       Long ordemId, TransicaoStatusRequest request, String usuarioId) {
+    if (request == null) {
+      throw new CampoInvalidoException("status", TransicaoStatusRequest.STATUS_INVALIDO);
+    }
     Long autor = lerUsuarioId(usuarioId);
     OrdemServico ordem =
         ordemServicoRepository
