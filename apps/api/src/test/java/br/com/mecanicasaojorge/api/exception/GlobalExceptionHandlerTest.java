@@ -59,7 +59,7 @@ class GlobalExceptionHandlerTest {
     assertThat(response.getBody()).isNotNull();
     assertThat(response.getBody().status()).isEqualTo(404);
     assertThat(response.getBody().erro()).isEqualTo("Not Found");
-    assertThat(response.getBody().mensagem()).isEqualTo("Cliente nao encontrado");
+    assertThat(response.getBody().mensagem()).isEqualTo("Cliente não encontrado");
     assertThat(response.getBody().path()).isEqualTo("/api/v1/clientes/999999");
     assertThat(response.getBody().timestamp()).isNotNull();
   }

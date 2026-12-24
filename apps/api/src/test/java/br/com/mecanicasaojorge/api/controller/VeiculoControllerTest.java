@@ -158,7 +158,7 @@ class VeiculoControllerTest {
         .perform(
             post(POR_CLIENTE).with(jwt()).contentType(MediaType.APPLICATION_JSON).content(CORPO))
         .andExpect(status().isNotFound())
-        .andExpect(jsonPath("$.mensagem").value("Cliente nao encontrado"));
+        .andExpect(jsonPath("$.mensagem").value("Cliente não encontrado"));
   }
 
   @Test
@@ -212,7 +212,7 @@ class VeiculoControllerTest {
     mockMvc
         .perform(put(POR_ID).with(jwt()).contentType(MediaType.APPLICATION_JSON).content(CORPO))
         .andExpect(status().isNotFound())
-        .andExpect(jsonPath("$.mensagem").value("Veiculo nao encontrado"));
+        .andExpect(jsonPath("$.mensagem").value("Veículo não encontrado"));
     mockMvc
         .perform(put(POR_ID).with(jwt()).contentType(MediaType.APPLICATION_JSON).content(CORPO))
         .andExpect(status().isConflict());
@@ -242,7 +242,7 @@ class VeiculoControllerTest {
     mockMvc
         .perform(get(POR_ID).with(jwt()))
         .andExpect(status().isNotFound())
-        .andExpect(jsonPath("$.mensagem").value("Veiculo nao encontrado"));
+        .andExpect(jsonPath("$.mensagem").value("Veículo não encontrado"));
   }
 
   @Test
