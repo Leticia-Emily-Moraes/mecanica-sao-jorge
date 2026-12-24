@@ -95,6 +95,7 @@ export const ordersStrings = {
   'os.criar.carregando': 'Carregando clientes e veículos…',
   'os.criar.erro.carregar.titulo': 'Não foi possível carregar clientes e veículos',
   'os.criar.sucesso.mensagem': 'OS #{numero} aberta com sucesso.',
+  'os.criar.erro.carregar.voltar': 'Voltar para a lista', // F42
 
   'app.erro.internet': 'Verifique a internet da oficina e tente de novo.',
   'app.erro.tentarNovamente': 'Tentar novamente',
