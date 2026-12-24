@@ -50,6 +50,9 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 | `OS_DESCONTO_IMPEDE_REMOCAO` (novo, F19) | 422 | `DELETE` de item da OS | — | não (idem) |
 | `OS_VALOR_ACIMA_DO_LIMITE` (novo, F19) | 422 | inclusão de item na OS | — | não (idem) |
 | `OS_TRANSICAO_INVALIDA` (novo, F20) | 422 | `PATCH /ordens-servico/{id}/status` | — | não (coberto por `OrdemServicoStatusIT`) |
+| `OS_PARCELAS_STATUS_INVALIDO` (novo, F21) | 409 | `POST /ordens-servico/{id}/parcelas` | `status`, chave `os.parcelas.status_invalido` | não (coberto por `OrdemServicoParcelaIT`) |
+| `OS_PARCELAS_JA_GERADAS` (novo, F21) | 409 | `POST /ordens-servico/{id}/parcelas` | `parcelas`, chave `os.parcelas.ja_geradas` | não (idem) |
+| `OS_PARCELAS_TOTAL_ZERO` (novo, F21) | 422 | `POST /ordens-servico/{id}/parcelas` | `valorTotal`, chave `os.parcelas.total_zero` | não (idem) |
 
 `SERVICO_NAO_ENCONTRADO` e `PECA_NAO_ENCONTRADA` também saem na inclusão de item na OS.
 
@@ -83,6 +86,16 @@ Os campos de `erros[]` dos códigos de cliente e veículo não foram conferidos 
 | `custo` | `peca.form.custo.invalido` |
 
 Lista parcial: só as chaves que vi em resposta real. As demais estão em `PecaRequest.java`.
+
+## Chaves de validação de parcelas (F21)
+
+Vão em `erros[].chave`; `mensagem` traz o texto em português.
+
+| Campo | Chave |
+|---|---|
+| `numeroParcelas` | `os.parcelas.form.numeroParcelas.invalido` |
+| `periodicidade` | `os.parcelas.form.periodicidade.invalida` |
+| `diaVencimento` | `os.parcelas.form.diaVencimento.faixa`, `.obrigatorio` (`MENSAL`), `.proibido` (`SEMANAL`) |
 
 ## Códigos reservados e fora do enum
 
