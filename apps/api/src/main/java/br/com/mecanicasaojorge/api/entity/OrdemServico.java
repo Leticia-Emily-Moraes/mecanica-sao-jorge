@@ -19,6 +19,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Generated;
+import org.hibernate.generator.EventType;
 
 /**
  * Ordem de servico (tabela {@code ordens_servico}, migration V2).
@@ -65,9 +67,14 @@ public class OrdemServico {
   private BigDecimal valorTotal;
 
   /** Preenchida pelo banco (V11, ADR-038): a aplicacao so le. */
+  @Generated(event = EventType.INSERT)
   @Column(name = "data_abertura", nullable = false, insertable = false, updatable = false)
   private OffsetDateTime dataAbertura;
 
   @Column(name = "data_previsao_entrega")
   private LocalDate dataPrevisaoEntrega;
+
+  /** Texto livre com possivel dado pessoal (V15): nunca vai para log. */
+  @Column(name = "descricao_problema", columnDefinition = "text")
+  private String descricaoProblema;
 }

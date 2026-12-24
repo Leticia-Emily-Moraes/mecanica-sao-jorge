@@ -84,7 +84,7 @@ class ClienteDetalheServiceTest {
 
     assertThatThrownBy(() -> clienteService.detalhar(999999L, "3"))
         .isInstanceOf(ClienteNaoEncontradoException.class)
-        .hasMessage("Cliente nao encontrado");
+        .hasMessage("Cliente não encontrado");
 
     assertThat(logs.list).hasSize(1);
     assertThat(logs.list.get(0).getFormattedMessage())

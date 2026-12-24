@@ -197,7 +197,7 @@ class ClienteAtualizarIT {
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.status").value(404))
         .andExpect(jsonPath("$.erro").value("Not Found"))
-        .andExpect(jsonPath("$.mensagem").value("Cliente nao encontrado"))
+        .andExpect(jsonPath("$.mensagem").value("Cliente não encontrado"))
         .andExpect(jsonPath("$.path").value(URL + "/987654"))
         .andExpect(jsonPath("$.timestamp").exists());
 

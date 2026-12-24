@@ -29,8 +29,9 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 | Código | HTTP | Rota | Campo em `erros[]` | Visto em execução |
 |---|---|---|---|---|
 | `AUTH_CREDENCIAIS_INVALIDAS` | 401 | `POST /auth/login` | — | não |
-| `CLIENTE_NAO_ENCONTRADO` | 404 | rotas de cliente e de veículo do cliente | — | não |
-| `VEICULO_NAO_ENCONTRADO` | 404 | rotas de veículo | — | não |
+| `CLIENTE_NAO_ENCONTRADO` | 404 | rotas de cliente, de veículo do cliente e `POST /ordens-servico` | — | não |
+| `VEICULO_NAO_ENCONTRADO` | 404 | rotas de veículo e `POST /ordens-servico` | — | não |
+| `VEICULO_DE_OUTRO_CLIENTE` (novo, F18) | 422 | `POST /ordens-servico` | — | não (coberto por `OrdemServicoCriarIT`) |
 | `CLIENTE_CPF_DUPLICADO` | 409 | `POST` e `PUT` de cliente | — | não |
 | `CLIENTE_EMAIL_DUPLICADO` | 409 | `POST` e `PUT` de cliente | — | não |
 | `VEICULO_PLACA_DUPLICADA` | 409 | `POST` e `PUT` de veículo | — | não |
