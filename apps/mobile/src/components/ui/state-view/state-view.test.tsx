@@ -108,6 +108,27 @@ describe('StateView', () => {
       expect(screen.UNSAFE_getByType(Ionicons).props.name).toBe('people-outline');
     });
 
+    it('should render a second action below the first one when given', () => {
+      const onExtraAction = jest.fn();
+      render(
+        <StateView
+          state="empty"
+          title="Sem resultado"
+          actionLabel="Limpar"
+          actionVariant="secondary"
+          onAction={jest.fn()}
+          extraActionLabel="Criar"
+          onExtraAction={onExtraAction}
+        />,
+      );
+
+      const nomes = screen.getAllByRole('button').map((botao) => botao.props.accessibilityLabel);
+      fireEvent.press(screen.getByRole('button', { name: 'Criar' }));
+
+      expect(nomes).toEqual(['Limpar', 'Criar']);
+      expect(onExtraAction).toHaveBeenCalledTimes(1);
+    });
+
     it('should render no action button when no action is given', () => {
       render(<StateView state="empty" title="Nenhum cliente cadastrado ainda" />);
 
