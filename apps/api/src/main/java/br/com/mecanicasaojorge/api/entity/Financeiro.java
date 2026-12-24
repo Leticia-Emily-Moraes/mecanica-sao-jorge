@@ -11,6 +11,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -42,4 +44,10 @@ public class Financeiro {
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "pagamento_id")
   private Pagamento pagamento;
+
+  @Column(nullable = false, precision = 10, scale = 2)
+  private BigDecimal valor;
+
+  @Column(name = "data_movimento", nullable = false)
+  private LocalDate dataMovimento;
 }
