@@ -10,10 +10,10 @@ import java.util.stream.IntStream;
 /**
  * Unica definicao da precedencia do status da parcela, usada pela resposta e pelo filtro.
  *
- * <p>O status depende de tres fatos: quitada ({@code pago >= previsto}), vencida ({@code
- * vencimento < hoje}) e com pagamento ({@code pago > 0}). Para filtrar no banco, a consulta calcula
- * os mesmos tres fatos como um codigo de 0 a 7 ({@code QUITADA + VENCIDA + COM_PAGAMENTO}) e recebe
- * daqui os codigos que resultam nos status pedidos.
+ * <p>O status depende de tres fatos: quitada ({@code pago >= previsto}), vencida ({@code vencimento
+ * < hoje}) e com pagamento ({@code pago > 0}). Para filtrar no banco, a consulta calcula os mesmos
+ * tres fatos como um codigo de 0 a 7 ({@code QUITADA + VENCIDA + COM_PAGAMENTO}) e recebe daqui os
+ * codigos que resultam nos status pedidos.
  */
 final class CalculoStatusParcela {
 
@@ -26,9 +26,7 @@ final class CalculoStatusParcela {
   static StatusParcela calcular(
       BigDecimal valorPrevisto, BigDecimal valorPago, LocalDate vencimento, LocalDate hoje) {
     return classificar(
-        valorPago.compareTo(valorPrevisto) >= 0,
-        vencimento.isBefore(hoje),
-        valorPago.signum() > 0);
+        valorPago.compareTo(valorPrevisto) >= 0, vencimento.isBefore(hoje), valorPago.signum() > 0);
   }
 
   /** Codigos de fatos (0 a 7) cujo status esta entre os pedidos. */
@@ -45,8 +43,7 @@ final class CalculoStatusParcela {
         .toList();
   }
 
-  private static StatusParcela classificar(
-      boolean quitada, boolean vencida, boolean comPagamento) {
+  private static StatusParcela classificar(boolean quitada, boolean vencida, boolean comPagamento) {
     if (quitada) {
       return StatusParcela.PAGO;
     }
