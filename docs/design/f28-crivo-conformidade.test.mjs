@@ -125,6 +125,26 @@ test('should never offer ENTREGUE or CANCELADA as a source of cancellation when 
   for (const l of linhas) assert.match(l, /CANCELADA/);
 });
 
+// Lacunas abertas do QA (docs/product/F28-qa-crivo.md). Ficam como `todo`: rodam e
+// aparecem na saída sem derrubar a suíte. Remover o `todo` ao corrigir cada uma.
+const inventario = design.slice(design.indexOf('## 5. Os frames'), design.indexOf('## 6.'));
+
+test('should list a frame for adding a part when reading the inventory', { todo: 'M2' }, () => {
+  assert.match(inventario, /adicionar peça/i);
+});
+
+test('should list an empty create form frame when reading the inventory', { todo: 'M1' }, () => {
+  assert.match(inventario, /\| N\d+ \| vazio/i);
+});
+
+test('should identify the transition frame from ABERTA when reading the inventory', { todo: 'M3' }, () => {
+  assert.match(inventario, /\| T\d+ \|[^|]*aberta/i);
+});
+
+test('should register the pending placeholder token when reading the design doc', { todo: 'M5' }, () => {
+  assert.match(design, /placeholderError/);
+});
+
 test('should keep the design doc free of e-mail, CPF and phone when scanning', () => {
   assert.doesNotMatch(design, /[\w.+-]+@[\w-]+\.[\w.]+/);
   assert.doesNotMatch(design, /\d{3}\.\d{3}\.\d{3}-\d{2}/);
