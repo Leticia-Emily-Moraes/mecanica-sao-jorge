@@ -251,8 +251,64 @@ Entregue na F07a (listagem): `ParcelaController`, `ParcelaService` (classe concr
 
 Exige JWT. Parâmetros: `status` (`PENDENTE`, `PARCIAL`, `PAGO`, `ATRASADO`; sem ele vêm só as em aberto), `page` (base 0, padrão 0) e `size` (padrão 20; acima de 100 é reduzido a 100, diferente das demais listagens, que respondem 400). Ordem fixa: `vencimento` e `id`, crescentes. Resposta 200 no envelope do ADR-017 (`itens`, `pagina`, `tamanho`, `totalItens`, `totalPaginas`). Cada item traz `id`, `ordemServicoId`, `clienteNome`, `numeroParcela`, `totalParcelas`, `vencimento`, `valorPrevisto`, `valorPago`, `saldo` e `status`. Erros no formato padrão: 400, 401 e 500.
 
-Status, nesta ordem de precedência: `PAGO` (pago >= previsto), `ATRASADO` (vencimento anterior a hoje em `America/Sao_Paulo`), `PARCIAL` (pago > 0), `PENDENTE`. `saldo = max(previsto - pago, 0)`. A precedência existe só em `CalculoStatusParcela`; o banco calcula os três fatos e filtra pelos códigos que o service informa. A F22 (estorno) deve ignorar pagamentos cancelados na subconsulta de `ParcelaRepository`.
-`PagamentoController`, `PagamentoService`/`Impl`, `PagamentoRepository`, `Pagamento`, `PagamentoRequestDTO`. Ao registrar um `Pagamento`, o service dispara a criação do lançamento em `Financeiro` (regra já definida no `CLAUDE.md`).
+Status, nesta ordem de precedência: `PAGO` (pago >= previsto), `ATRASADO` (vencimento anterior a hoje em `America/Sao_Paulo`), `PARCIAL` (pago > 0), `PENDENTE`. `saldo = max(previsto - pago, 0)`. A precedência existe só em `CalculoStatusParcela`; o banco calcula os três fatos e filtra pelos códigos que o service informa. Um estorno futuro (sem card) terá de ignorar pagamentos cancelados na subconsulta de `ParcelaRepository`.
+
+Definido para a F22 (registro de pagamento, ainda sem código): `ParcelaPagamentoController`, `PagamentoService` e `FinanceiroService` (classes concretas), `PagamentoRepository`, `FinanceiroRepository`, `ParcelaRepository.buscarParaAtualizar`, `PagamentoCreateRequest`, `PagamentoResponse` e `PagamentoMapper`. Reusa `Pagamento`, `FormaPagamento`, `Financeiro`, `TipoLancamento` e `CalculoStatusParcela`. O cálculo de `saldo`, hoje no `ParcelaService`, passa para `CalculoStatusParcela`, para existir num lugar só. Migration V17 (ADR-064).
+
+#### Contrato: `POST /api/v1/parcelas/{id}/pagamentos` (F22, ADR-064 e ADR-065)
+
+Exige JWT. Transação única com o lançamento (ADR-064) e lock na parcela (ADR-065).
+
+| Campo de entrada | Regra |
+|---|---|
+| `valor` | obrigatório, número maior que zero, até 8 inteiros e 2 casas |
+| `formaPagamento` | obrigatório, texto exato: `DINHEIRO`, `PIX`, `CARTAO` ou `BOLETO`. `forma_pagamento` também é aceito |
+| `data` | opcional, `AAAA-MM-DD`; ausente ou `null` é hoje em `America/Sao_Paulo`; não pode ser futura |
+
+Resposta 201 (exemplo ilustrativo):
+
+```json
+{
+  "id": 7,
+  "valor": 60.00,
+  "formaPagamento": "PIX",
+  "data": "2026-12-24",
+  "lancamentoId": 12,
+  "parcela": {"id": 3, "valorPrevisto": 100.00, "valorPago": 60.00, "saldo": 40.00, "status": "PARCIAL"}
+}
+```
+
+`parcela` traz o estado depois do pagamento. Os nomes seguem o `GET /api/v1/parcelas`: o `total_pago` do card é `valorPago`, e o `saldo_restante` é `saldo`.
+
+| Status | Código | Quando | Mensagem |
+|---|---|---|---|
+| 400 | `VALIDACAO_CAMPO` | `valor` zero ou negativo | Valor do pagamento deve ser maior que zero |
+| 400 | `VALIDACAO_CAMPO` | `valor` ausente ou com mais de 2 casas | texto do campo `valor` |
+| 400 | `VALIDACAO_CAMPO` | `formaPagamento` ausente | Forma de pagamento é obrigatória |
+| 400 | `VALIDACAO_CAMPO` | `formaPagamento` fora da lista, em outra caixa ou de outro tipo | Forma de pagamento inválida |
+| 400 | `VALIDACAO_CAMPO` | `data` futura | Data do pagamento não pode ser futura |
+| 400 | `CORPO_INVALIDO` | JSON ilegível; `data` como `""`, número ou data e hora | a que já existe |
+| 401 | `NAO_AUTENTICADO` | sem token ou token inválido | a que já existe |
+| 404 | `PARCELA_NAO_ENCONTRADA` (novo) | parcela inexistente | Parcela não encontrada |
+| 409 | `GRAVACAO_SIMULTANEA` | espera do lock passou de 3 s, ou deadlock | a que já existe |
+| 422 | `PARCELA_QUITADA` (novo) | saldo zero antes do pagamento | Parcela já está quitada |
+| 422 | `PAGAMENTO_EXCEDE_SALDO` (novo) | `valor` maior que o saldo | Valor do pagamento excede o saldo da parcela |
+
+`data` não usa os desserializadores `...OuNulo`: eles transformariam uma data malformada em "hoje" sem avisar.
+
+#### Ameaças e dado pessoal (F22)
+
+| Ameaça | Controle | Resíduo |
+|---|---|---|
+| Registrar pagamento sem estar autenticado | JWT na rota; 401 antes do controller; usuário inativo recusado (ADR-058) | nenhum identificado |
+| Funcionário registra pagamento indevido | log com o id do usuário | sem perfil de permissão nesta fase e sem autor no banco |
+| Pagar acima do saldo com requisições simultâneas | lock na parcela (ADR-065) | pagamento parcial idêntico que cabe no saldo é aceito |
+| Enumerar ids de parcela | 404 com texto fixo, sem dado do cliente | quem está autenticado já lista as parcelas |
+| Valor ou data hostil | `@Digits(integer = 8, fraction = 2)`, tipos estritos e `CHECK` no banco | data muito antiga é aceita |
+
+Dado pessoal: **entra** só por associação (valor, forma e data ligados a parcela, OS e cliente); **circula** entre `pagamentos` e `financeiro`; **sai** na resposta a quem está autenticado, sem nome, CPF ou telefone. O log leva ids de parcela, pagamento, lançamento e usuário e o resultado, nunca o valor.
+
+
 `FinanceiroController`, `FinanceiroService`/`Impl`, `FinanceiroRepository`, `Financeiro`, `FinanceiroResponseDTO` — aceita lançamento manual sem OS associada (despesas).
 
 ### Usuário / Autenticação
