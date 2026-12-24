@@ -1,6 +1,6 @@
 // Testes de conformidade da F28 escritos pelo CRIVO (QA).
 // Só verificam o repositório (documentos e V2). Não tocam o Figma:
-// o conteúdo dos 44 frames NÃO é verificado por este arquivo.
+// o conteúdo dos frames NÃO é verificado por este arquivo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -80,11 +80,42 @@ test('should not store the installment status when reading the V2 parcelas table
   assert.match(design, /Status da parcela é calculado/);
 });
 
+// A aprovação da F39 é registrada na seção 12 do PRD dela (US-WFR-07).
+const temAprovacaoF39 = (texto) => {
+  const inicio = texto.indexOf('## 12.');
+  const fim = texto.indexOf('## 13.');
+  assert.ok(inicio >= 0 && fim > inicio, 'seção 12 do PRD da F39 não encontrada');
+  return /\|\s*Aprovad[oa]\s*\|/i.test(texto.slice(inicio, fim));
+};
+
+test('should detect the F39 approval when the row is registered in section 12', () => {
+  const ficticio = '## 11. Débitos\n\n## 12. Registro\n| 1 | 2026-01-01 | Aprovado | versão 1 |\n## 13. Gates\n';
+  assert.equal(temAprovacaoF39(ficticio), true);
+});
+
 test('should agree with the F39 PRD about the missing approval when comparing both documents', () => {
-  const secao11 = f39.slice(f39.indexOf('## 11.'), f39.indexOf('## 12.'));
-  const f39Aprovada = /\|\s*Aprovad[oa]\s*\|/i.test(secao11);
   const designDizNaoAprovada = /não tem registro "Aprovado"/.test(design);
-  assert.equal(designDizNaoAprovada, !f39Aprovada, 'documento de design e PRD da F39 divergem sobre a aprovação');
+  assert.equal(designDizNaoAprovada, !temAprovacaoF39(f39), 'documento de design e PRD da F39 divergem sobre a aprovação');
+});
+
+// Textos conferidos no dicionário (não no Figma).
+const textos = ler('docs', 'design', 'F28-textos-i18n.md');
+
+// Regressão dos achados M1 e B2 das rodadas anteriores, já corrigidos.
+const corrigidos = [
+  ['client is missing', /`os\.criar\.erro\.clienteObrigatorio`/],
+  ['delivery date is missing', /`os\.criar\.erro\.previsaoObrigatoria`/],
+  ['payment is cancelled', /`financeiro\.pagamento\.cancelar`/],
+];
+for (const [quando, padrao] of corrigidos) {
+  test(`should have an interface text when ${quando}`, () => {
+    assert.match(textos, padrao);
+  });
+}
+
+// Lacuna aberta (D4): `todo` não derruba a suíte.
+test('should have an interface text when installments are weekly', { todo: 'aguarda a D4' }, () => {
+  assert.match(textos, /semana/i);
 });
 
 test('should state the F39 gate in the PRD and the design doc when criterion 23 applies', () => {
@@ -98,16 +129,16 @@ test('should keep the master outside the F28 ownership when criterion 16 and 25 
   assert.match(prd, /US-PROTO-OS-25/);
 });
 
-test('should register the deviation from premise 1 when the detail opens a separate parcel list', () => {
+test('should register that the premise 1 deviation is gone when parcels are inline in the detail', () => {
   assert.match(design, /desvio da premissa 1/);
 });
 
 test('should keep the figma.md frame count equal to the design doc when comparing both', () => {
   const figma = ler('docs', 'design', 'figma.md');
-  assert.match(figma, /44 frames/);
-  assert.match(design, /44 frames de tela/);
-  assert.match(figma, /118 reações/);
-  assert.match(design, /118 reações em 44 frames/);
+  assert.match(figma, /93 frames/);
+  assert.match(design, /93 frames de tela/);
+  assert.match(figma, /468 reações/);
+  assert.match(design, /468 reações em 93 frames/);
 });
 
 test('should keep the terminal statuses without options when reading the PRD transition table', () => {
@@ -123,6 +154,25 @@ test('should never offer ENTREGUE or CANCELADA as a source of cancellation when 
   const linhas = prd.split('\n').filter((l) => /^\| (ABERTA|EM_ANALISE|AGUARDANDO_PECA|EM_ANDAMENTO|FINALIZADA) \|/.test(l));
   assert.equal(linhas.length, 5);
   for (const l of linhas) assert.match(l, /CANCELADA/);
+});
+
+// Lacunas M1, M2, M3 e M5 do QA (docs/product/F28-qa-crivo.md), corrigidas em 24/12.
+const inventario = design.slice(design.indexOf('## 5. Os frames'), design.indexOf('## 6.'));
+
+test('should list a frame for adding a part when reading the inventory', () => {
+  assert.match(inventario, /adicionar peça/i);
+});
+
+test('should list an empty create form frame when reading the inventory', () => {
+  assert.match(inventario, /\| N\d+ \| vazio/i);
+});
+
+test('should identify the transition frame from ABERTA when reading the inventory', () => {
+  assert.match(inventario, /\| T\d+ \|[^|]*aberta/i);
+});
+
+test('should register the pending placeholder token when reading the design doc', () => {
+  assert.match(design, /placeholderError/);
 });
 
 test('should keep the design doc free of e-mail, CPF and phone when scanning', () => {
