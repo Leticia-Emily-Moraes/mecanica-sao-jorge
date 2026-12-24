@@ -23,9 +23,9 @@ const frames = new Map(
     .map((m) => [m[1], { id: m[2], link: m[3] }]),
 );
 
-test('should list the 29 frames with a matching Figma link each', () => {
-  assert.equal(frames.size, 29);
-  assert.equal(new Set([...frames.values()].map((f) => f.id)).size, 29);
+test('should list the 32 frames with a matching Figma link each', () => {
+  assert.equal(frames.size, 32);
+  assert.equal(new Set([...frames.values()].map((f) => f.id)).size, 32);
   for (const { id, link } of frames.values()) {
     assert.equal(link, `https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=${id.replace(':', '-')}`);
   }
@@ -87,6 +87,32 @@ test('should not carry CPF, phone or email', () => {
   assert.doesNotMatch(doc, /\d{3}\.\d{3}\.\d{3}-\d{2}/);
   assert.doesNotMatch(doc, /\(\d{2}\)\s?\d{4,5}-\d{4}/);
   assert.doesNotMatch(doc, /[\w.+-]+@[\w-]+\.\w{2,}/);
+});
+
+test('should annotate a focus layer for every listed frame', () => {
+  const linha = secao(4).match(/Camadas de foco[^\n]+/)[0];
+  assert.deepEqual(new Set(linha.match(/F[PRLMD]\d/g)), new Set(frames.keys()));
+});
+
+test('should have every referenced screen capture as a PNG file', () => {
+  const nomes = fs.readdirSync(path.join(aqui, 'f29-capturas')).filter((n) => n.endsWith('.png'));
+  assert.equal(nomes.length, 11);
+  for (const [, citado] of secao(0).matchAll(/`(\d\d-[a-z-]+\.png)`/g)) assert.ok(nomes.includes(citado), citado);
+  for (const nome of nomes) {
+    const assinatura = fs.readFileSync(path.join(aqui, 'f29-capturas', nome)).subarray(1, 4).toString();
+    assert.equal(assinatura, 'PNG', nome);
+  }
+});
+
+test('should answer each of the 18 review comments', () => {
+  const itens = [...secao(0).matchAll(/^\| (\d+) \|/gm)].map((m) => Number(m[1]));
+  assert.deepEqual(itens, Array.from({ length: 18 }, (_, i) => i + 1));
+});
+
+test('should not claim a Present mode result before a person records it', () => {
+  const passos = secao(5).split('\n').filter((l) => /^\| .*(FP|FR|FL|FM|FD)\d.*\|$/.test(l));
+  assert.ok(passos.length >= 40, 'só ' + passos.length + ' passos');
+  for (const passo of passos) assert.match(passo, /\| a preencher \|$/);
 });
 
 test('should keep the approval pending and record the F39 blocker', () => {

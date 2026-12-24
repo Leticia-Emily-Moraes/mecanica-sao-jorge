@@ -32,20 +32,21 @@ describe('F29 contra o schema V2', () => {
 
 describe('F29 textos', () => {
   test('should have one error message per field when the manual entry is invalid', () => {
-    assert.equal(chavesDe('financeiro.manual.erro.').filter((c) => !c.endsWith('.salvar')).length, 4);
+    // tipo, valor, descrição (obrigatória e longa) e data
+    assert.equal(chavesDe('financeiro.manual.erro.').filter((c) => !c.endsWith('.salvar')).length, 5);
   });
 
   test('should not offer edit or reversal when an entry is shown', () => {
     for (const [chave, texto] of chaves) assert.doesNotMatch(`${chave} ${texto}`, /editar|estorn|excluir/i);
   });
 
-  test('should key the back button name when the header has an icon-only control', { todo: 'achado F29-05' }, () => {
+  test('should key the back button name when the header has an icon-only control', () => {
     assert.ok([...chaves.values()].includes('Voltar'));
   });
 });
 
 describe('F29 foco', () => {
-  test('should annotate a focus layer when a frame has controls', { todo: 'achado F29-03: 5 de 29 frames' }, () => {
+  test('should annotate a focus layer when a frame has controls', () => {
     const camadas = doc.match(/Camadas de foco[^\n]+/)[0].match(/F[PRLMD]\d/g);
     for (const frame of ['FP5', 'FL4', 'FD4', 'FD5']) assert.ok(camadas.includes(frame), frame);
   });
