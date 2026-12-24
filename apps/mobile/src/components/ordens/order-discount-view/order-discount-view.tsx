@@ -62,9 +62,7 @@ export function OrderDiscountView({
           {erro === 'falha' || erro === 'conflito' ? (
             <InlineAlert
               message={t(
-                erro === 'falha'
-                  ? 'os.desconto.erro.salvar'
-                  : 'os.detalhe.erro.gravacaoSimultanea',
+                erro === 'falha' ? 'os.desconto.erro.salvar' : 'os.detalhe.erro.gravacaoSimultanea',
               )}
               tone="warning"
               flush
