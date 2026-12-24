@@ -6,7 +6,7 @@ import { FilterChips, type FilterChipOption } from '@/components/ui/filter-chips
 import { InlineNotice } from '@/components/ui/inline-notice';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { SearchField } from '@/components/ui/search-field';
+import { OrderSearchBar } from '@/components/ordens/order-search-bar';
 import { StateView } from '@/components/ui/state-view';
 import { formatarNumeroDaOs } from '@/formatters/order-number';
 import { APRESENTACAO_DO_STATUS } from '@/formatters/os-status';
@@ -95,14 +95,11 @@ export default function OrdensScreen(): ReactElement {
             dismissLabel={t('comum.aviso.dispensar')}
           />
         )}
-        <SearchField
+        <OrderSearchBar
           value={termo}
           onChangeText={lista.alterarTermo}
           onSubmit={lista.buscarAgora}
           onClear={lista.limpar}
-          placeholder={t('os.lista.busca.placeholder')}
-          label={t('os.lista.busca.rotulo')}
-          clearLabel={t('os.lista.busca.limpar')}
           maxLength={MAX_BUSCA}
         />
         {lista.mostrarFiltros ? (
