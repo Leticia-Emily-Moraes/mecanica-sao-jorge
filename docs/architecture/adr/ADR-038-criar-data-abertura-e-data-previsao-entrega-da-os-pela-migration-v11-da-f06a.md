@@ -11,6 +11,7 @@ informed: [REGENTE, PRUMO, ESPRESSO, VIGIA, CRIVO, ANCORA]
 Histórico de status:
 
 * 2026-11-24: proposto (F06a, etapa do CARTOGRAFO), ramo `docs/f06a-cartografo-adrs`.
+* 2026-12-23: revisão 1, ainda proposto. A V11 está na `main` desde 2026-11-26 (#57), depois das V5 a V10. O risco de ordem de merge está fechado e a migration é imutável (ADR-003). O DDL abaixo faz o mesmo que o arquivo na `main`. A decisão não mudou.
 
 Vínculos: F06a ([PRD](../../product/F06a-os-listar.md), decisão D6), F18 (criar OS), F20 (fechar OS), política de dados do cliente (regra R1, achado A6). Aplica o ADR-003 e o ADR-013 (migration aditiva, fonte única do schema). Usado pelo [ADR-037](ADR-037-listar-ordens-de-servico-com-filtro-de-status-e-busca-por-nome-do-cliente-ou-placa-com-join-fetch.md) (ordenação e campos da lista); o tipo Java e o fuso seguem o [ADR-039](ADR-039-representar-data-e-hora-na-api-como-instant-utc-com-fuso-da-conexao-fixado.md).
 
@@ -35,7 +36,7 @@ A F06a ordena por data de abertura e devolve `dataAbertura` e `previsaoEntrega`,
 
 Opção escolhida: **A**, porque é a única que atende F1 sem trazer para a F06a colunas que ela não lê (F4).
 
-Migration `apps/api/src/main/resources/db/migration/V11__adicionar_datas_em_ordens_servico.sql` (próximo número livre: as V5 a V8 da F04 e as V9 e V10 da F05a e da F17 já existem em outros ramos; conferido com `git log --all` em 2026-11-24):
+Migration `apps/api/src/main/resources/db/migration/V11__adicionar_datas_em_ordens_servico.sql` (próximo número livre em 2026-11-24, conferido com `git log --all`: V5 e V6 da F03c, V7 da F04, V8 da F03d, V9 da F05a e V10 da F17 já existiam em outros ramos):
 
 ```sql
 ALTER TABLE ordens_servico
@@ -43,7 +44,7 @@ ALTER TABLE ordens_servico
   ADD COLUMN data_previsao_entrega DATE NULL;
 ```
 
-* `TIMESTAMP` e não `DATETIME`: é o tipo do script de referência e da linha da matriz que define o default; o MySQL guarda em UTC e converte pelo fuso da sessão, que o ADR-039 fixa em UTC.
+* `TIMESTAMP` e não `DATETIME`: é o tipo do script de referência e da linha da matriz que define o default; o MySQL guarda em UTC e converte pelo fuso da sessão, que o ADR-039 fixa em UTC. O default gravado pelo banco é o instante certo em qualquer fuso de servidor; sem o ADR-039, o erro aparece na leitura pela API.
 * `NOT NULL DEFAULT CURRENT_TIMESTAMP`: como a matriz já define para a coluna (F3). Linhas que existirem na hora da migration recebem a data da migration, não a real. Não há endpoint de criação de OS na `main` hoje (a F18 não foi feita), então só existiriam linhas inseridas à mão; isso é suposição, não conferi o banco de nenhum ambiente.
 * `data_previsao_entrega DATE NULL`: é só dia, informado pela pessoa ao abrir a OS (F18); nula até lá.
 * Sem índice (ver ADR-037, Mais informações).
@@ -62,7 +63,7 @@ Testes da F06a inserem OS por SQL (`JdbcTemplate` ou script de teste) com `data_
 * Bom, porque R1 ganha a coluna de que precisa (achado A6) antes de existir OS real.
 * Ruim, porque o dono das colunas muda na matriz e o PRUMO precisa ajustar o escopo da F18 (menos duas colunas).
 * Ruim, porque `TIMESTAMP` do MySQL vai só até 2038-01-19 03:14:07 UTC. Para data de abertura é longe, mas a migração para `DATETIME` um dia é uma migration de reconstrução da tabela.
-* Ruim, porque a V11 entra num histórico em que V5 a V8 ainda não estão na `main`; se a V9 a V11 chegarem antes, um banco já migrado recusa a V5 a V8 depois (Flyway sem `outOfOrder`). Risco de ordem de merge, com o ANCORA e o PRUMO.
+* Neutro, porque o risco de ordem de merge apontado em 2026-11-24 (V11 antes das V5 a V8) não aconteceu: V5 e V6 (#25), V7 (#27) e V8 (#30) entraram em 2026-11-24; V9 (#53), V10 (#54) e V11 (#57) em 2026-11-26, nessa ordem.
 
 ### Confirmação
 
@@ -92,6 +93,5 @@ Testes da F06a inserem OS por SQL (`JdbcTemplate` ou script de teste) com `data_
 
 ## Mais informações
 
-* Avisar o PRUMO: F18 perde `data_abertura` e `data_previsao_entrega` do escopo; a F06a passa a depender do merge da F04 (ADR-037).
-* Avisar o ANCORA: ordem de merge das migrations V5 a V11 (consequência acima).
+* Avisar o PRUMO: F18 perde `data_abertura` e `data_previsao_entrega` do escopo; a F06a dependia do merge da F04 (ADR-037), já feito.
 * Revisitar se a F18 decidir gravar `data_abertura` pela aplicação, ou ao se aproximar de 2038.

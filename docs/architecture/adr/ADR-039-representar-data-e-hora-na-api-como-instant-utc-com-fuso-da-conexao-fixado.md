@@ -11,16 +11,17 @@ informed: [REGENTE, ESPRESSO, ORLA, ANCORA, CRIVO, PERGAMINHO]
 Histórico de status:
 
 * 2026-11-24: proposto (F06a, etapa do CARTOGRAFO), ramo `docs/f06a-cartografo-adrs`.
+* 2026-12-23: revisão 1, ainda proposto, a pedido da revisão humana de 24/11 (23:21), que achou inconclusivo o experimento da regra 4. O experimento foi refeito (seção "Experimento da regra 4"): a regra 4 **fica**, com outra justificativa: o que desloca o instante é o fuso do servidor MySQL, e não o da JVM, como supunha a versão de 2026-11-24. A Confirmação muda, porque a anterior não detectava o erro.
 
 Vínculos: F06a ([PRD](../../product/F06a-os-listar.md), decisão D7), F42 (tela que formata a data), e toda feature futura que exponha data e hora (F18, F20, F22, financeiro). Padrão transversal: complementa o ADR-007 (DTO) e o ADR-009 (configuração). Usado pelo [ADR-037](ADR-037-listar-ordens-de-servico-com-filtro-de-status-e-busca-por-nome-do-cliente-ou-placa-com-join-fetch.md) e pelo [ADR-038](ADR-038-criar-data-abertura-e-data-previsao-entrega-da-os-pela-migration-v11-da-f06a.md).
 
 ## Contexto e problema
 
-`dataAbertura` é o primeiro campo de data e hora de um recurso na API. Hoje (conferido em 2026-11-24): `LoginResponse.expiraEm` é `Instant`; `ErrorResponse.timestamp` e `Cliente.createdAt` são `OffsetDateTime`; o `application.yml` não fixa fuso de JVM, de Jackson nem de conexão. O driver é o MySQL Connector/J 9.7.0 (lido do `api.jar` da imagem `qa-f41-api:r8`), cujo padrão, segundo a documentação do driver (não conferi o código nem rodei), é `connectionTimeZone=LOCAL`, ou seja, interpreta os `TIMESTAMP` lidos no fuso da JVM. O Mac de desenvolvimento roda em `America/Sao_Paulo` e o MySQL do container em UTC: um `DEFAULT CURRENT_TIMESTAMP` gerado pelo banco pode chegar à API 3 horas deslocado. **Não reproduzi esse deslocamento**: é a leitura da documentação do driver, e o experimento ficou para o teste de confirmação. O PRD sugere ISO-8601 sem fuso no fuso do servidor. Qual formato a API usa e como garantir que o instante lido do banco é o certo?
+`dataAbertura` é o primeiro campo de data e hora de um recurso na API. Antes da F06a, `LoginResponse.expiraEm` era `Instant`, `ErrorResponse.timestamp` e `Cliente.createdAt` eram `OffsetDateTime`, e nada fixava o fuso da conexão com o banco. O MySQL guarda `TIMESTAMP` em UTC, mas entrega e recebe o valor no fuso da **sessão**, que por padrão é o do servidor. Com o servidor fora de UTC, a API lê e grava com esse deslocamento, sem erro visível (medido em 2026-12-23, seção "Experimento da regra 4"). O PRD sugere ISO-8601 sem fuso no fuso do servidor. Qual formato a API usa e como garantir que o instante lido do banco é o certo?
 
 ## Fatores de decisão
 
-* F1: o mesmo instante aparece igual na API, seja qual for o fuso da JVM (Mac do dev, container, servidor futuro).
+* F1: o mesmo instante aparece igual na API (diferença menor que 1 minuto no teste), seja qual for o fuso do servidor MySQL e o da JVM.
 * F2: o app (F42) formata para a hora local sem precisar saber o fuso do servidor.
 * F3: coerência com o que já existe na API (`expiraEm`) e nenhuma dependência nova.
 * F4: uma regra só, configurada em um lugar, que vale para as features seguintes.
@@ -53,21 +54,42 @@ spring:
         forceConnectionTimeZoneToSession: true
 ```
 
-Com isso o driver lê e grava `TIMESTAMP` como UTC e põe a sessão do MySQL em UTC, então `CURRENT_TIMESTAMP` e o valor lido batem. Se o servidor MySQL recusar o nome `UTC` (sem tabela de fusos carregada), o valor passa a ser `+00:00`, sem nova decisão.
+Com isso a sessão do MySQL fica em UTC, seja qual for o fuso do servidor, e o `TIMESTAMP` que o banco converte para a sessão bate com o que a aplicação interpreta. As duas propriedades andam juntas: só `connectionTimeZone`, sem forçar a sessão, não corrige nada. Se o servidor MySQL recusar o nome `UTC` (sem tabela de fusos carregada), o valor passa a ser `+00:00`, sem nova decisão.
 
 5. `ErrorResponse.timestamp` (`OffsetDateTime`) não muda neste ADR, para não alterar contrato publicado; a regra 1 vale para campos novos.
+
+### Experimento da regra 4 (2026-12-23)
+
+`api.jar` da `main` (Connector/J 26.10.0) contra `mysql:8.4` descartável. Leitura: `dataAbertura` de uma OS criada com o default do banco, comparada com a hora atual. Gravação: `data_movimento` de uma movimentação criada pela API, comparada no banco com `UNIX_TIMESTAMP()`. "Certa" é diferença de até 1 s.
+
+| Servidor MySQL | JVM | Configuração | Leitura | Gravação |
+|---|---|---|---|---|
+| UTC | America/Sao_Paulo | regra 4 completa | certa | certa |
+| UTC | America/Sao_Paulo | sem a regra 4 | certa | certa |
+| UTC | Asia/Tokyo | sem a regra 4 | certa | certa |
+| -03:00 | America/Sao_Paulo | regra 4 completa | certa | certa |
+| -03:00 | America/Sao_Paulo | sem a regra 4 | 3 h a menos | 3 h a mais |
+| -03:00 | America/Sao_Paulo | só `connectionTimeZone: UTC` | 3 h a menos | 3 h a mais |
+| -03:00 | UTC | regra 4 completa | certa | certa |
+| -03:00 | UTC | sem a regra 4 | 3 h a menos | 3 h a mais |
+| -03:00 | Asia/Tokyo | regra 4 completa | certa | certa |
+| -03:00 | Asia/Tokyo | sem a regra 4 | 3 h a menos | 3 h a mais |
+
+* O experimento anterior foi inconclusivo porque o contêiner do MySQL roda em UTC, e nesse caso a regra não muda o resultado.
+* O fuso da JVM não mudou o resultado em nenhum dos três testados. Explicação provável, não conferida no código: o Hibernate passa ao driver um calendário em UTC.
+* A regra fica porque o servidor de produção não está definido, e um MySQL instalado em máquina com horário de Brasília cairia no caso de 3 h.
 
 ### Consequências
 
 * Bom, porque a regra vale para todo campo de data futuro e o front tem um formato só para tratar.
-* Bom, porque testes, Mac e container passam a ler o mesmo instante.
+* Bom, porque leitura e gravação ficam certas com o servidor MySQL em -03:00 nos três fusos de JVM testados.
 * Ruim, porque o horário em UTC no JSON não é legível de cabeça para quem lê a resposta crua (`12:30Z` é 09:30 em Brasília); o app formata.
-* Ruim, porque dado de data e hora gravado antes por um ambiente com fuso de JVM diferente do banco pode ser lido 3 horas deslocado depois da mudança. Nos testes não há esse caso (banco do zero, ADR-010); em banco local antigo pode haver.
+* Ruim, porque dado gravado sem a regra 4 em servidor MySQL fora de UTC fica deslocado no banco e continua errado depois da mudança. Nos testes não há esse caso (banco do zero, ADR-010); em banco local antigo pode haver.
 * Ruim, porque ficam dois tipos de data e hora na API (`OffsetDateTime` no erro e `Instant` nos recursos) até o `ErrorResponse` ser revisto.
 
 ### Confirmação
 
-* Teste de integração da F06a com a JVM em `-Duser.timezone=America/Sao_Paulo` (`argLine` do failsafe): inserir OS com `data_abertura` explícita `2026-11-24 12:30:00` e outra com o default; esperar `2026-11-24T12:30:00Z` na API e, para o default, um instante a menos de 1 minuto do `Instant.now()` do teste. Sem a configuração da regra 4, o caso do default deve falhar (o valor explícito passa pelo mesmo driver na ida e na volta e pode mascarar o erro); se o caso do default passar sem ela, o risco do contexto não existe e a regra 4 é revista.
+* Teste de integração com o contêiner MySQL iniciado com `--default-time-zone=-03:00`: (a) OS inserida com o default do banco sai na API a menos de 1 minuto do `Instant.now()`; (b) movimentação de estoque gravada pela API fica no banco a menos de 1 minuto de `UNIX_TIMESTAMP()`. Os dois falham por 3 h se a regra 4 sair do `application.yml`. O `argLine` com fuso da JVM, pedido na versão anterior, é dispensado: com o servidor em UTC o teste passa com ou sem a regra. Este teste ainda não existe no repositório.
 * Revisão de PR: DTO de saída novo com data e hora usa `Instant`; `LocalDateTime` não aparece em DTO.
 * Se o teste falhar com a regra 4 aplicada, o ESPRESSO para e volta ao CARTOGRAFO.
 
@@ -76,7 +98,7 @@ Com isso o driver lê e grava `TIMESTAMP` como UTC e põe a sessão do MySQL em 
 ### T1: manter como está
 
 * Bom, porque não muda nada.
-* Ruim, porque o instante lido depende do fuso da máquina (F1): no Mac pode sair 3 horas errado.
+* Ruim, porque o instante lido e o gravado dependem do fuso do servidor MySQL: 3 horas de erro em -03:00, medido em 2026-12-23.
 * Custo de adotar: o deslocamento aparece na F42 ou em relatório de prazo, longe da causa.
 
 ### T2: fuso da JVM em UTC
@@ -90,14 +112,14 @@ Com isso o driver lê e grava `TIMESTAMP` como UTC e põe a sessão do MySQL em 
 
 * Bom, porque fica em um arquivo versionado e vale em qualquer máquina (F1, F4).
 * Neutro, porque usa propriedades documentadas do Connector/J, sem dependência nova.
-* Ruim, porque não verifiquei a combinação com o Hibernate 7.4; o teste de confirmação é o árbitro.
+* Bom, porque a combinação com o Hibernate 7.4 foi verificada na leitura e na gravação com o servidor fora de UTC (experimento de 2026-12-23).
 * Ruim, porque, se o MySQL de produção não tiver tabela de fusos, exige o valor `+00:00`.
 
 ### T4: `Instant` e `hibernate.jdbc.time_zone`
 
 * Bom, porque é propriedade do Hibernate, também em um lugar só.
 * Ruim, porque só ajusta como o Hibernate passa o valor ao driver; a sessão do MySQL continua no fuso do servidor e o `CURRENT_TIMESTAMP` gerado pelo banco pode continuar deslocado na leitura (F1).
-* Custo de adotar: o mesmo experimento de T3, com mais chance de deixar o default do banco de fora.
+* Custo de adotar: uma propriedade e um experimento próprio, porque esta opção não foi medida.
 
 ### T5: ISO sem fuso no fuso do servidor (PRD)
 
@@ -108,7 +130,6 @@ Com isso o driver lê e grava `TIMESTAMP` como UTC e põe a sessão do MySQL em 
 
 ## Mais informações
 
-* Diverge da sugestão do PRD para D7 (T5); a decisão final é da pessoa no aceite deste ADR.
-* Avisar o ANCORA: `argLine` do failsafe com fuso diferente de UTC; o pipeline deve manter esse fuso nos testes para o teste de confirmação continuar valendo.
+* D7, recomendação: **manter `Instant` em UTC com `Z`**, contra a sugestão do PRD (T5). O contrato já está na `main` e em `docs/api/ordens-servico.md`; trocar mudaria um contrato publicado e o faria divergir de `expiraEm`. A F42 ainda não tem código, então trocar custa menos antes dela do que depois. A decisão final é da pessoa no aceite deste ADR.
 * Avisar a ORLA: a F42 formata `dataAbertura` com `Intl.DateTimeFormat` no fuso do aparelho e `previsaoEntrega` como data pura, sem converter fuso.
 * Revisitar quando houver servidor de produção definido (tabela de fusos do MySQL) ou quando o `ErrorResponse` for revisto.
