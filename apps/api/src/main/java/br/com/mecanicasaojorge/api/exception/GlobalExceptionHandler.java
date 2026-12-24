@@ -1,8 +1,11 @@
 package br.com.mecanicasaojorge.api.exception;
 
+import br.com.mecanicasaojorge.api.dto.ParcelasChaves;
+import br.com.mecanicasaojorge.api.entity.StatusParcela;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -103,7 +106,8 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(AppError.class)
   public ResponseEntity<ErrorResponse> handleAppError(AppError ex, HttpServletRequest request) {
-    return buildResponse(HttpStatus.UNPROCESSABLE_ENTITY, ex.getCodigo(), ex.getMessage(), request);
+    return buildResponse(
+        HttpStatus.UNPROCESSABLE_ENTITY, ex.getCodigo(), ex.getMessage(), request, ex.getErros());
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -223,6 +227,7 @@ public class GlobalExceptionHandler {
   private static String juntarMensagens(List<FieldError> campos) {
     return campos.stream()
         .map(FieldError::getDefaultMessage)
+        .map(ParcelasChaves::texto)
         .distinct()
         .reduce((primeira, segunda) -> primeira + "; " + segunda)
         .orElse("Dados invalidos");
@@ -242,6 +247,17 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)
   public ResponseEntity<ErrorResponse> handleTypeMismatch(
       MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+    if (StatusParcela.class.equals(ex.getRequiredType())) {
+      return buildResponse(
+          HttpStatus.BAD_REQUEST,
+          CodigoErro.PARAMETRO_INVALIDO,
+          mensagemParametro(ex.getName())
+              + ". Valores aceitos: "
+              + Arrays.stream(StatusParcela.values())
+                  .map(Enum::name)
+                  .collect(Collectors.joining(", ")),
+          request);
+    }
     return parametroInvalido(ex.getName(), request);
   }
 
