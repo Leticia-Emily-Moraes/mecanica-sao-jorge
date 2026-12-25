@@ -53,6 +53,11 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 | `OS_PARCELAS_STATUS_INVALIDO` (novo, F21) | 409 | `POST /ordens-servico/{id}/parcelas` | `status`, chave `os.parcelas.status_invalido` | não (coberto por `OrdemServicoParcelaIT`) |
 | `OS_PARCELAS_JA_GERADAS` (novo, F21) | 409 | `POST /ordens-servico/{id}/parcelas` | `parcelas`, chave `os.parcelas.ja_geradas` | não (idem) |
 | `OS_PARCELAS_TOTAL_ZERO` (novo, F21) | 422 | `POST /ordens-servico/{id}/parcelas` | `valorTotal`, chave `os.parcelas.total_zero` | não (idem) |
+| `VAGA_NAO_ENCONTRADA` (novo, F48) | 404 | `PUT` e `DELETE /vagas/{id}/ocupacao` | — | não (coberto por `VagaIT`) |
+| `VAGA_OCUPADA` (novo, F48) | 409 | `PUT /vagas/{id}/ocupacao` | — | não (idem) |
+| `VEICULO_EM_OUTRA_VAGA` (novo, F48) | 409 | `PUT /vagas/{id}/ocupacao` | — | não (idem) |
+
+`VEICULO_NAO_ENCONTRADO` também sai no `PUT /vagas/{id}/ocupacao`.
 
 `SERVICO_NAO_ENCONTRADO` e `PECA_NAO_ENCONTRADA` também saem na inclusão de item na OS.
 
