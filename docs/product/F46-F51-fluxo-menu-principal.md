@@ -1,16 +1,16 @@
-# F46 a F51: fluxo de features do Menu principal (Início)
+# F46 a F54: fluxo de features do Menu principal (Início)
 
 Data: 2026-12-23. Referência: Figma `FPdB8RymAnN81pbKfizdzE`, frame `276:4987` "Início — Menu principal".
-Estado: decisões fechadas com a pessoa. Nenhuma feature foi aberta no painel. A numeração supõe que a próxima livre é F46.
+Estado: decisões fechadas com a pessoa. Numeração alinhada ao card da F46 em 2026-12-25 (API F48 e F52; telas F47, F53 e F54). O card não diz qual API é a F52: supus o resumo das parcelas. O nome deste arquivo não mudou.
 
 ## O que o frame pede e o que já existe
 
 | Parte do frame | Hoje no projeto | Feature |
 |---|---|---|
 | Tab bar com 5 itens, Início selecionado | 4 itens, só Clientes navega; `/inicio` sem aba própria | F47 |
-| Garagem: 3 vagas, ocupada ou livre, com veículo e placa | Nenhuma tabela, endpoint ou tela de vaga | F46, F48, F50 |
-| Resumo: total a receber, em atraso e quantidade | F07 lista parcelas, sem totais | F49, F51 |
-| Lista de parcelas em aberto | F07 (bloqueada) já prevê os campos | F51 |
+| Garagem: 3 vagas, ocupada ou livre, com veículo e placa | Nenhuma tabela, endpoint ou tela de vaga | F46, F48, F53 |
+| Resumo: total a receber, em atraso e quantidade | F07 lista parcelas, sem totais | F52, F54 |
+| Lista de parcelas em aberto | F07 (bloqueada) já prevê os campos | F54 |
 | Estados vazio, carregando e erro; fluxo de ocupar e liberar vaga | Só o estado preenchido foi desenhado | F46 |
 
 ## Ordem
@@ -19,18 +19,18 @@ Estado: decisões fechadas com a pessoa. Nenhuma feature foi aberta no painel. A
 flowchart LR
   F33[F33 Tab bar - feita] --> F47[F47 Aba Início]
   F04[F04 Veículos - feita] --> F48[F48 API de vagas]
-  F46[F46 Protótipo do Início] --> F50[F50 Front Garagem]
-  F47 --> F50
-  F48 --> F50
-  F07[F07 API de parcelas] --> F49[F49 API de resumo]
-  F46 --> F51[F51 Front Pagamentos]
-  F47 --> F51
-  F49 --> F51
+  F46[F46 Protótipo do Início] --> F53[F53 Front Garagem]
+  F47 --> F53
+  F48 --> F53
+  F07[F07 API de parcelas] --> F52[F52 API de resumo]
+  F46 --> F54[F54 Front Pagamentos]
+  F47 --> F54
+  F52 --> F54
 ```
 
 - Podem começar já, em paralelo: F46, F47 e F48.
-- F50 fecha a Garagem sem esperar Ordens de Serviço nem Financeiro.
-- F49 e F51 esperam a F07, que depende da geração de parcelas (F21).
+- F53 fecha a Garagem sem esperar Ordens de Serviço nem Financeiro.
+- F52 e F54 esperam a F07, que depende da geração de parcelas (F21).
 
 ## Decisões da pessoa (fechadas em 2026-12-23)
 
@@ -60,9 +60,9 @@ Como atendente da oficina, quero ver o Início desenhado em todas as situações
 
 ### Fora do escopo
 - Gráficos, faturamento e indicadores. Telas de Ordens e Financeiro (F28, F29).
-- Código do app (F47, F50, F51) e API (F48, F49).
+- Código do app (F47, F53, F54) e API (F48, F52).
 - Cadastrar cliente de dentro do fluxo de vaga.
-- Desenhar o cadastro de veículo (a tela já existe, F35) e implementar o retorno dele à escolha de veículo (F50). Na F46, o cliente sem veículo só aponta para esse cadastro.
+- Desenhar o cadastro de veículo (a tela já existe, F35) e implementar o retorno dele à escolha de veículo (F53). Na F46, o cliente sem veículo só aponta para esse cadastro.
 
 ### Critérios de aceite
 - US-INI-PROT-01 Cenário estados: Dado o protótipo, Quando percorro Garagem e Pagamentos, Então cada seção tem preenchido, vazio, carregando e erro, e o erro de uma não esconde a outra.
@@ -94,7 +94,7 @@ Como atendente da oficina, quero uma aba Início no menu, para voltar à visão 
 - Quinto item, na primeira posição: Início, Ordens, Clientes, Catálogo, Financeiro.
 - Início selecionado em `/inicio`, com o destaque e o ícone de casa do frame.
 - Tipos, hook `use-menu-tabs`, componente `menu-tab-bar`, textos e testes atualizados de 4 para 5 itens.
-- O conteúdo da tela continua o estado vazio atual até F50 e F51.
+- O conteúdo da tela continua o estado vazio atual até F53 e F54.
 
 ### Fora do escopo
 - Habilitar Ordens, Catálogo e Financeiro: cada um é da sua feature (F42, F36, F43).
@@ -161,7 +161,7 @@ A placa identifica indiretamente o cliente. A resposta não traz nome, CPF nem t
 
 ---
 
-## F49 - API de resumo das parcelas em aberto
+## F52 - API de resumo das parcelas em aberto
 
 Escopo: Backend. Sprint 05. Prioridade: P1. Depende de: F00, F07.
 
@@ -192,7 +192,7 @@ Como responsável pela oficina, quero o total a receber e o total em atraso já 
 
 ---
 
-## F50 - Início: seção Garagem
+## F53 - Início: seção Garagem
 
 Escopo: Frontend. Sprint 04. Prioridade: P1. Depende de: F00, F35, F40, F46, F47, F48.
 
@@ -208,7 +208,7 @@ Como atendente da oficina, quero ver as vagas ao abrir o app e ocupar ou liberar
 - No `409`, o app relê `GET /api/v1/vagas`: se o veículo estiver em outra vaga, mostra em qual; se a vaga escolhida estiver com outro veículo, mostra o conflito (F46).
 
 ### Fora do escopo
-- Pagamentos (F51). Cadastro de cliente dentro do fluxo. Campos e validação do cadastro de veículo (F35): aqui muda só para onde ele volta.
+- Pagamentos (F54). Cadastro de cliente dentro do fluxo. Campos e validação do cadastro de veículo (F35): aqui muda só para onde ele volta.
 
 ### Critérios de aceite
 - US-INI-GAR-01 Cenário vagas reais: Dado 2 vagas ocupadas de 3, Quando abro o Início, Então vejo "2 de 3 ocupadas", modelo e placa nas ocupadas e "Livre" na livre, vindos da API.
@@ -231,15 +231,15 @@ Como atendente da oficina, quero ver as vagas ao abrir o app e ocupar ou liberar
 
 ---
 
-## F51 - Início: seção Pagamentos pendentes
+## F54 - Início: seção Pagamentos pendentes
 
-Escopo: Frontend. Sprint 05. Prioridade: P1. Depende de: F00, F07, F40, F46, F47, F49.
+Escopo: Frontend. Sprint 05. Prioridade: P1. Depende de: F00, F07, F40, F46, F47, F52.
 
 ### História
 Como responsável pela oficina, quero ver ao abrir o app quanto falta receber e quem está atrasado, para cobrar no dia certo.
 
 ### Dentro do escopo
-- Cartão com total a receber e em atraso, vindos do resumo (F49).
+- Cartão com total a receber e em atraso, vindos do resumo (F52).
 - Lista de parcelas em aberto (F07) com cliente, número da OS, parcela quando houver mais de uma, vencimento, saldo e status.
 - Todas as parcelas em aberto, com carregamento da próxima página ao rolar (D5).
 
@@ -274,7 +274,7 @@ A tela mostra nome do cliente e valor devido logo na abertura do app. Exibir só
 
 ## Ajustes em features que já existem
 
-- F43: reaproveitar o serviço de parcelas da F51 e acrescentar o toque que leva do Início à parcela.
-- F22: quando existir pagamento cancelado, o resumo da F49 também precisa ignorá-lo.
+- F43: reaproveitar o serviço de parcelas da F54 e acrescentar o toque que leva do Início à parcela.
+- F22: quando existir pagamento cancelado, o resumo da F52 também precisa ignorá-lo.
 - F36, F42 e F43: habilitam o próprio item na barra, que passa a ter 5 posições.
 - `docs/product/ux-ui-mapeamento.md`, seção 1: trocar as 4 abas por 5 quando a F47 entrar.

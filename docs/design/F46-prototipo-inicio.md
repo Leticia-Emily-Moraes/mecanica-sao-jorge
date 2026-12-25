@@ -1,6 +1,6 @@
 # F46 — Protótipo do Início: estados e fluxo de vagas
 
-Situação: **aguardando aprovação** (registro na seção 10). Autor: ESQUADRO, 2026-12-24; ajustes da revisão em 2026-12-25 (seção 12).
+Situação: **aguardando aprovação** (registro na seção 10). Autor: ESQUADRO, 2026-12-24; ajustes da revisão em 2026-12-25 (seções 12 e 13; a 13 é a mais recente).
 
 ## 1. Arquivo
 
@@ -152,7 +152,7 @@ No roteiro 1, tocar em Marcos Lima leva a O2s e tocar no Civic leva a O2v. No A7
 
 **A tela já existe.** É da F35: rota `/clientes/[clienteId]/veiculos/novo`, em `apps/mobile/src/screens/vehicle-create/vehicle-create-screen.tsx`. A F46 não a redesenha.
 
-**O retorno à escolha de veículo ainda não existe.** Hoje, ao salvar, a tela volta ao detalhe do cliente. Quem deve entregar o retorno é a **F50**. Comportamento proposto, a confirmar com o Product Owner:
+**O retorno à escolha de veículo ainda não existe.** Hoje, ao salvar, a tela volta ao detalhe do cliente. Quem deve entregar o retorno é a **F53**. Comportamento proposto, a confirmar com o Product Owner:
 
 - salvou: volta para a escolha de veículo (O2) do mesmo cliente e da mesma vaga, com o veículo novo na lista, sem seleção automática; a confirmação continua obrigatória;
 - voltou sem salvar: volta para O2s;
@@ -168,7 +168,7 @@ Percurso automático das ligações a partir dos 7 pontos de partida (25/12): ne
 2. Pagamentos pendentes: quantidade, total a receber e em atraso, depois as parcelas por vencimento, da mais antiga para a mais nova (cliente, OS, vencimento, valor, situação).
 3. Barra de abas fixa.
 
-O total vem de `GET /api/v1/parcelas/resumo` (F49), não da soma das páginas. Se o resumo ou a lista falhar, a seção mostra um único erro.
+O total vem de `GET /api/v1/parcelas/resumo` (F52), não da soma das páginas. Se o resumo ou a lista falhar, a seção mostra um único erro.
 
 ## 6. Responsivo
 
@@ -320,8 +320,8 @@ Premissas (3 vagas; um veículo não ocupa duas) conferidas com o contrato escri
 ## 11. Não verificado e divergências
 
 - O modo Present não foi percorrido (seção 4).
-- O retorno do cadastro de veículo à escolha de veículo é proposta para a F50; não está no protótipo nem no código.
-- A captura `02-ocupar-O1-O7.png` mostra o O2s anterior; vale a captura 08. Não havia biblioteca de imagem para recompor a 02.
+- O retorno do cadastro de veículo à escolha de veículo é proposta para a F53; não está no protótipo nem no código.
+- A captura `02-ocupar-O1-O7.png` foi recomposta em 25/12: o frame O2s da captura 08 foi colado sobre o antigo. Não é uma exportação nova dos 9 frames.
 - Leitor de tela, teclado e fonte ampliada não foram testados.
 - A instrução `figma-use` não pôde ser carregada nesta sessão.
 - As capturas são imagens estáticas dos frames, não do modo Present. As versões em cinza foram geradas a partir delas, pela luminância.
@@ -333,12 +333,12 @@ Premissas (3 vagas; um veículo não ocupa duas) conferidas com o contrato escri
 |---|---|
 | C1 | Feito. Capturas de A1 a A9 |
 | C2 | Parcial. Present bloqueado. Ligações: A4 → A2 → A1 e A7 → A5 → A1; cada erro tem "Tentar novamente" e a outra seção fica visível. No A7, as vagas passaram a ter ligação |
-| C3 | Feito. "Livre" nos frames e no `276:4987`; US-INI-GAR-01 atualizada (F50). A3: 3 vagas livres; A6: sem pendências; A8: os dois |
+| C3 | Feito. "Livre" nos frames e no `276:4987`; US-INI-GAR-01 atualizada (F53). A3: 3 vagas livres; A6: sem pendências; A8: os dois |
 | C4 | Parcial. Present bloqueado. Ligações até O5, com a Vaga 02 ocupada pelo Onix |
 | C5 | Parcial. Present bloqueado. Ligações R1 → R2 → R3 |
 | C6 | Parcial. Present bloqueado. Corrigido: o "Cancelar" do diálogo em O3, O6, O3f e O3c não tinha ligação. Resultado na seção 4 |
-| C7 | Ajustado: O2s ganhou "Adicionar veículo" (nome acessível "Adicionar veículo para {cliente}", primeiro dos três botões no foco), ligado ao cadastro existente (F35, `106:2334`). "Escolher outro cliente" continua; não há confirmar. Retorno à escolha de veículo: F50 (seção 4). Critério 7 e "Fora do escopo" atualizados no documento de produto |
-| C8 | Conferido nas ligações e na captura: O2v cita a Vaga 01 e nada é salvo. Forma de descobrir a vaga registrada na F48 e na F50 (não há F53 no documento de produto) |
+| C7 | Ajustado: O2s ganhou "Adicionar veículo" (nome acessível "Adicionar veículo para {cliente}", primeiro dos três botões no foco), ligado ao cadastro existente (F35, `106:2334`). "Escolher outro cliente" continua; não há confirmar. Retorno à escolha de veículo: F53 (seção 4). Critério 7 e "Fora do escopo" atualizados no documento de produto |
+| C8 | Conferido nas ligações e na captura: O2v cita a Vaga 01 e nada é salvo. Forma de descobrir a vaga registrada na F48 e na F53 |
 | C9 | Parcial. Present bloqueado. O3c → O4c → O7: aviso de conflito e Vaga 02 com o Gol da outra pessoa |
 | C10 | Parcial. Present bloqueado. O6 e R4 têm "Tentar novamente" e "Cancelar" |
 | C11 | Feito. `276:4987` reordenado e marcado como origem |
@@ -349,6 +349,85 @@ Premissas (3 vagas; um veículo não ocupa duas) conferidas com o contrato escri
 | C16 | Feito. Área de 44 × 44 e medidas na seção 8 |
 | C17 | N1 e N2 atualizadas, N3 mantida; falta a leitura do revisor |
 | C18 | Pendente. Sem aprovação do Product Owner |
+
+## 13. Segunda revisão (25/12, 17:48)
+
+Leituras pela API do Figma, sem alterar o arquivo. **Nenhum roteiro foi clicado no Present**: C2, C4, C5, C6, C9 e C10 continuam parciais até uma pessoa percorrer.
+
+| Item | O que foi conferido | Situação |
+|---|---|---|
+| C2 | "Tentar novamente": A4 → A2 → A1 e A7 → A5 → A1. Cada frame só tem erro em uma seção; a volta para A1 mostra as duas preenchidas | Parcial: falta o Present (pontos 5 e 6) |
+| C4 | A1 → O1 → O2 → O3 → O4 → O5, um toque por linha da tabela abaixo | Parcial: falta o Present |
+| C5 | A1 → R1 → R2 → R3 | Parcial: falta o Present |
+| C6 | Cada "Cancelar" leva a A1. Desativado em O4 e R2 (QA-06, pergunta ao PO) | Parcial: falta o Present e a decisão |
+| C7 | "Adicionar veículo" → `106:2334`; "Escolher outro cliente" → O1. Captura 02 atualizada. Retorno do cadastro: F53, proposta | Falta o PO confirmar |
+| C8 | "Cancelar" em O2v → A1 (`373:9124`), com a Vaga 02 "Livre" | Ligação conferida |
+| C9 | Ponto de partida 3 → O3c → O4c → O7 (`375:9718`). O7 é o Início com a Vaga 02 ocupada pelo Gol | Parcial: falta o Present |
+| C10 | O6 (`375:9568`) e R4 (`375:10060`): "Tentar novamente" → O4 e R2; "Cancelar" → A1. O texto diz que a vaga continua como antes | Parcial: falta o Present |
+| C14 | Tabela "Componente de aba" | Inspecionado |
+| C16 | Tabela "Alvos medidos": nenhum controle com área efetiva menor que 44 × 44 | Medido |
+| C17 | N1 a N3 lidas no Figma: mesmo conteúdo da seção 8, com redação mais completa no arquivo (ver abaixo) | Conferido no texto; sem leitor de tela |
+| C18 | Sem aprovação | Pendente |
+| QA-10 | A F26 desenha carregando (`109:2402`), vazio (`106:2112`), busca sem resultado (`106:2128`) e erro (`109:2453`) da **lista de clientes**, e carregando e erro do **detalhe do cliente** (`109:2507`, `109:2574`). Não há na F26 tela de escolha de veículo | Não cobre O2. Levar ao PO antes de desenhar |
+| QA-11 | Documentos renumerados: resumo F52, Garagem F53, Pagamentos F54 | Feito; o PO confirma que F52 é o resumo |
+
+### Destino de cada toque
+
+| Frame | Toque (nó) | Destino |
+|---|---|---|
+| A1 | Vaga 02 (`373:9145`) | O1 |
+| O1 | Roberto Alves (`375:9299`) | O2 |
+| O1 | Marcos Lima (`375:9301`) | O2s |
+| O2 | Onix (`375:9419`) | O3 |
+| O2 | Civic (`375:9427`) | O2v |
+| O2v | Onix (`375:9476`) | O3 |
+| O3 | "Ocupar vaga" | O4; após 1,2 s, O5 |
+| A1 | Vaga 01 (`373:9137`) | R1 |
+| R1 | "Liberar vaga" | R2; após 1,2 s, R3 |
+
+| "Cancelar" em | Nó | Destino |
+|---|---|---|
+| O1 | `375:9354` | A1 |
+| O2 | `375:9368` | A1 |
+| O2s | `375:9462` | A1 |
+| O2v | `375:9492` | A1 |
+| O3 | `375:9525` e o do diálogo | A1 |
+| O6 | `375:9589` e o do diálogo | A1 |
+| R1 e R4 | o do diálogo | A1 |
+
+### Componente de aba (`376:10993`, todas as variantes 72 × 62)
+
+| Variante | Nó | O que distingue sem cor |
+|---|---|---|
+| Padrão | `376:10959` | Ícone e rótulo Medium, sem marca |
+| Selecionado | `376:10970` | Pílula 40 × 22 preenchida e rótulo Semi Bold |
+| Foco | `376:10976` | Anel 68 × 58, traço 2 |
+| Indisponível | `376:10986` | Risco de 28 px, traço 2, sobre o ícone |
+
+As 21 barras usam 5 instâncias de 72 × 62, com Início selecionado. As abas não têm ligação.
+
+### Alvos medidos
+
+| Frame | Controle | Largura × altura |
+|---|---|---|
+| A1, A7 | Cartão de vaga (com ligação) | 328 × 62 |
+| O1 | Cartão de cliente | 328 × 66 |
+| O1 | Busca | 328 × 46 |
+| O2, O2v | Cartão de veículo | 328 × 62 |
+| O1, O2, O2s, O2v, O3, O6 | "Cancelar" | 328 × 50 |
+| O2s | "Adicionar veículo" e "Escolher outro cliente" | 328 × 50 |
+| A4, A7 | "Tentar novamente" | 298 × 50 |
+| L3 | "Tentar novamente" | 328 × 50 |
+| Diálogos | Ação principal e "Cancelar" | 268 × 50 |
+| L1 | Rodapé da lista | 328 × 44 |
+| A1 a A9 e demais Inícios | "Perfil" (área) | 44 × 44 |
+| O1 a O6 | "Voltar" (área) | 44 × 44 |
+| O1, O2, O2s, O2v | Ícone de voltar, também ligado, coberto pela área | 36 × 36 |
+| Telas com barra | Aba | 72 × 62 |
+
+### N1 a N3: diferenças entre o arquivo e a cópia
+
+N1 no Figma numera título e vagas item a item e diz "Depois de salvar ou cancelar" (a cópia acrescenta "a ocupação"). N2 no Figma diz "Esqueletos de carregamento" e acrescenta "ocupado" ao estado "Salvando". N3 no Figma acrescenta "(botão ocupado e desativado)". Vale o arquivo.
 
 ### Capturas
 
