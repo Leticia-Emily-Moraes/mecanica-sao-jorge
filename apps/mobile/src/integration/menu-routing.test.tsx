@@ -283,6 +283,23 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
     },
   );
 
+  it.each([
+    ['Ordens', '/ordens-servico'],
+    ['Catálogo', '/catalogo'],
+  ])(
+    'should drop the session and the bar when the API rejects the token on %s (US-INI-NAV-05)',
+    async (tab) => {
+      await openWithSession();
+      fetchMock.mockResolvedValue(fakeResponse(401, {}));
+
+      pressTab(tab);
+
+      await waitFor(() => expect(app.getPathname()).toBe('/login'));
+      expect(screen.queryByTestId('menu-tab-bar')).toBeNull();
+      expect(await SecureStore.getItemAsync('mecanicaSaoJorge.auth.token')).toBeNull();
+    },
+  );
+
   it('should keep only Início behind the current tab after switching tabs', async () => {
     await openWithSession();
 

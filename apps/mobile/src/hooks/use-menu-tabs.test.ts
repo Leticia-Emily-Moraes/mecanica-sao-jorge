@@ -1,4 +1,35 @@
+import { readdirSync } from 'fs';
+import { join } from 'path';
+
 import { mostrarTabBar, tabDoCaminho } from './use-menu-tabs';
+
+const APP = join(__dirname, '..', '..', 'app');
+
+/** Caminho de cada tela do app, como o Expo Router o expõe (sem grupos e sem layouts). */
+function caminhosDasTelas(dir: string = APP, base = ''): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entrada) => {
+    if (entrada.isDirectory()) {
+      const trecho = entrada.name.startsWith('(') ? '' : `/${entrada.name}`;
+      return caminhosDasTelas(join(dir, entrada.name), `${base}${trecho}`);
+    }
+    if (!entrada.name.endsWith('.tsx') || entrada.name === '_layout.tsx') {
+      return [];
+    }
+    const nome = entrada.name.replace(/\.tsx$/, '');
+    return [nome === 'index' ? base || '/' : `${base}/${nome}`];
+  });
+}
+
+describe('mostrarTabBar em todas as telas do app', () => {
+  it('should show the tab bar only on the 4 tab roots when every route file is checked', () => {
+    const comBarra = caminhosDasTelas()
+      .map((caminho) => caminho.replace(/\[\w+\]/g, '1'))
+      .filter(mostrarTabBar)
+      .sort();
+
+    expect(comBarra).toEqual(['/catalogo', '/clientes', '/inicio', '/ordens-servico']);
+  });
+});
 
 describe('mostrarTabBar', () => {
   it.each(['/inicio', '/ordens-servico', '/clientes', '/catalogo'])(
