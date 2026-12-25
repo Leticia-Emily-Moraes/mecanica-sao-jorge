@@ -47,7 +47,10 @@ class CodigoErroTest {
             "OS_TRANSICAO_INVALIDA",
             "OS_PARCELAS_STATUS_INVALIDO",
             "OS_PARCELAS_JA_GERADAS",
-            "OS_PARCELAS_TOTAL_ZERO");
+            "OS_PARCELAS_TOTAL_ZERO",
+            "VAGA_NAO_ENCONTRADA",
+            "VAGA_OCUPADA",
+            "VEICULO_EM_OUTRA_VAGA");
   }
 
   @Test
