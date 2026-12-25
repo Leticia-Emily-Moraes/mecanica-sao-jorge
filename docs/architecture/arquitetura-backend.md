@@ -252,6 +252,9 @@ Entregue na F07a (listagem): `ParcelaController`, `ParcelaService` (classe concr
 Exige JWT. Parâmetros: `status` (`PENDENTE`, `PARCIAL`, `PAGO`, `ATRASADO`; sem ele vêm só as em aberto), `page` (base 0, padrão 0) e `size` (padrão 20; acima de 100 é reduzido a 100, diferente das demais listagens, que respondem 400). Ordem fixa: `vencimento` e `id`, crescentes. Resposta 200 no envelope do ADR-017 (`itens`, `pagina`, `tamanho`, `totalItens`, `totalPaginas`). Cada item traz `id`, `ordemServicoId`, `clienteNome`, `numeroParcela`, `totalParcelas`, `vencimento`, `valorPrevisto`, `valorPago`, `saldo` e `status`. Erros no formato padrão: 400, 401 e 500.
 
 Status, nesta ordem de precedência: `PAGO` (pago >= previsto), `ATRASADO` (vencimento anterior a hoje em `America/Sao_Paulo`), `PARCIAL` (pago > 0), `PENDENTE`. `saldo = max(previsto - pago, 0)`. A precedência existe só em `CalculoStatusParcela`; o banco calcula os três fatos e filtra pelos códigos que o service informa. A F22 (estorno) deve ignorar pagamentos cancelados na subconsulta de `ParcelaRepository`.
+
+`GET /api/v1/parcelas/resumo` (F52, `docs/api/parcelas.md`): totais das parcelas em aberto por consulta agregada (`ParcelaRepository.somarPorSituacao`, projeção `ParcelaSomas`), sobre o mesmo recorte e relógio da listagem. O saldo é calculado só em `CalculoStatusParcela.saldo`. Uma futura rota `/parcelas/{id}` não captura `resumo`: o Spring prioriza o trecho literal.
+
 `PagamentoController`, `PagamentoService`/`Impl`, `PagamentoRepository`, `Pagamento`, `PagamentoRequestDTO`. Ao registrar um `Pagamento`, o service dispara a criação do lançamento em `Financeiro` (regra já definida no `CLAUDE.md`).
 `FinanceiroController`, `FinanceiroService`/`Impl`, `FinanceiroRepository`, `Financeiro`, `FinanceiroResponseDTO` — aceita lançamento manual sem OS associada (despesas).
 
@@ -289,6 +292,7 @@ PATCH  /api/v1/ordens-servico/{id}/status
 
 GET    /api/v1/ordens-servico/{id}/parcelas
 GET    /api/v1/parcelas
+GET    /api/v1/parcelas/resumo
 POST   /api/v1/parcelas/{id}/pagamentos
 
 GET    /api/v1/financeiro

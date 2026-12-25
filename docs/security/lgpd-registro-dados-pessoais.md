@@ -72,6 +72,8 @@ migration aplicada muda o checksum e o Flyway falha no `validate`
 
 **Lista de parcelas (F07a).** `GET /api/v1/parcelas` exibe o nome do cliente a usuário autenticado, sem CPF, telefone nem email. Finalidade: controle de recebimentos e cobrança. Base legal: art. 7º, V, a confirmar. Somente leitura: não grava dado nem muda prazo de retenção. O log leva ids das parcelas e do usuário.
 
+**Resumo das parcelas (F52).** `GET /api/v1/parcelas/resumo` devolve só totais e quantidade, sem dado pessoal, e não grava nada. Usa a identidade do token para autenticar; base legal e retenção são as da linha `usuarios` abaixo. O log leva a quantidade e o id do usuário.
+
 **Parcelas geradas pela OS (F21).** Nenhum dado pessoal novo: a parcela guarda número, total, valor, vencimento e o id da OS. Finalidade: controlar o recebimento. Base legal: art. 7º, V (execução de contrato). Retenção: 5 anos após a quitação. A linha de `parcelas` abaixo cita também V e II (escrituração fiscal); base e prazo aguardam confirmação da controladora (D2). Rotina de expurgo não implementada. O log leva só ids de OS e parcela.
 
 **LIA de `movimentacoes_estoque.usuario_id` (2026-11-27, F14, com o VIGIA).** Finalidade legítima: rastrear quem alterou o estoque, para conferir furo de saldo e erro de digitação. Necessidade: o id é o mínimo; não se grava nome, email nem IP, e o histórico da F16 mostra só o nome. Expectativa do titular: funcionário de oficina espera que o sistema registre quem mexeu no estoque, como no caderno de hoje. Salvaguardas: só usuários internos autenticados veem; log só com id; retenção limitada a 5 anos; anonimização do usuário desligado (P2). Balanço: o impacto é baixo e o interesse é direto do negócio; base IX aceitável, sujeita à aprovação da P20.
