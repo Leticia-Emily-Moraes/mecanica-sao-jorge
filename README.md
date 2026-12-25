@@ -238,6 +238,13 @@ Peças: `POST /api/v1/pecas` cadastra uma peça e, se `quantidadeInicial` for ma
 que zero, grava a entrada "Estoque inicial". Exemplos reais, erros e regra do
 código único: [docs/api/pecas.md](docs/api/pecas.md).
 
+### Vagas da garagem (F48)
+
+São 3 vagas fixas. `GET /api/v1/vagas` lista a ocupação;
+`PUT /api/v1/vagas/{id}/ocupacao` com `{"veiculoId": n}` ocupa uma vaga livre e
+`DELETE /api/v1/vagas/{id}/ocupacao` libera. A liberação é manual. Exemplos e
+erros: [docs/api/vagas.md](docs/api/vagas.md).
+
 ### Rodar o app mobile
 
 ```bash
