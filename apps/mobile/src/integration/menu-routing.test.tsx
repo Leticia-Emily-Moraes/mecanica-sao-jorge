@@ -4,6 +4,7 @@ import { renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import * as SecureStore from 'expo-secure-store';
 import { AccessibilityInfo } from 'react-native';
 
+import { t } from '@/i18n/strings';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 
 import RootLayout from '../../app/_layout';
@@ -493,6 +494,56 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
       expectOnlySelected(tab);
     },
   );
+
+  it.each(['/inicio', '/ordens-servico', '/clientes', '/catalogo'])(
+    'should go to /login without bar when the API rejects the stored token on resume at %s (US-INI-NAV-05)',
+    async (path) => {
+      await storeTokenSession(VALID_TOKEN);
+      fetchMock.mockResolvedValue(fakeResponse(401, {}));
+
+      renderApp(path);
+
+      expect(screen.queryByTestId('menu-tab-bar')).toBeNull();
+      await waitFor(() =>
+        expect(screen.getByText('Sua sessão expirou. Faça login novamente.')).toBeTruthy(),
+      );
+      expect(app.getPathname()).toBe('/login');
+      expect(screen.queryByTestId('menu-tab-bar')).toBeNull();
+      // Só a conferência da sessão saiu: a tela pedida não chegou a buscar nada.
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(await SecureStore.getItemAsync('mecanicaSaoJorge.auth.token')).toBeNull();
+    },
+  );
+
+  it.each(['/inicio', '/ordens-servico', '/clientes', '/catalogo'])(
+    'should show only the loading state on %s while the session is being checked',
+    async (path) => {
+      await storeTokenSession(VALID_TOKEN);
+      fetchMock.mockReturnValue(new Promise(() => undefined));
+
+      renderApp(path);
+
+      await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+      expect(screen.queryByTestId('menu-tab-bar')).toBeNull();
+      expect(screen.queryByRole('header')).toBeNull();
+      expect(screen.getByLabelText(t('sessao.inicializando.rotulo'))).toBeTruthy();
+      screen.unmount();
+    },
+  );
+
+  it.each([
+    ['there is no network', () => Promise.reject(new TypeError('Network request failed'))],
+    ['the API answers 500', () => Promise.resolve(fakeResponse(500, {}))],
+  ])('should keep the session and open Início when %s on resume', async (_case, answer) => {
+    await storeTokenSession(VALID_TOKEN);
+    fetchMock.mockImplementation(answer);
+
+    renderApp('/');
+
+    await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
+    expectOnlySelected('Início');
+    expect(await SecureStore.getItemAsync('mecanicaSaoJorge.auth.token')).toBe(VALID_TOKEN);
+  });
 
   it('should expose Financeiro as a disabled tab when a screen reader reads it (US-INI-NAV-03)', async () => {
     await openWithSession();

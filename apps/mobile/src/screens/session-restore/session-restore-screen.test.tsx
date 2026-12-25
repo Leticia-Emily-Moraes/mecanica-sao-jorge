@@ -3,6 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Modal } from 'react-native';
 
 import { AuthProvider } from '@/hooks/use-auth';
+import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 
 import IndexScreen from './session-restore-screen';
 
@@ -17,6 +18,8 @@ describe('IndexScreen', () => {
   beforeEach(() => {
     secureStoreMock.__limparArmazenamentoDeTeste();
     jest.clearAllMocks();
+    // Borda de rede: a retomada confere o token na API.
+    mockFetch().mockResolvedValue(fakeResponse(200, {}));
   });
 
   it('should redirect to /login when there is no stored session', async () => {
