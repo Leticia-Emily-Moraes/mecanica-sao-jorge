@@ -195,4 +195,66 @@ Preparado por ESQUADRO. **Nada abaixo foi executado.** Preencher aparelho e sist
 | 13 | VoiceOver | desligar a API, abrir Ordens e Catálogo | erro falado; "Tentar novamente" alcançável; barra usável | | | Não executado |
 | 13 | TalkBack | idem | idem | | | Não executado |
 
-A redação de "aba", "selecionada" e "desativado" varia entre os leitores.
+A redação de "aba", "selecionada" e "desativado" varia entre os leitores. **No iOS, a palavra "aba" não deve ser ouvida** (achado Q1 abaixo).
+
+## Reavaliação do CRIVO no simulador (25/12/2026, após a revisão humana)
+
+Substitui o veredito e a tabela de critérios anteriores. iPhone 17 (402pt, iOS 26.5, simulador, Expo Go), API e MySQL descartáveis, dados fictícios. Toques disparados pelo inspetor do Metro (`onPress`), não por toque físico. Nada em Android, aparelho físico, VoiceOver, TalkBack ou teclado externo.
+
+**Veredito: não liberar.** O critério 06 falha no iOS, a aprovação da `277:5053` segue pendente e faltam as verificações manuais.
+
+| US-INI-NAV | Resultado | Evidência |
+| --- | --- | --- |
+| 01 entrada | Passou | Login cai no Início, 5 abas na ordem, só Início selecionado |
+| 02 Clientes → Início | Passou | App |
+| 03 Financeiro indisponível | Parcial | Rótulo "indisponível nesta versão", traço nativo de desativado (`0x100`), seleção igual. Anúncio não ouvido |
+| 04 telas internas | Passou | Perfil, Nova OS, OS, novo cliente, cliente, veículo, novo serviço e nova peça sem barra |
+| 05 sem token válido | Passou | Usuário desativado: deep link a frio em `/inicio`, `/ordens-servico` e `/catalogo` abre o Login sem barra. API fora mantém a sessão. Contrato 4/4 |
+| 06 leitor de tela e teclado | **Falhou (iOS)** | Q1. Teclado não operado |
+| 07 320pt e fonte 200% | Parcial | Barra limitada a 320 numa tela de 402pt, fonte ~214%: 5 rótulos inteiros, alvos de ao menos 54,7 de altura e 84 de largura, destaque afastado do topo (captura 17). Sem aparelho de 320pt |
+| 08 toque na aba atual | Passou | Toque duplo em Ordens e em Clientes deixa só `inicio` e a aba |
+| 09 voltar após login | Passou (iOS) | Histórico sem a tela de login |
+| 10 textos por i18n | Passou | Rótulos e anúncios saem de `t()` |
+| 11 Início → Ordens | Passou | App |
+| 12 Início → Catálogo | Passou | App |
+| 13 API fora | Parcial | Erro com "Tentar novamente" em Ordens, Catálogo (captura 18) e Clientes; barra usável; repetição recarrega Ordens. Anúncio não ouvido |
+
+![320 simulado](F47-capturas/17-320-simulado-fonte-214.png) ![Erro no Catálogo](F47-capturas/18-erro-catalogo.png)
+
+### Q1 — Alta: no iOS as abas não têm papel de aba
+
+1. Abrir o app no simulador, numa tela com a barra.
+2. Anexar o `lldb` ao Expo Go e listar `accessibilityLabel` e `accessibilityTraits` das views acessíveis.
+3. Esperado (US-INI-NAV-06): cada item informa nome e papel de aba.
+4. Obtido: Início, Clientes e Catálogo com `traits=0x0`; Ordens (selecionada) `0x8`; Financeiro `0x100`; todos com `value=(null)`. Os botões da mesma tela ("Nova OS", "Perfil") têm `0x1`.
+
+Causa lida no React Native 0.81.5 (New Architecture): `accessibilityPropsConversions.h` só converte `tabbar`, e `RCTViewComponentView.mm` só acrescenta texto para `checkbox` e `radio`. `accessibilityRole="tab"` é descartado no iOS; no Android o código define a descrição de papel (`ReactAccessibilityDelegate.java`, não executado). Os testes em Jest passam porque conferem só a propriedade. A `main` já usava o mesmo papel. A correção precisa ser validada no VoiceOver.
+
+### Outros achados
+
+- **Baixa, fora da barra:** fonte trocada com o app aberto corta o texto do estado vazio do Início.
+- **Baixa, F42:** dois `it.failing` de `f42-qa-real-api.test.tsx` agora passam, e a suíte com API acusa 2 falhas. Não alterados.
+- **Baixa, observação:** deep link a frio em `/clientes` abre sem o Início no histórico; o voltar do Android não foi testado.
+
+### Comandos e saída
+
+Antes do teste de contrato novo:
+
+```
+npm --prefix apps/mobile test -- --silent --testPathIgnorePatterns=/node_modules/ --testPathIgnorePatterns=real-api
+Test Suites: 157 passed, 157 total
+Tests:       1361 passed, 1361 total
+```
+
+Com a API real:
+
+```
+F35    34/34 (33 com massa; "lista vazia" em banco vazio)
+F36    34/34 serviços e 34/34 telas
+F42    telas 8/8; critérios 14 passed, 2 "failed" (it.failing que passam)
+F55    13/13
+npm --prefix apps/mobile test -- f47-contrato-sessao --verbose
+Tests:       4 passed, 4 total
+```
+
+Depois do teste novo: `typecheck` sem erros, `lint` 0 erros e 20 avisos, `format:check` sem pendências. O teste de contrato só roda com `QA_F47_API`, `QA_F47_EMAIL`, `QA_F47_SENHA` e `QA_F47_TOKEN_INATIVO`; sem eles é pulado.
