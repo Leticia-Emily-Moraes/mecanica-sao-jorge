@@ -6,9 +6,8 @@ import { TabBarItem } from '@/components/ui/tab-bar-item';
 import type { TabBarIconName } from '@/components/ui/tab-bar-item';
 import { t } from '@/i18n/strings';
 import type { MenuTabKey } from '@/navigation/menu-tab-key';
-import { focusRingWidth, layout } from '@/theme/tokens';
 
-import { bottomInset, styles } from './menu-tab-bar.styles';
+import { bottomInset, styles, visual } from './menu-tab-bar.styles';
 
 export type { MenuTabKey };
 
@@ -66,8 +65,8 @@ const ENTRIES: readonly TabBarEntry[] = [
 
 /** Células iguais só enquanto o rótulo mais longo, já ampliado, couber numa delas. */
 function cabeEmUmaLinha(larguraDaTela: number, escalaDaFonte: number): boolean {
-  const celula = Math.min(larguraDaTela, layout.tabBarMaxWidth) / ENTRIES.length;
-  return escalaDaFonte * layout.tabWidestLabel + 2 * focusRingWidth <= celula;
+  const celula = Math.min(larguraDaTela, visual.maxWidth) / ENTRIES.length;
+  return escalaDaFonte * visual.widestLabel + visual.ringWidth <= celula;
 }
 
 export interface MenuTabBarProps {

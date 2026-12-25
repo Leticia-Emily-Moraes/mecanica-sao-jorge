@@ -64,6 +64,13 @@ async function guardarSessao(): Promise<void> {
 
 const PAGINA_VAZIA = { itens: [], pagina: 0, tamanho: 20, totalItens: 0, totalPaginas: 0 };
 
+// `getPathname` vem do retorno de `renderRouter`, não do `screen` da biblioteca.
+let app: ReturnType<typeof renderRouter>;
+
+function renderApp(initialUrl: string): void {
+  app = renderRouter(CONTEXTO_APP, { initialUrl });
+}
+
 // O Catálogo também usa o papel `tab` nas seções: as asserções olham só a barra.
 function tabBar(): ReturnType<typeof within> {
   return within(screen.getByTestId('menu-tab-bar'));
@@ -80,7 +87,7 @@ function expectOnlySelected(name: string): void {
 
 async function openWithSession(initialUrl = '/'): Promise<void> {
   await guardarSessao();
-  renderRouter(CONTEXTO_APP, { initialUrl });
+  renderApp(initialUrl);
   await waitFor(() => expect(screen.getByTestId('menu-tab-bar')).toBeTruthy());
 }
 
@@ -100,7 +107,7 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
   it('should land on the start screen with 5 tabs and only Início selected when a session exists (US-INI-NAV-01)', async () => {
     await guardarSessao();
 
-    renderRouter(CONTEXTO_APP, { initialUrl: '/' });
+    renderApp('/');
 
     await waitFor(() => expect(screen.getByRole('header', { name: 'Início' })).toBeTruthy());
     const names = screen.getAllByRole('tab').map((tab) => tab.props.accessibilityLabel as string);
@@ -117,7 +124,7 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
 
   it('should open the Perfil without a tab bar from the header user button and come back with the arrow (US-PAR-03 B)', async () => {
     await guardarSessao();
-    renderRouter(CONTEXTO_APP, { initialUrl: '/' });
+    renderApp('/');
     await waitFor(() => expect(screen.getByRole('header', { name: 'Início' })).toBeTruthy());
 
     fireEvent.press(screen.getByRole('button', { name: 'Perfil' }));
@@ -133,7 +140,7 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
   });
 
   it('should redirect a deep link straight into /inicio to /login when there is no session (US-MENU-08)', async () => {
-    renderRouter(CONTEXTO_APP, { initialUrl: '/inicio' });
+    renderApp('/inicio');
 
     await waitFor(() =>
       expect(screen.getByRole('header', { name: 'MECÂNICA SÃO JORGE' })).toBeTruthy(),
@@ -142,7 +149,7 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
   });
 
   it('should redirect a deep link to /perfil to /login when there is no session (US-MENU-08)', async () => {
-    renderRouter(CONTEXTO_APP, { initialUrl: '/perfil' });
+    renderApp('/perfil');
 
     await waitFor(() =>
       expect(screen.getByRole('header', { name: 'MECÂNICA SÃO JORGE' })).toBeTruthy(),
@@ -156,7 +163,7 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
 
     pressTab('Início');
 
-    await waitFor(() => expect(screen).toHavePathname('/inicio'));
+    await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
     expectOnlySelected('Início');
   });
 
@@ -164,22 +171,25 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
     ['Ordens', '/ordens-servico', 'Ordens de Serviço'],
     ['Clientes', '/clientes', 'Clientes'],
     ['Catálogo', '/catalogo', 'Catálogo'],
-  ])('should open %s from Início and select only it (US-INI-NAV-11/12)', async (tab, path, title) => {
-    await openWithSession();
+  ])(
+    'should open %s from Início and select only it (US-INI-NAV-11/12)',
+    async (tab, path, title) => {
+      await openWithSession();
 
-    pressTab(tab);
+      pressTab(tab);
 
-    await waitFor(() => expect(screen).toHavePathname(path));
-    expect(screen.getByRole('header', { name: title })).toBeTruthy();
-    expectOnlySelected(tab);
-  });
+      await waitFor(() => expect(app.getPathname()).toBe(path));
+      expect(screen.getByRole('header', { name: title })).toBeTruthy();
+      expectOnlySelected(tab);
+    },
+  );
 
   it('should not navigate nor change the selection on Financeiro (US-INI-NAV-03)', async () => {
     await openWithSession();
 
     pressTab('Financeiro, indisponível nesta versão');
 
-    expect(screen).toHavePathname('/inicio');
+    expect(app.getPathname()).toBe('/inicio');
     expectOnlySelected('Início');
     expect(
       tabBar().getByRole('tab', { name: 'Financeiro, indisponível nesta versão' }).props
@@ -192,9 +202,9 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
     async (path) => {
       await guardarSessao();
 
-      renderRouter(CONTEXTO_APP, { initialUrl: path });
+      renderApp(path);
 
-      await waitFor(() => expect(screen).toHavePathname(path));
+      await waitFor(() => expect(app.getPathname()).toBe(path));
       await waitFor(() =>
         expect(
           screen.getAllByRole('button', { name: /Voltar|Cancelar|Fechar/ }).length,
@@ -207,9 +217,9 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
   it.each(['/ordens-servico', '/catalogo'])(
     'should redirect a deep link to %s to /login without bar or content (US-INI-NAV-05)',
     async (path) => {
-      renderRouter(CONTEXTO_APP, { initialUrl: path });
+      renderApp(path);
 
-      await waitFor(() => expect(screen).toHavePathname('/login'));
+      await waitFor(() => expect(app.getPathname()).toBe('/login'));
       expect(screen.queryByTestId('menu-tab-bar')).toBeNull();
       expect(screen.queryByRole('header', { name: /Ordens de Serviço|Catálogo/ })).toBeNull();
       expect(fetchMock).not.toHaveBeenCalled();
@@ -222,13 +232,13 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
   ])('should not stack a screen when %s is pressed again (US-INI-NAV-08)', async (tab, path) => {
     await openWithSession();
     pressTab(tab);
-    await waitFor(() => expect(screen).toHavePathname(path));
+    await waitFor(() => expect(app.getPathname()).toBe(path));
 
     pressTab(tab);
     router.back();
 
     // Um único voltar já chega ao Início: o segundo toque não empilhou nada.
-    await waitFor(() => expect(screen).toHavePathname('/inicio'));
+    await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
   });
 
   it('should not stack a screen when Início is pressed on Início (US-INI-NAV-08)', async () => {
@@ -236,7 +246,7 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
 
     pressTab('Início');
 
-    expect(screen).toHavePathname('/inicio');
+    expect(app.getPathname()).toBe('/inicio');
     expect(router.canGoBack()).toBe(false);
   });
 
@@ -249,13 +259,13 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
         usuario: USUARIO_FICTICIO,
       }),
     );
-    renderRouter(CONTEXTO_APP, { initialUrl: '/' });
+    renderApp('/');
     fireEvent.changeText(await screen.findByLabelText('Usuário'), USUARIO_FICTICIO.email);
     fireEvent.changeText(screen.getByLabelText('Senha'), 'senha-ficticia');
 
     fireEvent.press(screen.getByRole('button', { name: 'Entrar' }));
 
-    await waitFor(() => expect(screen).toHavePathname('/inicio'));
+    await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
     expectOnlySelected('Início');
     expect(router.canGoBack()).toBe(false);
   });
@@ -275,11 +285,11 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
       await waitFor(() =>
         expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeTruthy(),
       );
-      expect(screen).toHavePathname(path);
+      expect(app.getPathname()).toBe(path);
       expect(announce).toHaveBeenCalledWith(expect.stringMatching(/internet/));
 
       pressTab('Início');
-      await waitFor(() => expect(screen).toHavePathname('/inicio'));
+      await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
     },
   );
 });
