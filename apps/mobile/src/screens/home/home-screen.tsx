@@ -8,10 +8,9 @@ import { t } from '@/i18n/strings';
 
 /**
  * Tela inicial pós-login (F41, P-01 do PRD, opção A, aguardando confirmação da
- * pessoa): nenhum módulo está programado, então a tela mostra o cabeçalho com
- * o botão de usuário, o estado vazio e a tab bar do menu com os 4 itens
- * desabilitados. Não é uma tela de negócio; vai embora quando o primeiro
- * módulo (Ordens, F42) chegar.
+ * pessoa): a tela mostra o cabeçalho com o botão de usuário e o estado vazio,
+ * sem conteúdo de negócio. A tab bar de 5 abas vem do layout do menu (F47),
+ * onde o Início é a primeira aba.
  */
 export default function HomeScreen(): ReactElement {
   const router = useRouter();
