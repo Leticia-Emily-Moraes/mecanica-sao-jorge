@@ -394,4 +394,89 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
       await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
     },
   );
+
+  async function storeTokenSession(token: string): Promise<void> {
+    await SecureStore.setItemAsync('mecanicaSaoJorge.auth.token', token);
+    await SecureStore.setItemAsync(
+      'mecanicaSaoJorge.auth.usuario',
+      JSON.stringify(USUARIO_FICTICIO),
+    );
+  }
+
+  // Payloads fictícios: `{"exp":4102444800}` vence em 2100; `{"exp":1}` venceu em 1970.
+  const VALID_TOKEN = 'a.eyJleHAiOjQxMDI0NDQ4MDB9.b';
+  const EXPIRED_TOKEN = 'a.eyJleHAiOjF9.b';
+
+  it('should resume on Início when the stored token has not expired (US-INI-NAV-01)', async () => {
+    await storeTokenSession(VALID_TOKEN);
+
+    renderApp('/');
+
+    await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
+    expectOnlySelected('Início');
+  });
+
+  it.each(['/', '/ordens-servico/nova', '/clientes/1'])(
+    'should warn about the expired session when %s is opened with an expired token (US-INI-NAV-05)',
+    async (path) => {
+      await storeTokenSession(EXPIRED_TOKEN);
+
+      renderApp(path);
+
+      await waitFor(() =>
+        expect(screen.getByText('Sua sessão expirou. Faça login novamente.')).toBeTruthy(),
+      );
+      expect(app.getPathname()).toBe('/login');
+      expect(screen.queryByTestId('menu-tab-bar')).toBeNull();
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it('should show neither bar nor content when the expired token cannot be deleted', async () => {
+    await storeTokenSession(EXPIRED_TOKEN);
+    jest.spyOn(SecureStore, 'deleteItemAsync').mockRejectedValue(new Error('cofre indisponível'));
+
+    renderApp('/ordens-servico');
+
+    await waitFor(() => expect(app.getPathname()).toBe('/login'));
+    expect(screen.queryByTestId('menu-tab-bar')).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['Ordens', 503],
+    ['Catálogo', 503],
+    ['Ordens', 500],
+    ['Catálogo', 500],
+  ])(
+    'should recover %s on retry when the API first answers %i (US-INI-NAV-13)',
+    async (tab, status) => {
+      fetchMock.mockResolvedValue(fakeResponse(status, {}));
+      await openWithSession();
+      pressTab(tab);
+      const retry = await screen.findByRole('button', { name: 'Tentar novamente' });
+      fetchMock.mockClear();
+      fetchMock.mockResolvedValue(fakeResponse(200, PAGINA_VAZIA));
+
+      fireEvent.press(retry);
+
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: 'Tentar novamente' })).toBeNull(),
+      );
+      expect(fetchMock).toHaveBeenCalled();
+      expectOnlySelected(tab);
+    },
+  );
+
+  it('should expose Financeiro as a disabled tab when a screen reader reads it (US-INI-NAV-03)', async () => {
+    await openWithSession();
+
+    const item = tabBar().getByRole('tab', { name: 'Financeiro, indisponível nesta versão' });
+
+    expect(item.props.accessible).toBe(true);
+    expect(item.props.focusable).toBe(true);
+    expect(item.props.accessibilityState).toEqual(
+      expect.objectContaining({ disabled: true, selected: false }),
+    );
+  });
 });
