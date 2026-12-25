@@ -255,6 +255,9 @@ Status, nesta ordem de precedência: `PAGO` (pago >= previsto), `ATRASADO` (venc
 `PagamentoController`, `PagamentoService`/`Impl`, `PagamentoRepository`, `Pagamento`, `PagamentoRequestDTO`. Ao registrar um `Pagamento`, o service dispara a criação do lançamento em `Financeiro` (regra já definida no `CLAUDE.md`).
 `FinanceiroController`, `FinanceiroService`/`Impl`, `FinanceiroRepository`, `Financeiro`, `FinanceiroResponseDTO` — aceita lançamento manual sem OS associada (despesas).
 
+### Vagas da garagem (F48)
+`VagaController`, `VagaService`, `VagaRepository`, `Vaga`, `VagaMapper`, `OcupacaoVagaRequest`, `VagaResponse`, `VeiculoVagaResponse`. 3 linhas fixas criadas na migration; a ocupação bloqueia a linha da vaga e `uk_vagas_veiculo` impede o mesmo veículo em duas (ADR-068).
+
 ### Usuário / Autenticação
 `AuthController` (`/api/v1/auth/login`), `UsuarioService`/`Impl`, `UsuarioRepository`, `Usuario`, `Perfil` (enum), `LoginRequestDTO`, `LoginResponseDTO` (token JWT). Sem `UsuarioController` de CRUD público por ora — fora do escopo até existir tela de gestão de funcionários.
 
@@ -293,6 +296,10 @@ POST   /api/v1/parcelas/{id}/pagamentos
 
 GET    /api/v1/financeiro
 POST   /api/v1/financeiro
+
+GET    /api/v1/vagas
+PUT    /api/v1/vagas/{id}/ocupacao
+DELETE /api/v1/vagas/{id}/ocupacao
 ```
 
 Substantivos no plural, recursos aninhados só quando expressam hierarquia real (ex.: parcelas de uma OS). `PATCH` reservado para mudança de status (operação semântica diferente de update completo).

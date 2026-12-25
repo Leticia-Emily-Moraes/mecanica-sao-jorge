@@ -24,6 +24,15 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F48 — API de vagas da garagem — branch `feat/f48-api-de-vagas-da-garagem`
+
+Só API; a tela Início fica em outra feature. Referência: `docs/api/vagas.md`. Migration V17 (número provisório).
+
+#### Adicionado
+
+- `GET /api/v1/vagas`, `PUT` e `DELETE /api/v1/vagas/{id}/ocupacao`: 3 vagas fixas com veículo e data de entrada definida pelo servidor.
+- Códigos de erro `VAGA_NAO_ENCONTRADA`, `VAGA_OCUPADA` e `VEICULO_EM_OUTRA_VAGA`.
+
 ### F20 — OS: transição de status validada (API) — branch `feat/f20-f06d-os-transicao-de-status-validada`
 
 Só API; a tela é da F42. Referência: `docs/api/ordens-servico.md`. Sem migration.
