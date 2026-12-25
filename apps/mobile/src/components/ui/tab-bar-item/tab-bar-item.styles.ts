@@ -16,13 +16,15 @@ export const styles = StyleSheet.create({
   // Sem folga na célula nem no anel: em 320 sobram 60 para "Financeiro" (55).
   // `flexGrow` (e não `flex`) nos filhos deixa a altura crescer com a fonte.
   cell: {
-    flex: 1,
     minHeight: size.tabBar,
   },
-  // Duas linhas: cada célula mede o próprio rótulo.
+  cellInline: {
+    flex: 1,
+  },
+  // Duas linhas: cada célula mede o próprio rótulo. Sem `flex` aqui: no Yoga ele
+  // zera a base mesmo com `flexBasis: 'auto'`, e a barra não quebra.
   cellWrapped: {
     flexGrow: 1,
-    flexBasis: 'auto',
     minWidth: layout.tabCellMinWidth,
   },
   ring: {
