@@ -1,7 +1,9 @@
 package br.com.mecanicasaojorge.api.mapper;
 
 import br.com.mecanicasaojorge.api.dto.FinanceiroDetalheResponse;
+import br.com.mecanicasaojorge.api.dto.FinanceiroResponse;
 import br.com.mecanicasaojorge.api.entity.Financeiro;
+import br.com.mecanicasaojorge.api.repository.LancamentoComOrigem;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -16,4 +18,6 @@ public interface FinanceiroMapper {
   @Mapping(target = "origem", source = "origem")
   FinanceiroDetalheResponse toDetalhe(
       Financeiro lancamento, FinanceiroDetalheResponse.Origem origem);
+
+  FinanceiroResponse toResponse(LancamentoComOrigem lancamento);
 }
