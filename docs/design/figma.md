@@ -998,3 +998,14 @@ Frame [`276:4987`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=2
 2026-12-25 (ESQUADRO): o item Início foi inserido em `20:1102`, `20:1340`, `20:1544`, `20:1850`, `20:409`, `20:650`, `20:941` e `1:350`; a frase "não foram alterados" acima deixa de valer para `20:1102` e `20:1340`. Cores não mudaram. Comparação com o app, divergências e nós ajustados: `docs/design/F47-paridade-tab-bar.md`. A aprovação segue pendente.
 
 2026-12-25 (ESQUADRO, segunda passagem, só leitura, sessão `ccfcb1ed-4be3-4ea7-99e1-e9d0fc12511e`): lidos `277:5053`, `276:4987`, `376:10993` e `83:844`. Além das decisões já listadas, falta decidir o destaque do selecionado: `277:5055` usa branco a 12%; `376:10970` usa branco cheio com ícone escuro. Achados para o ORLA em `docs/design/F47-paridade-tab-bar.md`.
+
+2026-12-25 (ESQUADRO, após a revisão humana das 17:20, só leitura, sessão `15eb53bc-c5eb-4181-8370-1bf83c9fdaae`): lidos `277:5053`, `276:4987`, `373:9124`, `373:9207` e `376:10993`. Os comentários do arquivo não foram lidos (permissão negada). **Nenhuma aprovação foi dada; o quadro segue pendente.** O que a pessoa precisa decidir:
+
+| Pergunta | Resposta |
+|---|---|
+| Aprova a barra `277:5053` (ADR-056)? | |
+| Referência da paridade: `276:4987` ou F46-A1 (`373:9124`, ainda aguardando aprovação)? | |
+| Destaque: branco a 12% (`277:5055`) ou branco cheio com ícone escuro (`373:9207`)? | |
+| Selecionado branco no lugar do coral da D-17? | |
+| Financeiro indisponível a 50% (`83:844`) ou cheio (`277:5076`)? | |
+| Destaque em qualquer aba selecionada, não só no Início? | |
