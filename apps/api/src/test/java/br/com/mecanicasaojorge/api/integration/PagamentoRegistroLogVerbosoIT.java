@@ -4,9 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.logging.LogLevel;
+import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.context.TestPropertySource;
@@ -26,6 +29,14 @@ import org.springframework.test.web.servlet.ResultActions;
       "logging.level.org.springframework.test=INFO"
     })
 class PagamentoRegistroLogVerbosoIT extends OrdemServicoItemSuporte {
+
+  /** O nivel do log vale para a JVM inteira: sem restaurar, as classes seguintes rodam em DEBUG. */
+  @AfterAll
+  static void restaurarNiveisDeLog() {
+    LoggingSystem log = LoggingSystem.get(PagamentoRegistroLogVerbosoIT.class.getClassLoader());
+    log.setLogLevel(LoggingSystem.ROOT_LOGGER_NAME, LogLevel.INFO);
+    log.setLogLevel("org.hibernate", null);
+  }
 
   @AfterEach
   void limpar() {
