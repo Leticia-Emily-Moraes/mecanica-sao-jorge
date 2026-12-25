@@ -46,3 +46,21 @@ test('should reach 3:1 when the selected tab pill is compared with the bar', () 
 
   assert.ok(razao >= 3, razao.toFixed(2));
 });
+
+const anotacao = (codigo) =>
+  secao(8).split(`\n${codigo}, `)[1].split('```text\n')[1].split('```')[0].replace(/\s+/g, ' ');
+
+test('should trap and return the dialog focus when the focus order is annotated', () => {
+  const ordem = anotacao('N1');
+
+  assert.match(ordem, /Diálogo: foco no título ao abrir, preso \(.+?\) e devolvido à vaga/);
+});
+
+test('should announce failures and slot changes when announcements are annotated', () => {
+  const [polite, assertive] = anotacao('N3').split('Com prioridade (assertive):');
+  const erros = ['carregar as vagas', 'carregar os pagamentos', 'ocupar a vaga', 'liberar a vaga', 'carregar mais parcelas'];
+
+  assert.match(polite, /Vaga 02 ocupada/);
+  assert.match(polite, /Vaga 01 liberada/);
+  assert.deepEqual(erros.filter((erro) => !assertive.includes(`Não foi possível ${erro}`)), []);
+});
