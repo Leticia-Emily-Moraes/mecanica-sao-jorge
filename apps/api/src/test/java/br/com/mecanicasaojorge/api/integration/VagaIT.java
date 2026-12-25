@@ -47,8 +47,8 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
- * Rotas de vaga (F48, US-VAGA-01 a 16) contra MySQL 8.4 real, com as migrations pelo Flyway.
- * Placas e nomes ficticios; o relogio do servidor e controlado pelo teste.
+ * Rotas de vaga (F48, US-VAGA-01 a 16) contra MySQL 8.4 real, com as migrations pelo Flyway. Placas
+ * e nomes ficticios; o relogio do servidor e controlado pelo teste.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
@@ -92,10 +92,7 @@ class VagaIT {
     jdbcTemplate.update("DELETE FROM veiculos");
     jdbcTemplate.update("DELETE FROM clientes");
     jdbcTemplate.update(
-        "INSERT INTO clientes (nome, telefone, cpf) VALUES (?, ?, ?)",
-        NOME_CLIENTE,
-        TELEFONE,
-        CPF);
+        "INSERT INTO clientes (nome, telefone, cpf) VALUES (?, ?, ?)", NOME_CLIENTE, TELEFONE, CPF);
     long clienteId = jdbcTemplate.queryForObject("SELECT id FROM clientes", Long.class);
     veiculoA = inserirVeiculo(clienteId, PLACA_A, "Uno");
     veiculoB = inserirVeiculo(clienteId, PLACA_B, "Gol");
@@ -141,9 +138,7 @@ class VagaIT {
   // US-VAGA-02 e US-VAGA-16
   @Test
   void shouldUseServerInstantWhenBodyCarriesAnotherDate() throws Exception {
-    chamarPut(
-            "1",
-            "{\"veiculoId\":" + veiculoA + ",\"ocupadaDesde\":\"2020-01-01T00:00:00Z\"}")
+    chamarPut("1", "{\"veiculoId\":" + veiculoA + ",\"ocupadaDesde\":\"2020-01-01T00:00:00Z\"}")
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.numero").value(1))
         .andExpect(jsonPath("$.veiculo.id").value(veiculoA))
@@ -161,8 +156,7 @@ class VagaIT {
     ocupar(1, veiculoB)
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.codigo").value("VAGA_OCUPADA"))
-        .andExpect(
-            jsonPath("$.mensagem").value("Vaga já ocupada. Libere a vaga antes de ocupar"));
+        .andExpect(jsonPath("$.mensagem").value("Vaga já ocupada. Libere a vaga antes de ocupar"));
 
     esperarOcupacao(1, veiculoA, ENTRADA);
   }
@@ -299,7 +293,10 @@ class VagaIT {
         .containsExactlyInAnyOrder(200, 409);
     long vencedor = resultados.get(0).getResponse().getStatus() == 200 ? veiculoA : veiculoB;
     MvcResult recusada =
-        resultados.stream().filter(r -> r.getResponse().getStatus() == 409).findFirst().orElseThrow();
+        resultados.stream()
+            .filter(r -> r.getResponse().getStatus() == 409)
+            .findFirst()
+            .orElseThrow();
     assertThat(recusada.getResponse().getContentAsString()).contains("VAGA_OCUPADA");
     esperarOcupacao(1, vencedor, ENTRADA);
     assertThat(ocupadas()).isEqualTo(1);
@@ -314,7 +311,10 @@ class VagaIT {
         .extracting(r -> r.getResponse().getStatus())
         .containsExactlyInAnyOrder(200, 409);
     MvcResult recusada =
-        resultados.stream().filter(r -> r.getResponse().getStatus() == 409).findFirst().orElseThrow();
+        resultados.stream()
+            .filter(r -> r.getResponse().getStatus() == 409)
+            .findFirst()
+            .orElseThrow();
     assertThat(recusada.getResponse().getContentAsString()).contains("VEICULO_EM_OUTRA_VAGA");
     assertThat(ocupadas()).isEqualTo(1);
   }
@@ -340,8 +340,7 @@ class VagaIT {
         .hasMessageContaining("ck_vagas_ocupacao");
     assertThatThrownBy(
             () ->
-                jdbcTemplate.update(
-                    "UPDATE vagas SET ocupada_em = UTC_TIMESTAMP(6) WHERE id = 1"))
+                jdbcTemplate.update("UPDATE vagas SET ocupada_em = UTC_TIMESTAMP(6) WHERE id = 1"))
         .hasMessageContaining("ck_vagas_ocupacao");
     assertThatThrownBy(
             () ->
