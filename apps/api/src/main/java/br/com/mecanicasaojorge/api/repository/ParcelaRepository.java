@@ -1,11 +1,14 @@
 package br.com.mecanicasaojorge.api.repository;
 
 import br.com.mecanicasaojorge.api.entity.Parcela;
+import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -39,6 +42,15 @@ public interface ParcelaRepository extends JpaRepository<Parcela, Long> {
       """;
 
   boolean existsByOrdemId(Long ordemId);
+
+  /**
+   * Parcela com lock de escrita (ADR-065). Precisa ser a primeira consulta da transacao: uma
+   * leitura anterior fixa o snapshot e a soma dos pagamentos sairia velha. Sem {@code join fetch},
+   * para nao travar OS e cliente.
+   */
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select p from Parcela p where p.id = :id")
+  Optional<Parcela> buscarParaAtualizar(@Param("id") Long id);
 
   /** Uma consulta por pagina (sem N+1), ordenada por vencimento e id. */
   @Query(
