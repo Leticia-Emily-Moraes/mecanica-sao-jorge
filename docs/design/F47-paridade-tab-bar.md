@@ -47,6 +47,34 @@ Não são divergência: célula de 80,4 pt no app contra 72 no frame (largura do
 
 Não comparado: foco de teclado, leitor de tela, pressionado, 320 pt e fonte em 200% (ver `F47-qa.md`).
 
+## Revisão de 2026-12-25 (ESQUADRO, segunda passagem)
+
+**Não houve captura nova do app.** O simulador com este projeto estava no Login, e subir API e Metro próprios para entrar não foi autorizado na sessão. As capturas do app acima são as de `03245d8`. Desde então, `git diff 03245d8 HEAD -- apps/mobile` só mostra três arquivos de teste e a remoção de um texto sem uso em `strings.ts`; nenhum componente, estilo ou token da barra mudou. O Figma foi relido nesta passagem (sessão `ccfcb1ed-4be3-4ea7-99e1-e9d0fc12511e`, só leitura).
+
+Tela inteira:
+
+| Figma `276:4987` | App (`03245d8` ou anterior) |
+|---|---|
+| ![frame](F47-capturas/paridade/figma-frame-276-4987.png) | ![início](F47-capturas/01-inicio.png) |
+
+O conteúdo acima da barra (Garagem e Pagamentos pendentes) é da F53 e da F54 e está fora da F47.
+
+Para o ORLA:
+
+| # | Tipo | Achado | Ação |
+|---|---|---|---|
+| D4a | Ícone | Início: o app (`home-outline`) tem chaminé; `277:5056` não | Usar o vetor do frame |
+| D4b | Ícone | Ordens: o app (`document-text-outline`) tem o canto dobrado; `277:5060` é um retângulo de cantos arredondados com linhas | Usar o vetor do frame |
+| D4c | Ícone | Clientes e Financeiro têm desenho diferente; Catálogo é o mais próximo | Usar os vetores do frame |
+| D6 | Estado | `376:10970` (selecionado) desenha a pílula **branca cheia com ícone escuro**; `277:5055` e o app usam branco a 12% com ícone branco. O registro anterior não anotou isso | Não mudar antes da decisão da pessoa. Recomendo 12%, que é o frame do gate |
+| O1 | Layout | Em duas linhas (320 com fonte ampliada, captura `07`), o destaque de Início encosta no topo da barra | Dar recuo vertical (`spacing.xs`) só no modo de duas linhas, com teste. O Figma não desenha esse modo, então não conta como divergência |
+
+Texto: os cinco rótulos conferem com o frame. Tokens: fundo, branco, `#B7B2AC`, 11 pt em 500/600 e destaque 40 × 22 com raio 10 conferem no código com o frame.
+
+Estados: a barra não tem carregando, vazio nem erro próprios. Selecionado (ver D6), indisponível (D1) e foco dependem de decisão ou de conferência em aparelho.
+
+Segue sem conferência: VoiceOver, TalkBack, teclado externo, anel de foco no app, Android e aparelho de 320 pt.
+
 ## Atualização do Figma
 
 Item **Início** inserido na primeira posição, sem mudar cor ou peso das demais células.
