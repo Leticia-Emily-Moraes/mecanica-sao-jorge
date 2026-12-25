@@ -1,4 +1,4 @@
-import { fireEvent, within } from '@testing-library/react-native';
+import { act, fireEvent, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import * as SecureStore from 'expo-secure-store';
@@ -351,6 +351,32 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
     expect(app.getPathname()).toBe('/inicio');
     expect(router.canGoBack()).toBe(false);
   });
+
+  it.each([
+    ['the same tab', 'Ordens', 'Ordens', '/ordens-servico'],
+    ['two different tabs', 'Ordens', 'Catálogo', '/ordens-servico'],
+  ])(
+    'should open a single screen when %s are tapped before the redraw (US-INI-NAV-08)',
+    async (_case, first, second, path) => {
+      await openWithSession();
+      const firstTab = tabBar().getByRole('tab', { name: first });
+      const secondTab = tabBar().getByRole('tab', { name: second });
+
+      act(() => {
+        fireEvent.press(firstTab);
+        fireEvent.press(secondTab);
+      });
+      await waitFor(() => expect(app.getPathname()).toBe(path));
+      act(() => router.back());
+
+      await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
+      expect(router.canGoBack()).toBe(false);
+
+      // A trava é solta quando a rota muda: a aba volta a responder.
+      pressTab(first);
+      await waitFor(() => expect(app.getPathname()).toBe(path));
+    },
+  );
 
   it('should have nothing to go back to after signing in (US-INI-NAV-09)', async () => {
     fetchMock.mockResolvedValueOnce(
