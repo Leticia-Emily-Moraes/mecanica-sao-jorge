@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { Platform, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabBarItem } from '@/components/ui/tab-bar-item';
@@ -76,10 +76,14 @@ export function MenuTabBar({ selectedKey = null, onSelect }: MenuTabBarProps): R
     <View style={[styles.wrapper, bottomInset(insets.bottom)]}>
       {/* A `key` remonta a barra: no iOS o texto não é remedido quando a fonte
           do sistema muda com o app aberto, e o rótulo fica cortado. */}
+      {/* O React Native descarta `tab` e `tablist` no iOS: lá o papel de aba vem do
+          traço `tabbar` no contêiner, que não pode ser `accessible`. Sem
+          `collapsable={false}`, os itens são montados como irmãos, fora da barra. */}
       <View
         key={fontScale}
         testID="menu-tab-bar"
-        accessibilityRole="tablist"
+        collapsable={false}
+        accessibilityRole={Platform.OS === 'ios' ? 'tabbar' : 'tablist'}
         style={[styles.bar, wrapped && styles.barWrapped]}
       >
         {ENTRIES.map((entry) => (
