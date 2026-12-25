@@ -1,0 +1,80 @@
+// Testes de regressão do documento de design da F46.
+// Só verificam o que está no repositório; não tocam o Figma.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import url from 'node:url';
+
+const aqui = path.dirname(url.fileURLToPath(import.meta.url));
+const doc = fs.readFileSync(path.join(aqui, 'F46-prototipo-inicio.md'), 'utf8');
+
+const secao = (numero) => {
+  const i = doc.indexOf(`\n## ${numero}.`);
+  assert.ok(i >= 0, 'falta a seção ' + numero);
+  const f = doc.indexOf('\n## ', i + 1);
+  return doc.slice(i, f < 0 ? doc.length : f);
+};
+
+const linhas = (numero) => secao(numero).split('\n')
+  .filter((l) => l.startsWith('| '))
+  .map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+
+test('should list a unique node id for every frame', () => {
+  const ids = linhas(3)
+    .filter((c) => c.length === 3)
+    .flatMap((c) => c[2].match(/\d+:\d+/g) ?? []);
+  assert.equal(ids.length, 37);
+  assert.equal(new Set(ids).size, ids.length);
+});
+
+test('should cover the four states of Garagem and Pagamentos with listed frames', () => {
+  const codigos = new Set(linhas(3).map((c) => c[0]));
+  const matriz = linhas(3).filter((c) => c.length === 5 && /^(Garagem|Pagamentos)$/.test(c[0]));
+  assert.equal(matriz.length, 2);
+  for (const [nome, ...estados] of matriz) {
+    assert.equal(new Set(estados).size, 4, nome);
+    for (const e of estados) assert.ok(codigos.has(e), `${nome}: ${e}`);
+  }
+});
+
+test('should start the seven Present scripts on distinct listed nodes', () => {
+  const roteiros = linhas(4).filter((c) => c[0].startsWith('F46 '));
+  assert.equal(roteiros.length, 7);
+  assert.equal(new Set(roteiros.map((c) => c[1])).size, 7);
+  for (const [, no] of roteiros) assert.ok(secao(3).includes(no), no);
+});
+
+const luminancia = (hex) => {
+  const [r, g, b] = [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const razao = (a, b) => {
+  const [maior, menor] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
+  return (maior + 0.05) / (menor + 0.05);
+};
+
+test('should match the documented contrast ratios and meet WCAG AA', () => {
+  const pares = linhas(8).filter((c) => c.length === 5 && c[1].startsWith('`#'));
+  assert.equal(pares.length, 12);
+  for (const [nome, frente, fundo, declarada, minimo] of pares) {
+    const real = razao(frente.replaceAll('`', ''), fundo.replaceAll('`', ''));
+    assert.ok(Math.abs(real - Number(declarada)) < 0.011, `${nome}: real ${real.toFixed(2)}`);
+    assert.ok(real >= Number(minimo), nome);
+  }
+});
+
+test('should key every new text with area.componente.texto', () => {
+  const textos = linhas(7).filter((c) => c[0].startsWith('`'));
+  assert.equal(textos.length, 20);
+  for (const [chave] of textos) assert.match(chave, /^`[a-z]+\.[a-zA-Z]+\.[a-zA-Z]+`$/);
+  assert.equal(new Set(textos.map((c) => c[0])).size, textos.length);
+});
+
+test('should keep approval pending until someone records it', () => {
+  const campos = new Map(linhas(10).map(([campo, valor]) => [campo, valor]));
+  assert.equal(campos.get('Situação'), 'Pendente');
+  assert.equal(campos.get('Data'), '');
+});
