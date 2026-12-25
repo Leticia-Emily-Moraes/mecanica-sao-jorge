@@ -24,6 +24,12 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F52 — Resumo das parcelas em aberto (API)
+
+- Adicionado `GET /api/v1/parcelas/resumo` com total a receber, total em atraso
+  e quantidade em aberto. Só API; a tela é da F54. Sem migration. Referência:
+  `docs/api/parcelas.md`.
+
 ### F20 — OS: transição de status validada (API) — branch `feat/f20-f06d-os-transicao-de-status-validada`
 
 Só API; a tela é da F42. Referência: `docs/api/ordens-servico.md`. Sem migration.

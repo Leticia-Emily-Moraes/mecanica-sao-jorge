@@ -238,6 +238,12 @@ Peças: `POST /api/v1/pecas` cadastra uma peça e, se `quantidadeInicial` for ma
 que zero, grava a entrada "Estoque inicial". Exemplos reais, erros e regra do
 código único: [docs/api/pecas.md](docs/api/pecas.md).
 
+### Resumo das parcelas (F52)
+
+`GET /api/v1/parcelas/resumo` devolve o total a receber, o total em atraso e a
+quantidade de parcelas em aberto. Referência:
+[docs/api/parcelas.md](docs/api/parcelas.md).
+
 ### Rodar o app mobile
 
 ```bash
