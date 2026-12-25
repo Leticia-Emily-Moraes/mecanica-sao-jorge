@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { autenticar } from '@/services/auth-service';
 import type { Usuario } from '@/services/auth-types';
 import { clearStoredSession, readStoredSession, saveSession } from '@/services/session-storage';
+import { isTokenExpired } from '@/services/token-expiry';
 
 export type AuthStatus =
   | { tipo: 'carregando' }
@@ -31,7 +32,11 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
     try {
       const sessao = await readStoredSession();
 
-      if (sessao) {
+      if (sessao && isTokenExpired(sessao.token, Date.now())) {
+        await clearStoredSession();
+        setTokenAtual(null);
+        setStatus({ tipo: 'naoAutenticado', sessaoExpirada: true });
+      } else if (sessao) {
         setTokenAtual(sessao.token);
         setStatus({ tipo: 'autenticado', usuario: sessao.usuario });
       } else {
