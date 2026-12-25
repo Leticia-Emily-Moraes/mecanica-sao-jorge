@@ -1,15 +1,14 @@
-import { Ionicons } from '@expo/vector-icons';
-import type { ComponentProps, ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { TabIcon } from '@/components/ui/tab-icon';
+import type { MenuTabKey } from '@/navigation/menu-tab-key';
 import { useFocusRing } from '@/theme/use-focus-ring';
 
 import { styles, toneStyle, visual } from './tab-bar-item.styles';
 
-export type TabBarIconName = ComponentProps<typeof Ionicons>['name'];
-
 export interface TabBarItemProps {
-  readonly icon: TabBarIconName;
+  readonly icon: MenuTabKey;
   /** Rótulo visível sob o ícone. */
   readonly label: string;
   /** Nome acessível. A seleção vem de `selected`; a indisponibilidade entra no texto. */
@@ -56,11 +55,11 @@ export function TabBarItem({
         >
           <View style={styles.content}>
             <View style={[styles.iconSlot, selected && styles.iconSlotSelected]}>
-              <Ionicons
-                name={icon}
+              <TabIcon
+                tab={icon}
                 size={visual.iconSize}
                 color={tone}
-                style={unavailable && styles.unavailable}
+                opacity={unavailable ? visual.unavailableOpacity : undefined}
               />
             </View>
             <Text
