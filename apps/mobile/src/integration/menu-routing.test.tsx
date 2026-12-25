@@ -18,6 +18,10 @@ import NovoServicoRoute from '../../app/(menu)/catalogo/servicos/novo';
 import ClientesLayout from '../../app/(menu)/clientes/_layout';
 import ClientesRoute from '../../app/(menu)/clientes/index';
 import NovoClienteRoute from '../../app/(menu)/clientes/novo';
+import HistoricoEstoqueRoute from '../../app/(menu)/catalogo/pecas/[pecaId]/historico';
+import ClienteDetalheRoute from '../../app/(menu)/clientes/[clienteId]/index';
+import VeiculoDetalheRoute from '../../app/(menu)/clientes/veiculos/[veiculoId]/index';
+import OrdemDetalheRoute from '../../app/(menu)/ordens-servico/[ordemId]/index';
 import OrdensLayout from '../../app/(menu)/ordens-servico/_layout';
 import OrdensRoute from '../../app/(menu)/ordens-servico/index';
 import NovaOrdemRoute from '../../app/(menu)/ordens-servico/nova';
@@ -46,6 +50,10 @@ const CONTEXTO_APP = {
   '(menu)/catalogo/_layout': CatalogoLayout,
   '(menu)/catalogo/index': CatalogoRoute,
   '(menu)/catalogo/servicos/novo': NovoServicoRoute,
+  '(menu)/catalogo/pecas/[pecaId]/historico': HistoricoEstoqueRoute,
+  '(menu)/clientes/[clienteId]/index': ClienteDetalheRoute,
+  '(menu)/clientes/veiculos/[veiculoId]/index': VeiculoDetalheRoute,
+  '(menu)/ordens-servico/[ordemId]/index': OrdemDetalheRoute,
 };
 
 const secureStoreMock = SecureStore as unknown as { __limparArmazenamentoDeTeste: () => void };
@@ -213,6 +221,36 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
       expect(screen.queryByTestId('menu-tab-bar')).toBeNull();
     },
   );
+
+  it.each([
+    '/ordens-servico/1',
+    '/clientes/1',
+    '/clientes/veiculos/1',
+    '/catalogo/pecas/1/historico',
+  ])('should hide the tab bar on the detail screen %s (US-INI-NAV-04)', async (path) => {
+    await guardarSessao();
+    // O detalhe não precisa de dados aqui: o 404 leva ao estado da própria tela.
+    fetchMock.mockResolvedValue(fakeResponse(404, {}));
+
+    renderApp(path);
+
+    await waitFor(() =>
+      expect(screen.getAllByRole('button', { name: /^Voltar/ }).length).toBeGreaterThan(0),
+    );
+    expect(app.getPathname()).toBe(path);
+    expect(screen.queryByTestId('menu-tab-bar')).toBeNull();
+  });
+
+  it('should not stack a screen when Clientes is pressed again (US-INI-NAV-08)', async () => {
+    await openWithSession();
+    pressTab('Clientes');
+    await waitFor(() => expect(app.getPathname()).toBe('/clientes'));
+
+    pressTab('Clientes');
+    router.back();
+
+    await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
+  });
 
   it.each(['/ordens-servico', '/catalogo'])(
     'should redirect a deep link to %s to /login without bar or content (US-INI-NAV-05)',
