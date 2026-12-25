@@ -17,7 +17,7 @@ const ROTAS = {
   catalogo: '/catalogo',
 } as const satisfies Partial<Record<MenuTabKey, string>>;
 
-const ABAS = Object.keys(ROTAS) as ReadonlyArray<keyof typeof ROTAS>;
+const ABAS = Object.keys(ROTAS) as (keyof typeof ROTAS)[];
 
 /** Aba escolhida a partir do caminho, incluindo as telas internas do módulo. */
 export function tabDoCaminho(caminho: string): MenuTabKey | null {
@@ -37,9 +37,18 @@ export function useMenuTabs(): MenuTabs {
   return {
     selectedTab: tabDoCaminho(pathname),
     showTabBar: mostrarTabBar(pathname),
+    // O histórico fica no máximo em [Início, aba atual]: o voltar do Android
+    // leva ao Início em vez de percorrer as abas já visitadas.
     selectTab: (key) => {
-      if (key !== 'financeiro') {
-        router.navigate(ROTAS[key]);
+      if (key === 'financeiro' || pathname === ROTAS[key]) {
+        return;
+      }
+      if (key === 'inicio') {
+        router.dismissTo(ROTAS.inicio);
+      } else if (pathname === ROTAS.inicio) {
+        router.push(ROTAS[key]);
+      } else {
+        router.replace(ROTAS[key]);
       }
     },
   };
