@@ -264,6 +264,53 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
     },
   );
 
+  it.each(['/inicio', '/ordens-servico', '/clientes', '/catalogo'])(
+    'should send an expired session on %s to /login without bar or API call (US-INI-NAV-05)',
+    async (path) => {
+      // Payload fictício `{"exp":1}`: venceu em 1970.
+      await SecureStore.setItemAsync('mecanicaSaoJorge.auth.token', 'a.eyJleHAiOjF9.b');
+      await SecureStore.setItemAsync(
+        'mecanicaSaoJorge.auth.usuario',
+        JSON.stringify(USUARIO_FICTICIO),
+      );
+
+      renderApp(path);
+
+      await waitFor(() => expect(app.getPathname()).toBe('/login'));
+      expect(screen.queryByTestId('menu-tab-bar')).toBeNull();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(await SecureStore.getItemAsync('mecanicaSaoJorge.auth.token')).toBeNull();
+    },
+  );
+
+  it('should keep only Início behind the current tab after switching tabs', async () => {
+    await openWithSession();
+
+    for (const [tab, path] of [
+      ['Ordens', '/ordens-servico'],
+      ['Clientes', '/clientes'],
+      ['Catálogo', '/catalogo'],
+    ] as const) {
+      pressTab(tab);
+      await waitFor(() => expect(app.getPathname()).toBe(path));
+    }
+    router.back();
+
+    await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
+    expect(router.canGoBack()).toBe(false);
+  });
+
+  it('should leave nothing to go back to after returning to Início by the bar', async () => {
+    await openWithSession();
+    pressTab('Ordens');
+    await waitFor(() => expect(app.getPathname()).toBe('/ordens-servico'));
+
+    pressTab('Início');
+
+    await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
+    expect(router.canGoBack()).toBe(false);
+  });
+
   it.each([
     ['Ordens', '/ordens-servico'],
     ['Catálogo', '/catalogo'],
