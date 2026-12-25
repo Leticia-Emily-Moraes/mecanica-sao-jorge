@@ -317,6 +317,28 @@ Dado pessoal: **entra** só por associação (valor, forma e data ligados a parc
 
 `FinanceiroController`, `FinanceiroService`, `FinanceiroRepository`, `Financeiro` — aceita lançamento manual sem OS associada (despesas).
 
+#### Contrato: `GET /api/v1/financeiro` (F31)
+
+Exige JWT. Somente leitura, paginado.
+
+| Parâmetro | Regra |
+|---|---|
+| `dataInicio`, `dataFim` | opcionais, `yyyy-MM-dd`, inclusivos, ano de 1 a 9999 |
+| `page` | padrão 0, a partir de 0 |
+| `size` | padrão 20, de 1 a 100 |
+
+Ordem fixa: `data` decrescente, depois `id` decrescente.
+
+```json
+{"itens":[{"id":12,"tipo":"ENTRADA","valor":60.00,"data":"2026-11-12","descricao":null,
+ "pagamentoId":7,"ordemServicoId":12,"clienteId":3,"clienteNome":"Maria Souza"}],
+ "pagina":0,"tamanho":20,"totalItens":1,"totalPaginas":1}
+```
+
+`pagamentoId`, `ordemServicoId`, `clienteId` e `clienteNome` são `null` em lançamento manual. A origem sai do caminho pagamento, parcela, OS e cliente, numa única consulta, mais a de contagem. Erros: 400 `PARAMETRO_INVALIDO` (data fora do formato, período invertido, `page` ou `size` fora do limite) e 401. O log leva só o período e a quantidade de itens.
+
+Diferenças em relação ao card: o envelope é o do ADR-040 (`itens`, `pagina`, `tamanho`, `totalItens`, `totalPaginas`, no lugar de `content`, `page`, `size`, `totalElements`, `totalPages`) e a OS sai como `ordemServicoId` (ADR-067), não `osId`.
+
 #### Contrato: `GET /api/v1/financeiro/{id}` (F23)
 
 Exige JWT. Somente leitura: `PUT`, `PATCH` e `DELETE` respondem 405.
