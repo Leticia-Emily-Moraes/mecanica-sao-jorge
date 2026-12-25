@@ -1,0 +1,102 @@
+# F47 — QA da aba Início na tab bar
+
+Data: 25/12/2026. iPhone 17 Pro (iOS 26.5, Expo Go), API e MySQL descartáveis, dados fictícios. Os toques foram disparados pelo inspetor do Metro (`onPress`), não por toque físico.
+
+## Veredito
+
+Não liberar ainda: falta a aprovação do nó 277:5053 (A1) e há um rótulo cortado (A2).
+
+## Critérios
+
+| US-INI-NAV | Resultado | Evidência |
+| --- | --- | --- |
+| 01 entrada | Passou | Login e reabertura caem no Início, 5 abas na ordem, só Início selecionado; captura 01 e teste |
+| 02 Clientes → Início | Passou | App e teste |
+| 03 Financeiro indisponível | Parcial | Não navega e não muda a seleção; rótulo "indisponível nesta versão" e estado desativado. Anúncio não ouvido no VoiceOver |
+| 04 telas internas | Passou | Nova OS, OS, novo cliente, cliente, veículo, novo serviço, nova peça e Perfil sem barra; captura 06. Histórico de estoque coberto só por teste |
+| 05 sem token válido | Parcial | Sem token: vai ao login (teste). Token vencido: abre o Início com a barra (A3) |
+| 06 leitor de tela e teclado | Parcial | Nome, papel `tab`, seleção e anel de foco nos testes. VoiceOver, TalkBack e teclado não executados |
+| 07 320pt e fonte 200% | Parcial | Largura 320 simulada, fonte `accessibility-large` (~214%): 5 rótulos inteiros em abertura fria, alvos de ao menos 60x58pt; captura 07. Falha ao trocar a fonte com o app aberto (A2) |
+| 08 toque na aba atual | Passou | Histórico não cresce; teste |
+| 09 voltar após login | Passou (iOS) | `canGoBack=false` e teste. Android não executado |
+| 10 textos por i18n | Passou | Rótulos e anúncios saem de `t()` |
+| 11 Início → Ordens | Passou | Captura 02 e teste |
+| 12 Início → Catálogo | Passou | Captura 04 e teste |
+| 13 API fora | Parcial | Erro com "Tentar novamente" e barra usável; captura 05. Anúncio verificado só por espião do Jest |
+
+## Achados
+
+### A1 — Alta (processo): aprovação do nó 277:5053 pendente
+
+1. Abrir `docs/design/figma.md`, tabela de aprovação da F47.
+2. Esperado: aprovação registrada antes da implementação (ADR-056).
+3. Obtido: "Pendente". A pessoa aprovadora precisa decidir também: branco no lugar do coral (D-17), Financeiro a 50% de opacidade e destaque em qualquer aba selecionada.
+
+### A2 — Média: "Início" cortado ao trocar a fonte com o app aberto
+
+1. Abrir o app no Início com fonte padrão.
+2. Sem fechar o app, mudar o texto do iOS para `accessibility-large`.
+3. Esperado: rótulo "Início" inteiro. Obtido: só "Iní", cortado (captura 08).
+
+Fechar e reabrir corrige. O título "Em breve", fora da barra, corta do mesmo jeito; a causa provável é o React Native não remedir o texto (suposição).
+
+### A3 — Média: token vencido ainda mostra Início e a barra
+
+1. Deixar no aparelho um token que a API rejeita.
+2. Abrir o app.
+3. Esperado (US-INI-NAV-05): login. Obtido: Início com a barra; o login só aparece ao abrir uma aba que chama a API (401).
+
+A restauração da sessão só confere se há token (comportamento da F30, anterior à F47).
+
+### A4 — Baixa: trocar de aba acumula histórico
+
+1. Tocar Ordens, Clientes, Início, Catálogo.
+2. Obtido: histórico `inicio, ordens-servico, clientes, inicio, catalogo`. No Android o voltar deve percorrer as abas (não testado). Nenhum critério cobre.
+
+### A5 — Baixa: convenções
+
+Aviso de lint em `apps/mobile/src/hooks/use-menu-tabs.ts:20`; commits `1ed7910` e `b1f9480` em inglês; `CHANGELOG.md` sem a F47.
+
+## Paridade com o Figma
+
+**Lado a lado não produzido**: não há PNG do frame 276:4987 no repositório nem ferramenta do Figma nesta etapa. A comparação foi só contra os números de `F47-especificacao-tab-bar-5-itens.md`: ordem, rótulos, destaque e seleção em branco conferem a olho; o Financeiro esmaecido diverge do frame por decisão da especificação.
+
+## Capturas
+
+| Frame 276:4987 | App |
+| --- | --- |
+| Indisponível | ![Início](F47-capturas/01-inicio.png) |
+| Indisponível | ![Ordens](F47-capturas/02-ordens.png) |
+| Indisponível | ![Clientes](F47-capturas/03-clientes.png) |
+| Indisponível | ![Catálogo](F47-capturas/04-catalogo.png) |
+
+Estados: ![Erro em Ordens](F47-capturas/05-erro-ordens.png) ![Tela interna sem barra](F47-capturas/06-interna-os-detalhe.png) ![320 simulado](F47-capturas/07-320-simulado-fonte-ampliada.png) ![Rótulo cortado](F47-capturas/08-defeito-rotulo-cortado.png)
+
+## Comandos e saída
+
+```
+npm --prefix apps/mobile test -- --silent --testPathIgnorePatterns=/node_modules/ --testPathIgnorePatterns=real-api
+Test Suites: 154 passed, 154 total
+Tests:       1302 passed, 1302 total
+
+npm --prefix apps/mobile test -- menu-routing --verbose --silent
+Test Suites: 1 passed, 1 total
+Tests:       25 passed, 25 total
+
+npm --prefix apps/mobile run typecheck
+tsc --noEmit   (sem erros)
+
+npm --prefix apps/mobile run lint
+✖ 21 problems (0 errors, 21 warnings)
+
+npm --prefix apps/mobile run format:check
+All matched files use Prettier code style!
+```
+
+## Sem cobertura
+
+Testes `real-api`, Android, aparelho físico, aparelho real de 320pt, VoiceOver, TalkBack, teclado externo e E2E automatizado em aparelho (o repositório não tem).
+
+## Dado pessoal
+
+A F47 não coleta dado novo e o diff não adiciona log. O prazo de retenção de cliente, veículo e OS segue como proposta não aprovada em `docs/security/lgpd-registro-dados-pessoais.md`.
