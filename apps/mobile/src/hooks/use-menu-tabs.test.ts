@@ -15,6 +15,7 @@ describe('mostrarTabBar', () => {
     '/clientes/veiculos/5',
     '/perfil',
     '/ordens-servico/nova',
+    '/ordens-servico/7',
     '/catalogo/servicos/novo',
     '/catalogo/servicos/1/editar',
   ])('should hide the tab bar on %s', (caminho) => {
@@ -44,7 +45,11 @@ describe('tabDoCaminho', () => {
     },
   );
 
-  it.each(['/inicio', '/perfil', '/clientes-antigos', '/catalogo-antigo', '/'])(
+  it('should select Início when the path is /inicio', () => {
+    expect(tabDoCaminho('/inicio')).toBe('inicio');
+  });
+
+  it.each(['/perfil', '/clientes-antigos', '/catalogo-antigo', '/inicio-antigo', '/'])(
     'should select no tab when the path is %s',
     (caminho) => {
       expect(tabDoCaminho(caminho)).toBeNull();

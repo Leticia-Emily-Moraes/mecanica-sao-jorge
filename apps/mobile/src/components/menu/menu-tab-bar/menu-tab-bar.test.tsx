@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
+import type { ViewStyle } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type { TestStyle } from '@/test-utils/flat-style';
@@ -20,17 +21,42 @@ function renderMenuTabBar(props: MenuTabBarProps = {}): ReturnType<typeof render
   );
 }
 
-const ROTULOS = ['Ordens', 'Clientes', 'Catálogo', 'Financeiro, indisponível nesta versão'];
+const ROTULOS = [
+  'Início',
+  'Ordens',
+  'Clientes',
+  'Catálogo',
+  'Financeiro, indisponível nesta versão',
+];
+
+// O Jest do React Native parte de 750 de largura e fonte 200%: cada caso fixa a janela.
+const mockWindowDimensions = jest.fn();
+jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
+  __esModule: true,
+  default: () => mockWindowDimensions() as unknown,
+}));
+
+function mockWindow(width: number, fontScale: number): void {
+  mockWindowDimensions.mockReturnValue({ width, height: 812, scale: 2, fontScale });
+}
+
+function barStyle(): ViewStyle {
+  return StyleSheet.flatten(screen.getByTestId('menu-tab-bar').props.style as TestStyle);
+}
 
 describe('MenuTabBar', () => {
-  it('should show exactly the four Figma items and no Perfil item (D-05)', () => {
+  beforeEach(() => {
+    mockWindow(360, 1);
+  });
+
+  it('should show exactly the five Figma items and no Perfil item (D-05)', () => {
     renderMenuTabBar();
 
-    expect(screen.getAllByRole('tab')).toHaveLength(4);
+    expect(screen.getAllByRole('tab')).toHaveLength(5);
     expect(screen.queryByText('Perfil')).toBeNull();
   });
 
-  it('should list the items in the Figma order: Ordens, Clientes, Catálogo, Financeiro', () => {
+  it('should list the items in the order Início, Ordens, Clientes, Catálogo, Financeiro', () => {
     renderMenuTabBar();
 
     const nomes = screen.getAllByRole('tab').map((tab) => tab.props.accessibilityLabel as string);
@@ -47,10 +73,10 @@ describe('MenuTabBar', () => {
     expect(screen.queryByText('Clientes e Veículos')).toBeNull();
   });
 
-  it('should enable Ordens, Clientes and Catálogo and keep Financeiro disabled', () => {
+  it('should enable every module except Financeiro', () => {
     renderMenuTabBar();
 
-    const habilitados = ['Ordens', 'Clientes', 'Catálogo'];
+    const habilitados = ['Início', 'Ordens', 'Clientes', 'Catálogo'];
     for (const rotulo of habilitados) {
       expect(screen.getByRole('tab', { name: rotulo }).props.accessibilityState).toMatchObject({
         disabled: false,
@@ -68,10 +94,25 @@ describe('MenuTabBar', () => {
     expect(screen.queryByRole('tab', { selected: true })).toBeNull();
   });
 
-  it('should mark Clientes as selected when it is the current tab', () => {
-    renderMenuTabBar({ selectedKey: 'clientes' });
+  it.each([
+    ['inicio', 'Início'],
+    ['ordens', 'Ordens'],
+    ['clientes', 'Clientes'],
+    ['catalogo', 'Catálogo'],
+  ] as const)('should mark only %s as selected when it is the current tab', (key, name) => {
+    renderMenuTabBar({ selectedKey: key });
 
-    expect(screen.getByRole('tab', { selected: true, name: 'Clientes' })).toBeTruthy();
+    expect(screen.getAllByRole('tab', { selected: true })).toHaveLength(1);
+    expect(screen.getByRole('tab', { selected: true, name })).toBeTruthy();
+  });
+
+  it('should call onSelect with inicio when Início is pressed', () => {
+    const onSelect = jest.fn();
+    renderMenuTabBar({ onSelect });
+
+    fireEvent.press(screen.getByRole('tab', { name: 'Início' }));
+
+    expect(onSelect).toHaveBeenCalledWith('inicio');
   });
 
   it('should never mark a disabled tab as selected', () => {
@@ -116,11 +157,30 @@ describe('MenuTabBar', () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it('should give the bar an explicit height of 62, as in frame 20:1102', () => {
+  it('should keep one row of at least 62 at 360 wide with the default font (277:5053)', () => {
+    mockWindow(360, 1);
     renderMenuTabBar();
 
-    expect(
-      StyleSheet.flatten(screen.getByTestId('menu-tab-bar').props.style as TestStyle).height,
-    ).toBe(62);
+    expect(barStyle()).toMatchObject({ minHeight: 62 });
+    expect(barStyle().height).toBeUndefined();
+    expect(barStyle().flexWrap).toBeUndefined();
+  });
+
+  it('should keep one row at 320 wide with the default font', () => {
+    mockWindow(320, 1);
+    renderMenuTabBar();
+
+    expect(barStyle().flexWrap).toBeUndefined();
+  });
+
+  it('should wrap into two rows without truncating at 320 wide with 200% font', () => {
+    mockWindow(320, 2);
+    renderMenuTabBar();
+
+    expect(barStyle()).toMatchObject({ flexWrap: 'wrap', minHeight: 62 });
+    for (const label of ['Início', 'Ordens', 'Clientes', 'Catálogo', 'Financeiro']) {
+      expect(screen.getByText(label).props.numberOfLines).toBeUndefined();
+      expect(screen.getByText(label).props.allowFontScaling).not.toBe(false);
+    }
   });
 });

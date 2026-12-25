@@ -8,13 +8,16 @@ export const styles = StyleSheet.create({
     backgroundColor: color.surface.brand,
     alignItems: 'center',
   },
-  // Altura explícita de 62 (frame `20:1102`): sem ela o Yoga mede a barra só pela
-  // moldura do anel de foco das células e a tab bar sai cortada na base da tela.
+  // 62 é o mínimo (frame `277:5053`): com fonte ampliada a barra cresce. Os filhos
+  // das células usam `flexGrow`, senão o Yoga não mede o conteúdo e corta a barra.
   bar: {
     flexDirection: 'row',
-    height: size.tabBar,
+    minHeight: size.tabBar,
     width: '100%',
     maxWidth: layout.tabBarMaxWidth,
+  },
+  barWrapped: {
+    flexWrap: 'wrap',
   },
 });
 

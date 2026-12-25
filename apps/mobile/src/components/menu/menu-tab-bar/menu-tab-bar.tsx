@@ -1,11 +1,12 @@
 import type { ReactElement } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabBarItem } from '@/components/ui/tab-bar-item';
 import type { TabBarIconName } from '@/components/ui/tab-bar-item';
 import { t } from '@/i18n/strings';
 import type { MenuTabKey } from '@/navigation/menu-tab-key';
+import { focusRingWidth, layout } from '@/theme/tokens';
 
 import { bottomInset, styles } from './menu-tab-bar.styles';
 
@@ -21,12 +22,18 @@ interface TabBarEntry {
 }
 
 /**
- * Os 4 itens do Figma, na ordem dele (Ordens, Clientes, Catálogo, Financeiro).
- * Ordens (F42), Clientes (F35) e Catálogo (F36) têm módulo; Financeiro segue desabilitado
- * e sem navegação (F41, P-01 do PRD, opção A). Os ícones são Ionicons parecidos com
+ * Os 5 itens do frame `276:4987`, na ordem dele (F47). Financeiro segue
+ * desabilitado e sem navegação até a F43. Os ícones são Ionicons parecidos com
  * os do arquivo (P-10 da planilha F41: a diferença de desenho segue aberta).
  */
 const ENTRIES: readonly TabBarEntry[] = [
+  {
+    key: 'inicio',
+    icon: 'home-outline',
+    label: t('menu.tabbar.inicio.rotulo'),
+    accessibilityLabel: t('menu.tabbar.inicio.acessivel'),
+    available: true,
+  },
   {
     key: 'ordens',
     icon: 'document-text-outline',
@@ -57,6 +64,12 @@ const ENTRIES: readonly TabBarEntry[] = [
   },
 ];
 
+/** Células iguais só enquanto o rótulo mais longo, já ampliado, couber numa delas. */
+function cabeEmUmaLinha(larguraDaTela: number, escalaDaFonte: number): boolean {
+  const celula = Math.min(larguraDaTela, layout.tabBarMaxWidth) / ENTRIES.length;
+  return escalaDaFonte * layout.tabWidestLabel + 2 * focusRingWidth <= celula;
+}
+
 export interface MenuTabBarProps {
   /** Aba da rota atual; `null` quando a rota não pertence a nenhuma aba. */
   readonly selectedKey?: MenuTabKey | null;
@@ -65,10 +78,16 @@ export interface MenuTabBarProps {
 
 export function MenuTabBar({ selectedKey = null, onSelect }: MenuTabBarProps): ReactElement {
   const insets = useSafeAreaInsets();
+  const { width, fontScale } = useWindowDimensions();
+  const wrapped = !cabeEmUmaLinha(width, fontScale);
 
   return (
     <View style={[styles.wrapper, bottomInset(insets.bottom)]}>
-      <View testID="menu-tab-bar" accessibilityRole="tablist" style={styles.bar}>
+      <View
+        testID="menu-tab-bar"
+        accessibilityRole="tablist"
+        style={[styles.bar, wrapped && styles.barWrapped]}
+      >
         {ENTRIES.map((entry) => (
           <TabBarItem
             key={entry.key}
@@ -77,6 +96,7 @@ export function MenuTabBar({ selectedKey = null, onSelect }: MenuTabBarProps): R
             accessibilityLabel={entry.accessibilityLabel}
             selected={entry.available && entry.key === selectedKey}
             unavailable={!entry.available}
+            wrapped={wrapped}
             onPress={entry.available ? () => onSelect?.(entry.key) : undefined}
           />
         ))}
