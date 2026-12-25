@@ -85,6 +85,41 @@ Aviso de lint em `apps/mobile/src/hooks/use-menu-tabs.ts:20`; commits `1ed7910` 
 
 2026-12-25 (ESQUADRO): o lado a lado foi produzido e está em `F47-paridade-tab-bar.md`.
 
+## Reavaliação do CRIVO (25/12/2026, após as correções)
+
+Substitui o veredito e a tabela de critérios acima. Só Jest e leitura das capturas existentes: não rodei simulador, API nem `real-api`.
+
+**Veredito: não liberar.** A aprovação do nó 277:5053 segue pendente e faltam as verificações manuais.
+
+| US-INI-NAV | Resultado |
+| --- | --- |
+| 01, 02, 04, 08, 09, 10, 11, 12 | Passou (Jest) |
+| 03, 06, 13 | Parcial: leitor de tela e teclado não operados |
+| 05 | Parcial: token com `exp` válido e recusado pela API mostra o Início até o primeiro 401 |
+| 07 | Parcial: sem prova em 320pt |
+
+Achados desta rodada:
+
+- **Baixa, evidência:** a captura 07, descrita como 320 simulado, mostra a barra ocupando os 402pt do iPhone 17 Pro. Não serve de prova para 320pt.
+- **Baixa:** dois `onPress` em Ordens antes de a tela redesenhar empilham duas telas (o voltar fica em `/ordens-servico`). Reproduzido só em teste sintético, não em aparelho.
+  1. No Início, disparar dois toques em Ordens dentro do mesmo `act`.
+  2. Voltar uma vez. Esperado: `/inicio`. Obtido: `/ordens-servico`.
+- **Baixa:** na captura 07 o destaque do Início encosta no topo da barra em duas linhas.
+- **Média, paridade:** os ícones diferem dos vetores do frame (ex.: casa com chaminé). Pela regra do projeto, é divergência.
+
+```
+npm --prefix apps/mobile test -- --silent --testPathIgnorePatterns=/node_modules/ --testPathIgnorePatterns=real-api
+Test Suites: 155 passed, 155 total
+Tests:       1334 passed, 1334 total
+
+npm --prefix apps/mobile test -- menu-routing --verbose --silent
+Tests:       43 passed, 43 total
+
+npm --prefix apps/mobile run typecheck      (sem erros)
+npm --prefix apps/mobile run lint           0 errors, 20 warnings
+npm --prefix apps/mobile run format:check   All matched files use Prettier code style!
+```
+
 ## Capturas
 
 | Frame 276:4987 | App |
