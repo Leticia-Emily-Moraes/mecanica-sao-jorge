@@ -96,6 +96,8 @@ Vaga sem veículo mostra "Livre" (decisão do Product Owner), sem o selo ao lado
 | R4 | Falha | `375:10060` |
 | R1f, R2f | Cópias para o roteiro de falha | `377:10336`, `377:10439` |
 
+O2s ([abrir](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=375-9441)) tem três botões de 328 × 50, nesta ordem: "Adicionar veículo" (`391:10531`, primário `174:3027`), "Escolher outro cliente" (`375:9469`, agora secundário) e "Cancelar" (`375:9462`). Não há botão de confirmar. Texto da tela: "Marcos Lima não tem veículo cadastrado." e "Só é possível ocupar a vaga com um veículo já cadastrado. Adicione um veículo ou escolha outro cliente."
+
 ### Lista longa, barra de abas e anotações
 
 | Código | Conteúdo | Nó |
@@ -139,6 +141,27 @@ No roteiro 1, tocar em Marcos Lima leva a O2s e tocar no Civic leva a O2v. No A7
 | Voltar em O2, O2s e O2v | O1 |
 | Tentar novamente em O6 e R4 | O4 e R2 |
 
+### Cliente sem veículo (O2s)
+
+| De | Toque | Destino |
+|---|---|---|
+| O2s | "Adicionar veículo" | Cadastro de veículo do cliente escolhido, tela existente, desenhada em `106:2334` (F26) |
+| O2s | "Escolher outro cliente" | O1 |
+| O2s | Voltar | O1 |
+| O2s | "Cancelar" | A1 |
+
+**A tela já existe.** É da F35: rota `/clientes/[clienteId]/veiculos/novo`, em `apps/mobile/src/screens/vehicle-create/vehicle-create-screen.tsx`. A F46 não a redesenha.
+
+**O retorno à escolha de veículo ainda não existe.** Hoje, ao salvar, a tela volta ao detalhe do cliente. Quem deve entregar o retorno é a **F50**. Comportamento proposto, a confirmar com o Product Owner:
+
+- salvou: volta para a escolha de veículo (O2) do mesmo cliente e da mesma vaga, com o veículo novo na lista, sem seleção automática; a confirmação continua obrigatória;
+- voltou sem salvar: volta para O2s;
+- o cliente é o da rota; o formulário não deixa trocá-lo.
+
+Limitação do protótipo: `106:2334` é o frame F26-N1, de uma seção ainda "aguardando aprovação". Mostra o cliente fictício "Teodoro Lemos", não Marcos Lima, e suas ligações seguem o fluxo da F26. No Present, o toque sai do fluxo da F46; reinicie para continuar.
+
+Percurso automático das ligações a partir dos 7 pontos de partida (25/12): nenhuma ligação quebrada; a única saída da seção é O2s → `106:2334`.
+
 ## 5. Hierarquia da informação
 
 1. Garagem: contagem de ocupadas, depois as vagas 01 a 03 (número, tempo, veículo, situação).
@@ -173,7 +196,9 @@ Chaves propostas para `apps/mobile/src/i18n/strings.ts`; ainda não existem no c
 | `inicio.erro.internet` | Verifique a internet da oficina e tente de novo. |
 | `vaga.ocupar.titulo` | Ocupar a Vaga {numero}? |
 | `vaga.ocupar.instrucaoCliente` | Escolha o cliente que vai ocupar a Vaga {numero}. |
-| `vaga.ocupar.semVeiculo` | Só é possível ocupar a vaga com um veículo já cadastrado. Volte e escolha outro cliente. |
+| `vaga.ocupar.semVeiculo` | Só é possível ocupar a vaga com um veículo já cadastrado. Adicione um veículo ou escolha outro cliente. |
+| `vaga.ocupar.adicionarVeiculo` | Adicionar veículo |
+| `vaga.ocupar.adicionarVeiculoRotulo` | Adicionar veículo para {cliente} |
 | `vaga.ocupar.veiculoEmOutraVaga` | O {veiculo} já está na Vaga {numero}. |
 | `vaga.ocupar.erro` | Não foi possível ocupar a vaga |
 | `vaga.ocupar.conflito` | Outra pessoa ocupou a Vaga {numero} antes. |
@@ -190,6 +215,61 @@ Valores e datas no app: `Intl` em `pt-BR`. O `{tempo}` sai de `Intl.RelativeTime
 ## 8. Acessibilidade
 
 Ordem de foco, nomes acessíveis e anúncios estão anotados em N1 a N3. Resumo: o diálogo recebe o foco no título, prende o foco e o devolve ao cartão da vaga; erros são anunciados com prioridade; mudanças de vaga e carregamento, sem mover o foco. Cor nunca é o único sinal: a situação aparece escrita, a aba selecionada tem pílula e peso, o foco tem anel e a indisponível tem risco no ícone. Nada disso foi testado com leitor de tela ou teclado: são anotações de desenho.
+
+### Anotações de N1 a N3 (cópia do arquivo, 25/12)
+
+N1, ordem de foco:
+
+```text
+Início: 1 título "Início"; 2 "Perfil"; 3 "Garagem"; 4 "2 de 3 vagas ocupadas";
+  5 a 7 vagas 01, 02 e 03; 8 "Pagamentos pendentes"; 9 quantidade; 10 resumo;
+  11 parcelas, na ordem da lista; 12 rodapé da lista ou "Tentar novamente";
+  13 a 17 abas Início, Ordens, Clientes, Catálogo, Financeiro.
+Seção com erro: título → mensagem → "Tentar novamente".
+Escolher cliente e veículo: Voltar → título → instrução → busca (só cliente) → cartões → aviso → botões.
+Cliente sem veículo: Voltar → título → mensagem → "Adicionar veículo" → "Escolher outro cliente" → "Cancelar".
+  Na volta do cadastro com veículo salvo, o foco vai para o título "Selecionar veículo";
+  sem salvar, volta para "Adicionar veículo".
+Depois de salvar ou cancelar a ocupação, o foco volta para o cartão da vaga de origem.
+Diálogo: foco no título ao abrir, preso (título → mensagem → ação principal → Cancelar) e devolvido
+  à vaga. O voltar do Android equivale a Cancelar; durante o envio não fecha.
+```
+
+N2, nomes acessíveis:
+
+```text
+Cabeçalho: "Perfil" e "Voltar", botões.
+Vaga ocupada (um só elemento, botão): "Vaga 01, ocupada há 2 horas, Civic, placa ABC1D23. Liberar."
+Vaga livre: "Vaga 02, livre. Ocupar."  Barra de ocupação: fora do leitor de tela.
+Resumo: "Total a receber, 3.190 reais. Em atraso, 920 reais, já incluído no total."
+Parcela: "Fernanda Souza, ordem de serviço 141, vence em 5 de novembro, 920 reais, atrasado."
+  Parcelada acrescenta "parcela 2 de 2".
+"Tentar novamente, carregar as vagas | carregar os pagamentos | carregar mais parcelas |
+  ocupar a Vaga 02 | liberar a Vaga 01".
+Busca: "Buscar cliente por nome, telefone ou documento", campo de edição.
+Cliente: "Roberto Alves, 2 veículos, botão".
+Veículo: "Chevrolet Onix, placa RBA2C45, disponível, botão"; "Honda Civic, placa ABC1D23, na Vaga 01, botão".
+Botões: "Ocupar vaga", "Liberar vaga", "Cancelar", "Escolher outro cliente",
+  "Adicionar veículo para Marcos Lima" (abre o cadastro; não ocupa a vaga).
+  Salvando: "Ocupando" ou "Liberando"; "Cancelar" desativado.
+Abas: "Início, aba, selecionada, 1 de 5" até "Financeiro, aba, 5 de 5"; indisponível acrescenta "indisponível".
+Esqueletos, ícones e fundo do diálogo: fora do leitor de tela.
+```
+
+N3, anúncios:
+
+```text
+Sem mover o foco (polite): "Carregando vagas"; "Carregando pagamentos"; "Não há valores pendentes";
+  "Vaga 02 ocupada pelo Onix, placa RBA2C45. 3 de 3 vagas ocupadas.";
+  "Vaga 01 liberada. 1 de 3 vagas ocupadas."; "Ocupando"; "Liberando";
+  "O Civic, placa ABC1D23, já está na Vaga 01."; "Carregando mais parcelas";
+  "Veículo cadastrado." (ao voltar do cadastro).
+Com prioridade (assertive): "Não foi possível carregar as vagas. Verifique a internet da oficina e tente de novo.";
+  "Não foi possível carregar os pagamentos. Verifique a internet da oficina e tente de novo.";
+  "Não foi possível ocupar a vaga. A Vaga 02 continua livre.";
+  "Não foi possível liberar a vaga. A Vaga 01 continua ocupada.";
+  "Outra pessoa ocupou a Vaga 02 antes."; "Não foi possível carregar mais parcelas."
+```
 
 ### Contraste (calculado pela fórmula da WCAG)
 
@@ -211,6 +291,8 @@ Ordem de foco, nomes acessíveis e anúncios estão anotados em N1 a N3. Resumo:
 | Borda da busca | `#8C8780` | `#F7F5F2` | 3.28 | 3.0 |
 
 "Cancelar" desabilitado mede 4,01:1 (`#6E6A66` sobre `#E2DEDA`); controle inativo é isento. A seta dos cartões do C01 mede 2,50:1 (`#A8A39D` sobre branco): enfeite, o cartão inteiro é o botão; o componente aprovado não foi alterado.
+
+Medição de 25/12 pela API do Figma (33 frames, 975 textos visíveis): o menor contraste de texto em controle ativo é 4,93:1. Abaixo de 4,5:1 só há texto de controle inativo: "Cancelar" desativado (4,01:1) e o "Cancelar" do fundo escurecido atrás do diálogo (3,79:1), que não responde ao toque.
 
 ### Alvos de toque
 
@@ -238,6 +320,8 @@ Premissas (3 vagas; um veículo não ocupa duas) conferidas com o contrato escri
 ## 11. Não verificado e divergências
 
 - O modo Present não foi percorrido (seção 4).
+- O retorno do cadastro de veículo à escolha de veículo é proposta para a F50; não está no protótipo nem no código.
+- A captura `02-ocupar-O1-O7.png` mostra o O2s anterior; vale a captura 08. Não havia biblioteca de imagem para recompor a 02.
 - Leitor de tela, teclado e fonte ampliada não foram testados.
 - A instrução `figma-use` não pôde ser carregada nesta sessão.
 - As capturas são imagens estáticas dos frames, não do modo Present. As versões em cinza foram geradas a partir delas, pela luminância.
@@ -253,7 +337,7 @@ Premissas (3 vagas; um veículo não ocupa duas) conferidas com o contrato escri
 | C4 | Parcial. Present bloqueado. Ligações até O5, com a Vaga 02 ocupada pelo Onix |
 | C5 | Parcial. Present bloqueado. Ligações R1 → R2 → R3 |
 | C6 | Parcial. Present bloqueado. Corrigido: o "Cancelar" do diálogo em O3, O6, O3f e O3c não tinha ligação. Resultado na seção 4 |
-| C7 | Conferido nas ligações e na captura: O2s explica, permite voltar e não tem caminho para confirmar |
+| C7 | Ajustado: O2s ganhou "Adicionar veículo" (nome acessível "Adicionar veículo para {cliente}", primeiro dos três botões no foco), ligado ao cadastro existente (F35, `106:2334`). "Escolher outro cliente" continua; não há confirmar. Retorno à escolha de veículo: F50 (seção 4). Critério 7 e "Fora do escopo" atualizados no documento de produto |
 | C8 | Conferido nas ligações e na captura: O2v cita a Vaga 01 e nada é salvo. Forma de descobrir a vaga registrada na F48 e na F50 (não há F53 no documento de produto) |
 | C9 | Parcial. Present bloqueado. O3c → O4c → O7: aviso de conflito e Vaga 02 com o Gol da outra pessoa |
 | C10 | Parcial. Present bloqueado. O6 e R4 têm "Tentar novamente" e "Cancelar" |
@@ -270,6 +354,7 @@ Premissas (3 vagas; um veículo não ocupa duas) conferidas com o contrato escri
 
 - [Estados A1 a A9](f46-capturas/01-estados-A1-A9.png) e [em cinza](f46-capturas/01-estados-A1-A9-cinza.png)
 - [Ocupar: O1, O2, O2s, O2v, O3, O4, O6, O5, O7](f46-capturas/02-ocupar-O1-O7.png)
+- [O2s com "Adicionar veículo"](f46-capturas/08-O2s-adicionar-veiculo.png)
 - [Liberar: R1, R2, R3, R4](f46-capturas/03-liberar-R1-R4.png)
 - [Lista longa: L1 a L4](f46-capturas/04-lista-longa-L1-L4.png)
 - [L2 de perto](f46-capturas/07-L2-carregando-mais.png)

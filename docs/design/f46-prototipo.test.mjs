@@ -68,14 +68,14 @@ test('should match the documented contrast ratios and meet WCAG AA', () => {
 
 test('should key every new text with area.componente.texto', () => {
   const textos = linhas(7).filter((c) => c[0].startsWith('`'));
-  assert.equal(textos.length, 27);
+  assert.equal(textos.length, 29);
   for (const [chave] of textos) assert.match(chave, /^`[a-z]+\.[a-zA-Z]+\.[a-zA-Z]+`$/);
   assert.equal(new Set(textos.map((c) => c[0])).size, textos.length);
 });
 
 test('should link captures that exist as PNG files', () => {
   const capturas = [...doc.matchAll(/\((f46-capturas\/[^)]+\.png)\)/g)].map((m) => m[1]);
-  assert.equal(capturas.length, 9);
+  assert.equal(capturas.length, 10);
   for (const c of capturas) {
     assert.equal(fs.readFileSync(path.join(aqui, c)).toString('latin1', 1, 4), 'PNG', c);
   }
@@ -86,6 +86,30 @@ test('should expect "Livre" for the free slot in the front story', () => {
   const historia = produto.split('\n').find((l) => l.includes('US-INI-GAR-01'));
   assert.match(historia, /"Livre" na livre/);
   assert.doesNotMatch(produto, /Sem veículo"/);
+});
+
+test('should point to the existing vehicle form when the client has no vehicle', () => {
+  const rota = path.join(aqui, '../../apps/mobile/app/(menu)/clientes/[clienteId]/veiculos/novo.tsx');
+
+  assert.ok(fs.existsSync(rota), 'rota do cadastro de veículo');
+  assert.match(secao(4), /"Adicionar veículo"[^\n]*`106:2334`/);
+  assert.match(secao(4), /F35/);
+  assert.match(secao(4), /F50/);
+  assert.match(secao(4), /"Escolher outro cliente"[^\n]*O1/);
+  assert.match(secao(8), /Adicionar veículo para/);
+  assert.match(secao(8), /"Adicionar veículo" → "Escolher outro cliente" → "Cancelar"/);
+});
+
+test('should state criterion 7 and the out of scope list in the product story', () => {
+  const produto = fs.readFileSync(path.join(aqui, '../product/F46-F51-fluxo-menu-principal.md'), 'utf8');
+  const f46 = produto.split('\n## F46 ')[1].split('\n## ')[0];
+  const fora = f46.split('### Fora do escopo')[1].split('###')[0];
+  const criterio = f46.split('\n').find((l) => l.includes('US-INI-PROT-07'));
+
+  assert.match(criterio ?? '', /Adicionar veículo/);
+  assert.match(criterio ?? '', /não consigo confirmar/);
+  assert.match(fora, /F35/);
+  assert.match(fora, /F50/);
 });
 
 const problemasDaAprovacao = (campos) => {
