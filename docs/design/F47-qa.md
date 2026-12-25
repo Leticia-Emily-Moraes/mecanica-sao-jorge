@@ -313,3 +313,61 @@ Os commits desta passagem são frases no imperativo, em português, sem prefixo,
 ### Fora do escopo, para decisão
 
 `segmented-control.tsx` usa `tablist` e `tab` (seções do Catálogo): pela mesma causa, o papel deve se perder no iOS. Não conferido nem alterado.
+
+## Reavaliação final do CRIVO (25/12/2026, após a barra nativa no iOS)
+
+**Veredito: não aprovar ainda.** A aprovação da barra 277:5053 segue pendente e nada foi validado em aparelho.
+
+Ambiente: iPhone 17 (simulador, 402 pt, iOS 26.5, Expo Go, Metro 8085), API local na 8097 com token de 2 minutos e dados fictícios. Os toques foram disparados pelo inspetor do Metro (chamada do `onPress`), não por dedo nem por leitor de tela.
+
+### Critérios
+
+| # | Critério | Resultado | Evidência |
+|---|---|---|---|
+| 1 | Início com 5 itens após login ou retomada | Passou | Simulador e Jest |
+| 2 | De Clientes para Início | Passou | Histórico `[inicio]`, só Início selecionado |
+| 3 | Financeiro indisponível | Parcial | Sem `onPress`, seleção não muda; anúncio não ouvido |
+| 4 | Telas internas sem barra | Passou | Nova OS, detalhe de OS, cliente novo e existente, serviço novo, peça nova e Perfil sem barra |
+| 5 | Sem token válido vai ao Login | Parcial | Passa na abertura e sem token; falha com o app aberto (C1) |
+| 6 | Leitor de tela e teclado | Parcial | Traços nativos lidos pela ORLA; VoiceOver, TalkBack e teclado não executados |
+| 7 | 320 pt e fonte 200% | Parcial | Só simulação; sem largura real de 320 pt |
+| 8 | Tocar na aba atual | Passou | Histórico inalterado |
+| 9 | Voltar após o login | Parcial | Sem Login no histórico (iOS e Jest); Android não executado |
+| 10 | Textos por chave de i18n | Passou | Código e Jest |
+| 11 | Início para Ordens | Passou | Lista de OS, só Ordens selecionada |
+| 12 | Início para Catálogo | Passou | Catálogo F36, só Catálogo selecionado |
+| 13 | API fora do ar | Parcial | Erro, "Tentar novamente" e barra em Ordens e Catálogo; anúncio não ouvido |
+
+No 13, o botão "Tentar novamente" foi acionado só no Catálogo; Ordens recarregou ao ser reaberta. A recarga pelo botão em Ordens está coberta em Jest.
+
+### C1 — Baixa: token vencido com o app aberto ainda abre o Início
+
+1. Entrar no app e esperar o token vencer, sem fechar.
+2. Abrir o deep link `/inicio`.
+
+Esperado: Login, sem barra. Obtido: Início com a barra (estado `autenticado`, token vencido havia 116 s). Ao tocar em Ordens, a API responde 401 e o app vai ao Login. Nenhum dado é exibido, porque o Início ainda é o "Em breve". A checagem de validade roda só na inicialização (`hooks/use-auth.tsx`).
+
+### Comandos e saída
+
+```
+npm --prefix apps/mobile test -- --silent --testPathIgnorePatterns=/node_modules/ --testPathIgnorePatterns=real-api
+Test Suites: 157 passed, 157 total
+Tests:       1364 passed, 1364 total
+
+npm --prefix apps/mobile test -- menu-routing menu-tab-bar tab-bar-item use-menu-tabs use-auth session-check token-expiry --verbose --silent --testPathIgnorePatterns=real-api
+8 suítes, 156 testes passaram
+
+npm --prefix apps/mobile run typecheck      (sem erros)
+npm --prefix apps/mobile run lint           0 errors, 20 warnings, nenhum em arquivo da F47
+npm --prefix apps/mobile run format:check   sem pendências
+```
+
+Contra a API real, uma suíte por vez e com banco limpo: `qa/f36-real-api` 34/34, `qa/f36-screens` 34/34, `qa/f42-screens` 8/8 e `qa/f42-qa` 16/16. Em banco compartilhado e sujo, `f36` e `f42` falham por acúmulo de dados.
+
+Paridade com o frame 276:4987: ordem, rótulos, ícones e destaque conferem; a diferença visível é o Financeiro esmaecido (D1).
+
+Sem cobertura: aparelho físico, Android, 320 pt, leitores de tela, teclado externo e as suítes `f35`, `f55` e `f47-contrato-sessao` (exigem variáveis de ambiente não usadas nesta passagem).
+
+### Capturas
+
+![Ordens com a API parada](F47-capturas/23-crivo-api-parada-ordens.png) ![Catálogo com a API parada](F47-capturas/24-crivo-api-parada-catalogo.png) ![Deep link sem sessão](F47-capturas/25-crivo-link-sem-sessao.png)
