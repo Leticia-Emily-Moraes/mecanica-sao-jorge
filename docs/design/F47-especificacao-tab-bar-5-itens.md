@@ -188,3 +188,35 @@ Só aparelho comprova: roteiro em `F47-qa.md`. Se o anúncio for engolido na tro
 ### 11.6 Tarefas 5 e 7
 
 Conferidas, concluídas no código. Tarefa 5: `mostrarTabBar` só nas quatro rotas, com teste das telas internas. Tarefa 7: a busca não achou teste que ainda fixe 4 itens, falta de navegação ou nada selecionado. Sobra o comentário "4 itens" em `screens/home/home-screen.tsx:12`, para o ORLA corrigir.
+
+## 12. Retorno da revisão humana (25/12, 20:06)
+
+### 12.1 Papel de aba no iOS (achado Q1, critério 6)
+
+O React Native 0.81.5 (Fabric) descarta `tab` e `tablist` no iOS, mas converte `tabbar` em `UIAccessibilityTraitTabBar` (`accessibilityPropsConversions.h:99`, `RCTConversions.h:127`). O iOS não tem traço público de "aba": a marca vai no contêiner.
+
+| Opção | Mudança | Prós | Contras |
+|---|---|---|---|
+| A (testar primeiro) | contêiner: `accessibilityRole={Platform.OS === 'ios' ? 'tabbar' : 'tablist'}` | nativo; o VoiceOver passa a dizer "aba" e a posição; uma linha | **hipótese não testada** |
+| B (se A falhar) | só no iOS, rótulo "{nome}, aba" por chave i18n (`menu.tabbar.sufixoAba`) | previsível, sem dependência | o papel vira texto; sem posição |
+| C (não recomendo) | barra nativa do sistema | traços completos | reescreve a navegação e perde a paridade visual |
+
+Regras para a implementação:
+
+- Android não muda: `tablist` no contêiner e `tab` no item.
+- O contêiner não recebe `accessible`, para os itens seguirem focáveis um a um.
+- Teste de componente: o papel do contêiner em cada plataforma. O Jest não prova o anúncio.
+- Aceite só com VoiceOver em aparelho: nome, "aba", "selecionada" só na atual, Financeiro "indisponível nesta versão" e desativado, sem "aba" repetida.
+- Se A passar no traço e falhar no anúncio, usar B e registrar em `F47-qa.md`. Nunca A e B juntas.
+
+### 12.2 `react-native-svg` e Expo SDK 54
+
+Compatível: `expo/bundledNativeModules.json` fixa `15.12.1`, a versão instalada.
+
+### 12.3 Retenção
+
+O prazo de cliente, veículo e OS segue como proposta não aprovada em `docs/security/lgpd-registro-dados-pessoais.md`. Nada foi registrado como aprovado.
+
+### 12.4 Padrão de commit (tarefa 13)
+
+Divergência registrada, sem reescrever o histórico: a branch tem commits em português sem prefixo Conventional Commits (por exemplo, `eea06ea`) e outros no padrão (`88dba57`, `56858b1`). Os commits novos seguem Conventional Commits, em inglês, sem trailer de coautor.

@@ -91,6 +91,18 @@ Segue sem conferência: VoiceOver, TalkBack, teclado externo, anel de foco no ap
 
 D4, D4a, D4b, D4c e D5: o app passou a desenhar os vetores de `277:5053`, com traço 1,833. O1: recuo vertical aplicado no modo de duas linhas. Capturas `11` a `14` em `F47-capturas/` (iPhone 17 Pro, iOS 26.5, simulador), comparadas a olho, sem sobreposição. D1, D2, D3 e D6 seguem com a pessoa.
 
+## Lado a lado com os vetores do frame (ESQUADRO, após a revisão das 20:06)
+
+| Figma `276:4987` | App, iPhone 17 Pro, simulador (captura `11`) |
+|---|---|
+| ![frame](F47-capturas/paridade/figma-frame-276-4987.png) | ![início](F47-capturas/11-inicio-vetores.png) |
+
+- O frame foi exportado de novo e é idêntico, byte a byte, ao PNG do repositório.
+- Na barra, a olho: ordem, rótulos, ícones, destaque e seleção conferem. Diverge o Financeiro esmaecido (D1, pendente de decisão).
+- O conteúdo acima da barra é da F53 e da F54.
+- A captura do app é a do ORLA; não fiz captura nova. As capturas "App" das seções anteriores mostram os ícones antigos.
+- Leitor de tela, teclado, aparelho de 320 pt e Android seguem sem conferência: a tarefa 9 continua aberta.
+
 ## Atualização do Figma
 
 Item **Início** inserido na primeira posição, sem mudar cor ou peso das demais células.
