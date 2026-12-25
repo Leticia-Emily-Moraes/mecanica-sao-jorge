@@ -182,7 +182,7 @@ class ParcelaResumoIT extends OrdemServicoItemSuporte {
   void shouldReturn200WhenUserHasAnyProfile(String perfil) throws Exception {
     jdbcTemplate.update("UPDATE usuarios SET perfil = ? WHERE id = 3", perfil);
 
-    comToken(token(jwtEncoder, 1))
+    comToken(token(jwtEncoder, 1, perfil))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.quantidadeEmAberto").value(0));
   }
@@ -252,10 +252,15 @@ class ParcelaResumoIT extends OrdemServicoItemSuporte {
 
   /** Token do usuario 3, criado pelo suporte. */
   private static String token(JwtEncoder encoder, long horasDeValidade) {
+    return token(encoder, horasDeValidade, "FUNCIONARIO");
+  }
+
+  private static String token(JwtEncoder encoder, long horasDeValidade, String perfil) {
     Instant agora = Instant.now();
     JwtClaimsSet claims =
         JwtClaimsSet.builder()
             .subject("3")
+            .claim("perfil", perfil)
             .issuedAt(agora.minus(2, ChronoUnit.HOURS))
             .expiresAt(agora.plus(horasDeValidade, ChronoUnit.HOURS))
             .build();
