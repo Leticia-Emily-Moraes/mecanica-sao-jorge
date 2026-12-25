@@ -1,4 +1,5 @@
 import { usePathname, useRouter } from 'expo-router';
+import { useEffect, useRef } from 'react';
 
 import type { MenuTabKey } from '@/navigation/menu-tab-key';
 
@@ -33,6 +34,13 @@ export function mostrarTabBar(caminho: string): boolean {
 export function useMenuTabs(): MenuTabs {
   const pathname = usePathname();
   const router = useRouter();
+  // Toque duplo: o segundo chega antes do redesenho, ainda com o caminho antigo.
+  // A trava é síncrona e vale para qualquer aba até a rota mudar.
+  const navigating = useRef(false);
+
+  useEffect(() => {
+    navigating.current = false;
+  }, [pathname]);
 
   return {
     selectedTab: tabDoCaminho(pathname),
@@ -40,9 +48,10 @@ export function useMenuTabs(): MenuTabs {
     // O histórico fica no máximo em [Início, aba atual]: o voltar do Android
     // leva ao Início em vez de percorrer as abas já visitadas.
     selectTab: (key) => {
-      if (key === 'financeiro' || pathname === ROTAS[key]) {
+      if (navigating.current || key === 'financeiro' || pathname === ROTAS[key]) {
         return;
       }
+      navigating.current = true;
       if (key === 'inicio') {
         router.dismissTo(ROTAS.inicio);
       } else if (pathname === ROTAS.inicio) {
