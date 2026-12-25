@@ -258,3 +258,58 @@ Tests:       4 passed, 4 total
 ```
 
 Depois do teste novo: `typecheck` sem erros, `lint` 0 erros e 20 avisos, `format:check` sem pendências. O teste de contrato só roda com `QA_F47_API`, `QA_F47_EMAIL`, `QA_F47_SENHA` e `QA_F47_TOKEN_INATIVO`; sem eles é pulado.
+
+## Revisão humana das 20:06 (ORLA, 25/12/2026)
+
+Verificação só no iPhone 17 (simulador, 402 × 874 pt, iOS 26.5, Expo Go, Metro 8082). Não havia aparelho físico (`devicectl` listou só simulados) nem `adb` ou `emulator` no PATH.
+
+### Papel de aba no iOS (achado Q1)
+
+A opção A sozinha não bastou: o contêiner recebia o traço `tabbar` (`0x8000`), mas com `subviews=0`, porque o Fabric montava os itens como irmãos dele. Com `collapsable={false}`, a leitura por `lldb` deu:
+
+| Elemento | Traços | Tamanho (pt) |
+|---|---|---|
+| Contêiner (`element=0`, `subviews=10`) | `0x8000` barra de abas | 402 × 62 |
+| Início (atual) | `0x8` selecionado | 76,3 × 58 |
+| Ordens, Clientes, Catálogo | `0x0` | ao menos 76,3 × 58 |
+| Financeiro, indisponível nesta versão | `0x100` desativado | 76,3 × 58 |
+
+Isso prova a estrutura nativa, **não o que o VoiceOver fala**. Se em aparelho ele não disser "aba", vale a opção B (especificação 12.1).
+
+### Pontos da revisão
+
+| Ponto | Aparelho e sistema | Resultado |
+|---|---|---|
+| 3, Financeiro com VoiceOver e TalkBack | nenhum | **Não executado**. Traço de desativado conferido no simulador |
+| 6, VoiceOver, TalkBack e teclado externo | nenhum | **Não executado**. Estrutura nativa do iOS corrigida (acima) |
+| 7, 320 pt com fonte em 200% | nenhum | **Não executado**. Nenhum simulador listado tem 320 pt |
+| 9, voltar no Android e deep link a frio em `/clientes` | nenhum Android | **Não executado**. Jest: a frio em `/clientes` com sessão, não há Login no histórico |
+| 13, anúncio do erro com a API fora | nenhum | **Não executado**. No simulador, a API não respondeu e Ordens, Clientes e Catálogo mostraram o erro com "Tentar novamente" e a barra (capturas 20 a 22). Não toquei no botão |
+
+Sobre o achado B3: aberto a frio em `/clientes`, o Início não está no histórico; no Android o voltar deve sair do app (suposição, não executado).
+
+### Capturas
+
+![Início](F47-capturas/19-inicio-tabbar-ios.png) ![Ordens](F47-capturas/20-ordens-tabbar-ios.png) ![Clientes](F47-capturas/21-clientes-tabbar-ios.png) ![Catálogo](F47-capturas/22-catalogo-tabbar-ios.png)
+
+### Comandos e saída
+
+```
+npm --prefix apps/mobile test -- --silent --testPathIgnorePatterns=/node_modules/ --testPathIgnorePatterns=real-api
+Test Suites: 157 passed, 157 total
+Tests:       1364 passed, 1364 total
+
+npm --prefix apps/mobile run typecheck      (sem erros)
+npm --prefix apps/mobile run lint           0 errors, 20 warnings
+npm --prefix apps/mobile run format:check   All matched files use Prettier code style!
+```
+
+Sem cobertura: testes `real-api` (não rodados nesta passagem), Android, aparelho físico, 320 pt, leitores de tela e teclado externo.
+
+### Padrão de commit
+
+Os commits desta passagem são frases no imperativo, em português, sem prefixo, corpo ou coautoria (padrão da casa). Diverge do Conventional Commits do guia e da tarefa 13. O histórico não foi reescrito.
+
+### Fora do escopo, para decisão
+
+`segmented-control.tsx` usa `tablist` e `tab` (seções do Catálogo): pela mesma causa, o papel deve se perder no iOS. Não conferido nem alterado.
