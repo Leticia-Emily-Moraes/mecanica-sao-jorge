@@ -988,6 +988,8 @@ Seção [`373:9123`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id
 
 Ajustes da revisão (2026-12-25): "Livre" nas vagas sem veículo, tempo na vaga, 21 barras trocadas por instâncias de `376:10993` com pílula branca, áreas de toque de 44 × 44 em Perfil e Voltar, "Cancelar" ligado em quatro diálogos, vagas clicáveis no A7 e frame de origem `276:4987` corrigido (ordem das parcelas e "Livre"). Capturas em `docs/design/f46-capturas/`.
 
-Cliente sem veículo (2026-12-25): O2s (`375:9441`) ganhou "Adicionar veículo" (`391:10531`), ligado ao cadastro de veículo já existente (`106:2334`, F35); "Escolher outro cliente" virou secundário e as anotações N1 a N3 foram atualizadas. O retorno à escolha de veículo fica para a F50. A observação da revisão sobre os roteiros não é a aprovação formal.
+Cliente sem veículo (2026-12-25): O2s (`375:9441`) ganhou "Adicionar veículo" (`391:10531`), ligado ao cadastro de veículo já existente (`106:2334`, F35); "Escolher outro cliente" virou secundário e as anotações N1 a N3 foram atualizadas. O retorno à escolha de veículo fica para a F53. A observação da revisão sobre os roteiros não é a aprovação formal.
+
+Segunda revisão (2026-12-25): ligações, variantes da aba e alvos de toque relidos no Figma; captura 02 recomposta com o O2s atual; numeração alinhada ao card (F52, F53, F54). Detalhe: seção 13 de `docs/design/F46-prototipo-inicio.md`.
 
 Aprovação (Product Owner): **pendente**, sem data. Versão nomeada: **não criada** (depende da aprovação). Modo Present não percorrido.

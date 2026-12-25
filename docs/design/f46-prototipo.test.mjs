@@ -94,7 +94,7 @@ test('should point to the existing vehicle form when the client has no vehicle',
   assert.ok(fs.existsSync(rota), 'rota do cadastro de veículo');
   assert.match(secao(4), /"Adicionar veículo"[^\n]*`106:2334`/);
   assert.match(secao(4), /F35/);
-  assert.match(secao(4), /F50/);
+  assert.match(secao(4), /F53/);
   assert.match(secao(4), /"Escolher outro cliente"[^\n]*O1/);
   assert.match(secao(8), /Adicionar veículo para/);
   assert.match(secao(8), /"Adicionar veículo" → "Escolher outro cliente" → "Cancelar"/);
@@ -109,7 +109,26 @@ test('should state criterion 7 and the out of scope list in the product story', 
   assert.match(criterio ?? '', /Adicionar veículo/);
   assert.match(criterio ?? '', /não consigo confirmar/);
   assert.match(fora, /F35/);
-  assert.match(fora, /F50/);
+  assert.match(fora, /F53/);
+});
+
+test('should use the card feature numbers when the story cites app and API code', () => {
+  const produto = fs.readFileSync(path.join(aqui, '../product/F46-F51-fluxo-menu-principal.md'), 'utf8');
+
+  assert.match(produto, /Código do app \(F47, F53, F54\) e API \(F48, F52\)/);
+  assert.doesNotMatch(`${produto}\n${secao(4)}`, /\bF(49|50)\b/);
+});
+
+test('should keep every measured target at 44 px or more, except the covered back icon', () => {
+  const alvos = secao(13).split('### Alvos medidos')[1].split('###')[0].split('\n')
+    .filter((l) => /\d+ × \d+ \|$/.test(l));
+
+  assert.ok(alvos.length >= 10);
+  for (const linha of alvos) {
+    const [largura, altura] = linha.match(/(\d+) × (\d+) \|$/).slice(1).map(Number);
+    if (linha.includes('coberto pela área')) continue;
+    assert.ok(largura >= 44 && altura >= 44, linha);
+  }
 });
 
 const problemasDaAprovacao = (campos) => {
