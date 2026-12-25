@@ -70,7 +70,7 @@ describe('MenuLayout', () => {
     renderComProvedores(<MenuLayout />);
 
     await waitFor(() => expect(mockSlotRenderizado).toHaveBeenCalled());
-    expect(screen.getAllByRole('tab')).toHaveLength(4);
+    expect(screen.getAllByRole('tab')).toHaveLength(5);
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
@@ -88,7 +88,7 @@ describe('MenuLayout', () => {
       </>,
     );
 
-    await waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(4));
+    await waitFor(() => expect(screen.getAllByRole('tab')).toHaveLength(5));
 
     fireEvent.press(screen.getByLabelText('forcar-expiracao-de-teste'));
 

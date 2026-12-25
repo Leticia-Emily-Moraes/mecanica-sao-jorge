@@ -63,6 +63,8 @@ const strings = {
   'sessao.erroInicializacao.botaoTentarNovamente': 'Tentar novamente',
   'sessao.erroInicializacao.botaoEntrarNovamente': 'Entrar novamente',
 
+  'menu.tabbar.inicio.rotulo': 'Início',
+  'menu.tabbar.inicio.acessivel': 'Início',
   'menu.tabbar.ordens.rotulo': 'Ordens',
   'menu.tabbar.ordens.indisponivel': 'Ordens, indisponível nesta versão',
   'menu.tabbar.clientes.rotulo': 'Clientes',
