@@ -159,3 +159,20 @@ Testes `real-api`, Android, aparelho físico, aparelho real de 320pt, VoiceOver,
 ## Dado pessoal
 
 A F47 não coleta dado novo e o diff não adiciona log. O prazo de retenção de cliente, veículo e OS segue como proposta não aprovada em `docs/security/lgpd-registro-dados-pessoais.md`.
+
+## Roteiro em aparelho (pedido na revisão humana de 25/12)
+
+Preparado por ESQUADRO. **Nada abaixo foi executado.** Preencher aparelho e sistema junto com cada resultado.
+
+| Crit. | Meio | Passos | Esperado | Aparelho | Sistema | Resultado |
+|---|---|---|---|---|---|---|
+| 3 | VoiceOver | focar Financeiro e ativar | "Financeiro, indisponível nesta versão", desativado; não navega; seleção igual | | | Não executado |
+| 3 | TalkBack | idem | idem | | | Não executado |
+| 6 | VoiceOver | percorrer os 5 itens | nome, aba, selecionada só na atual | | | Não executado |
+| 6 | TalkBack | idem | idem | | | Não executado |
+| 6 | Teclado externo | Tab ou setas pelos 5 itens, Enter | foco visível; seleção visível sem depender de cor; sem armadilha | | | Não executado |
+| 7 | 320 de largura, fonte 200% | abrir as 4 telas | 5 rótulos sem corte, alvos de ao menos 44 × 44, destaque fora do topo | | | Não executado |
+| 13 | VoiceOver | desligar a API, abrir Ordens e Catálogo | erro falado; "Tentar novamente" alcançável; barra usável | | | Não executado |
+| 13 | TalkBack | idem | idem | | | Não executado |
+
+A redação de "aba", "selecionada" e "desativado" varia entre os leitores.
