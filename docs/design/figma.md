@@ -981,3 +981,14 @@ Seção [`356:7911`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id
 Fora da seção, em nós criados nesta operação: variável `navegacao/origemOS` (`365:9050`), voltar do detalhe de OS (`I225:5322;174:3019`), cartão `328:9469` e ícones no selo de status `170:2935` da F28.
 
 Capturas em `docs/design/f29-capturas/`. **Aguardando aprovação; a F39 segue sem aprovação** e o modo Present não foi percorrido. Detalhe, links, textos e dúvidas: `docs/design/F29-prototipo-financeiro.md`.
+
+### F47 · Tab bar de 5 itens (2026-12-24, ESQUADRO)
+
+Frame [`276:4987`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=276-4987), barra `277:5053` (360 × 62, cinco células de 72). Ordem: Início, Ordens, Clientes, Catálogo, Financeiro. **Esta ordem substitui a barra de 4 itens de `20:1102` e `20:1340` (F34/F41)**, que não foram alterados. Só leitura no Figma. Especificação: `docs/design/F47-especificacao-tab-bar-5-itens.md`.
+
+| Aprovação da barra `277:5053` (gate do ADR-056) | |
+|---|---|
+| Situação | **Pendente**: falta a confirmação da pessoa |
+| Data | |
+| Versão nomeada | |
+| Inclui trocar o coral da D-17 por branco no item selecionado? | |
