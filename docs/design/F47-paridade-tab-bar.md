@@ -87,6 +87,10 @@ Estados: a barra não tem carregando, vazio nem erro próprios. Selecionado (ver
 
 Segue sem conferência: VoiceOver, TalkBack, teclado externo, anel de foco no app, Android e aparelho de 320 pt.
 
+## Depois da troca dos ícones (ORLA, 2026-12-25)
+
+D4, D4a, D4b, D4c e D5: o app passou a desenhar os vetores de `277:5053`, com traço 1,833. O1: recuo vertical aplicado no modo de duas linhas. Capturas `11` a `14` em `F47-capturas/` (iPhone 17 Pro, iOS 26.5, simulador), comparadas a olho, sem sobreposição. D1, D2, D3 e D6 seguem com a pessoa.
+
 ## Atualização do Figma
 
 Item **Início** inserido na primeira posição, sem mudar cor ou peso das demais células.

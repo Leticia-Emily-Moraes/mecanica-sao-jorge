@@ -36,7 +36,9 @@ O que existe hoje:
   `expo-secure-store` — cobre os estados de carregando e erro dessa decisão
   (ver "Decisão: Perfil sem endpoint próprio" abaixo). Token com `exp` vencido é
   apagado e leva ao Login com o aviso de sessão expirada, mesmo sem rede;
-  revogação e assinatura só a API confere (401);
+  revogação e assinatura só a API confere: a abertura chama
+  `GET /servicos?size=1` (`src/services/session-check.ts`, limite de 5 s) e só
+  o 401 encerra a sessão; sem rede ou com outro erro ela é mantida;
 - **Fontes (F41)**: Barlow Condensed e Inter vêm dos pacotes
   `@expo-google-fonts/barlow-condensed` e `@expo-google-fonts/inter` (fontes
   OFL-1.1), embutidas no bundle por `expo-font`; só os 5 pesos que
