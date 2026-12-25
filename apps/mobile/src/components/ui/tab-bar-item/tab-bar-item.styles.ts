@@ -74,6 +74,7 @@ export const visual = {
   iconSize: iconSize.tab,
   toneSelected: color.text.onBrand,
   toneIdle: color.text.onBrandMuted,
+  unavailableOpacity: opacity.unavailable,
 } as const;
 
 /** Cor do rótulo igual à do ícone (selecionado ou não). */
