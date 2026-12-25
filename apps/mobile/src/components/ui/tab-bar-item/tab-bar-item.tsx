@@ -42,7 +42,7 @@ export function TabBarItem({
   const tone = selected ? visual.toneSelected : visual.toneIdle;
 
   return (
-    <View style={[styles.cell, wrapped && styles.cellWrapped]}>
+    <View style={[styles.cell, wrapped ? styles.cellWrapped : styles.cellInline]}>
       <View style={[styles.ring, focusRingStyle, styles.ringWithoutGap]}>
         <Pressable
           accessibilityRole="tab"

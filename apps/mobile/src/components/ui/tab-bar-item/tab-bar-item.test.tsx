@@ -134,6 +134,27 @@ describe('TabBarItem', () => {
     expect(screen.getByText('Financeiro').props.numberOfLines).toBeUndefined();
   });
 
+  it('should drop the flex shorthand when wrapped, so the cell measures its own label', () => {
+    const item = (wrapped: boolean) => (
+      <TabBarItem
+        icon="card-outline"
+        label="Financeiro"
+        accessibilityLabel="Financeiro"
+        selected={false}
+        wrapped={wrapped}
+      />
+    );
+    const cell = () => findAncestorStyle(screen.getByRole('tab'), 'minHeight');
+    const { rerender } = render(item(false));
+
+    expect(cell()).toMatchObject({ flex: 1 });
+
+    rerender(item(true));
+
+    expect(cell()).toMatchObject({ flexGrow: 1, minWidth: 64 });
+    expect(cell()?.flex).toBeUndefined();
+  });
+
   it('should draw the white ring of 2 px with a 2 px gap only while focused (T1)', () => {
     render(
       <TabBarItem icon="people-outline" label="Clientes" accessibilityLabel="Clientes" selected />,
