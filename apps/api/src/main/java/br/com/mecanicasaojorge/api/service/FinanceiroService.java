@@ -1,14 +1,21 @@
 package br.com.mecanicasaojorge.api.service;
 
 import br.com.mecanicasaojorge.api.dto.FinanceiroDetalheResponse;
+import br.com.mecanicasaojorge.api.dto.FinanceiroResponse;
+import br.com.mecanicasaojorge.api.dto.PaginaResponse;
 import br.com.mecanicasaojorge.api.entity.Financeiro;
 import br.com.mecanicasaojorge.api.entity.Pagamento;
 import br.com.mecanicasaojorge.api.entity.TipoLancamento;
+import br.com.mecanicasaojorge.api.exception.FiltroInvalidoException;
 import br.com.mecanicasaojorge.api.exception.LancamentoNaoEncontradoException;
 import br.com.mecanicasaojorge.api.mapper.FinanceiroMapper;
 import br.com.mecanicasaojorge.api.repository.FinanceiroRepository;
+import br.com.mecanicasaojorge.api.repository.LancamentoComOrigem;
+import java.time.LocalDate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class FinanceiroService {
 
   private static final Logger LOG = LoggerFactory.getLogger(FinanceiroService.class);
+  private static final int TAMANHO_MAXIMO = 100;
+  private static final int ANO_MAXIMO = 9999;
 
   private final FinanceiroRepository financeiroRepository;
   private final FinanceiroMapper financeiroMapper;
@@ -26,6 +35,65 @@ public class FinanceiroService {
       FinanceiroRepository financeiroRepository, FinanceiroMapper financeiroMapper) {
     this.financeiroRepository = financeiroRepository;
     this.financeiroMapper = financeiroMapper;
+  }
+
+  /**
+   * Lancamentos do periodo, com limites inclusivos e opcionais. O log leva so o periodo e a
+   * quantidade, nunca nome, descricao ou valor.
+   */
+  @Transactional(readOnly = true)
+  public PaginaResponse<FinanceiroResponse> listar(
+      LocalDate dataInicio, LocalDate dataFim, int page, int size) {
+    validarPagina(page, size);
+    validarPeriodo(dataInicio, dataFim);
+    Page<LancamentoComOrigem> resultado =
+        Paginacao.paginar(
+            page,
+            size,
+            Sort.unsorted(),
+            pageable -> financeiroRepository.buscarPorPeriodo(dataInicio, dataFim, pageable));
+    LOG.info(
+        "financeiro.listar dataInicio={} dataFim={} itens={}",
+        dataInicio,
+        dataFim,
+        resultado.getNumberOfElements());
+    return PaginaResponse.de(resultado.map(financeiroMapper::toResponse));
+  }
+
+  private static void validarPagina(int page, int size) {
+    if (page < 0) {
+      throw new FiltroInvalidoException(
+          "page",
+          FiltroInvalidoException.PAGINA_INVALIDA,
+          "Parâmetro page inválido: informe um número a partir de 0");
+    }
+    if (size < 1 || size > TAMANHO_MAXIMO) {
+      throw new FiltroInvalidoException(
+          "size",
+          FiltroInvalidoException.TAMANHO_INVALIDO,
+          "Parâmetro size inválido: informe um número de 1 a " + TAMANHO_MAXIMO);
+    }
+  }
+
+  private static void validarPeriodo(LocalDate dataInicio, LocalDate dataFim) {
+    validarAno("dataInicio", dataInicio);
+    validarAno("dataFim", dataFim);
+    if (dataInicio != null && dataFim != null && dataInicio.isAfter(dataFim)) {
+      throw new FiltroInvalidoException(
+          "dataInicio",
+          FiltroInvalidoException.PERIODO_INVERTIDO,
+          "A data inicial não pode ser posterior à data final");
+    }
+  }
+
+  /** A conversao aceita ano com sinal e mais de 4 digitos, fora do que a coluna DATE guarda. */
+  private static void validarAno(String parametro, LocalDate data) {
+    if (data != null && (data.getYear() < 1 || data.getYear() > ANO_MAXIMO)) {
+      throw new FiltroInvalidoException(
+          parametro,
+          FiltroInvalidoException.DATA_INVALIDA,
+          FiltroInvalidoException.mensagemDeData(parametro));
+    }
   }
 
   /** Detalhe com a origem. O log leva so o id e o status, nunca descricao nem valor. */
