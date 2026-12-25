@@ -128,6 +128,7 @@ Como atendente da oficina, quero registrar qual carro está em cada vaga, para s
 - `PUT /api/v1/vagas/{id}/ocupacao` com `{"veiculoId": n}`: ocupa a vaga.
 - `DELETE /api/v1/vagas/{id}/ocupacao`: libera a vaga.
 - Regra no service e unicidade garantida também pelo banco.
+- Pendência vinda da F46 (decidir antes de implementar): o protótipo mostra o tempo na vaga, então o GET precisa devolver o início da ocupação (ex.: `ocupadaDesde`), guardado só enquanto a vaga está ocupada e apagado ao liberar.
 
 ### Fora do escopo
 - Cadastro de vagas, histórico de ocupação, reserva e agenda. Liberação automática pela OS.
@@ -199,12 +200,13 @@ Como atendente da oficina, quero ver as vagas ao abrir o app e ocupar ou liberar
 - Ocupar: buscar o cliente e escolher o veículo com os endpoints de clientes e veículos já existentes.
 - Liberar com confirmação.
 - A seção substitui o estado vazio atual do Início e atualiza ao voltar para a tela.
+- No `409`, o app relê `GET /api/v1/vagas`: se o veículo estiver em outra vaga, mostra em qual; se a vaga escolhida estiver com outro veículo, mostra o conflito (F46).
 
 ### Fora do escopo
 - Pagamentos (F51). Cadastro de cliente ou veículo dentro do fluxo.
 
 ### Critérios de aceite
-- US-INI-GAR-01 Cenário vagas reais: Dado 2 vagas ocupadas de 3, Quando abro o Início, Então vejo "2 de 3 ocupadas", modelo e placa nas ocupadas e "Sem veículo" na livre, vindos da API.
+- US-INI-GAR-01 Cenário vagas reais: Dado 2 vagas ocupadas de 3, Quando abro o Início, Então vejo "2 de 3 ocupadas", modelo e placa nas ocupadas e "Livre" na livre, vindos da API.
 - US-INI-GAR-02 Cenário ocupar: Dado uma vaga livre, Quando escolho cliente e veículo e confirmo, Então a vaga aparece ocupada, o contador muda e o sucesso é anunciado.
 - US-INI-GAR-03 Cenário liberar: Dado uma vaga ocupada, Quando confirmo a liberação, Então ela fica livre; se cancelo, nada muda.
 - US-INI-GAR-04 Cenário conflito: Dado que a API responde 409, Quando tento ocupar, Então vejo o motivo, distinto de erro de conexão, e a lista é atualizada.
