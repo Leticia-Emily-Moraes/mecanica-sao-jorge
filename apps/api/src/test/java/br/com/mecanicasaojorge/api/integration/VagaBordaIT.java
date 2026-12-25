@@ -48,8 +48,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Bordas e regressoes das vagas (QA da F48): token assinado de verdade, formato exato da resposta, 415, lock
- * esgotado, toque duplo no mesmo PUT e log em DEBUG. Dados ficticios.
+ * Bordas e regressoes das vagas (QA da F48): token assinado de verdade, formato exato da resposta,
+ * 415, lock esgotado, toque duplo no mesmo PUT e log em DEBUG. Dados ficticios.
  */
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.MOCK,
