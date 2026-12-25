@@ -337,6 +337,7 @@ Regra do ADR-044 (ramo da F17), aplicada ao Catálogo pelo [ADR-045](adr/ADR-045
 | V16 | F12 | `servicos` | só `ck_servicos_valor_padrao_mao_obra_positivo` e `ck_servicos_tempo_estimado_horas_positivo`, sem coluna nova (recomendação da F05a na matriz de reconciliação) | provisória (era V15 até 2026-12-24; a F18 usou esse número); o número definitivo é o maior da `main` + 1 no rebase da F12 |
 | nenhuma | F19 | n/a | sem migration (ADR-059 e ADR-060) | conferido em 2026-12-24 |
 | nenhuma | F20 | n/a | sem migration (ADR-061 e ADR-062); `data_fechamento` da OS à espera do aceite do ADR-063: se aceito, usa o maior número da `main` mais 1 | conferido em 2026-12-24 |
+| V17 | F48 | `vagas` | tabela nova, `uk_vagas_veiculo`, `ck_vagas_ocupacao` e as 3 vagas livres ([ADR-068](adr/ADR-068-guardar-na-vaga-o-veiculo-com-data-de-entrada-do-servidor.md)) | provisória em 2026-12-25: `main` local na V16, mas os ramos da F22, F23 e F31 (fora da `main`) já usam V17 a V19; renumerar no rebase conforme quem entrar primeiro |
 
 Ordem de merge fechada em 2026-11-27 com o aceite do ADR-048: V12 (F11) antes da V13 (F14), conforme a seção "Ordem de integração dos ADR-041 a 052 na main".
 
