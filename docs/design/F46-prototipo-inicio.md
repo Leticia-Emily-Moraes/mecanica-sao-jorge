@@ -1,10 +1,17 @@
 # F46 — Protótipo do Início: estados e fluxo de vagas
 
-Situação: **aguardando aprovação** (registro na seção 10). Autor: ESQUADRO, 2026-12-24.
+Situação: **aguardando aprovação** (registro na seção 10). Autor: ESQUADRO, 2026-12-24; ajustes da revisão em 2026-12-25 (seção 12).
 
 ## 1. Arquivo
 
-[`FPdB8RymAnN81pbKfizdzE`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=373-9123), página `20:2132` "02 — Alta fidelidade", seção `373:9123` "F46 — Início: estados e fluxo de vagas (aguardando aprovação)" (x 30200, y 0, 4058 × 5900, 39 filhos). Fora da seção, a única mudança foi acrescentar 7 pontos de partida à página (os 40 anteriores foram mantidos). Nenhum frame ou componente existente foi alterado.
+[`FPdB8RymAnN81pbKfizdzE`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=373-9123), página `20:2132` "02 — Alta fidelidade", seção `373:9123` "F46 — Início: estados e fluxo de vagas (aguardando aprovação)" (x 30200, y 0, 4058 × 5900, 39 filhos).
+
+Alterações fora da seção:
+
+- 7 pontos de partida acrescentados à página (os 40 anteriores foram mantidos).
+- Frame de origem `276:4987`, a pedido da revisão: parcelas reordenadas para 05/11, 15/11, 20/11, 12/12; "Sem veículo" trocado por "Livre", com o selo "Livre" oculto para não repetir; frame renomeado para "Início — Menu principal (origem; para o app use F46-A1)".
+
+Nenhum outro frame ou componente anterior à F46 foi alterado.
 
 ## 2. O que foi lido
 
@@ -17,20 +24,21 @@ Situação: **aguardando aprovação** (registro na seção 10). Autor: ESQUADRO
 | `174:3064`, `174:3069`, `174:3079` | Avisos de erro, sucesso e atenção |
 | `20:1102`, `20:1340` | Barra de abas existente: 4 itens, sem foco e sem indisponível |
 
-No `276:4987` as parcelas estavam na ordem 05/11, 12/12, 20/11, 15/11. Os frames da F46 usam a ordem da D4: 05/11, 15/11, 20/11, 12/12.
+Na primeira leitura, o `276:4987` mostrava as parcelas na ordem 05/11, 12/12, 20/11, 15/11. A ordem da D4 (05/11, 15/11, 20/11, 12/12) vale agora nos frames da F46 e no próprio `276:4987`.
 
 ### Tokens
 
 | Uso | Variável | Valor |
 |---|---|---|
-| Petróleo (texto, barra, botão) | `color/cyan/18` | `#1E3A3F` |
+| Petróleo (texto, barra, botão, ícone da aba selecionada) | `color/cyan/18` (`1:13`) | `#1E3A3F` |
+| Pílula da aba selecionada | variável branca `1:4` | `#FFFFFF` |
 | Texto secundário | `color/grey/42` | `#6E6A66` |
 | Borda suave | `color/orange/87` | `#E2DEDA` |
 | Fundo | `color/grey/96` | `#F7F5F2` |
 | Erro | `color/red/47`, `color/red/41` | `#B5453D`, `#8C4A44` |
 | Atenção | `color/orange/36` | `#8A6A2F` |
 | Ícone inativo | `color/grey/70` (`10:52`) | `#B7B2AC` |
-| Pílula / apoio | `color/cyan/28` | `#33575D` |
+| Avatar do C01 | `color/cyan/28` | `#33575D` |
 | Borda de campo | `color/border/default` (`89:717`) | `#8C8780` |
 | Superfície neutra | `color/surface/neutral` | `#EDE9E4` |
 | Esqueleto | `color/surface/skeleton` | `#F1F5F9` |
@@ -59,6 +67,8 @@ Tipografia: Barlow Condensed SemiBold (cabeçalho 21, seção 24, diálogo 20); 
 | Pagamentos | A1 | A5 | A6 | A7 |
 
 O erro de uma seção não bloqueia a outra. Sucesso aparece como aviso em O5 e R3.
+
+Vaga sem veículo mostra "Livre" (decisão do Product Owner), sem o selo ao lado. Vaga ocupada mostra o tempo ao lado do número ("Vaga 01 · há 2 h", "Vaga 02 · agora", "Vaga 03 · há 1 dia").
 
 ### Ocupar
 
@@ -100,13 +110,15 @@ O erro de uma seção não bloqueia a outra. Sucesso aparece como aviso em O5 e 
 | N3 | Anúncios do leitor de tela | `378:9902` |
 | N4 | Contraste, toque e largura | `378:9905` |
 
-Componentes novos: `376:10993` "F46 / Item da tab bar" (Padrão `376:10959`, Selecionado `376:10970`, Foco `376:10976`, Indisponível `376:10986`; propriedades "Rótulo" e "Ícone") e `376:10955` "F46 / Ícone · Início". Justificativa: `20:1102` e `20:1340` têm 4 itens e não cobrem foco nem indisponível, e a F46 pede 5 itens. O restante reaproveita C01, botões, diálogo e avisos.
+Componentes novos: `376:10993` "F46 / Item da tab bar" (Padrão `376:10959`, Selecionado `376:10970`, Foco `376:10976`, Indisponível `376:10986`; propriedades "Rótulo" e "Ícone") e `376:10955` "F46 / Ícone · Início". Justificativa: `20:1102` e `20:1340` têm 4 itens e não cobrem foco nem indisponível, e a F46 pede 5 itens. As 21 barras dos frames de tela são montadas com 5 instâncias de `376:10993` cada. O restante reaproveita C01, botões, diálogo e avisos.
 
 ## 4. Fluxo e roteiros no modo Present
 
+**O modo Present não foi percorrido: o servidor MCP do Figma não o aciona e não há navegador nesta sessão.** O que está abaixo foi conferido lendo as ligações de cada frame pela API do Figma. Isso mostra que o destino existe e está certo, mas não substitui o clique de uma pessoa.
+
 | Ponto de partida | Nó inicial | Caminho |
 |---|---|---|
-| F46 1 · Ocupar e liberar | `373:9124` | A1 → O1 → O2 → O3 → O4 → O5; A1 → R1 → R2 → R3 |
+| F46 1 · Ocupar e liberar | `373:9124` | A1 → O1 → O2 → O3 → O4 → O5; reiniciar; A1 → R1 → R2 → R3 |
 | F46 2 · Ocupar: falha ao salvar | `377:10240` | O3f → O4f → O6 → tentar de novo ou cancelar |
 | F46 3 · Ocupar: vaga tomada por outra pessoa | `377:10288` | O3c → O4c → O7 |
 | F46 4 · Liberar: falha | `377:10336` | R1f → R2f → R4 → tentar de novo ou cancelar |
@@ -114,11 +126,22 @@ Componentes novos: `376:10993` "F46 / Item da tab bar" (Padrão `376:10959`, Sel
 | F46 6 · Pagamentos: erro e tentar novamente | `373:9851` | A7 → A5 → A1 |
 | F46 7 · Lista longa | `376:9601` | L1 → L2 → L3 → L4 |
 
-No roteiro 1, tocar em Marcos Lima leva a O2s e tocar no Civic leva a O2v. Cancelar, em qualquer passo, volta a A1. Sem clique: cartões de Fernanda e José, Vaga 03, Perfil, abas, e os frames estáticos A3, A6, A8, A9 e T1. O5, O7, R3 e L4 são fins de roteiro.
+No roteiro 1, tocar em Marcos Lima leva a O2s e tocar no Civic leva a O2v. No A7, as vagas 01 e 02 levam a R1 e O1. Sem clique: cartões de Fernanda e José, Vaga 03, Perfil, abas, e os frames estáticos A3, A6, A8, A9 e T1. O5, O7, R3 e L4 são fins de roteiro. O protótipo sempre volta para A1, mesmo quando o fluxo começou no A7.
+
+### Cancelar e voltar
+
+| Onde | Resultado lido nas ligações |
+|---|---|
+| Cancelar em O1, O2, O2s, O2v, O3, O3f, O3c e O6 | A1 (Vaga 02 livre) |
+| Cancelar em R1, R1f e R4 | A1 (Vaga 01 ocupada) |
+| Cancelar em O4, O4f, O4c, R2 e R2f | Desativado durante o envio, sem ligação |
+| Voltar em O1 | A1 |
+| Voltar em O2, O2s e O2v | O1 |
+| Tentar novamente em O6 e R4 | O4 e R2 |
 
 ## 5. Hierarquia da informação
 
-1. Garagem: contagem de ocupadas, depois as vagas 01 a 03 (número, veículo, situação).
+1. Garagem: contagem de ocupadas, depois as vagas 01 a 03 (número, tempo, veículo, situação).
 2. Pagamentos pendentes: quantidade, total a receber e em atraso, depois as parcelas por vencimento, da mais antiga para a mais nova (cliente, OS, vencimento, valor, situação).
 3. Barra de abas fixa.
 
@@ -126,7 +149,7 @@ O total vem de `GET /api/v1/parcelas/resumo` (F49), não da soma das páginas. S
 
 ## 6. Responsivo
 
-Desenhado em 360: cartões ocupam a largura, margem de 16, o Início é uma lista única rolável e, com fonte ampliada, os cartões crescem em altura. **768 e 1280 não foram desenhados.** Proposta para a F47, ainda sem desenho: centralizar o conteúdo com largura máxima e manter a mesma ordem.
+Desenhado em 360: cartões ocupam a largura, margem de 16, o Início é uma lista única rolável e, com fonte ampliada, os cartões crescem em altura. **768 e 1280 ficam fora da F46.** Proposta para uma feature futura, ainda sem desenho: centralizar o conteúdo com largura máxima e manter a mesma ordem. Quem decide é o Product Owner.
 
 ## 7. Textos novos
 
@@ -136,12 +159,17 @@ Chaves propostas para `apps/mobile/src/i18n/strings.ts`; ainda não existem no c
 |---|---|
 | `inicio.garagem.carregando` | Carregando vagas… |
 | `inicio.garagem.erroTitulo` | Não foi possível carregar as vagas |
+| `inicio.garagem.livre` | Livre |
+| `inicio.garagem.vagaComTempo` | Vaga {numero} · {tempo} |
+| `inicio.garagem.tentarNovamenteRotulo` | Tentar novamente, carregar as vagas |
 | `inicio.pagamentos.carregando` | Carregando pagamentos… |
 | `inicio.pagamentos.erroTitulo` | Não foi possível carregar os pagamentos |
 | `inicio.pagamentos.vazioTitulo` | Não há valores pendentes |
 | `inicio.pagamentos.vazioTexto` | Quando houver parcelas a receber, elas aparecem aqui. |
 | `inicio.pagamentos.carregandoMais` | Carregando mais parcelas… |
 | `inicio.pagamentos.erroMais` | Não foi possível carregar mais parcelas. |
+| `inicio.pagamentos.tentarNovamenteRotulo` | Tentar novamente, carregar os pagamentos |
+| `inicio.pagamentos.tentarMaisRotulo` | Tentar novamente, carregar mais parcelas |
 | `inicio.erro.internet` | Verifique a internet da oficina e tente de novo. |
 | `vaga.ocupar.titulo` | Ocupar a Vaga {numero}? |
 | `vaga.ocupar.instrucaoCliente` | Escolha o cliente que vai ocupar a Vaga {numero}. |
@@ -150,22 +178,26 @@ Chaves propostas para `apps/mobile/src/i18n/strings.ts`; ainda não existem no c
 | `vaga.ocupar.erro` | Não foi possível ocupar a vaga |
 | `vaga.ocupar.conflito` | Outra pessoa ocupou a Vaga {numero} antes. |
 | `vaga.ocupar.sucesso` | Vaga {numero} ocupada pelo {veiculo}. |
+| `vaga.ocupar.tentarNovamenteRotulo` | Tentar novamente, ocupar a Vaga {numero} |
 | `vaga.liberar.titulo` | Liberar a Vaga {numero}? |
 | `vaga.liberar.texto` | O {veiculo} sai da vaga. A ordem de serviço não muda. |
 | `vaga.liberar.erro` | Não foi possível liberar a vaga |
 | `vaga.liberar.sucesso` | Vaga {numero} liberada. |
+| `vaga.liberar.tentarNovamenteRotulo` | Tentar novamente, liberar a Vaga {numero} |
 
-Valores e datas no app: `Intl` em `pt-BR`.
+Valores e datas no app: `Intl` em `pt-BR`. O `{tempo}` sai de `Intl.RelativeTimeFormat` (no Node: estilo curto "há 2 h", "há 1 dia"; longo para o leitor de tela, "há 2 horas"; `numeric: 'auto'` dá "agora"). **Não verifiquei se o Hermes do React Native oferece `Intl.RelativeTimeFormat`**; se não oferecer, o app precisa de chaves próprias.
 
 ## 8. Acessibilidade
 
-Ordem de foco, nomes acessíveis e anúncios estão anotados em N1 a N3. Resumo: o diálogo recebe o foco no título, prende o foco e o devolve ao cartão da vaga; erros são anunciados com prioridade; mudanças de vaga e carregamento, sem mover o foco. Cor nunca é o único sinal: a situação aparece escrita, a aba selecionada tem pílula e peso, o foco tem anel e a indisponível tem risco no ícone.
+Ordem de foco, nomes acessíveis e anúncios estão anotados em N1 a N3. Resumo: o diálogo recebe o foco no título, prende o foco e o devolve ao cartão da vaga; erros são anunciados com prioridade; mudanças de vaga e carregamento, sem mover o foco. Cor nunca é o único sinal: a situação aparece escrita, a aba selecionada tem pílula e peso, o foco tem anel e a indisponível tem risco no ícone. Nada disso foi testado com leitor de tela ou teclado: são anotações de desenho.
 
 ### Contraste (calculado pela fórmula da WCAG)
 
 | Par | Frente | Fundo | Razão | Mínimo |
 |---|---|---|---|---|
 | Texto na barra petróleo | `#FFFFFF` | `#1E3A3F` | 12.12 | 4.5 |
+| Pílula da aba selecionada sobre a barra | `#FFFFFF` | `#1E3A3F` | 12.12 | 3.0 |
+| Ícone da aba selecionada sobre a pílula | `#1E3A3F` | `#FFFFFF` | 12.12 | 3.0 |
 | Texto sobre fundo | `#1E3A3F` | `#F7F5F2` | 11.14 | 4.5 |
 | Texto sobre superfície neutra | `#1E3A3F` | `#EDE9E4` | 10.03 | 4.5 |
 | Texto secundário sobre cartão | `#6E6A66` | `#FFFFFF` | 5.36 | 4.5 |
@@ -173,7 +205,7 @@ Ordem de foco, nomes acessíveis e anúncios estão anotados em N1 a N3. Resumo:
 | Atrasado | `#8C4A44` | `#FFFFFF` | 6.61 | 4.5 |
 | Parcial | `#8A6A2F` | `#FFFFFF` | 5.02 | 4.5 |
 | Aba inativa | `#B7B2AC` | `#1E3A3F` | 5.76 | 4.5 |
-| Texto sobre `color/cyan/28` | `#FFFFFF` | `#33575D` | 7.89 | 4.5 |
+| Avatar do C01 | `#FFFFFF` | `#33575D` | 7.89 | 4.5 |
 | Texto sobre erro | `#FFFFFF` | `#B5453D` | 5.41 | 4.5 |
 | Barra de ocupação livre | `#8C8780` | `#F7F5F2` | 3.28 | 3.0 |
 | Borda da busca | `#8C8780` | `#F7F5F2` | 3.28 | 3.0 |
@@ -182,13 +214,16 @@ Ordem de foco, nomes acessíveis e anúncios estão anotados em N1 a N3. Resumo:
 
 ### Alvos de toque
 
-Vaga 328 × 62, cliente 328 × 66, veículo 328 × 62, botão 328 × 50, busca 328 × 46, aba 72 × 62. **Perfil e Voltar medem 36 × 36 no desenho e no protótipo.** Na implementação, ampliar para 44 × 44 (`hitSlop` 4).
+Perfil e Voltar medem 44 × 44 na área de toque do protótipo (32 áreas; o ícone continua 36 × 36). Demais alvos com ligação: vaga 328 × 62, cliente 328 × 66, veículo 328 × 62, botão 328 × 50 e 268 × 50, "Tentar novamente" 298 × 50, rodapé da lista 328 × 44. Sem ligação no protótipo, medidos no desenho: busca 328 × 46, aba 72 × 62.
 
 ## 9. Dados pessoais e premissas
 
 O protótipo usa só nomes, placas, telefones e valores fictícios; não há tratamento de dado pessoal real. Base legal e retenção ficam para a F48 e a F52. O C01 aprovado mostra telefone; o Início mostra só o nome do cliente.
 
-Premissas (3 vagas; um veículo não ocupa duas) conferidas com o contrato escrito em `docs/product/F46-F51-fluxo-menu-principal.md`. A API não está implementada. O `409` da API não distingue vaga ocupada de veículo em outra vaga: o app precisa reler `GET /api/v1/vagas` para escolher a mensagem.
+Premissas (3 vagas; um veículo não ocupa duas) conferidas com o contrato escrito em `docs/product/F46-F51-fluxo-menu-principal.md`. A API não está implementada. Duas lacunas desse contrato:
+
+- O `409` não distingue vaga ocupada de veículo em outra vaga. O app precisa reler `GET /api/v1/vagas`: se o veículo aparecer em outra vaga, mostra "O {veiculo} já está na Vaga {numero}."; se a vaga escolhida estiver com outro veículo, mostra o conflito.
+- Não há data de início da ocupação. O tempo na vaga exige um campo como `ocupadaDesde` na resposta, guardado só enquanto a vaga está ocupada e apagado ao liberar.
 
 ## 10. Aprovação
 
@@ -198,12 +233,45 @@ Premissas (3 vagas; um veículo não ocupa duas) conferidas com o contrato escri
 | Situação | Pendente |
 | Data |  |
 | Frames aprovados |  |
-| Versão nomeada no Figma | Não salva: a permissão da ferramenta não foi concedida. Título sugerido: "F46 — protótipo do Início para aprovação" |
+| Versão nomeada no Figma | Não criada: depende da aprovação. Em 24/12 a ferramenta de salvar versão também foi negada por permissão. Título sugerido: "F46 — protótipo do Início para aprovação" |
 
 ## 11. Não verificado e divergências
 
-- O modo Present não foi percorrido (o servidor MCP não o aciona). As ligações foram conferidas pela leitura do grafo: destinos fora da seção, 0.
+- O modo Present não foi percorrido (seção 4).
+- Leitor de tela, teclado e fonte ampliada não foram testados.
 - A instrução `figma-use` não pôde ser carregada nesta sessão.
-- L2 foi conferido só na captura geral da seção. A cor do ícone na variante Selecionado foi conferida na captura do componente.
-- Aba ativa: o `276:4987` usa rótulo branco com pílula; `identidade-visual.md` diz "primary". Mantido o frame.
-- Os frames de estado mantêm a barra de abas do `276:4987`; o componente novo não foi instanciado neles.
+- As capturas são imagens estáticas dos frames, não do modo Present. As versões em cinza foram geradas a partir delas, pela luminância.
+- Aba ativa: o `276:4987` usa rótulo branco com pílula escura; a F46 usa pílula branca para atingir 3:1. `identidade-visual.md` diz "primary" e não foi alterado. O `276:4987` continua com a barra antiga.
+
+## 12. Revisão humana de 2026-12-25
+
+| Item | Como ficou |
+|---|---|
+| C1 | Feito. Capturas de A1 a A9 |
+| C2 | Parcial. Present bloqueado. Ligações: A4 → A2 → A1 e A7 → A5 → A1; cada erro tem "Tentar novamente" e a outra seção fica visível. No A7, as vagas passaram a ter ligação |
+| C3 | Feito. "Livre" nos frames e no `276:4987`; US-INI-GAR-01 atualizada (F50). A3: 3 vagas livres; A6: sem pendências; A8: os dois |
+| C4 | Parcial. Present bloqueado. Ligações até O5, com a Vaga 02 ocupada pelo Onix |
+| C5 | Parcial. Present bloqueado. Ligações R1 → R2 → R3 |
+| C6 | Parcial. Present bloqueado. Corrigido: o "Cancelar" do diálogo em O3, O6, O3f e O3c não tinha ligação. Resultado na seção 4 |
+| C7 | Conferido nas ligações e na captura: O2s explica, permite voltar e não tem caminho para confirmar |
+| C8 | Conferido nas ligações e na captura: O2v cita a Vaga 01 e nada é salvo. Forma de descobrir a vaga registrada na F48 e na F50 (não há F53 no documento de produto) |
+| C9 | Parcial. Present bloqueado. O3c → O4c → O7: aviso de conflito e Vaga 02 com o Gol da outra pessoa |
+| C10 | Parcial. Present bloqueado. O6 e R4 têm "Tentar novamente" e "Cancelar" |
+| C11 | Feito. `276:4987` reordenado e marcado como origem |
+| C12 | Feito. O indicador é o texto "Carregando mais parcelas…", sem animação |
+| C13 | Feito. L3 na captura da lista longa |
+| C14 | Feito. Pílula branca (12,12:1), componente novo nas 21 barras, captura em cinza |
+| C15 | Feito. Situações escritas, captura em cinza |
+| C16 | Feito. Área de 44 × 44 e medidas na seção 8 |
+| C17 | N1 e N2 atualizadas, N3 mantida; falta a leitura do revisor |
+| C18 | Pendente. Sem aprovação do Product Owner |
+
+### Capturas
+
+- [Estados A1 a A9](f46-capturas/01-estados-A1-A9.png) e [em cinza](f46-capturas/01-estados-A1-A9-cinza.png)
+- [Ocupar: O1, O2, O2s, O2v, O3, O4, O6, O5, O7](f46-capturas/02-ocupar-O1-O7.png)
+- [Liberar: R1, R2, R3, R4](f46-capturas/03-liberar-R1-R4.png)
+- [Lista longa: L1 a L4](f46-capturas/04-lista-longa-L1-L4.png)
+- [L2 de perto](f46-capturas/07-L2-carregando-mais.png)
+- [Barra de abas](f46-capturas/05-abas-T1.png) e [em cinza](f46-capturas/05-abas-T1-cinza.png)
+- [Frame de origem corrigido](f46-capturas/06-origem-276-4987.png)
