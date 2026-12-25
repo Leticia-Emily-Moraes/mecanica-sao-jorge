@@ -31,12 +31,14 @@ public interface ParcelaRepository extends JpaRepository<Parcela, Long> {
    * Os tres fatos do status num codigo de 0 a 7. A precedencia entre eles fica so no service
    * ({@code CalculoStatusParcela}), que informa quais codigos entram.
    */
-  String FILTRO =
+  String CODIGO =
       """
-       where (case when coalesce(s.total, 0) >= p.valorPrevisto then 4 else 0 end
-              + case when p.dataVencimento < :hoje then 2 else 0 end
-              + case when coalesce(s.total, 0) > 0 then 1 else 0 end) in :codigos
+       (case when coalesce(s.total, 0) >= p.valorPrevisto then 4 else 0 end
+        + case when p.dataVencimento < :hoje then 2 else 0 end
+        + case when coalesce(s.total, 0) > 0 then 1 else 0 end)
       """;
+
+  String FILTRO = " where " + CODIGO + " in :codigos";
 
   boolean existsByOrdemId(Long ordemId);
 
@@ -54,4 +56,26 @@ public interface ParcelaRepository extends JpaRepository<Parcela, Long> {
       @Param("hoje") LocalDate hoje,
       @Param("codigos") Collection<Integer> codigos,
       Pageable pageable);
+
+  /**
+   * Somas de previsto e pago das parcelas dos {@code codigos}, com o recorte em atraso separado,
+   * numa unica consulta. O saldo e calculado no service.
+   */
+  @Query(
+      "select new br.com.mecanicasaojorge.api.repository.ParcelaSomas("
+          + "count(p.id), "
+          + "coalesce(sum(p.valorPrevisto), 0), "
+          + "coalesce(sum(coalesce(s.total, 0)), 0), "
+          + "coalesce(sum(case when "
+          + CODIGO
+          + " in :codigosAtraso then p.valorPrevisto else 0 end), 0), "
+          + "coalesce(sum(case when "
+          + CODIGO
+          + " in :codigosAtraso then coalesce(s.total, 0) else 0 end), 0))"
+          + ORIGEM
+          + FILTRO)
+  ParcelaSomas somarPorSituacao(
+      @Param("hoje") LocalDate hoje,
+      @Param("codigos") Collection<Integer> codigos,
+      @Param("codigosAtraso") Collection<Integer> codigosAtraso);
 }
