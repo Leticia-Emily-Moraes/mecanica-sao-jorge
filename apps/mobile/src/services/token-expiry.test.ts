@@ -37,7 +37,7 @@ describe('isTokenExpired', () => {
     },
   );
 
-  it.each(['token-opaco','a.%%%.c', fakeJwt({}), fakeJwt({ exp: 'ontem' }), fakeJwt(null)])(
+  it.each(['token-opaco', 'a.%%%.c', fakeJwt({}), fakeJwt({ exp: 'ontem' }), fakeJwt(null)])(
     'should leave the decision to the API when exp cannot be read (%s)',
     (token) => {
       expect(isTokenExpired(token, NOW)).toBe(false);
