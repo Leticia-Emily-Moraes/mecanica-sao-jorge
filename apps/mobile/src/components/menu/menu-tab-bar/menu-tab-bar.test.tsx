@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import type { ReactElement } from 'react';
 import { StyleSheet } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -171,6 +172,40 @@ describe('MenuTabBar', () => {
     renderMenuTabBar();
 
     expect(barStyle().flexWrap).toBeUndefined();
+  });
+
+  // O Jest não mede texto: o que dá para provar aqui é que o rótulo é recriado.
+  it('should remount the labels when the font scale changes with the app open', () => {
+    const tree = (
+      <SafeAreaProvider initialMetrics={METRICAS_DE_TESTE}>
+        <MenuTabBar />
+      </SafeAreaProvider>
+    );
+    const { rerender } = render(tree);
+    const before = screen.getByText('Início');
+
+    mockWindow(360, 2);
+    rerender(
+      <SafeAreaProvider initialMetrics={METRICAS_DE_TESTE}>
+        <MenuTabBar />
+      </SafeAreaProvider>,
+    );
+
+    expect(screen.getByText('Início')).not.toBe(before);
+  });
+
+  it('should keep the labels mounted when only the selection changes', () => {
+    const tree = (selectedKey: 'inicio' | 'ordens'): ReactElement => (
+      <SafeAreaProvider initialMetrics={METRICAS_DE_TESTE}>
+        <MenuTabBar selectedKey={selectedKey} />
+      </SafeAreaProvider>
+    );
+    const { rerender } = render(tree('inicio'));
+    const before = screen.getByText('Início');
+
+    rerender(tree('ordens'));
+
+    expect(screen.getByText('Início')).toBe(before);
   });
 
   it('should wrap into two rows without truncating at 320 wide with 200% font', () => {
