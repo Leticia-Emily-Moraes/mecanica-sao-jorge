@@ -60,6 +60,9 @@ Como atendente da oficina, quero ver o Início desenhado em todas as situações
 
 ### Fora do escopo
 - Gráficos, faturamento e indicadores. Telas de Ordens e Financeiro (F28, F29).
+- Código do app (F47, F50, F51) e API (F48, F49).
+- Cadastrar cliente de dentro do fluxo de vaga.
+- Desenhar o cadastro de veículo (a tela já existe, F35) e implementar o retorno dele à escolha de veículo (F50). Na F46, o cliente sem veículo só aponta para esse cadastro.
 
 ### Critérios de aceite
 - US-INI-PROT-01 Cenário estados: Dado o protótipo, Quando percorro Garagem e Pagamentos, Então cada seção tem preenchido, vazio, carregando e erro, e o erro de uma não esconde a outra.
@@ -68,6 +71,7 @@ Como atendente da oficina, quero ver o Início desenhado em todas as situações
 - US-INI-PROT-04 Cenário contraste e toque: Dado os textos e controles, Quando meço, Então o contraste atende WCAG AA e cada alvo tem ao menos 44x44pt.
 - US-INI-PROT-05 Cenário lista de parcelas: Dado o frame preenchido, Quando leio a lista, Então os vencimentos vão do mais antigo ao mais novo, e há frames para carregar a próxima página e para o erro dela.
 - US-INI-PROT-06 Cenário aprovação: Dado o protótipo pronto, Quando a pessoa aprova, Então `docs/design/figma.md` registra data, frames e versão nomeada.
+- US-INI-PROT-07 Cenário cliente sem veículo: Dado um cliente sem veículo cadastrado, Quando o escolho ao ocupar uma vaga, Então vejo a explicação, posso tocar em "Adicionar veículo" para abrir o cadastro de veículo desse cliente ou voltar para escolher outro cliente, E não consigo confirmar.
 
 ### Tarefas
 - [ ] Desenhar os estados das duas seções
@@ -199,18 +203,19 @@ Como atendente da oficina, quero ver as vagas ao abrir o app e ocupar ou liberar
 - Título, indicador "2 de 3 ocupadas", barra de ocupação e cartões das vagas.
 - Ocupar: buscar o cliente e escolher o veículo com os endpoints de clientes e veículos já existentes.
 - Liberar com confirmação.
+- Cliente sem veículo: "Adicionar veículo" abre `/clientes/[clienteId]/veiculos/novo` (F35). Ao salvar, volta à escolha de veículo do mesmo cliente e vaga, sem selecionar nem confirmar sozinho (hoje a tela volta ao detalhe do cliente).
 - A seção substitui o estado vazio atual do Início e atualiza ao voltar para a tela.
 - No `409`, o app relê `GET /api/v1/vagas`: se o veículo estiver em outra vaga, mostra em qual; se a vaga escolhida estiver com outro veículo, mostra o conflito (F46).
 
 ### Fora do escopo
-- Pagamentos (F51). Cadastro de cliente ou veículo dentro do fluxo.
+- Pagamentos (F51). Cadastro de cliente dentro do fluxo. Campos e validação do cadastro de veículo (F35): aqui muda só para onde ele volta.
 
 ### Critérios de aceite
 - US-INI-GAR-01 Cenário vagas reais: Dado 2 vagas ocupadas de 3, Quando abro o Início, Então vejo "2 de 3 ocupadas", modelo e placa nas ocupadas e "Livre" na livre, vindos da API.
 - US-INI-GAR-02 Cenário ocupar: Dado uma vaga livre, Quando escolho cliente e veículo e confirmo, Então a vaga aparece ocupada, o contador muda e o sucesso é anunciado.
 - US-INI-GAR-03 Cenário liberar: Dado uma vaga ocupada, Quando confirmo a liberação, Então ela fica livre; se cancelo, nada muda.
 - US-INI-GAR-04 Cenário conflito: Dado que a API responde 409, Quando tento ocupar, Então vejo o motivo, distinto de erro de conexão, e a lista é atualizada.
-- US-INI-GAR-05 Cenário cliente sem veículo: Dado um cliente sem veículo, Quando o escolho, Então vejo que não há veículo para ocupar a vaga e posso escolher outro cliente.
+- US-INI-GAR-05 Cenário cliente sem veículo: Dado um cliente sem veículo, Quando o escolho, Então vejo que não há veículo para ocupar a vaga, posso adicionar um (e, ao salvar, volto à escolha de veículo desse cliente) ou escolher outro cliente, E não consigo confirmar.
 - US-INI-GAR-06 Cenário carregando e erro: Dado a API lenta ou fora do ar, Quando abro o Início, Então vejo o carregamento ou o erro com tentar novamente só nesta seção.
 - US-INI-GAR-07 Cenário envio duplo: Dado uma ocupação em envio, Quando toco de novo, Então a API recebe uma única requisição.
 - US-INI-GAR-08 Cenário acessibilidade: Dado um leitor de tela, Quando percorro a seção, Então cada vaga é lida com número, situação e veículo, e a barra de ocupação não repete a informação.
