@@ -36,7 +36,7 @@ describe('tokens (FPdB8 literal values)', () => {
       ['secondary', color.text.secondary, '#6E6A66'],
       ['placeholder', color.text.placeholder, '#6E6A66'],
       ['onBrandMuted', color.text.onBrandMuted, '#B7B2AC'],
-      ['tabSelected', color.text.tabSelected, '#EE8279'],
+      ['onBrand (selected tab)', color.text.onBrand, '#FFFFFF'],
       ['errorOnBanner', color.text.errorOnBanner, '#923631'],
     ])('should keep %s at the Figma value', (_name, actual, expected) => {
       expect(actual).toBe(expected);

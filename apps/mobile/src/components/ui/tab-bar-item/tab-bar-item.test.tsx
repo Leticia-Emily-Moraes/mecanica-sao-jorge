@@ -15,12 +15,12 @@ describe('TabBarItem', () => {
       <TabBarItem
         icon="document-text-outline"
         label="Ordens"
-        accessibilityLabel="Ordens, aba selecionada"
+        accessibilityLabel="Ordens"
         selected
       />,
     );
 
-    const tab = screen.getByRole('tab', { name: 'Ordens, aba selecionada' });
+    const tab = screen.getByRole('tab', { name: 'Ordens' });
 
     expect(tab.props.accessibilityState).toMatchObject({ selected: true, disabled: false });
     expect(screen.getByText('Ordens')).toBeTruthy();
@@ -91,17 +91,42 @@ describe('TabBarItem', () => {
       {
         fontFamily: fontFamily.bodySemiBold,
         fontSize: 11,
-        color: color.text.tabSelected,
+        color: color.text.onBrand,
       },
     );
   });
 
-  it('should have no pill behind the selected item (the F34 pill left)', () => {
-    render(
-      <TabBarItem icon="people-outline" label="Clientes" accessibilityLabel="Clientes" selected />,
+  it('should draw the 40 x 22 highlight behind the icon only when selected (277:5055)', () => {
+    const hasHighlight = (): boolean =>
+      JSON.stringify(screen.toJSON()).includes(color.surface.onBrandControl);
+    const { rerender } = render(
+      <TabBarItem icon="home-outline" label="Início" accessibilityLabel="Início" selected />,
     );
 
-    expect(JSON.stringify(screen.toJSON())).not.toContain(color.action.primaryBackground);
+    expect(hasHighlight()).toBe(true);
+    expect(findAncestorStyle(screen.UNSAFE_getByType(Ionicons), 'width')).toMatchObject({
+      width: 40,
+      height: 22,
+      borderRadius: 10,
+    });
+
+    rerender(
+      <TabBarItem icon="home-outline" label="Início" accessibilityLabel="Início" selected={false} />,
+    );
+    expect(hasHighlight()).toBe(false);
+  });
+
+  it('should not truncate the label with ellipsis at large font sizes', () => {
+    render(
+      <TabBarItem
+        icon="card-outline"
+        label="Financeiro"
+        accessibilityLabel="Financeiro"
+        selected={false}
+      />,
+    );
+
+    expect(screen.getByText('Financeiro').props.numberOfLines).toBeUndefined();
   });
 
   it('should draw the white ring of 2 px with a 2 px gap only while focused (T1)', () => {
@@ -130,49 +155,27 @@ describe('TabBarItem', () => {
     expect(hasFocusRing(screen.getByRole('tab', { name: 'Clientes' }))).toBe(false);
   });
 
-  it('should reserve a 2 px ring and a 2 px gap around the item', () => {
-    render(
-      <TabBarItem icon="people-outline" label="Clientes" accessibilityLabel="Clientes" selected />,
-    );
-    let node = screen.getByRole('tab', { name: 'Clientes' }).parent;
-    while (node && StyleSheet.flatten(node.props.style as TestStyle)?.borderWidth === undefined) {
-      node = node.parent;
-    }
-
-    expect(StyleSheet.flatten(node?.props.style as TestStyle)).toMatchObject({
-      borderWidth: 2,
-      padding: 2,
-    });
-  });
-
-  it('should inset the ring 2 px from the cell and round it at radius 10 (T1 84:786, R-8)', () => {
+  it('should reserve only the 2 px ring, rounded at radius 10, so 320 fits "Financeiro"', () => {
     render(
       <TabBarItem icon="people-outline" label="Clientes" accessibilityLabel="Clientes" selected />,
     );
     const tab = screen.getByRole('tab', { name: 'Clientes' });
-    const ancestors: TestStyle[] = [];
-    for (let node = tab.parent; node; node = node.parent) {
-      const style = StyleSheet.flatten(node.props.style as TestStyle);
-      if (style) ancestors.push(style);
-    }
-    const ringIndex = ancestors.findIndex((style) => style.borderWidth !== undefined);
-    // Acima do anel, a célula é o primeiro ancestral com folga e sem borda própria.
-    const cell = ancestors
-      .slice(ringIndex + 1)
-      .find((style) => style.padding !== undefined && style.borderWidth === undefined);
 
-    expect(ancestors[ringIndex]).toMatchObject({ borderWidth: 2, borderRadius: 10 });
-    // Célula de 90 × 62 com 2 de folga: o anel mede 86 × 58, por dentro dela.
-    expect(cell).toMatchObject({ padding: 2 });
+    expect(findAncestorStyle(tab, 'borderWidth')).toMatchObject({
+      borderWidth: 2,
+      borderRadius: 10,
+      padding: 0,
+    });
+    expect(findAncestorStyle(tab, 'minHeight')).toMatchObject({ minHeight: 62 });
   });
 
-  it('should draw the selected item with the approved #EE8279 and announce it as selected', () => {
+  it('should draw the selected item in white and announce it as selected (277:5058)', () => {
     render(
       <TabBarItem icon="people-outline" label="Clientes" accessibilityLabel="Clientes" selected />,
     );
 
     expect(StyleSheet.flatten(screen.getByText('Clientes').props.style as TestStyle).color).toBe(
-      '#EE8279',
+      '#FFFFFF',
     );
     expect(screen.getByRole('tab', { name: 'Clientes' }).props.accessibilityState).toMatchObject({
       selected: true,
@@ -187,7 +190,7 @@ describe('TabBarItem', () => {
     const icon = screen.UNSAFE_getByType(Ionicons);
 
     expect(icon.props.size).toBe(22);
-    expect(icon.props.color).toBe('#EE8279');
+    expect(icon.props.color).toBe('#FFFFFF');
     expect(findAncestorStyle(screen.getByText('Clientes'), 'gap')).toMatchObject({ gap: 4 });
   });
 
