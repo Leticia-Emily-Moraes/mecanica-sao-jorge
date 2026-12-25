@@ -8,15 +8,15 @@ Perfis `ADMIN` e `FUNCIONARIO` não têm diferença de permissão ainda (decisã
 
 ## 1. Navegação geral
 
-Estrutura sugerida: login fora da navegação principal; depois do login, tab bar com 4 seções.
+Login fora da navegação principal; depois do login, tab bar com 5 seções (F47, `docs/design/F47-especificacao-tab-bar-5-itens.md`).
 
 ```
 [Login]
    ↓
-[Tab: Ordens de Serviço] [Tab: Clientes] [Tab: Catálogo] [Tab: Financeiro]
+[Tab: Início] [Tab: Ordens] [Tab: Clientes] [Tab: Catálogo] [Tab: Financeiro]
 ```
 
-"Catálogo" agrupa Serviços e Peças/Estoque (são cadastros de apoio, não merecem tab própria cada um). Espaço reservado para um 5º tab "Início/Dashboard" quando o backlog de indicadores for implementado — não criar tab vazia agora.
+"Catálogo" agrupa Serviços e Peças/Estoque (são cadastros de apoio, não merecem tab própria cada um). "Início" mostra o estado vazio até a F53/F54. "Financeiro" fica indisponível até a F43.
 
 ---
 
