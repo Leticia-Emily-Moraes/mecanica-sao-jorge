@@ -79,8 +79,7 @@ class LancamentoManualContratoTest {
   @ParameterizedTest
   @ValueSource(strings = {"NaN", "Infinity", "01", "1,50"})
   void shouldAnswerBadRequestWhenNumberIsNotJson(String valor) throws Exception {
-    MockHttpServletResponse resposta =
-        enviar(corpo("\"SAIDA\"", valor, "\"x\"", "\"2026-11-05\""));
+    MockHttpServletResponse resposta = enviar(corpo("\"SAIDA\"", valor, "\"x\"", "\"2026-11-05\""));
 
     assertThat(resposta.getStatus()).isEqualTo(400);
   }
@@ -88,8 +87,7 @@ class LancamentoManualContratoTest {
   @ParameterizedTest
   @ValueSource(strings = {"1e1000000000", "1e-1000000000", "99999999999999999999.99"})
   void shouldRejectAmountWhenMagnitudeIsAbsurd(String valor) throws Exception {
-    MockHttpServletResponse resposta =
-        enviar(corpo("\"SAIDA\"", valor, "\"x\"", "\"2026-11-05\""));
+    MockHttpServletResponse resposta = enviar(corpo("\"SAIDA\"", valor, "\"x\"", "\"2026-11-05\""));
 
     assertThat(resposta.getStatus()).isEqualTo(400);
   }
@@ -97,8 +95,7 @@ class LancamentoManualContratoTest {
   @ParameterizedTest
   @ValueSource(strings = {"0.01", "99999999.99", "1500", "1e2"})
   void shouldAcceptAmountWhenAtBoundaryOrAlternativeNotation(String valor) throws Exception {
-    MockHttpServletResponse resposta =
-        enviar(corpo("\"SAIDA\"", valor, "\"x\"", "\"2026-11-05\""));
+    MockHttpServletResponse resposta = enviar(corpo("\"SAIDA\"", valor, "\"x\"", "\"2026-11-05\""));
 
     assertThat(resposta.getStatus()).isEqualTo(200);
   }
