@@ -34,7 +34,9 @@ O que existe hoje:
 - **Reidratação de sessão** (`app/index.tsx`): ao abrir o app, decide sem
   interação do usuário entre Login e Início a partir do token salvo no
   `expo-secure-store` — cobre os estados de carregando e erro dessa decisão
-  (ver "Decisão: Perfil sem endpoint próprio" abaixo);
+  (ver "Decisão: Perfil sem endpoint próprio" abaixo). Token com `exp` vencido é
+  apagado e leva ao Login com o aviso de sessão expirada, mesmo sem rede;
+  revogação e assinatura só a API confere (401);
 - **Fontes (F41)**: Barlow Condensed e Inter vêm dos pacotes
   `@expo-google-fonts/barlow-condensed` e `@expo-google-fonts/inter` (fontes
   OFL-1.1), embutidas no bundle por `expo-font`; só os 5 pesos que

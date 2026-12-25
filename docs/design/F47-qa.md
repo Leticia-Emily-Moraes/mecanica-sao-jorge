@@ -6,6 +6,28 @@ Data: 25/12/2026. iPhone 17 Pro (iOS 26.5, Expo Go), API e MySQL descartáveis, 
 
 Não liberar ainda: falta a aprovação do nó 277:5053 (A1) e há um rótulo cortado (A2).
 
+## Correções (ORLA, 25/12/2026)
+
+O veredito e a tabela abaixo descrevem o estado anterior a estas correções; a reavaliação é do CRIVO.
+
+| Achado | Situação | Verificação |
+| --- | --- | --- |
+| A1 aprovação | **Aberto**, depende da pessoa | — |
+| A2 rótulo cortado | Corrigido: a barra é remontada quando a fonte muda | iPhone 17 Pro (iOS 26.5): reproduzido antes, "Início" inteiro depois (captura 09) |
+| A3 token vencido | Corrigido para `exp` vencido ao abrir o app | iPhone 17 Pro: token vencido fictício abre o Login com aviso (captura 10); teste nas 4 rotas |
+| A4 histórico | Corrigido: no máximo Início e aba atual | iPhone 17 Pro, `onPress` pelo inspetor; teste. Voltar do Android não executado |
+| A5 convenções | Lint e `CHANGELOG.md` corrigidos; commits em inglês mantidos (não reescrevo histórico) | Lint: 20 avisos, nenhum nos arquivos da F47 |
+
+Continua aberto:
+
+- Token rejeitado pela API com `exp` válido (revogado, usuário inativo, assinatura) ainda mostra o Início até a primeira chamada responder 401. Não há rota de conferência de sessão na API.
+- Sessão que vence com o app já aberto só é percebida na próxima chamada ou abertura.
+- Fora da barra: com a fonte trocada em execução, o texto do estado vazio do Início continua cortado (captura 09). O conteúdo do Início não foi alterado.
+
+![Fonte trocada, corrigido](F47-capturas/09-fonte-trocada-corrigido.png) ![Sessão vencida](F47-capturas/10-sessao-vencida-login.png)
+
+Depois das correções: `test` (sem `real-api`) 155 suítes e 1318 testes passando; `typecheck` sem erros; `lint` 0 erros e 20 avisos; `format:check` sem pendências.
+
 ## Critérios
 
 | US-INI-NAV | Resultado | Evidência |
