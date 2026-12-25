@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 
 import { autenticar } from '@/services/auth-service';
 import type { Usuario } from '@/services/auth-types';
+import { isTokenRejected } from '@/services/session-check';
 import { clearStoredSession, readStoredSession, saveSession } from '@/services/session-storage';
 import { isTokenExpired } from '@/services/token-expiry';
 
@@ -32,7 +33,12 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
     try {
       const sessao = await readStoredSession();
 
-      if (sessao && isTokenExpired(sessao.token, Date.now())) {
+      // Segue em `carregando` até a API dizer se aceita o token: um token recusado
+      // não pode abrir o Início nem a barra (US-INI-NAV-05).
+      if (
+        sessao &&
+        (isTokenExpired(sessao.token, Date.now()) || (await isTokenRejected(sessao.token)))
+      ) {
         await clearStoredSession();
         setTokenAtual(null);
         setStatus({ tipo: 'naoAutenticado', sessaoExpirada: true });

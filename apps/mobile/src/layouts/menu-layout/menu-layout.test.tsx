@@ -5,6 +5,7 @@ import { Pressable } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
+import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 
 import MenuLayout from './menu-layout';
 
@@ -50,6 +51,8 @@ describe('MenuLayout', () => {
   beforeEach(() => {
     secureStoreMock.__limparArmazenamentoDeTeste();
     jest.clearAllMocks();
+    // Borda de rede: a retomada confere o token na API.
+    mockFetch().mockResolvedValue(fakeResponse(200, {}));
   });
 
   it('should redirect to /login and render nothing when there is no stored session (US-MENU-08)', async () => {
