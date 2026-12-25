@@ -65,8 +65,7 @@ class PagamentoRegistroLogVerbosoIT extends OrdemServicoItemSuporte {
         .doesNotContain("9876.54", "8765.43", "7654.32", "6543.219", "1111.11");
   }
 
-  private ResultActions pagar(long parcela, String valor)
-      throws Exception {
+  private ResultActions pagar(long parcela, String valor) throws Exception {
     return enviar(
         post("/api/v1/parcelas/" + parcela + "/pagamentos"),
         "{\"valor\":" + valor + ",\"formaPagamento\":\"PIX\"}");
