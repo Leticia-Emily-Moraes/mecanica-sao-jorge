@@ -93,6 +93,10 @@ evitar fluxo órfão) em [`diagrams/navegacao-wireframe-f24.md`](diagrams/navega
 | [ADR-061](adr/ADR-061-validar-as-transicoes-de-status-da-os-num-mapa-unico-no-service-usado-pelo-patch-e-pelo-get.md) | Validar as transições de status da OS num mapa único no service, usado pelo PATCH e pelo GET, com 422 `OS_TRANSICAO_INVALIDA` (F20; bloqueia F21 e a tela de status) | Proposto | 2026-12-24 |
 | [ADR-062](adr/ADR-062-devolver-as-pecas-no-cancelamento-da-os-com-um-ajuste-por-peca-na-mesma-transacao-sob-o-lock-da-os.md) | Devolver as peças no cancelamento da OS com um `AJUSTE` por peça, na mesma transação e sob o lock da OS, sem devolução em dobro (F20; aplica o ADR-047, o ADR-053 e o ADR-060) | Proposto | 2026-12-24 |
 | [ADR-063](adr/ADR-063-gravar-data-fechamento-da-os-ao-entrar-em-entregue-ou-cancelada.md) | Gravar `data_fechamento` da OS ao entrar em `ENTREGUE` ou `CANCELADA`, por migration aditiva (F20; responde ao T10 do ADR-061; nada é implementado antes do aceite) | Proposto | 2026-12-24 |
+| [ADR-066](adr/ADR-066-guardar-o-lancamento-manual-em-financeiro-com-vinculos-opcionais-e-descricao-obrigatoria-sem-pagamento.md) | Guardar o lançamento manual em `financeiro`, com vínculos opcionais e descrição obrigatória quando não há pagamento; a entidade continua `Financeiro` (F32; vale para F22, F23, F31 e F43; complementa o ADR-064) | Proposto | 2026-12-24 |
+| [ADR-067](adr/ADR-067-nomear-campos-do-json-em-camelcase-com-o-nome-completo-da-entidade-mais-id.md) | Nomear campos do JSON em camelCase, com o nome completo da entidade mais `Id`: `ordemServicoId`, `pagamentoId`, `lancamentoId` (F32; vale para toda rota nova; complementa o ADR-007) | Proposto | 2026-12-24 |
+
+**Números 066 e 067 (2026-12-24, F32).** Conferido com `git log --all`: o maior número em qualquer ramo era 065. O 064 e o 065 estão no ramo da F22 e entram neste índice com ela.
 
 **Números 061, 062 e 063 (2026-12-24, F20).** Conferido com `git log --all -- docs/architecture/adr/`: o maior número em qualquer ramo era 060 antes do 061. O 063 foi conferido no mesmo dia e estava livre. O 061 e o 062 foram revistos no mesmo dia, ainda propostos.
 
@@ -337,6 +341,7 @@ Regra do ADR-044 (ramo da F17), aplicada ao Catálogo pelo [ADR-045](adr/ADR-045
 | V16 | F12 | `servicos` | só `ck_servicos_valor_padrao_mao_obra_positivo` e `ck_servicos_tempo_estimado_horas_positivo`, sem coluna nova (recomendação da F05a na matriz de reconciliação) | provisória (era V15 até 2026-12-24; a F18 usou esse número); o número definitivo é o maior da `main` + 1 no rebase da F12 |
 | nenhuma | F19 | n/a | sem migration (ADR-059 e ADR-060) | conferido em 2026-12-24 |
 | nenhuma | F20 | n/a | sem migration (ADR-061 e ADR-062); `data_fechamento` da OS à espera do aceite do ADR-063: se aceito, usa o maior número da `main` mais 1 | conferido em 2026-12-24 |
+| a definir | F32 | `financeiro` | `descricao VARCHAR(255) NULL`, `ck_financeiro_tipo_exato` e `ck_financeiro_manual_com_descricao` ([ADR-066](adr/ADR-066-guardar-o-lancamento-manual-em-financeiro-com-vinculos-opcionais-e-descricao-obrigatoria-sem-pagamento.md), proposto). `valor` e `data_movimento` são da V17 da F22, e a F32 não os recria | DDL provado em MySQL 8.4 em 2026-12-24, sem arquivo criado; usa o maior número da `main` mais 1 depois da F22. O mesmo PR fecha a linha `financeiro` da matriz de reconciliação |
 
 Ordem de merge fechada em 2026-11-27 com o aceite do ADR-048: V12 (F11) antes da V13 (F14), conforme a seção "Ordem de integração dos ADR-041 a 052 na main".
 

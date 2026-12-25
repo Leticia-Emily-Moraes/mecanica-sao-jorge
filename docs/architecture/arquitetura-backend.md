@@ -255,6 +255,60 @@ Status, nesta ordem de precedência: `PAGO` (pago >= previsto), `ATRASADO` (venc
 `PagamentoController`, `PagamentoService`/`Impl`, `PagamentoRepository`, `Pagamento`, `PagamentoRequestDTO`. Ao registrar um `Pagamento`, o service dispara a criação do lançamento em `Financeiro` (regra já definida no `CLAUDE.md`).
 `FinanceiroController`, `FinanceiroService`/`Impl`, `FinanceiroRepository`, `Financeiro`, `FinanceiroResponseDTO` — aceita lançamento manual sem OS associada (despesas).
 
+#### Contrato: `POST /api/v1/financeiro` (F32, ADR-066 e ADR-067, propostos)
+
+Especificação; ainda não implementado. Depende da V17 e do `FinanceiroService` da F22. Exige JWT.
+
+| Campo de entrada | Regra | Leitura |
+|---|---|---|
+| `tipo` | obrigatório, texto exato `ENTRADA` ou `SAIDA` | desserializador novo, no molde de `TipoMovimentacaoEstritoOuNuloDeserializer`, com `@NotNull` |
+| `valor` | obrigatório, número JSON maior que zero, até 8 inteiros e 2 casas | `DecimalEstritoOuNuloDeserializer`, com `@NotNull`, `@Positive` e `@Digits(integer = 8, fraction = 2)` |
+| `descricao` | obrigatória, 1 a 255 caracteres depois de aparar as pontas | `TextoEstritoOuNuloDeserializer`, `AparoUnicode.aparar`, `@NotBlank` e `@Size(max = 255)` |
+| `data` | obrigatória, `AAAA-MM-DD`, dia existente, ano a partir de 1000, não futura em `America/Sao_Paulo` | desserializador novo que devolve nulo, com `@NotNull`; futura é julgada no service |
+
+O `DataIsoEstritaDeserializer` da F22 não serve: ele lança erro e o 400 sai como `CORPO_INVALIDO`, sem campo. O critério 07 pede o campo `data`. A interpretação do texto deve ser a mesma nos dois, num método só.
+
+Qualquer outro campo no corpo, inclusive `ordemServicoId` e `pagamentoId`, é ignorado.
+
+Resposta 201, com `Location: /api/v1/financeiro/{id}` (a rota de leitura chega com a F23; até lá esse endereço não responde). Exemplo ilustrativo:
+
+```json
+{
+  "id": 12,
+  "tipo": "SAIDA",
+  "valor": 1500.00,
+  "descricao": "Aluguel de novembro",
+  "data": "2026-11-05",
+  "ordemServicoId": null,
+  "pagamentoId": null
+}
+```
+
+| Status | Código | Campo | Quando | Mensagem |
+|---|---|---|---|---|
+| 400 | `VALIDACAO_CAMPO` | `tipo` | ausente, outra caixa, outro texto ou outro tipo | O tipo deve ser ENTRADA ou SAIDA |
+| 400 | `VALIDACAO_CAMPO` | `valor` | ausente ou que não é número | Informe um valor válido |
+| 400 | `VALIDACAO_CAMPO` | `valor` | zero ou negativo | O valor deve ser maior que zero |
+| 400 | `VALIDACAO_CAMPO` | `valor` | mais de 2 casas ou de 8 inteiros | O valor deve ter no máximo 8 dígitos inteiros e 2 casas decimais |
+| 400 | `VALIDACAO_CAMPO` | `descricao` | ausente, vazia, só espaços ou que não é texto | Informe a descrição |
+| 400 | `VALIDACAO_CAMPO` | `descricao` | mais de 255 caracteres | A descrição deve ter no máximo 255 caracteres |
+| 400 | `VALIDACAO_CAMPO` | `data` | ausente, fora do formato ou dia inexistente | Informe uma data válida no formato AAAA-MM-DD |
+| 400 | `VALIDACAO_CAMPO` | `data` | futura | A data não pode ser futura |
+| 400 | `CORPO_INVALIDO` | nenhum | JSON ilegível | a que já existe |
+| 401 | `NAO_AUTENTICADO` | nenhum | sem token, inválido ou expirado | a que já existe |
+| 500 | `ERRO_INTERNO` | nenhum | banco fora do ar | a que já existe |
+
+Data futura só é reportada quando os outros campos estão certos, porque o service roda depois do Bean Validation. Log: `financeiro.criar lancamentoId= tipo= usuarioId=`, só depois do commit, sem valor nem descrição.
+
+| Pacote | Classe | Mudança |
+|---|---|---|
+| `controller` | `FinanceiroController` | nova |
+| `dto` | `LancamentoManualRequest`, `LancamentoResponse`, desserializadores de tipo e de data | novas |
+| `mapper` | `LancamentoMapper`: `dataMovimento` para `data`, `ordem.id` para `ordemServicoId`, `pagamento.id` para `pagamentoId` | nova |
+| `service` | `FinanceiroService.criarManual` | método novo; o construtor ganha `Clock` e o mapper |
+| `entity` | `Financeiro.descricao` | campo novo |
+| `exception` | subclasse de `CampoInvalidoException` para data futura | nova |
+
 ### Usuário / Autenticação
 `AuthController` (`/api/v1/auth/login`), `UsuarioService`/`Impl`, `UsuarioRepository`, `Usuario`, `Perfil` (enum), `LoginRequestDTO`, `LoginResponseDTO` (token JWT). Sem `UsuarioController` de CRUD público por ora — fora do escopo até existir tela de gestão de funcionários.
 
