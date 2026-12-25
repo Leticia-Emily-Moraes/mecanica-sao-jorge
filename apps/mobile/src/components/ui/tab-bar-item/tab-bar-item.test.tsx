@@ -111,7 +111,12 @@ describe('TabBarItem', () => {
     });
 
     rerender(
-      <TabBarItem icon="home-outline" label="Início" accessibilityLabel="Início" selected={false} />,
+      <TabBarItem
+        icon="home-outline"
+        label="Início"
+        accessibilityLabel="Início"
+        selected={false}
+      />,
     );
     expect(hasHighlight()).toBe(false);
   });

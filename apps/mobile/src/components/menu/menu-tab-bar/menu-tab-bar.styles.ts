@@ -1,7 +1,15 @@
 import type { ViewStyle } from 'react-native';
 import { StyleSheet } from 'react-native';
 
-import { color, layout, size } from '@/theme/tokens';
+import { color, focusRingWidth, layout, size } from '@/theme/tokens';
+
+/** Medidas da conta que decide entre uma e duas linhas. */
+export const visual = {
+  maxWidth: layout.tabBarMaxWidth,
+  /** Rótulo mais longo em fonte 100% e a borda do anel de foco dos dois lados. */
+  widestLabel: layout.tabWidestLabel,
+  ringWidth: 2 * focusRingWidth,
+} as const;
 
 export const styles = StyleSheet.create({
   wrapper: {

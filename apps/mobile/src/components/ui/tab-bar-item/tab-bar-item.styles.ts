@@ -1,7 +1,16 @@
 import type { TextStyle } from 'react-native';
 import { StyleSheet } from 'react-native';
 
-import { color, iconSize, layout, opacity, radius, size, spacing, typography } from '@/theme/tokens';
+import {
+  color,
+  iconSize,
+  layout,
+  opacity,
+  radius,
+  size,
+  spacing,
+  typography,
+} from '@/theme/tokens';
 
 export const styles = StyleSheet.create({
   // Sem folga na célula nem no anel: em 320 sobram 60 para "Financeiro" (55).

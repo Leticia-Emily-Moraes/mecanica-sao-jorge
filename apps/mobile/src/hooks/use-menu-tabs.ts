@@ -21,9 +21,7 @@ const ABAS = Object.keys(ROTAS) as ReadonlyArray<keyof typeof ROTAS>;
 
 /** Aba escolhida a partir do caminho, incluindo as telas internas do módulo. */
 export function tabDoCaminho(caminho: string): MenuTabKey | null {
-  return (
-    ABAS.find((aba) => caminho === ROTAS[aba] || caminho.startsWith(`${ROTAS[aba]}/`)) ?? null
-  );
+  return ABAS.find((aba) => caminho === ROTAS[aba] || caminho.startsWith(`${ROTAS[aba]}/`)) ?? null;
 }
 
 /** A barra só aparece na tela raiz de cada aba. */
