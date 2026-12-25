@@ -58,7 +58,7 @@ const razao = (a, b) => {
 
 test('should match the documented contrast ratios and meet WCAG AA', () => {
   const pares = linhas(8).filter((c) => c.length === 5 && c[1].startsWith('`#'));
-  assert.equal(pares.length, 12);
+  assert.equal(pares.length, 14);
   for (const [nome, frente, fundo, declarada, minimo] of pares) {
     const real = razao(frente.replaceAll('`', ''), fundo.replaceAll('`', ''));
     assert.ok(Math.abs(real - Number(declarada)) < 0.011, `${nome}: real ${real.toFixed(2)}`);
@@ -68,9 +68,24 @@ test('should match the documented contrast ratios and meet WCAG AA', () => {
 
 test('should key every new text with area.componente.texto', () => {
   const textos = linhas(7).filter((c) => c[0].startsWith('`'));
-  assert.equal(textos.length, 20);
+  assert.equal(textos.length, 27);
   for (const [chave] of textos) assert.match(chave, /^`[a-z]+\.[a-zA-Z]+\.[a-zA-Z]+`$/);
   assert.equal(new Set(textos.map((c) => c[0])).size, textos.length);
+});
+
+test('should link captures that exist as PNG files', () => {
+  const capturas = [...doc.matchAll(/\((f46-capturas\/[^)]+\.png)\)/g)].map((m) => m[1]);
+  assert.equal(capturas.length, 9);
+  for (const c of capturas) {
+    assert.equal(fs.readFileSync(path.join(aqui, c)).toString('latin1', 1, 4), 'PNG', c);
+  }
+});
+
+test('should expect "Livre" for the free slot in the front story', () => {
+  const produto = fs.readFileSync(path.join(aqui, '../product/F46-F51-fluxo-menu-principal.md'), 'utf8');
+  const historia = produto.split('\n').find((l) => l.includes('US-INI-GAR-01'));
+  assert.match(historia, /"Livre" na livre/);
+  assert.doesNotMatch(produto, /Sem veículo"/);
 });
 
 test('should keep approval pending until someone records it', () => {

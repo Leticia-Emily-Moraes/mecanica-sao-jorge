@@ -986,4 +986,6 @@ Capturas em `docs/design/f29-capturas/`. **Aguardando aprovação; a F39 segue s
 
 Seção [`373:9123`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=373-9123) na página `20:2132` do arquivo de referência `FPdB8RymAnN81pbKfizdzE`: estados de Garagem e Pagamentos, fluxos de ocupar e liberar, lista longa, componente de aba (`376:10993`), anotações de acessibilidade e 7 pontos de partida. Frames, ids e medidas: `docs/design/F46-prototipo-inicio.md`.
 
-Aprovação (Product Owner): **pendente**, sem data. Versão nomeada: **não salva** (permissão da ferramenta não concedida). Modo Present não percorrido.
+Ajustes da revisão (2026-12-25): "Livre" nas vagas sem veículo, tempo na vaga, 21 barras trocadas por instâncias de `376:10993` com pílula branca, áreas de toque de 44 × 44 em Perfil e Voltar, "Cancelar" ligado em quatro diálogos, vagas clicáveis no A7 e frame de origem `276:4987` corrigido (ordem das parcelas e "Livre"). Capturas em `docs/design/f46-capturas/`.
+
+Aprovação (Product Owner): **pendente**, sem data. Versão nomeada: **não criada** (depende da aprovação). Modo Present não percorrido.

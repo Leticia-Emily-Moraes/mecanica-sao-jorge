@@ -27,7 +27,7 @@ test('should list every frame code when a Present script cites it', () => {
   assert.deepEqual(citados.filter((codigo) => !listados.has(codigo)), []);
 });
 
-test('should reach 44x44 when Perfil and Voltar are measured', { todo: 'F46-QA-01: desenhados com 36x36' }, () => {
+test('should reach 44x44 when Perfil and Voltar are measured', () => {
   const [, largura, altura] = secao(8).match(/Perfil e Voltar medem (\d+) × (\d+)/);
 
   assert.ok(Number(largura) >= 44 && Number(altura) >= 44, `${largura}x${altura}`);
@@ -40,8 +40,9 @@ const luminancia = (hex) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
-test('should reach 3:1 when the selected tab pill is compared with the bar', { todo: 'F46-QA-02: pílula #33575D sobre #1E3A3F' }, () => {
-  const razao = (luminancia('#33575D') + 0.05) / (luminancia('#1E3A3F') + 0.05);
+test('should reach 3:1 when the selected tab pill is compared with the bar', () => {
+  const [, pilula, barra] = secao(8).match(/\| Pílula da aba selecionada sobre a barra \| `(#\w{6})` \| `(#\w{6})`/);
+  const razao = (luminancia(pilula) + 0.05) / (luminancia(barra) + 0.05);
 
   assert.ok(razao >= 3, razao.toFixed(2));
 });
