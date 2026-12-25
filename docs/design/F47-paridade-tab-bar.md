@@ -47,6 +47,18 @@ Não são divergência: célula de 80,4 pt no app contra 72 no frame (largura do
 
 Não comparado: foco de teclado, leitor de tela, pressionado, 320 pt e fonte em 200% (ver `F47-qa.md`).
 
+## Depois da revisão humana de 2026-12-25 (ESQUADRO, só leitura)
+
+| Figma F46-A1 `373:9124` | Figma `276:4987`, barra `277:5053` (gate) |
+|---|---|
+| ![F46-A1](F47-capturas/paridade/figma-frame-f46-a1-373-9124.png) | ![frame](F47-capturas/paridade/figma-frame-276-4987.png) |
+
+- D6 confirmada em tela: `373:9207` usa destaque branco cheio com ícone escuro; `277:5053`, branco a 12%. Decisão em `figma.md`.
+- D4 e D5: vetores de `277:5053` salvos em `F47-capturas/vetores/`; troca especificada na seção 11.1 da especificação.
+- O1 (destaque no topo): correção na seção 11.4.
+- Não comparei os SVGs de `376:10993` com os de `277:5053`; só a imagem.
+- O item Início inserido na passagem anterior em `20:1102`, `20:1340`, `20:1544` e `20:1850` mexeu em componentes da F34, apesar do pedido de não alterar as entregas da F33 e F34. Não desfiz; a pessoa decide.
+
 ## Revisão de 2026-12-25 (ESQUADRO, segunda passagem)
 
 **Não houve captura nova do app.** O simulador com este projeto estava no Login, e subir API e Metro próprios para entrar não foi autorizado na sessão. As capturas do app acima são as de `03245d8`. Desde então, `git diff 03245d8 HEAD -- apps/mobile` só mostra três arquivos de teste e a remoção de um texto sem uso em `strings.ts`; nenhum componente, estilo ou token da barra mudou. O Figma foi relido nesta passagem (sessão `ccfcb1ed-4be3-4ea7-99e1-e9d0fc12511e`, só leitura).

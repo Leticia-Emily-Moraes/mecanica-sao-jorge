@@ -49,9 +49,9 @@ Hierarquia: cabeçalho, conteúdo da tela, barra ancorada na base. Na barra, o s
 | Altura mínima da barra | `size.tabBar` | 62 |
 | Indisponível | `opacity.unavailable` | 0,5 |
 
-Os dois tokens novos existem porque nenhum atual descreve o destaque (`radius.tabFocus` tem o mesmo valor, mas é do foco). Não há componente novo: `MenuTabBar` e `TabBarItem` resolvem.
+Os dois tokens novos existem porque nenhum atual descreve o destaque (`radius.tabFocus` tem o mesmo valor, mas é do foco). `MenuTabBar` e `TabBarItem` resolvem a barra; o único componente novo é o `TabIcon` (11.1).
 
-Ícones (Ionicons, já usado): `home-outline` (novo), `document-text-outline`, `people-outline`, `cube-outline`, `card-outline`. O desenho do Ionicons não é idêntico ao vetor do Figma (pendência P-10 da F41).
+Ícones: os vetores do frame, não o Ionicons (revisão humana de 25/12, ver 11.1).
 
 ## 4. Estados do item
 
@@ -140,3 +140,51 @@ Testes que fixam 4 itens ou o coral: `menu-shell.test.tsx`, `menu-tab-bar.test.t
 3. **Retenção (dúvida 1):** `docs/security/lgpd-registro-dados-pessoais.md` registra proposta, não aprovada (P1, D2): cliente e veículo por 5 anos após o último evento, ou 12 meses sem OS; OS e valores por 5 anos. Base proposta: art. 7º, V (mais II no fiscal). A F47 não coleta nem grava dado.
 4. **Aparelho:** larguras de texto, quebra, foco e leitor de tela não foram testados.
 5. **Skills do Figma:** não há `get_figma_skill` nesta sessão; li o arquivo sem carregá-las.
+
+## 11. Retorno da revisão humana (25/12, 17:20)
+
+Esta seção prevalece sobre as anteriores. Releitura do Figma só leitura, sessão `15eb53bc-c5eb-4181-8370-1bf83c9fdaae`: `276:4987`, `277:5053`, `373:9124`, `373:9207`, `376:10993`. Os comentários do arquivo não foram lidos (permissão negada).
+
+**Achado:** o nome de `276:4987` hoje é "Início — Menu principal (origem; para o app use F46-A1)". Em F46-A1 (`373:9124`, seção "aguardando aprovação"), a barra `373:9207` usa o componente `376:10993` e o selecionado é **branco cheio com ícone escuro**. Em `277:5053`, é branco a 12% com ícone branco. Mantenho os 12% (frame do gate) até a pessoa decidir. Captura: `F47-capturas/paridade/figma-frame-f46-a1-373-9124.png`.
+
+### 11.1 Ícones
+
+Vetores exportados de `277:5053` em `F47-capturas/vetores/` (`inicio`, `ordens`, `clientes`, `catalogo`, `financeiro`): 22 × 22, sem preenchimento, traço 1,83333, ponta e junção redondas.
+
+- Cor do traço vem do token do estado; a cor fixa do arquivo exportado não vai para o código. Descartar também `preserveAspectRatio`, `overflow` e `style`.
+- Instalar com `npx expo install react-native-svg` (deixa o SDK 54 escolher a versão; não conferi qual).
+- Componente novo `TabIcon` (`tab`, `color`, `size`), em `components/ui/tab-icon/`. Justificativa: nenhum componente existente desenha esses vetores. A alternativa sem dependência (PNG em 1x, 2x e 3x com `tintColor`) cria 15 binários; recomendo o SVG.
+- `TabBarItem.icon` deixa de ser nome do Ionicons e passa a ser a chave da aba.
+- Ícone decorativo, fora da árvore de acessibilidade. Indisponível segue a 50%.
+- Testes: cada aba desenha o seu vetor; cor por estado.
+
+### 11.2 Token recusado na retomada (critério 5)
+
+Hoje `inicializar` (`hooks/use-auth.tsx`) só confere o vencimento local; um token recusado abre o Início.
+
+1. Com sessão não vencida, manter `carregando` e chamar `GET /api/v1/servicos?size=1` (não traz dado pessoal).
+2. 401: apagar a sessão e ir a `naoAutenticado` com `sessaoExpirada`. Login, sem Início nem barra.
+3. Sem rede, tempo esgotado ou 5xx: manter a sessão; a tela mostra o erro.
+4. Tempo limite na chamada (sugestão: 5 s), para a abertura não travar.
+
+Testes: 401 por deep link em `/inicio`, `/ordens-servico`, `/clientes` e `/catalogo`; falha de rede e 500 mantêm a sessão. Não há rota de conferência de sessão na API; criar uma seria escopo do backend.
+
+### 11.3 Toque duplo
+
+`selectTab` compara com o `pathname`, que ainda é o antigo no segundo toque. Proposta: marca síncrona (`useRef`) de navegação em andamento, que ignora **qualquer** toque de aba até o `pathname` mudar (dois toques em abas diferentes também empilhariam duas telas).
+
+Testes: dois toques na mesma `act`, na mesma aba e em abas diferentes, deixam uma tela só e o voltar leva ao Início; depois de voltar, a aba responde de novo.
+
+### 11.4 Destaque no topo em duas linhas (critério 7)
+
+`paddingVertical: spacing.xs` só em `cellWrapped`, para o destaque ficar a pelo menos 4 do topo. Teste de estilo.
+
+Largura real de 320 (sugestão não testada): emulador Android com `adb shell wm size 640x1280`, `adb shell wm density 320` e `adb shell settings put system font_scale 2.0`; desfazer com `wm size reset`, `wm density reset` e `font_scale 1.0`.
+
+### 11.5 Anúncio de erro (critério 13)
+
+Só aparelho comprova: roteiro em `F47-qa.md`. Se o anúncio for engolido na troca de tela no iOS, hipótese a testar: `AccessibilityInfo.announceForAccessibilityWithOptions` com `queue: true`.
+
+### 11.6 Tarefas 5 e 7
+
+Conferidas, concluídas no código. Tarefa 5: `mostrarTabBar` só nas quatro rotas, com teste das telas internas. Tarefa 7: a busca não achou teste que ainda fixe 4 itens, falta de navegação ou nada selecionado. Sobra o comentário "4 itens" em `screens/home/home-screen.tsx:12`, para o ORLA corrigir.
