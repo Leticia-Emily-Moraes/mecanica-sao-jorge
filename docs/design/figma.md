@@ -981,3 +981,9 @@ Seção [`356:7911`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id
 Fora da seção, em nós criados nesta operação: variável `navegacao/origemOS` (`365:9050`), voltar do detalhe de OS (`I225:5322;174:3019`), cartão `328:9469` e ícones no selo de status `170:2935` da F28.
 
 Capturas em `docs/design/f29-capturas/`. **Aguardando aprovação; a F39 segue sem aprovação** e o modo Present não foi percorrido. Detalhe, links, textos e dúvidas: `docs/design/F29-prototipo-financeiro.md`.
+
+### F46 · Protótipo do Início: estados e fluxo de vagas (2026-12-24, ESQUADRO)
+
+Seção [`373:9123`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=373-9123) na página `20:2132` do arquivo de referência `FPdB8RymAnN81pbKfizdzE`: estados de Garagem e Pagamentos, fluxos de ocupar e liberar, lista longa, componente de aba (`376:10993`), anotações de acessibilidade e 7 pontos de partida. Frames, ids e medidas: `docs/design/F46-prototipo-inicio.md`.
+
+Aprovação (Product Owner): **pendente**, sem data. Versão nomeada: **não salva** (permissão da ferramenta não concedida). Modo Present não percorrido.
