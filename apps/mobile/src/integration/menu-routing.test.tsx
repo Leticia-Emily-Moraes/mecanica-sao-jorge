@@ -399,6 +399,15 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
     expect(router.canGoBack()).toBe(false);
   });
 
+  // Achado B3: sem Início no histórico, o voltar sai do app em vez de ir ao Login.
+  it('should have no login to go back to when cold started by deep link on /clientes (US-INI-NAV-09)', async () => {
+    await openWithSession('/clientes');
+
+    expect(app.getPathname()).toBe('/clientes');
+    expectOnlySelected('Clientes');
+    expect(router.canGoBack()).toBe(false);
+  });
+
   it.each([
     ['Ordens', '/ordens-servico'],
     ['Catálogo', '/catalogo'],
