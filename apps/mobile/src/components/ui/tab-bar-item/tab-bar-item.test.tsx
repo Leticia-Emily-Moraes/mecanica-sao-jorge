@@ -140,6 +140,26 @@ describe('TabBarItem', () => {
     expect(cell()?.flex).toBeUndefined();
   });
 
+  it('should keep the highlight 4 away from the top only when wrapped in two rows', () => {
+    const item = (wrapped: boolean) => (
+      <TabBarItem
+        icon="inicio"
+        label="Início"
+        accessibilityLabel="Início"
+        selected
+        wrapped={wrapped}
+      />
+    );
+    const cell = () => findAncestorStyle(screen.getByRole('tab'), 'minHeight');
+    const { rerender } = render(item(true));
+
+    expect(cell()).toMatchObject({ paddingVertical: 4 });
+
+    rerender(item(false));
+
+    expect(cell()?.paddingVertical).toBeUndefined();
+  });
+
   it('should draw the white ring of 2 px with a 2 px gap only while focused (T1)', () => {
     render(<TabBarItem icon="clientes" label="Clientes" accessibilityLabel="Clientes" selected />);
     const ring = (): boolean =>

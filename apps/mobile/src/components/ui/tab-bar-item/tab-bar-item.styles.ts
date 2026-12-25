@@ -26,6 +26,8 @@ export const styles = StyleSheet.create({
   cellWrapped: {
     flexGrow: 1,
     minWidth: layout.tabCellMinWidth,
+    // Em duas linhas o conteúdo preenche a célula: sem isto o destaque encosta no topo.
+    paddingVertical: spacing.xs,
   },
   ring: {
     flexGrow: 1,
