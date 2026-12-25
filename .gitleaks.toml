@@ -25,4 +25,8 @@ regexes = [
   # docs/product/f45-sondagem-api.sh para provar o 401. Payload {"sub":"1","exp":1000000000}
   # (2001) e assinatura literal "assinatura-invalida": nao foi emitido pela API nem valida.
   '''eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiIxIiwiZXhwIjoxMDAwMDAwMDAwfQ\.assinatura-invalida''',
+  # Falso positivo confirmado (F32): segredo descartavel do roteiro caixa-preta em
+  # docs/qa/F32-qa.md, usado so para subir a API local contra um MySQL efemero. O
+  # valor esta no historico (c3417a4), entao trocar o texto do doc nao bastaria.
+  '''crivo-segredo-descartavel-0123456789abcdef''',
 ]
