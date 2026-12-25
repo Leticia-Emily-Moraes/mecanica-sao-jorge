@@ -25,7 +25,7 @@ O frame **não desenha**: item indisponível (Financeiro aparece com opacidade t
 ## 2. Fluxo
 
 1. Login ou sessão válida abre `/inicio`, com Início selecionado.
-2. Toque em Início, Ordens, Clientes ou Catálogo usa `router.navigate` para `/inicio`, `/ordens-servico`, `/clientes`, `/catalogo`.
+2. Toque em Início, Ordens, Clientes ou Catálogo leva a `/inicio`, `/ordens-servico`, `/clientes`, `/catalogo`. O histórico fica no máximo em Início e aba atual: `push` a partir do Início, `replace` entre as outras abas e `dismissTo` de volta ao Início.
 3. Toque na aba atual não empilha tela.
 4. Financeiro não navega e não muda a seleção.
 5. A barra aparece só nessas quatro rotas. Formulários, detalhes e Perfil ficam sem barra.

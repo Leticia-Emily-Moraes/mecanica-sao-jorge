@@ -24,6 +24,16 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F47 — Aba Início na tab bar (app) — branch `feat/f47-aba-inicio-na-tab-bar`
+
+A aprovação da barra `277:5053` segue pendente em `docs/design/figma.md`.
+
+- **Adicionado:** aba Início como primeiro item; a barra passa a ter Início, Ordens, Clientes,
+  Catálogo e Financeiro (ainda indisponível), com destaque na aba selecionada.
+- **Alterado:** trocar de aba não acumula histórico; o voltar leva ao Início.
+- **Corrigido:** rótulos da barra cortados ao mudar o tamanho do texto com o app aberto.
+- **Corrigido:** sessão com token vencido abre o Login, não o Início.
+
 ### F20 — OS: transição de status validada (API) — branch `feat/f20-f06d-os-transicao-de-status-validada`
 
 Só API; a tela é da F42. Referência: `docs/api/ordens-servico.md`. Sem migration.
