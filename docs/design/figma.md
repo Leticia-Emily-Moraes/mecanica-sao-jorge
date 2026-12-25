@@ -1011,3 +1011,18 @@ Frame [`276:4987`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=2
 | Destaque em qualquer aba selecionada, não só no Início? | |
 
 2026-12-25 (ORLA): os ícones da barra passaram a ser os vetores de `277:5053`, e o modo de duas linhas ganhou recuo vertical. **Nenhuma aprovação foi dada; o quadro segue pendente.**
+
+#### Decisão da pessoa aprovadora (pedida na revisão de 25/12, 20:06)
+
+A revisão perguntou: "Se a aprovação da barra 277:5053 for sua, qual é a decisão?" (opções: aprovo como está, com destaque branco a 12%; aprovo com mudanças; ainda não aprovo; quem aprova é outra pessoa). **Nenhuma resposta chegou a esta etapa.** Sessão de leitura: `0178ff24-44c0-4d6c-8b75-5f1279d85d08`.
+
+| Item | Está no app | Alternativa no arquivo | Recomendação (ESQUADRO) | Decisão |
+|---|---|---|---|---|
+| Barra `277:5053` (ADR-056) | implementada | — | aprovar | **Pendente** |
+| D1 Financeiro indisponível | 50% (`83:844`) | cheio (`277:5076`) ou cheio com risco (`376:10986`) | 50% | **Pendente** |
+| D2 Item selecionado | branco, 12,12:1 | coral `#EE8279`, 4,68:1 (D-17, F41) | branco | **Pendente** |
+| D3 Destaque nas outras abas | em qualquer aba ativa | `277:5053` só desenha no Início | qualquer aba | **Pendente** |
+| D6 Destaque | branco a 12%, ícone branco (`277:5055`) | branco cheio, ícone escuro (`376:10970`) | 12% | **Pendente** |
+| Frame de referência | `276:4987` | F46-A1 `373:9124`, não aprovado | `276:4987` | **Pendente** |
+
+Quem aprova, data e versão nomeada: em branco até a resposta.
