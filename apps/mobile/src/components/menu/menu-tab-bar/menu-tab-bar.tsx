@@ -82,7 +82,10 @@ export function MenuTabBar({ selectedKey = null, onSelect }: MenuTabBarProps): R
 
   return (
     <View style={[styles.wrapper, bottomInset(insets.bottom)]}>
+      {/* A `key` remonta a barra: no iOS o texto não é remedido quando a fonte
+          do sistema muda com o app aberto, e o rótulo fica cortado. */}
       <View
+        key={fontScale}
         testID="menu-tab-bar"
         accessibilityRole="tablist"
         style={[styles.bar, wrapped && styles.barWrapped]}
