@@ -50,4 +50,8 @@ public class Financeiro {
 
   @Column(name = "data_movimento", nullable = false)
   private LocalDate dataMovimento;
+
+  /** Texto livre, pode citar pessoa: nunca vai para log. Nulo no lancamento de pagamento. */
+  @Column(length = 255)
+  private String descricao;
 }
