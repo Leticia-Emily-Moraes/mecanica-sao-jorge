@@ -125,6 +125,24 @@ class ParcelaResumoQaIT extends OrdemServicoItemSuporte {
     esperarSemTotais(comToken(token(sub)).andExpect(status().isUnauthorized()));
   }
 
+  /** O ultimo caso e um token sem assinatura (alg none) com o sub de um usuario real. */
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "Bearer abc",
+        "Bearer a.b.c",
+        "Basic YW5hOnNlbmhh",
+        "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiIzIn0."
+      })
+  void shouldReturn401WhenAuthorizationHeaderIsMalformed(String cabecalho) throws Exception {
+    parcela("100.00", AMANHA);
+
+    esperarSemTotais(
+        mockMvc
+            .perform(get(RESUMO).header("Authorization", cabecalho))
+            .andExpect(status().isUnauthorized()));
+  }
+
   @Test
   void shouldReturn500InStandardFormatWhenDatabaseFailsDuringAuthentication() throws Exception {
     parcela("100.00", AMANHA);

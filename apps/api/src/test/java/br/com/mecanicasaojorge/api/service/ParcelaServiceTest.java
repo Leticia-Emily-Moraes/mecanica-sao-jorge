@@ -129,4 +129,14 @@ class ParcelaServiceTest {
 
     verify(repository).somarPorSituacao(HOJE, List.of(0, 1, 2, 3), List.of(2, 3));
   }
+
+  @Test
+  void shouldTurnTheDayWhenItIsMidnightInSaoPaulo() {
+    somar("0", "0", "0", "0");
+    var meiaNoite = Clock.fixed(Instant.parse("2026-11-13T03:00:00Z"), ZoneOffset.UTC);
+
+    new ParcelaService(repository, Mappers.getMapper(ParcelaMapper.class), meiaNoite).resumir("3");
+
+    verify(repository).somarPorSituacao(HOJE.plusDays(1), List.of(0, 1, 2, 3), List.of(2, 3));
+  }
 }
