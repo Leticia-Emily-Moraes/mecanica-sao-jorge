@@ -37,6 +37,8 @@ A aprovação da barra `277:5053` segue pendente em `docs/design/figma.md`.
   API a sessão é mantida. A abertura pode ficar em carregando por até 5 s.
 - **Corrigido:** toque duplo na barra não empilha duas telas.
 - **Alterado:** ícones da barra iguais aos do Figma; nova dependência `react-native-svg`.
+- **Corrigido:** no iOS, o contêiner passa a ser uma barra de abas nativa. O anúncio no
+  VoiceOver ainda não foi conferido em aparelho.
 
 ### F20 — OS: transição de status validada (API) — branch `feat/f20-f06d-os-transicao-de-status-validada`
 
