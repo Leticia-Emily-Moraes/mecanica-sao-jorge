@@ -33,6 +33,13 @@ class CalculoStatusParcelaTest {
   }
 
   @ParameterizedTest
+  @CsvSource({"300.00, 0.00, 300.00", "300.00, 100.00, 200.00", "300.00, 310.00, 0"})
+  void shouldNeverReturnNegativeBalanceWhenPaymentsAreSubtracted(
+      BigDecimal previsto, BigDecimal pago, BigDecimal esperado) {
+    assertThat(CalculoStatusParcela.saldo(previsto, pago)).isEqualByComparingTo(esperado);
+  }
+
+  @ParameterizedTest
   @CsvSource({"PENDENTE, 0", "PARCIAL, 1", "ATRASADO, 2;3", "PAGO, 4;5;6;7"})
   void shouldReturnFactCodesWhenStatusIsRequested(StatusParcela status, String codigos) {
     assertThat(CalculoStatusParcela.codigosDe(List.of(status)).stream().map(String::valueOf))
