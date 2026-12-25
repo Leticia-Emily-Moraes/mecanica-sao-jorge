@@ -19,8 +19,9 @@ O que existe hoje:
   "Entrar novamente" quando a sessão salva não pode ser lida;
 - **Início** (`app/(menu)/inicio.tsx`, F41): destino pós-login. Sem módulo
   programado ainda, mostra o cabeçalho com o botão de usuário, o estado vazio
-  e a tab bar de 4 itens (Ordens, Clientes, Catálogo, Financeiro; Financeiro
-  segue desabilitado);
+  e a tab bar de 5 itens (F47: Início, Ordens, Clientes, Catálogo, Financeiro;
+  só Financeiro segue desabilitado). Com fonte ampliada em tela estreita a
+  barra quebra em duas linhas;
 - **Ordens de Serviço** (`app/(menu)/ordens-servico`, F42): lista com filtro por
   status, busca por cliente ou placa e paginação, e criação de OS. Sem detalhe
   ainda: o cartão não tem toque. Paridade com a F28 e capturas em
