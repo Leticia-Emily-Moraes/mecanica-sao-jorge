@@ -160,6 +160,26 @@ Testes `real-api`, Android, aparelho físico, aparelho real de 320pt, VoiceOver,
 
 A F47 não coleta dado novo e o diff não adiciona log. O prazo de retenção de cliente, veículo e OS segue como proposta não aprovada em `docs/security/lgpd-registro-dados-pessoais.md`.
 
+## Correções da revisão humana (ORLA, 25/12/2026, após as 17:20)
+
+A reavaliação é do CRIVO. Verificação no iPhone 17 Pro (402pt, iOS 26.5, simulador, Expo Go), com toques disparados pelo inspetor do Metro (`onPress`). Nada em Android ou aparelho físico.
+
+| Item da revisão | Situação | Verificação |
+| --- | --- | --- |
+| Aprovação da `277:5053` | **Aberto**, depende da pessoa | `figma.md` segue Pendente |
+| Critério 5, token recusado (401) | Corrigido: a abertura confere a sessão em `GET /servicos?size=1` e só o 401 a encerra | Jest nas 4 rotas; sem rede, 500 e tempo esgotado mantêm a sessão. Simulador: usuário desativado, reabertura por deep link em `/clientes` abre o Login com aviso (captura 16) |
+| Toque duplo na aba | Corrigido: a barra ignora o segundo toque até a rota mudar | Só Jest (mesma aba e duas abas) |
+| Ícones | Trocados pelos vetores do frame (`react-native-svg`) | Capturas 11 a 14 |
+| Destaque no topo em duas linhas | Corrigido: recuo de `spacing.xs` | Jest e captura 15 |
+| Critério 7, 320 e fonte 200% | **Parcial** | Captura 15: 402pt, fonte `accessibility-large`, abertura fria, 5 rótulos inteiros. **320pt não provado** |
+| Critérios 3, 6 e 13, leitor de tela e teclado | **Aberto** | Não executados: o VoiceOver não roda no simulador e não há Android nem aparelho |
+
+Capturas: ![Início](F47-capturas/11-inicio-vetores.png) ![Ordens](F47-capturas/12-ordens-vetores.png) ![Clientes](F47-capturas/13-clientes-vetores.png) ![Catálogo](F47-capturas/14-catalogo-vetores.png) ![Fonte ampliada](F47-capturas/15-inicio-fonte-214.png) ![Token recusado](F47-capturas/16-retomada-token-recusado.png)
+
+A sessão que vence ou é revogada com o app aberto só é percebida na próxima chamada. Com rede lenta, a abertura fica em carregando por até 5 s.
+
+Depois destas correções: `test` (sem `real-api`) 157 suítes e 1361 testes passando; `typecheck` sem erros; `lint` 0 erros e 20 avisos; `format:check` sem pendências.
+
 ## Roteiro em aparelho (pedido na revisão humana de 25/12)
 
 Preparado por ESQUADRO. **Nada abaixo foi executado.** Preencher aparelho e sistema junto com cada resultado.

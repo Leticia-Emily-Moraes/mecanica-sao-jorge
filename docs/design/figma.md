@@ -1009,3 +1009,5 @@ Frame [`276:4987`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=2
 | Selecionado branco no lugar do coral da D-17? | |
 | Financeiro indisponível a 50% (`83:844`) ou cheio (`277:5076`)? | |
 | Destaque em qualquer aba selecionada, não só no Início? | |
+
+2026-12-25 (ORLA): os ícones da barra passaram a ser os vetores de `277:5053`, e o modo de duas linhas ganhou recuo vertical. **Nenhuma aprovação foi dada; o quadro segue pendente.**
