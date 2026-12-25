@@ -4,7 +4,7 @@ Data: 2026-12-24. Autor: ESQUADRO. Arquivo Figma: [`FPdB8RymAnN81pbKfizdzE`](htt
 
 **Gate do ADR-056:** a aprovação da barra `277:5053` pela pessoa não está registrada em nenhum documento que consultei. A implementação depende desse registro em `docs/design/figma.md`.
 
-**Substituição:** a ordem Início, Ordens, Clientes, Catálogo, Financeiro substitui a barra de 4 itens dos componentes da F34/F41 (`20:1102` e `20:1340`). Eles permanecem intactos, como histórico.
+**Substituição:** a ordem Início, Ordens, Clientes, Catálogo, Financeiro substitui a barra de 4 itens dos componentes da F34/F41 (`20:1102` e `20:1340`). Eles receberam o item Início em 2026-12-25, sem mudança de cor (ver `F47-paridade-tab-bar.md`).
 
 ## 1. O que li no arquivo
 

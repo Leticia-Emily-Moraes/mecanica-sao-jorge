@@ -83,6 +83,8 @@ Aviso de lint em `apps/mobile/src/hooks/use-menu-tabs.ts:20`; commits `1ed7910` 
 
 **Lado a lado não produzido**: não há PNG do frame 276:4987 no repositório nem ferramenta do Figma nesta etapa. A comparação foi só contra os números de `F47-especificacao-tab-bar-5-itens.md`: ordem, rótulos, destaque e seleção em branco conferem a olho; o Financeiro esmaecido diverge do frame por decisão da especificação.
 
+2026-12-25 (ESQUADRO): o lado a lado foi produzido e está em `F47-paridade-tab-bar.md`.
+
 ## Capturas
 
 | Frame 276:4987 | App |
