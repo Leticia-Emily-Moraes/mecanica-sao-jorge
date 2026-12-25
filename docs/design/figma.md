@@ -994,3 +994,5 @@ Frame [`276:4987`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=2
 | Inclui trocar o coral da D-17 por branco no item selecionado? | |
 
 2026-12-24 (ORLA): a barra foi implementada por instrução do comandante, já com o item selecionado branco. A instrução não é registro de aprovação: o quadro acima segue pendente.
+
+2026-12-25 (ESQUADRO): o item Início foi inserido em `20:1102`, `20:1340`, `20:1544`, `20:1850`, `20:409`, `20:650`, `20:941` e `1:350`; a frase "não foram alterados" acima deixa de valer para `20:1102` e `20:1340`. Cores não mudaram. Comparação com o app, divergências e nós ajustados: `docs/design/F47-paridade-tab-bar.md`. A aprovação segue pendente.
