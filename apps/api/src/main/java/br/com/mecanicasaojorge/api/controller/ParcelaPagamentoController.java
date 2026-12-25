@@ -99,8 +99,7 @@ public class ParcelaPagamentoController {
       INICIO_DO_ERRO + "\"status\":422,\"erro\":\"Unprocessable Entity\",\"codigo\":";
 
   private static final String EXEMPLO_422_QUITADA =
-      INICIO_DO_422
-          + "\"PARCELA_QUITADA\",\"mensagem\":\"Parcela já está quitada\",\"erros\":[]}";
+      INICIO_DO_422 + "\"PARCELA_QUITADA\",\"mensagem\":\"Parcela já está quitada\",\"erros\":[]}";
 
   private static final String EXEMPLO_422_SALDO =
       INICIO_DO_422
