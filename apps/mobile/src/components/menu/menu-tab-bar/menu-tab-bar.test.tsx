@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -48,6 +48,24 @@ function barStyle(): ViewStyle {
 describe('MenuTabBar', () => {
   beforeEach(() => {
     mockWindow(360, 1);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it.each([
+    ['ios', 'tabbar'],
+    ['android', 'tablist'],
+  ] as const)('should give the container the %s tab role when running on it', (os, role) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    renderMenuTabBar();
+
+    const bar = screen.getByTestId('menu-tab-bar');
+
+    expect(bar.props.accessibilityRole).toBe(role);
+    expect(bar.props.accessible).toBeUndefined();
+    expect(bar.props.collapsable).toBe(false);
   });
 
   it('should show exactly the five Figma items and no Perfil item (D-05)', () => {
