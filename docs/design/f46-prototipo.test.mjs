@@ -88,8 +88,35 @@ test('should expect "Livre" for the free slot in the front story', () => {
   assert.doesNotMatch(produto, /Sem veículo"/);
 });
 
-test('should keep approval pending until someone records it', () => {
+const problemasDaAprovacao = (campos) => {
+  if (campos.get('Situação') === 'Pendente') return campos.get('Data') ? ['data sem aprovação'] : [];
+  return [
+    campos.get('Situação') !== 'Aprovado' && 'situação desconhecida',
+    campos.get('Quem aprova (papel)') !== 'Product Owner' && 'papel',
+    !/^\d{4}-\d{2}-\d{2}$/.test(campos.get('Data')) && 'data',
+    !campos.get('Frames aprovados') && 'frames',
+    /^($|Não criada)/.test(campos.get('Versão nomeada no Figma')) && 'versão',
+  ].filter(Boolean);
+};
+
+const aprovado = (versao) => new Map([
+  ['Quem aprova (papel)', 'Product Owner'],
+  ['Situação', 'Aprovado'],
+  ['Data', '2000-01-01'],
+  ['Frames aprovados', 'A1'],
+  ['Versão nomeada no Figma', versao],
+]);
+
+test('should have a consistent approval record when the document is read', () => {
   const campos = new Map(linhas(10).map(([campo, valor]) => [campo, valor]));
-  assert.equal(campos.get('Situação'), 'Pendente');
-  assert.equal(campos.get('Data'), '');
+
+  assert.deepEqual(problemasDaAprovacao(campos), []);
+});
+
+test('should accept the approval when date, frames and named version are recorded', () => {
+  assert.deepEqual(problemasDaAprovacao(aprovado('F46 aprovado')), []);
+});
+
+test('should report the version when an approval has no named version', () => {
+  assert.deepEqual(problemasDaAprovacao(aprovado('Não criada: falta aprovar')), ['versão']);
 });
