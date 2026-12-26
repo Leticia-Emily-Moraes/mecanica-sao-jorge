@@ -974,6 +974,18 @@ Mesmo arquivo e seção `170:2912`, agora com 3200 × 17720, 64 frames e 186 rea
 
 Mesma seção `170:2912`, hoje com 3200 × 30022, 93 frames e 468 reações (458 de clique, 10 de tempo): 92 frames O, N, D, T e P mais o aviso X1 `329:8292`. Nesta rodada: voltar condicional em 21 cabeçalhos, data da D24 e aviso de status final da D29 corrigidos, 31 anotações novas com chaves, grade sem sobreposição, pontos de partida em D7, O14 e O15. O mestre `184:3835` está na seção `329:8689` (F29). Capturas em `docs/design/f28-capturas/`. **Não aprovado:** F39 sem aprovação, D1 a D5 e critério 12 sem decisão registrada, modo Present não percorrido. Detalhe: `docs/design/F28-prototipo-os.md`.
 
+### F46 · Protótipo do Início: estados e fluxo de vagas (2026-12-24, ESQUADRO)
+
+Seção [`373:9123`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=373-9123) na página `20:2132` do arquivo de referência `FPdB8RymAnN81pbKfizdzE`: estados de Garagem e Pagamentos, fluxos de ocupar e liberar, lista longa, componente de aba (`376:10993`), anotações de acessibilidade e 7 pontos de partida. Frames, ids e medidas: `docs/design/F46-prototipo-inicio.md`.
+
+Ajustes da revisão (2026-12-25): "Livre" nas vagas sem veículo, tempo na vaga, 21 barras trocadas por instâncias de `376:10993` com pílula branca, áreas de toque de 44 × 44 em Perfil e Voltar, "Cancelar" ligado em quatro diálogos, vagas clicáveis no A7 e frame de origem `276:4987` corrigido (ordem das parcelas e "Livre"). Capturas em `docs/design/f46-capturas/`.
+
+Cliente sem veículo (2026-12-25): O2s (`375:9441`) ganhou "Adicionar veículo" (`391:10531`), ligado ao cadastro de veículo já existente (`106:2334`, F35); "Escolher outro cliente" virou secundário e as anotações N1 a N3 foram atualizadas. O retorno à escolha de veículo fica para a F53. A observação da revisão sobre os roteiros não é a aprovação formal.
+
+Segunda revisão (2026-12-25): ligações, variantes da aba e alvos de toque relidos no Figma; captura 02 recomposta com o O2s atual; numeração alinhada ao card (F52, F53, F54). Detalhe: seção 13 de `docs/design/F46-prototipo-inicio.md`.
+
+Aprovação (Product Owner): **pendente**, sem data. Versão nomeada: **não criada** (depende da aprovação). Modo Present não percorrido.
+
 ### F29 · Protótipo de alta fidelidade de Financeiro (2026-12-24, ESQUADRO)
 
 Seção [`356:7911`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=356-7911) na página `20:2132` do arquivo de referência `FPdB8RymAnN81pbKfizdzE`: 32 frames (parcelas FP1–FP6, registro de pagamento FR1–FR8, lançamentos FL1–FL7, lançamento manual FM1–FM6, detalhe FD1–FD5), 1 componente novo (`356:7931`, status de parcela com ícone e rótulo), 110 reações, camadas de foco ocultas nos 32 frames e anotações. Ponto de partida "F29 — Financeiro".
