@@ -37,11 +37,6 @@ final class CalculoStatusParcela {
         valorPago.compareTo(valorPrevisto) >= 0, vencimento.isBefore(hoje), valorPago.signum() > 0);
   }
 
-  /** Quanto falta receber; nunca negativo. */
-  static BigDecimal saldo(BigDecimal valorPrevisto, BigDecimal valorPago) {
-    return valorPrevisto.subtract(valorPago).max(BigDecimal.ZERO);
-  }
-
   /** Codigos de fatos (0 a 7) cujo status esta entre os pedidos. */
   static List<Integer> codigosDe(Collection<StatusParcela> status) {
     return IntStream.range(0, 8)
