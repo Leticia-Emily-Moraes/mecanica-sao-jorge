@@ -47,7 +47,10 @@ class CodigoErroTest {
             "OS_TRANSICAO_INVALIDA",
             "OS_PARCELAS_STATUS_INVALIDO",
             "OS_PARCELAS_JA_GERADAS",
-            "OS_PARCELAS_TOTAL_ZERO");
+            "OS_PARCELAS_TOTAL_ZERO",
+            "PARCELA_NAO_ENCONTRADA",
+            "PARCELA_QUITADA",
+            "PAGAMENTO_EXCEDE_SALDO");
   }
 
   @Test
