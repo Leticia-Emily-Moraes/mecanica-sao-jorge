@@ -232,17 +232,17 @@ curl "http://localhost:8080/api/v1/servicos?q=oleo&ativo=true" \
 
 Exemplos e erros reais: [docs/api/servicos.md](docs/api/servicos.md).
 
-### Peças (F14)
-
-Peças: `POST /api/v1/pecas` cadastra uma peça e, se `quantidadeInicial` for maior
-que zero, grava a entrada "Estoque inicial". Exemplos reais, erros e regra do
-código único: [docs/api/pecas.md](docs/api/pecas.md).
-
 ### Resumo das parcelas (F52)
 
 `GET /api/v1/parcelas/resumo` devolve o total a receber, o total em atraso e a
 quantidade de parcelas em aberto. Referência:
 [docs/api/parcelas.md](docs/api/parcelas.md).
+
+### Peças (F14)
+
+Peças: `POST /api/v1/pecas` cadastra uma peça e, se `quantidadeInicial` for maior
+que zero, grava a entrada "Estoque inicial". Exemplos reais, erros e regra do
+código único: [docs/api/pecas.md](docs/api/pecas.md).
 
 ### Rodar o app mobile
 
