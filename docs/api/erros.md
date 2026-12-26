@@ -56,6 +56,7 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 | `PARCELA_NAO_ENCONTRADA` (novo, F22) | 404 | `POST /parcelas/{id}/pagamentos` | — | não (coberto por `PagamentoRegistroAceiteIT`) |
 | `PARCELA_QUITADA` (novo, F22) | 422 | `POST /parcelas/{id}/pagamentos` | — | não (idem) |
 | `PAGAMENTO_EXCEDE_SALDO` (novo, F22) | 422 | `POST /parcelas/{id}/pagamentos` | — | não (idem) |
+| `LANCAMENTO_NAO_ENCONTRADO` (novo, F23) | 404 | `GET /financeiro/{id}` | — | não (coberto por `FinanceiroDetalheIT`) |
 
 No `POST /parcelas/{id}/pagamentos` (F22), o `VALIDACAO_CAMPO` usa os campos `valor`, `formaPagamento` e `data`, com `chave` nula: o texto para o usuário vem em `mensagem`.
 

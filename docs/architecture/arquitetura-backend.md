@@ -315,7 +315,20 @@ Leitura do corpo:
 Dado pessoal: **entra** só por associação (valor, forma e data ligados a parcela, OS e cliente); **circula** entre `pagamentos` e `financeiro`; **sai** na resposta a quem está autenticado, sem nome, CPF ou telefone. O log leva ids de parcela, pagamento, lançamento e usuário e o resultado, nunca o valor.
 
 
-`FinanceiroController`, `FinanceiroService`/`Impl`, `FinanceiroRepository`, `Financeiro`, `FinanceiroResponseDTO` — aceita lançamento manual sem OS associada (despesas).
+`FinanceiroController`, `FinanceiroService`, `FinanceiroRepository`, `Financeiro` — aceita lançamento manual sem OS associada (despesas).
+
+#### Contrato: `GET /api/v1/financeiro/{id}` (F23)
+
+Exige JWT. Somente leitura: `PUT`, `PATCH` e `DELETE` respondem 405.
+
+```json
+{"id":12,"tipo":"ENTRADA","valor":60.00,"descricao":null,"data":"2026-11-05",
+ "origem":{"pagamentoId":7,"ordemServicoId":12}}
+```
+
+`tipo` é `ENTRADA` ou `SAIDA`. `origem` é `null` em lançamento manual; no gerado por pagamento, vem do caminho pagamento, parcela e OS. `descricao` pode ser `null`. Erros: 400 `PARAMETRO_INVALIDO` (id não numérico ou não positivo), 401, 404 `LANCAMENTO_NAO_ENCONTRADO`. O log leva só o id e o status (200 ou 404).
+
+Os nomes dos campos seguem o ADR-067 (proposto, na branch da F32). Diferença: aqui `pagamentoId` e `ordemServicoId` ficam dentro de `origem`, como pede o card da F23, e não soltos como no `LancamentoResponse` da F32.
 
 ### Usuário / Autenticação
 `AuthController` (`/api/v1/auth/login`), `UsuarioService`/`Impl`, `UsuarioRepository`, `Usuario`, `Perfil` (enum), `LoginRequestDTO`, `LoginResponseDTO` (token JWT). Sem `UsuarioController` de CRUD público por ora — fora do escopo até existir tela de gestão de funcionários.
