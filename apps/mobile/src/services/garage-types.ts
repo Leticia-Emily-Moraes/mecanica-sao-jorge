@@ -1,10 +1,10 @@
 import { isId, isListaDe, isRecord } from './type-guards';
 
-export interface VeiculoDaVaga {
+export type VeiculoDaVaga = {
   readonly id: number;
   readonly modelo: string;
   readonly placa: string;
-}
+};
 
 export interface Vaga {
   readonly id: number;

@@ -150,8 +150,9 @@ function AvisoDeAlocado({
   readonly vagas: ReadonlyArray<Vaga>;
 }): ReactElement {
   const outra = vagas.find((vaga) => vaga.veiculo?.id === veiculo.id);
-  const nome = { veiculo: t('inicio.garagem.veiculoFalado', veiculo) };
-  const curto = { veiculo: t('inicio.garagem.veiculo', veiculo) };
+  const { modelo, placa } = veiculo;
+  const nome = { veiculo: t('inicio.garagem.veiculoFalado', { modelo, placa }) };
+  const curto = { veiculo: t('inicio.garagem.veiculo', { modelo, placa }) };
 
   if (outra === undefined) {
     return (

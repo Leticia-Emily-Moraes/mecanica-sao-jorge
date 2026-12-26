@@ -1,17 +1,14 @@
 import { useRouter } from 'expo-router';
 import type { ReactElement } from 'react';
-import { View } from 'react-native';
 
+import { GarageNotice } from '@/components/garagem/garage-notice';
 import { GarageSection } from '@/components/garagem/garage-section';
 import { OccupySlotFlow } from '@/components/garagem/occupy-slot-flow';
 import { ReleaseSlotDialog } from '@/components/garagem/release-slot-dialog';
-import { InlineNotice } from '@/components/ui/inline-notice';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { useGarageScreen } from '@/hooks/use-garage-screen';
 import { t } from '@/i18n/strings';
-
-import { styles } from './home-screen.styles';
 
 /**
  * Tela inicial pós-login: a seção Garagem (F53), com ver, ocupar e liberar
@@ -43,16 +40,7 @@ export default function HomeScreen(): ReactElement {
           focusSlotId={tela.origemId}
           triggerRef={tela.triggerRef}
         />
-        {aviso === null ? null : (
-          <View style={styles.notice}>
-            <InlineNotice
-              tone={aviso.tom}
-              message={aviso.mensagem}
-              announcement={aviso.anuncio}
-              assertive={aviso.tom === 'warningOutline'}
-            />
-          </View>
-        )}
+        {aviso === null ? null : <GarageNotice resultado={aviso} />}
       </ScreenContainer>
       {fluxo?.tipo === 'ocupar' ? (
         <OccupySlotFlow
