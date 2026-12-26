@@ -19,8 +19,12 @@ O que existe hoje:
   "Entrar novamente" quando a sessão salva não pode ser lida;
 - **Início** (`app/(menu)/inicio.tsx`, F41): destino pós-login. Sem módulo
   programado ainda, mostra o cabeçalho com o botão de usuário, o estado vazio
-  e a tab bar de 4 itens (Ordens, Clientes, Catálogo, Financeiro; Financeiro
-  segue desabilitado);
+  e a tab bar de 4 itens (Ordens, Clientes, Catálogo, Financeiro);
+- **Financeiro** (`app/(menu)/financeiro`, F43): parcelas com filtro por status
+  e registro de pagamento; lançamentos por período com detalhe. Sem lançamento
+  manual nem filtro por tipo (a API não os oferece). Capturas em
+  [`docs/design/F43-capturas-app/`](../../docs/design/F43-capturas-app/). O teste
+  `src/qa/f43-real-api.test.tsx` só roda com `src/qa/qa-f43.local.json`;
 - **Ordens de Serviço** (`app/(menu)/ordens-servico`, F42): lista com filtro por
   status, busca por cliente ou placa e paginação, e criação de OS. Sem detalhe
   ainda: o cartão não tem toque. Paridade com a F28 e capturas em
