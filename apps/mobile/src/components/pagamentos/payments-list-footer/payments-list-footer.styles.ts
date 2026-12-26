@@ -13,6 +13,5 @@ export const styles = StyleSheet.create({
     fontFamily: typography.caption.fontFamily,
     fontSize: typography.caption.fontSize,
     color: color.text.secondary,
-    textAlign: 'center',
   },
 });
