@@ -1,5 +1,5 @@
-import { type ReactElement, type Ref, useEffect, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import type { ReactElement, Ref } from 'react';
+import { View } from 'react-native';
 
 import { GarageLoadError, GarageLoading } from '@/components/garagem/garage-placeholder';
 import { GarageSlotCard } from '@/components/garagem/garage-slot-card';
@@ -19,7 +19,10 @@ export interface GarageSectionProps {
   readonly triggerRef: Ref<View>;
 }
 
-/** Seção Garagem do Início: os quatro estados e a lista de vagas da API. */
+/**
+ * Seção Garagem do Início: os quatro estados e as vagas da API. Não rola por
+ * conta própria: é o cabeçalho da lista do Início (F54), e são poucas vagas.
+ */
 export function GarageSection({
   garagem,
   onPressVaga,
@@ -27,19 +30,10 @@ export function GarageSection({
   triggerRef,
 }: GarageSectionProps): ReactElement {
   const { estado } = garagem;
-  // Indicador só no gesto de puxar: ligado numa recarga programática, o iOS desloca a lista.
-  const [puxada, setPuxada] = useState(false);
-  const atualizando = estado.tipo === 'sucesso' && estado.atualizando;
-
-  useEffect(() => {
-    if (!atualizando) {
-      setPuxada(false);
-    }
-  }, [atualizando]);
 
   if (estado.tipo !== 'sucesso') {
     return (
-      <View style={[styles.content, styles.column]}>
+      <View style={styles.section}>
         <GarageSummary />
         {estado.tipo === 'carregando' ? (
           <GarageLoading />
@@ -54,37 +48,22 @@ export function GarageSection({
   const agora = new Date();
 
   return (
-    <FlatList
-      contentContainerStyle={styles.content}
-      data={estado.dados}
-      extraData={agora}
-      keyExtractor={(vaga) => String(vaga.id)}
-      refreshing={puxada && atualizando}
-      onRefresh={() => {
-        setPuxada(true);
-        garagem.atualizar();
-      }}
-      ItemSeparatorComponent={Separador}
-      ListHeaderComponent={
-        <View style={styles.header}>
-          <GarageSummary vagas={estado.dados} />
-          {garagem.falhaAoAtualizar ? (
-            <InlineAlert flush message={t('inicio.garagem.falhaAtualizar')} />
-          ) : null}
-        </View>
-      }
-      renderItem={({ item }) => (
-        <GarageSlotCard
-          vaga={item}
-          agora={agora}
-          onPress={onPressVaga}
-          triggerRef={item.id === focusSlotId ? triggerRef : undefined}
-        />
-      )}
-    />
+    <View style={styles.section}>
+      <GarageSummary vagas={estado.dados} />
+      {garagem.falhaAoAtualizar ? (
+        <InlineAlert flush message={t('inicio.garagem.falhaAtualizar')} />
+      ) : null}
+      <View style={styles.cards}>
+        {estado.dados.map((vaga) => (
+          <GarageSlotCard
+            key={vaga.id}
+            vaga={vaga}
+            agora={agora}
+            onPress={onPressVaga}
+            triggerRef={vaga.id === focusSlotId ? triggerRef : undefined}
+          />
+        ))}
+      </View>
+    </View>
   );
-}
-
-function Separador(): ReactElement {
-  return <View style={styles.separator} />;
 }

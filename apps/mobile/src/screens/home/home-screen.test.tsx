@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/hooks/use-auth';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
+import { parcelaDaApi, respostaDeParcelas } from '@/test-utils/fake-parcelas';
 import { color } from '@/theme/tokens';
 
 import InicioScreen from './home-screen';
@@ -93,7 +94,13 @@ interface Servidor {
 let servidor: Servidor;
 let fetchMock: jest.Mock;
 let anunciar: jest.SpyInstance;
-let voltarAoFoco: Array<() => void>;
+let focos: Set<Parameters<typeof useFocusEffect>[0]>;
+
+/** A primeira chamada de cada efeito é o foco inicial; a segunda é a volta à tela. */
+function voltarAoInicio(): void {
+  act(() => focos.forEach((efeito) => void efeito()));
+  act(() => focos.forEach((efeito) => void efeito()));
+}
 
 function responder(url: string, init?: RequestInit): Response | Promise<Response> {
   const metodo = init?.method ?? 'GET';
@@ -110,6 +117,9 @@ function responder(url: string, init?: RequestInit): Response | Promise<Response
   }
   if (url.endsWith('/vagas')) {
     return servidor.lerVagas?.() ?? fakeResponse(200, servidor.vagas);
+  }
+  if (url.includes('/parcelas')) {
+    return respostaDeParcelas(url, [parcelaDaApi(1)]);
   }
   if (url.includes('/veiculos')) {
     return servidor.veiculos();
@@ -160,9 +170,9 @@ async function chegarNaConfirmacao(): Promise<void> {
 describe('InicioScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    voltarAoFoco = [];
+    focos = new Set();
     jest.mocked(useFocusEffect).mockImplementation((efeito) => {
-      voltarAoFoco.push(() => void efeito());
+      focos.add(efeito);
     });
     jest.mocked(useAuth).mockReturnValue({
       tokenAtual: 'token-de-teste',
@@ -218,9 +228,7 @@ describe('InicioScreen', () => {
       await abrirInicio();
       servidor.vagas = [livre(1), livre(2), livre(3)];
 
-      // A primeira chamada é o foco inicial; a segunda é a volta à tela.
-      act(() => voltarAoFoco.at(-1)?.());
-      act(() => voltarAoFoco.at(-1)?.());
+      voltarAoInicio();
 
       expect(await screen.findByText('0 de 3 ocupadas')).toBeTruthy();
     });
@@ -237,8 +245,7 @@ describe('InicioScreen', () => {
         expect(screen.getByText('Vaga 01 · há 59 min')).toBeTruthy();
 
         jest.setSystemTime(new Date('2026-12-25T12:01:00Z'));
-        act(() => voltarAoFoco.at(-1)?.());
-        act(() => voltarAoFoco.at(-1)?.());
+        voltarAoInicio();
 
         expect(await screen.findByText('Vaga 01 · há 1 h')).toBeTruthy();
       } finally {
@@ -455,7 +462,7 @@ describe('InicioScreen', () => {
 
       expect(gravar).not.toHaveBeenCalled();
       expect(JSON.stringify(logs.map((log) => log.mock.calls))).not.toMatch(
-        /Carlos|RBA2C45|ABC1D23|ocupadaDesde/,
+        /Carlos|Marina|RBA2C45|ABC1D23|ocupadaDesde/,
       );
       logs.forEach((log) => log.mockRestore());
     });
