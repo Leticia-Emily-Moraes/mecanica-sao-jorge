@@ -24,6 +24,15 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F53 — Início: seção Garagem (app) — branch `feat/f53-inicio-secao-garagem`
+
+Depende da API de vagas da F48, que precisa entrar na `main` antes.
+
+- **Adicionado:** seção Garagem no Início, com total e situação das vagas, tempo na vaga, ocupar e
+  liberar com confirmação, e anúncio do resultado ao leitor de tela. VoiceOver e TalkBack não
+  foram conferidos em aparelho.
+- **Removido:** estado vazio do Início.
+
 ### F47 — Aba Início na tab bar (app) — branch `feat/f47-aba-inicio-na-tab-bar`
 
 A aprovação da barra `277:5053` segue pendente em `docs/design/figma.md`.
