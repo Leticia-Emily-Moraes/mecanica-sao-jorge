@@ -130,70 +130,72 @@ export function PaymentForm({ parcela, onSair, onRegistrado }: PaymentFormProps)
         />
       }
     >
-      <View accessible>
-        <Text style={styles.summary}>
-          {t('fin.pagamento.cliente', {
-            numero: formatarNumeroDaOs(parcela.ordemServicoId),
-            cliente: parcela.clienteNome,
-          })}
-        </Text>
-        <Text style={styles.summary}>
-          {t('fin.pagamento.resumo', {
-            valor: formatarMoeda(parcela.valorPrevisto),
-            data: formatarDia(parcela.vencimento),
-          })}
-        </Text>
+      <View style={styles.form}>
+        <View accessible>
+          <Text style={styles.summary}>
+            {t('fin.pagamento.cliente', {
+              numero: formatarNumeroDaOs(parcela.ordemServicoId),
+              cliente: parcela.clienteNome,
+            })}
+          </Text>
+          <Text style={styles.summary}>
+            {t('fin.pagamento.resumo', {
+              valor: formatarMoeda(parcela.valorPrevisto),
+              data: formatarDia(parcela.vencimento),
+            })}
+          </Text>
+        </View>
+        <InfoCard
+          rows={[
+            {
+              label: t('fin.pagamento.parcela', {
+                parcela: parcela.numeroParcela,
+                parcelas: parcela.totalParcelas,
+                status: textoDoStatus(parcela.status),
+              }),
+              value: t('fin.pagamento.saldo', { saldo: formatarMoeda(parcela.saldo) }),
+            },
+          ]}
+        />
+        <TextField
+          ref={valorRef}
+          label={t('fin.pagamento.valor')}
+          value={valores.valor}
+          onChangeText={(texto) => form.alterar('valor', texto)}
+          keyboardType="decimal-pad"
+          maxLength={14}
+          editable={!enviando}
+          errorMessage={excedeSaldo ? regra.mensagem : textoDoErro(errosDeCampo.valor)}
+          detailedError
+        />
+        <PaymentMethodSelector
+          ref={formaRef}
+          value={valores.formaPagamento === '' ? null : valores.formaPagamento}
+          onChange={(forma) => form.alterar('formaPagamento', forma)}
+          disabled={enviando}
+          errorMessage={textoDoErro(errosDeCampo.formaPagamento)}
+        />
+        <TextField
+          ref={dataRef}
+          label={t('fin.pagamento.data')}
+          placeholder={t('fin.pagamento.dataExemplo')}
+          value={valores.data}
+          onChangeText={(texto) => form.alterar('data', mascararDia(texto))}
+          keyboardType="number-pad"
+          editable={!enviando}
+          errorMessage={textoDoErro(errosDeCampo.data)}
+          detailedError
+        />
+        {faixa === null ? null : <InlineAlert message={faixa} tone="warning" flush />}
+        <Button
+          label={t(
+            estadoEnvio === 'erroConexao' ? 'fin.comum.tentarNovamente' : 'fin.pagamento.enviar',
+          )}
+          onPress={() => void form.enviar()}
+          loading={enviando}
+          loadingLabel={t('fin.pagamento.enviando')}
+        />
       </View>
-      <InfoCard
-        rows={[
-          {
-            label: t('fin.pagamento.parcela', {
-              parcela: parcela.numeroParcela,
-              parcelas: parcela.totalParcelas,
-              status: textoDoStatus(parcela.status),
-            }),
-            value: t('fin.pagamento.saldo', { saldo: formatarMoeda(parcela.saldo) }),
-          },
-        ]}
-      />
-      <TextField
-        ref={valorRef}
-        label={t('fin.pagamento.valor')}
-        value={valores.valor}
-        onChangeText={(texto) => form.alterar('valor', texto)}
-        keyboardType="decimal-pad"
-        maxLength={14}
-        editable={!enviando}
-        errorMessage={excedeSaldo ? regra.mensagem : textoDoErro(errosDeCampo.valor)}
-        detailedError
-      />
-      <PaymentMethodSelector
-        ref={formaRef}
-        value={valores.formaPagamento === '' ? null : valores.formaPagamento}
-        onChange={(forma) => form.alterar('formaPagamento', forma)}
-        disabled={enviando}
-        errorMessage={textoDoErro(errosDeCampo.formaPagamento)}
-      />
-      <TextField
-        ref={dataRef}
-        label={t('fin.pagamento.data')}
-        placeholder={t('fin.pagamento.dataExemplo')}
-        value={valores.data}
-        onChangeText={(texto) => form.alterar('data', mascararDia(texto))}
-        keyboardType="number-pad"
-        editable={!enviando}
-        errorMessage={textoDoErro(errosDeCampo.data)}
-        detailedError
-      />
-      {faixa === null ? null : <InlineAlert message={faixa} tone="warning" flush />}
-      <Button
-        label={t(
-          estadoEnvio === 'erroConexao' ? 'fin.comum.tentarNovamente' : 'fin.pagamento.enviar',
-        )}
-        onPress={() => void form.enviar()}
-        loading={enviando}
-        loadingLabel={t('fin.pagamento.enviando')}
-      />
     </CatalogFormLayout>
   );
 }
