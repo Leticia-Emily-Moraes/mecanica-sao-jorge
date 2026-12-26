@@ -56,6 +56,7 @@ class FlywayMigrationIT {
     assertThat(tabelas)
         .containsExactlyInAnyOrder(
             "usuarios",
+            "vagas",
             "clientes",
             "veiculos",
             "servicos",

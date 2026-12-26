@@ -2,20 +2,26 @@ package br.com.mecanicasaojorge.api.controller;
 
 import br.com.mecanicasaojorge.api.config.OpenApiConfig;
 import br.com.mecanicasaojorge.api.dto.FinanceiroDetalheResponse;
+import br.com.mecanicasaojorge.api.dto.FinanceiroResponse;
+import br.com.mecanicasaojorge.api.dto.PaginaResponse;
 import br.com.mecanicasaojorge.api.exception.ErrorResponse;
 import br.com.mecanicasaojorge.api.service.FinanceiroService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Positive;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Lancamentos financeiros. Sem rota de escrita por id: lancamento e imutavel (ADR-064). */
@@ -26,11 +32,46 @@ import org.springframework.web.bind.annotation.RestController;
 public class FinanceiroController {
 
   private static final String JSON = MediaType.APPLICATION_JSON_VALUE;
+  private static final String FORMATO_DATA = "yyyy-MM-dd";
 
   private final FinanceiroService financeiroService;
 
   public FinanceiroController(FinanceiroService financeiroService) {
     this.financeiroService = financeiroService;
+  }
+
+  @GetMapping
+  @Operation(
+      summary = "Lista os lancamentos financeiros de um periodo",
+      description =
+          "Somente leitura. Limites inclusivos e opcionais; um lado ausente fica aberto. "
+              + "Ordem fixa: data decrescente e id decrescente. Origem nula no lancamento manual.")
+  @ApiResponse(responseCode = "200", description = "Pagina de lancamentos, vazia se nao houver")
+  @ApiResponse(
+      responseCode = "400",
+      description =
+          "Data fora de yyyy-MM-dd, dataInicio posterior a dataFim, page negativa ou size fora de "
+              + "1 a 100",
+      content = @Content(mediaType = JSON, schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "401",
+      description = "Token ausente, invalido ou expirado",
+      content = @Content(mediaType = JSON, schema = @Schema(implementation = ErrorResponse.class)))
+  public ResponseEntity<PaginaResponse<FinanceiroResponse>> listar(
+      @Parameter(description = "Primeiro dia do periodo, yyyy-MM-dd", example = "2026-11-01")
+          @RequestParam(required = false)
+          @DateTimeFormat(pattern = FORMATO_DATA)
+          LocalDate dataInicio,
+      @Parameter(description = "Ultimo dia do periodo, yyyy-MM-dd", example = "2026-11-30")
+          @RequestParam(required = false)
+          @DateTimeFormat(pattern = FORMATO_DATA)
+          LocalDate dataFim,
+      @Parameter(description = "Pagina, base 0", example = "0") @RequestParam(defaultValue = "0")
+          int page,
+      @Parameter(description = "Itens por pagina, de 1 a 100", example = "20")
+          @RequestParam(defaultValue = "20")
+          int size) {
+    return ResponseEntity.ok(financeiroService.listar(dataInicio, dataFim, page, size));
   }
 
   @GetMapping("/{id}")

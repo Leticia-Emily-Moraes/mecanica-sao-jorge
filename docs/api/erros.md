@@ -57,8 +57,13 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 | `PARCELA_QUITADA` (novo, F22) | 422 | `POST /parcelas/{id}/pagamentos` | — | não (idem) |
 | `PAGAMENTO_EXCEDE_SALDO` (novo, F22) | 422 | `POST /parcelas/{id}/pagamentos` | — | não (idem) |
 | `LANCAMENTO_NAO_ENCONTRADO` (novo, F23) | 404 | `GET /financeiro/{id}` | — | não (coberto por `FinanceiroDetalheIT`) |
+| `VAGA_NAO_ENCONTRADA` (novo, F48) | 404 | `PUT` e `DELETE /vagas/{id}/ocupacao` | — | não (coberto por `VagaIT`) |
+| `VAGA_OCUPADA` (novo, F48) | 409 | `PUT /vagas/{id}/ocupacao` | — | não (idem) |
+| `VEICULO_EM_OUTRA_VAGA` (novo, F48) | 409 | `PUT /vagas/{id}/ocupacao` | — | não (idem) |
 
 No `POST /parcelas/{id}/pagamentos` (F22), o `VALIDACAO_CAMPO` usa os campos `valor`, `formaPagamento` e `data`, com `chave` nula: o texto para o usuário vem em `mensagem`.
+
+`VEICULO_NAO_ENCONTRADO` também sai no `PUT /vagas/{id}/ocupacao`.
 
 `SERVICO_NAO_ENCONTRADO` e `PECA_NAO_ENCONTRADA` também saem na inclusão de item na OS.
 

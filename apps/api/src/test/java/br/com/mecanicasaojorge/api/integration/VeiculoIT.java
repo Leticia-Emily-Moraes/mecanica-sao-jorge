@@ -293,7 +293,10 @@ class VeiculoIT {
         .andExpect(jsonPath("$.erros[0].campo").value("ano"))
         .andExpect(jsonPath("$.erros[0].chave").value("veiculo.form.ano.tipo"));
 
-    assertThat(criacao.getResponse().getContentAsString()).doesNotContain("2015", "1234567890");
+    // Sem o timestamp: os nanossegundos podem conter "2015" por acaso (ex.: 05.120153439Z).
+    String corpoSemTimestamp =
+        criacao.getResponse().getContentAsString().replaceFirst("\"timestamp\":\"[^\"]*\"", "");
+    assertThat(corpoSemTimestamp).doesNotContain("2015", "1234567890");
     assertThat(totalVeiculos()).isEqualTo(1);
     assertThat(placaNoBanco(id)).isEqualTo(PLACA_ANTIGA);
     assertThat(mensagens()).isEmpty();
@@ -781,7 +784,7 @@ class VeiculoIT {
     assertThat(versoes)
         .containsExactly(
             "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16",
-            "17", "18");
+            "17", "18", "19", "20");
     assertThat(
             jdbcTemplate.queryForList(
                 "SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE "
