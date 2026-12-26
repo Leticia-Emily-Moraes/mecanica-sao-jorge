@@ -251,12 +251,86 @@ Entregue na F07a (listagem): `ParcelaController`, `ParcelaService` (classe concr
 
 Exige JWT. Parâmetros: `status` (`PENDENTE`, `PARCIAL`, `PAGO`, `ATRASADO`; sem ele vêm só as em aberto), `page` (base 0, padrão 0) e `size` (padrão 20; acima de 100 é reduzido a 100, diferente das demais listagens, que respondem 400). Ordem fixa: `vencimento` e `id`, crescentes. Resposta 200 no envelope do ADR-017 (`itens`, `pagina`, `tamanho`, `totalItens`, `totalPaginas`). Cada item traz `id`, `ordemServicoId`, `clienteNome`, `numeroParcela`, `totalParcelas`, `vencimento`, `valorPrevisto`, `valorPago`, `saldo` e `status`. Erros no formato padrão: 400, 401 e 500.
 
-Status, nesta ordem de precedência: `PAGO` (pago >= previsto), `ATRASADO` (vencimento anterior a hoje em `America/Sao_Paulo`), `PARCIAL` (pago > 0), `PENDENTE`. `saldo = max(previsto - pago, 0)`. A precedência existe só em `CalculoStatusParcela`; o banco calcula os três fatos e filtra pelos códigos que o service informa. A F22 (estorno) deve ignorar pagamentos cancelados na subconsulta de `ParcelaRepository`.
+Status, nesta ordem de precedência: `PAGO` (pago >= previsto), `ATRASADO` (vencimento anterior a hoje em `America/Sao_Paulo`), `PARCIAL` (pago > 0), `PENDENTE`. `saldo = max(previsto - pago, 0)`. A precedência existe só em `CalculoStatusParcela`; o banco calcula os três fatos e filtra pelos códigos que o service informa. Um estorno futuro (sem card) terá de ignorar pagamentos cancelados na subconsulta de `ParcelaRepository`.
 
 `GET /api/v1/parcelas/resumo` (F52, `docs/api/parcelas.md`): totais das parcelas em aberto por consulta agregada (`ParcelaRepository.somarPorSituacao`, projeção `ParcelaSomas`), sobre o mesmo recorte e relógio da listagem. O saldo é calculado só em `CalculoStatusParcela.saldo`. Uma futura rota `/parcelas/{id}` não captura `resumo`: o Spring prioriza o trecho literal.
 
-`PagamentoController`, `PagamentoService`/`Impl`, `PagamentoRepository`, `Pagamento`, `PagamentoRequestDTO`. Ao registrar um `Pagamento`, o service dispara a criação do lançamento em `Financeiro` (regra já definida no `CLAUDE.md`).
-`FinanceiroController`, `FinanceiroService`/`Impl`, `FinanceiroRepository`, `Financeiro`, `FinanceiroResponseDTO` — aceita lançamento manual sem OS associada (despesas).
+Implementado na F22 (registro de pagamento): `ParcelaPagamentoController`, `PagamentoService` e `FinanceiroService` (classes concretas), `PagamentoRepository`, `FinanceiroRepository`, `ParcelaRepository.buscarParaAtualizar`, `PagamentoCreateRequest`, `PagamentoResponse` e `PagamentoMapper`. Reusa `Pagamento`, `FormaPagamento`, `Financeiro`, `TipoLancamento` e `CalculoStatusParcela`. O cálculo de `saldo` fica em `CalculoStatusParcela`, num lugar só. Migration V17 (ADR-064).
+
+#### Contrato: `POST /api/v1/parcelas/{id}/pagamentos` (F22, ADR-064 e ADR-065)
+
+Exige JWT. Transação única com o lançamento (ADR-064) e lock na parcela (ADR-065).
+
+| Campo de entrada | Regra |
+|---|---|
+| `valor` | obrigatório, número JSON maior que zero, até 8 inteiros e 2 casas. Zero à direita conta como casa: `10.000` é recusado |
+| `formaPagamento` | obrigatório, texto exato: `DINHEIRO`, `PIX`, `CARTAO` ou `BOLETO`. `forma_pagamento` também é aceito |
+| `data` | opcional, `AAAA-MM-DD`; ausente ou `null` é hoje em `America/Sao_Paulo`; não pode ser futura; ano a partir de 1000, o mínimo do `DATE` do MySQL |
+
+Resposta 201 (exemplo ilustrativo):
+
+```json
+{
+  "id": 7,
+  "valor": 60.00,
+  "formaPagamento": "PIX",
+  "data": "2026-12-24",
+  "lancamentoId": 12,
+  "parcela": {"id": 3, "valorPrevisto": 100.00, "valorPago": 60.00, "saldo": 40.00, "status": "PARCIAL"}
+}
+```
+
+`parcela` traz o estado depois do pagamento. Os nomes seguem o `GET /api/v1/parcelas`: o `total_pago` do card é `valorPago`, e o `saldo_restante` é `saldo`.
+
+| Status | Código | Quando | Mensagem |
+|---|---|---|---|
+| 400 | `VALIDACAO_CAMPO` | `valor` zero ou negativo | Valor do pagamento deve ser maior que zero |
+| 400 | `VALIDACAO_CAMPO` | `valor` ausente ou que não é número | Informe um valor válido |
+| 400 | `VALIDACAO_CAMPO` | `valor` com mais de 2 casas ou mais de 8 inteiros | Valor do pagamento deve ter no máximo 8 dígitos inteiros e 2 casas decimais |
+| 400 | `VALIDACAO_CAMPO` | `formaPagamento` ausente | Forma de pagamento é obrigatória |
+| 400 | `VALIDACAO_CAMPO` | `formaPagamento` fora da lista, em outra caixa ou de outro tipo | Forma de pagamento inválida |
+| 400 | `VALIDACAO_CAMPO` | `data` futura | Data do pagamento não pode ser futura |
+| 400 | `CORPO_INVALIDO` | JSON ilegível; `data` fora do formato `AAAA-MM-DD`, inclusive `""`, número ou data e hora | a que já existe |
+| 401 | `NAO_AUTENTICADO` | sem token ou token inválido | a que já existe |
+| 404 | `PARCELA_NAO_ENCONTRADA` (novo) | parcela inexistente | Parcela não encontrada |
+| 409 | `GRAVACAO_SIMULTANEA` | espera do lock passou de 3 s, ou deadlock | a que já existe |
+| 422 | `PARCELA_QUITADA` (novo) | saldo zero antes do pagamento | Parcela já está quitada |
+| 422 | `PAGAMENTO_EXCEDE_SALDO` (novo) | `valor` maior que o saldo | Valor do pagamento excede o saldo da parcela |
+
+Leitura do corpo:
+
+- **`data`:** desserializador próprio, que aceita só texto no formato exato `AAAA-MM-DD` e lança erro no resto (vazio, espaços, data e hora, número, lista, dia inexistente, ano menor que 1000). Não usa os `...OuNulo` nem o leitor padrão do Jackson: um nulo aqui viraria "hoje" sem avisar.
+- **`formaPagamento`:** no DTO é `String`, para separar as duas mensagens. Ausente ou `null` cai no `@NotNull` ("obrigatória"); outro texto cai no `@Pattern` ("inválida"). Valor que não é texto é lido como texto vazio, e por isso também é "inválida". A conversão para o enum fica no mapper. Um teste percorre `FormaPagamento.values()` para o padrão não se afastar do enum.
+- **`valor`:** `DecimalEstritoOuNuloDeserializer`, que já existe, com `@NotNull`.
+- **Mensagens:** texto em português direto na anotação, como em `OrdemServicoCreateRequest` (F18), sem catálogo novo. `erros[]` leva o `campo` e a `chave` nula. A data futura é julgada no service, por uma subclasse de `CampoInvalidoException` com o campo `data`.
+
+#### Ameaças e dado pessoal (F22)
+
+| Ameaça | Controle | Resíduo |
+|---|---|---|
+| Registrar pagamento sem estar autenticado | JWT na rota; 401 antes do controller; usuário inativo recusado (ADR-058) | nenhum identificado |
+| Funcionário registra pagamento indevido | log com o id do usuário | sem perfil de permissão nesta fase e sem autor no banco |
+| Pagar acima do saldo com requisições simultâneas | lock na parcela (ADR-065) | pagamento parcial idêntico que cabe no saldo é aceito |
+| Enumerar ids de parcela | 404 com texto fixo, sem dado do cliente | quem está autenticado já lista as parcelas |
+| Valor ou data hostil | `@Digits(integer = 8, fraction = 2)`, tipos estritos e `CHECK` no banco | data muito antiga é aceita |
+
+Dado pessoal: **entra** só por associação (valor, forma e data ligados a parcela, OS e cliente); **circula** entre `pagamentos` e `financeiro`; **sai** na resposta a quem está autenticado, sem nome, CPF ou telefone. O log leva ids de parcela, pagamento, lançamento e usuário e o resultado, nunca o valor.
+
+
+`FinanceiroController`, `FinanceiroService`, `FinanceiroRepository`, `Financeiro` — aceita lançamento manual sem OS associada (despesas).
+
+#### Contrato: `GET /api/v1/financeiro/{id}` (F23)
+
+Exige JWT. Somente leitura: `PUT`, `PATCH` e `DELETE` respondem 405.
+
+```json
+{"id":12,"tipo":"ENTRADA","valor":60.00,"descricao":null,"data":"2026-11-05",
+ "origem":{"pagamentoId":7,"ordemServicoId":12}}
+```
+
+`tipo` é `ENTRADA` ou `SAIDA`. `origem` é `null` em lançamento manual; no gerado por pagamento, vem do caminho pagamento, parcela e OS. `descricao` pode ser `null`. Erros: 400 `PARAMETRO_INVALIDO` (id não numérico ou não positivo), 401, 404 `LANCAMENTO_NAO_ENCONTRADO`. O log leva só o id e o status (200 ou 404).
+
+Os nomes dos campos seguem o ADR-067 (proposto, na branch da F32). Diferença: aqui `pagamentoId` e `ordemServicoId` ficam dentro de `origem`, como pede o card da F23, e não soltos como no `LancamentoResponse` da F32.
 
 ### Usuário / Autenticação
 `AuthController` (`/api/v1/auth/login`), `UsuarioService`/`Impl`, `UsuarioRepository`, `Usuario`, `Perfil` (enum), `LoginRequestDTO`, `LoginResponseDTO` (token JWT). Sem `UsuarioController` de CRUD público por ora — fora do escopo até existir tela de gestão de funcionários.
