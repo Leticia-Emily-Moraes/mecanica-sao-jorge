@@ -1,0 +1,63 @@
+import { chamarApi, comParametros } from './api-request';
+import {
+  isLancamentoDetalhe,
+  isPaginaDeLancamentos,
+  type Lancamento,
+  type LancamentoDetalhe,
+} from './financeiro-types';
+import type { Pagina } from './pagination';
+
+export const LANCAMENTOS_POR_PAGINA = 20;
+
+export type BuscaDeLancamentos = {
+  /** `AAAA-MM-DD`. Sem período a API devolve tudo. */
+  readonly dataInicio?: string;
+  readonly dataFim?: string;
+  readonly page: number;
+};
+
+export async function listarLancamentos(
+  { dataInicio, dataFim, page }: BuscaDeLancamentos,
+  token: string,
+  signal: AbortSignal,
+): Promise<Pagina<Lancamento>> {
+  const pagina = await chamarApi({
+    caminho: comParametros('/financeiro', {
+      dataInicio,
+      dataFim,
+      page,
+      size: LANCAMENTOS_POR_PAGINA,
+    }),
+    token,
+    signal,
+    guarda: isPaginaDeLancamentos,
+  });
+  // Cópia campo a campo: o que a tela não usa (cliente) não fica em memória.
+  return {
+    ...pagina,
+    itens: pagina.itens.map(
+      ({ id, tipo, valor, data, descricao, pagamentoId, ordemServicoId }) => ({
+        id,
+        tipo,
+        valor,
+        data,
+        descricao,
+        pagamentoId,
+        ordemServicoId,
+      }),
+    ),
+  };
+}
+
+export function obterLancamento(
+  id: number,
+  token: string,
+  signal: AbortSignal,
+): Promise<LancamentoDetalhe> {
+  return chamarApi({
+    caminho: `/financeiro/${id}`,
+    token,
+    signal,
+    guarda: isLancamentoDetalhe,
+  });
+}
