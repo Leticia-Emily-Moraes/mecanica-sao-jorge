@@ -55,7 +55,8 @@ function Separador(): ReactElement {
   return <View style={styles.separator} />;
 }
 
-function RodapeDaLista({
+/** "Carregar mais" e a falha dele; também usado na escolha de cliente da garagem (F53). */
+export function RodapeDaLista({
   estado,
   onCarregarMais,
 }: {
