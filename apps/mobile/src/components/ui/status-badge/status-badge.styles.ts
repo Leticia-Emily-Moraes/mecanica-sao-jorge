@@ -64,6 +64,12 @@ export const toneStyle = StyleSheet.create({
     backgroundColor: color.surface.default,
     borderColor: color.border.default,
   },
+  /** Situação da vaga (F53): contorno na cor do fundo, para não aparecer. */
+  filled: {
+    backgroundColor: color.surface.neutral,
+    borderColor: color.surface.neutral,
+    paddingHorizontal: spacing.sm,
+  },
   lowStock: {
     backgroundColor: color.surface.default,
     borderColor: color.border.error,
@@ -87,6 +93,7 @@ export const labelStyleByTone = {
   inProgress: styles.labelFilled,
   success: styles.labelFilled,
   neutral: styles.labelNeutral,
+  filled: styles.labelNeutral,
   lowStock: styles.labelLowStock,
   active: styles.labelActive,
   inactive: styles.labelNeutral,
