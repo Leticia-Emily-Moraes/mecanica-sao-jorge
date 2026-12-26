@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { useFocusEffect } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, findNodeHandle } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/hooks/use-auth';
@@ -11,6 +11,11 @@ import InicioScreen from './home-screen';
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('@/hooks/use-auth');
+// No renderer de teste não há tag nativa; o mock guarda qual elemento recebeu o foco.
+jest.mock('react-native/Libraries/ReactNative/RendererProxy', () => ({
+  ...jest.requireActual('react-native/Libraries/ReactNative/RendererProxy'),
+  findNodeHandle: jest.fn((ref: unknown) => (ref ? 42 : null)),
+}));
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
@@ -219,6 +224,27 @@ describe('InicioScreen', () => {
       expect(await screen.findByText('0 de 3 ocupadas')).toBeTruthy();
     });
 
+    it('should recompute the time in the slot when the screen gets focus again', async () => {
+      // Só o relógio é falso: promessas e temporizadores seguem reais.
+      jest.useFakeTimers({
+        now: new Date('2026-12-25T12:00:00Z'),
+        doNotFake: ['nextTick', 'queueMicrotask', 'setImmediate', 'setInterval', 'setTimeout'],
+      });
+      try {
+        servidor.vagas = [ocupada(1, CIVIC, 59), livre(2), livre(3)];
+        await abrirInicio();
+        expect(screen.getByText('Vaga 01 · há 59 min')).toBeTruthy();
+
+        jest.setSystemTime(new Date('2026-12-25T12:01:00Z'));
+        act(() => voltarAoFoco.at(-1)?.());
+        act(() => voltarAoFoco.at(-1)?.());
+
+        expect(await screen.findByText('Vaga 01 · há 1 h')).toBeTruthy();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
     it('should open the Perfil from the user button in the header', async () => {
       await abrirInicio();
 
@@ -407,23 +433,52 @@ describe('InicioScreen', () => {
       },
     );
 
-    it('should not store nor log client or vehicle data', async () => {
+    it('should not store nor log client or vehicle data, even on failures', async () => {
       const gravar = jest.spyOn(SecureStore, 'setItemAsync');
       const logs = (['log', 'info', 'warn', 'error', 'debug'] as const).map((nivel) =>
         jest.spyOn(console, nivel),
       );
       await abrirInicio();
       await chegarNaConfirmacao();
-
+      servidor.ocupar = semRede;
       tocar('Ocupar vaga');
+      await screen.findByText('Não foi possível ocupar a vaga');
+
+      servidor.ocupar = undefined;
+      tocar('Tentar novamente, ocupar a Vaga 02');
       await screen.findByText('3 de 3 ocupadas');
+      servidor.liberar = semRede;
+      tocar(LIBERAR_01);
+      tocar('Liberar vaga');
+      await screen.findByText('Não foi possível liberar a vaga');
 
       expect(gravar).not.toHaveBeenCalled();
       expect(JSON.stringify(logs.map((log) => log.mock.calls))).not.toMatch(
-        /Carlos|RBA2C45|ABC1D23/,
+        /Carlos|RBA2C45|ABC1D23|ocupadaDesde/,
       );
       logs.forEach((log) => log.mockRestore());
     });
+
+    it.each(['ocupar', 'liberar'])(
+      'should return the focus to the origin slot when the %s flow is closed',
+      async (fluxo) => {
+        const focar = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus');
+        const origem = fluxo === 'ocupar' ? OCUPAR_02 : LIBERAR_01;
+        await abrirInicio();
+        tocar(origem);
+        await screen.findByText(fluxo === 'ocupar' ? CLIENTE.nome : 'Liberar a Vaga 01?');
+        focar.mockClear();
+        jest.mocked(findNodeHandle).mockClear();
+
+        cancelar();
+
+        expect(focar).toHaveBeenCalledWith(42);
+        const alvo = jest.mocked(findNodeHandle).mock.lastCall?.[0] as unknown as {
+          readonly props: { readonly accessibilityLabel: string };
+        };
+        expect(alvo.props.accessibilityLabel).toMatch(origem);
+      },
+    );
   });
 
   describe('liberar vaga', () => {
