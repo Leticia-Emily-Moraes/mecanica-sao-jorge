@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { useFocusEffect } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
-import { AccessibilityInfo, findNodeHandle } from 'react-native';
+import { AccessibilityInfo, findNodeHandle, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/hooks/use-auth';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
+import { color } from '@/theme/tokens';
 
 import InicioScreen from './home-screen';
 
@@ -549,5 +550,199 @@ describe('InicioScreen', () => {
       ).toBeTruthy();
       expect(screen.queryByText('Liberar a Vaga 01?')).toBeNull();
     });
+  });
+
+  describe('bordas de QA', () => {
+    const AGORA = new Date('2026-12-25T12:00:00Z');
+
+    function segmentosPreenchidos(): number {
+      return screen
+        .getAllByTestId('garage-occupancy-segment', { includeHiddenElements: true })
+        .filter(
+          (segmento) =>
+            StyleSheet.flatten(segmento.props.style).backgroundColor === color.text.primary,
+        ).length;
+    }
+
+    function ocupadaHa(segundos: number): VagaDaApi {
+      return {
+        ...ocupada(1, CIVIC, 0),
+        ocupadaDesde: new Date(AGORA.getTime() - segundos * 1000).toISOString(),
+      };
+    }
+
+    it('should fill two, then three, segments of the bar when a slot is occupied', async () => {
+      await abrirInicio();
+      expect(segmentosPreenchidos()).toBe(2);
+      await chegarNaConfirmacao();
+
+      tocar('Ocupar vaga');
+      await screen.findByText('3 de 3 ocupadas');
+
+      expect(segmentosPreenchidos()).toBe(3);
+      expect(screen.getByText('Vaga 02 · há menos de 1 min')).toBeTruthy();
+    });
+
+    it('should drop to one filled segment and no time when a slot is released', async () => {
+      await abrirInicio();
+      tocar(LIBERAR_01);
+
+      tocar('Liberar vaga');
+      await screen.findByText('1 de 3 ocupadas');
+
+      expect(segmentosPreenchidos()).toBe(1);
+      expect(screen.queryByText(/Vaga 01 ·/)).toBeNull();
+    });
+
+    it('should offer no occupy action when the garage is full', async () => {
+      servidor.vagas = [1, 2, 3].map((n) => ocupada(n, { ...CIVIC, id: n }, 5));
+
+      await abrirInicio();
+
+      expect(screen.getByText('3 de 3 ocupadas')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: /Ocupar\.$/ })).toBeNull();
+    });
+
+    it.each([
+      [59, 'há menos de 1 min'],
+      [59 * 60 + 59, 'há 59 min'],
+      [23 * 3600 + 59 * 60, 'há 23 h'],
+      [24 * 3600, 'há 1 dia'],
+      [48 * 3600, 'há 2 dias'],
+      [-3600, 'há menos de 1 min'],
+    ])('should show the card time when %i seconds have passed', async (segundos, tempo) => {
+      jest.useFakeTimers({
+        now: AGORA,
+        doNotFake: ['nextTick', 'queueMicrotask', 'setImmediate', 'setInterval', 'setTimeout'],
+      });
+      try {
+        servidor.vagas = [ocupadaHa(segundos), livre(2), livre(3)];
+
+        await abrirInicio();
+
+        expect(screen.getByText(`Vaga 01 · ${tempo}`)).toBeTruthy();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it.each([
+      ['ausente', undefined],
+      ['nula', null],
+      ['sem fuso', '2026-12-25T10:00:00'],
+      ['texto qualquer', '<script>'],
+      ['número', 0],
+    ])('should keep every slot when the entry date is %s', async (_caso, ocupadaDesde) => {
+      servidor.lerVagas = () =>
+        fakeResponse(200, [{ ...ocupada(1, CIVIC, 1), ocupadaDesde }, livre(2), livre(3)]);
+
+      await abrirInicio();
+
+      expect(screen.getByText('Vaga 01 · Tempo não informado')).toBeTruthy();
+      expect(screen.getByText('Civic · ABC1D23')).toBeTruthy();
+      expect(screen.getAllByRole('button', { name: /livre\. Ocupar\.$/ })).toHaveLength(2);
+    });
+
+    it.each([403, 500])(
+      'should report a failure, not a conflict, when occupying answers %i',
+      async (status) => {
+        await abrirInicio();
+        await chegarNaConfirmacao();
+        servidor.ocupar = () => fakeResponse(status, {});
+
+        tocar('Ocupar vaga');
+
+        expect(await screen.findByText('Não foi possível ocupar a vaga')).toBeTruthy();
+        expect(screen.getByText('2 de 3 ocupadas')).toBeTruthy();
+      },
+    );
+
+    it('should say the record no longer exists when occupying answers 404', async () => {
+      await abrirInicio();
+      await chegarNaConfirmacao();
+      servidor.ocupar = () => fakeResponse(404, {});
+
+      tocar('Ocupar vaga');
+
+      expect(await screen.findByText(/Esse registro não existe mais/)).toBeTruthy();
+    });
+
+    it('should expire the session when occupying answers 401', async () => {
+      const tratarSessaoExpirada = jest.fn(async () => undefined);
+      jest.mocked(useAuth).mockReturnValue({
+        tokenAtual: 'token-de-teste',
+        tratarSessaoExpirada,
+      } as unknown as ReturnType<typeof useAuth>);
+      await abrirInicio();
+      await chegarNaConfirmacao();
+      servidor.ocupar = () => fakeResponse(401, {});
+
+      tocar('Ocupar vaga');
+
+      await waitFor(() => expect(tratarSessaoExpirada).toHaveBeenCalled());
+    });
+
+    it('should hide the bar from screen readers and speak the count once', async () => {
+      await abrirInicio();
+
+      // Some das consultas acessíveis, mas continua desenhada.
+      expect(screen.queryByTestId('garage-occupancy-bar')).toBeNull();
+      const barra = screen.getByTestId('garage-occupancy-bar', { includeHiddenElements: true });
+
+      expect(barra.props.accessibilityElementsHidden).toBe(true);
+      expect(barra.props.importantForAccessibility).toBe('no-hide-descendants');
+      expect(screen.getAllByLabelText('2 de 3 vagas ocupadas')).toHaveLength(1);
+    });
+
+    it.each([
+      ['ocupar', 'Ocupar vaga', /^Vaga 02, ocupada/],
+      ['liberar', 'Liberar vaga', 'Vaga 01, livre. Ocupar.'],
+    ] as const)(
+      'should return the focus to the origin slot when %s succeeds',
+      async (fluxo, confirmar, rotulo) => {
+        const focar = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus');
+        await abrirInicio();
+        if (fluxo === 'ocupar') {
+          await chegarNaConfirmacao();
+        } else {
+          tocar(LIBERAR_01);
+        }
+        focar.mockClear();
+        jest.mocked(findNodeHandle).mockClear();
+
+        tocar(confirmar);
+        await waitFor(() => expect(focar).toHaveBeenCalled());
+
+        const alvo = jest.mocked(findNodeHandle).mock.lastCall?.[0] as unknown as {
+          readonly props: { readonly accessibilityLabel: string };
+        };
+        expect(alvo.props.accessibilityLabel).toMatch(rotulo);
+      },
+    );
+
+    // Defeito conhecido (QA-F53-02): a contagem anunciada sai da lista de quando se tocou
+    // em confirmar. Quando for corrigido, este teste passa a falhar: troque por `it`.
+    it.failing(
+      'should announce the current count when a reload lands while releasing',
+      async () => {
+        await abrirInicio();
+        let entregarLeitura: (resposta: Response) => void = () => undefined;
+        let entregarLiberacao: (resposta: Response) => void = () => undefined;
+        servidor.lerVagas = () => new Promise<Response>((ok) => (entregarLeitura = ok));
+        servidor.liberar = () => new Promise<Response>((ok) => (entregarLiberacao = ok));
+        tocar(LIBERAR_01);
+        tocar('Liberar vaga');
+        // Outro aparelho já tinha liberado a Vaga 03.
+        await act(async () =>
+          entregarLeitura(fakeResponse(200, [servidor.vagas[0]!, livre(2), livre(3)])),
+        );
+        servidor.lerVagas = () => fakeResponse(200, [livre(1), livre(2), livre(3)]);
+
+        await act(async () => entregarLiberacao(fakeResponse(204)));
+        await screen.findByText('0 de 3 ocupadas');
+
+        expect(anunciar).toHaveBeenCalledWith('Vaga 01 liberada. 0 de 3 vagas ocupadas.');
+      },
+    );
   });
 });
