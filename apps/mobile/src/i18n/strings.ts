@@ -38,8 +38,6 @@ const strings = {
   'cabecalho.voltar.rotulo': 'Voltar',
 
   'inicio.titulo': 'Início',
-  'inicio.vazio.titulo': 'Em breve',
-  'inicio.vazio.mensagem': 'Os módulos da oficina chegam nas próximas versões.',
 
   'perfil.titulo': 'Perfil',
   'perfil.rotuloUsuario': 'Usuário',
