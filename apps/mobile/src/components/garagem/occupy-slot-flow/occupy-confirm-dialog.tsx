@@ -43,7 +43,10 @@ export function OccupyConfirmDialog({
         falhou
           ? t('inicio.garagem.ocupar.erroTexto', { numero })
           : t('inicio.garagem.ocupar.texto', {
-              veiculo: t('inicio.garagem.veiculo', veiculo),
+              veiculo: t('inicio.garagem.veiculo', {
+                modelo: veiculo.modelo,
+                placa: veiculo.placa,
+              }),
               cliente: cliente.nome,
             })
       }

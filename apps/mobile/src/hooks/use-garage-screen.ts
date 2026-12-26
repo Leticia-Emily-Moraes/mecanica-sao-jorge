@@ -2,8 +2,6 @@ import type { RefObject } from 'react';
 import { useState } from 'react';
 import type { View } from 'react-native';
 
-import { numeroDaVaga } from '@/formatters/slot-number';
-import { t } from '@/i18n/strings';
 import type { RecusaDeVaga } from '@/services/garage-service';
 import type { Vaga } from '@/services/garage-types';
 
@@ -16,17 +14,30 @@ export interface FluxoDeVaga {
   readonly vaga: Vaga;
 }
 
-export interface AvisoDeVaga {
-  readonly tom: 'successOutline' | 'warningOutline';
-  readonly mensagem: string;
-  readonly anuncio: string;
+interface Contagem {
+  readonly ocupadas: number;
+  readonly total: number;
 }
+
+/** O que aconteceu com a vaga; o texto fica com quem desenha o aviso. */
+export type ResultadoDeVaga =
+  | (Contagem & {
+      readonly tipo: 'ocupada';
+      readonly numero: number;
+      readonly veiculo: { readonly modelo: string; readonly placa: string };
+    })
+  | (Contagem & { readonly tipo: 'liberada'; readonly numero: number })
+  | {
+      readonly tipo: 'recusada';
+      readonly numero: number | null;
+      readonly recusa: Exclude<RecusaDeVaga, 'falha'>;
+    };
 
 export interface TelaDaGaragem {
   readonly garagem: Garagem;
   readonly vagas: ReadonlyArray<Vaga>;
   readonly fluxo: FluxoDeVaga | null;
-  readonly aviso: AvisoDeVaga | null;
+  readonly aviso: ResultadoDeVaga | null;
   /** Vaga que abriu o último fluxo: é para ela que o foco volta. */
   readonly origemId: number | null;
   readonly triggerRef: RefObject<View | null>;
@@ -37,18 +48,15 @@ export interface TelaDaGaragem {
   readonly recusar: (recusa: Exclude<RecusaDeVaga, 'falha'>) => void;
 }
 
-function contarOcupadas(vagas: ReadonlyArray<Vaga>): string {
-  return t('inicio.garagem.indicadorFalado', {
-    ocupadas: vagas.filter((vaga) => vaga.veiculo !== null).length,
-    total: vagas.length,
-  });
+function contar(vagas: ReadonlyArray<Vaga>): Contagem {
+  return { ocupadas: vagas.filter((vaga) => vaga.veiculo !== null).length, total: vagas.length };
 }
 
 /** O que o Início precisa saber sobre a garagem: vagas, fluxo aberto e aviso de resultado. */
 export function useGarageScreen(): TelaDaGaragem {
   const garagem = useGarage();
   const [fluxo, setFluxo] = useState<FluxoDeVaga | null>(null);
-  const [aviso, setAviso] = useState<AvisoDeVaga | null>(null);
+  const [aviso, setAviso] = useState<ResultadoDeVaga | null>(null);
   const [origemId, setOrigemId] = useState<number | null>(null);
   const triggerRef = useRestoreFocusOnClose(fluxo !== null);
   useAutoDismiss(aviso !== null, () => setAviso(null));
@@ -65,32 +73,22 @@ export function useGarageScreen(): TelaDaGaragem {
   }
 
   /** Mostra a mudança já confirmada pela API e confere o resto da garagem. */
-  function concluir(vaga: Vaga, mensagem: string, falada: string): void {
+  function concluir(vaga: Vaga, resultado: (contagem: Contagem) => ResultadoDeVaga): void {
     const proximas = vagas.map((atual) => (atual.id === vaga.id ? vaga : atual));
     garagem.aplicarVaga(vaga);
     garagem.atualizar();
     setFluxo(null);
-    setAviso({
-      tom: 'successOutline',
-      mensagem,
-      anuncio: `${falada} ${contarOcupadas(proximas)}.`,
-    });
+    setAviso(resultado(contar(proximas)));
   }
 
   function concluirOcupacao(vaga: Vaga): void {
-    const numero = numeroDaVaga(vaga.numero);
     const veiculo = vaga.veiculo ?? { modelo: '', placa: '' };
-    concluir(
-      vaga,
-      t('inicio.garagem.ocupar.sucesso', {
-        numero,
-        veiculo: t('inicio.garagem.veiculo', veiculo),
-      }),
-      t('inicio.garagem.ocupar.sucesso', {
-        numero,
-        veiculo: t('inicio.garagem.veiculoFalado', veiculo),
-      }),
-    );
+    concluir(vaga, (contagem) => ({
+      tipo: 'ocupada',
+      numero: vaga.numero,
+      veiculo,
+      ...contagem,
+    }));
   }
 
   function concluirLiberacao(vagaId: number): void {
@@ -100,21 +98,17 @@ export function useGarageScreen(): TelaDaGaragem {
       setFluxo(null);
       return;
     }
-    const mensagem = t('inicio.garagem.liberar.sucesso', { numero: numeroDaVaga(vaga.numero) });
-    concluir({ ...vaga, veiculo: null, ocupadaDesde: null }, mensagem, mensagem);
+    concluir({ ...vaga, veiculo: null, ocupadaDesde: null }, (contagem) => ({
+      tipo: 'liberada',
+      numero: vaga.numero,
+      ...contagem,
+    }));
   }
 
   function recusar(recusa: Exclude<RecusaDeVaga, 'falha'>): void {
-    const numero = fluxo === null ? '' : numeroDaVaga(fluxo.vaga.numero);
-    const mensagem =
-      recusa === 'vagaOcupada'
-        ? t('inicio.garagem.ocupar.conflito', { numero })
-        : recusa === 'naoEncontrado'
-          ? t('inicio.garagem.conflito.naoEncontrado')
-          : t('inicio.garagem.conflito.simultaneo');
     garagem.atualizar();
     setFluxo(null);
-    setAviso({ tom: 'warningOutline', mensagem, anuncio: mensagem });
+    setAviso({ tipo: 'recusada', numero: fluxo?.vaga.numero ?? null, recusa });
   }
 
   return {

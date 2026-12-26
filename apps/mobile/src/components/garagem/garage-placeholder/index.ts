@@ -1,2 +1,1 @@
-export { GarageLoadError, type GarageLoadErrorProps } from './garage-load-error';
-export { GarageLoading } from './garage-loading';
+export { GarageLoadError, type GarageLoadErrorProps, GarageLoading } from './garage-placeholder';
