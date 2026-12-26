@@ -253,6 +253,8 @@ Exige JWT. Parâmetros: `status` (`PENDENTE`, `PARCIAL`, `PAGO`, `ATRASADO`; sem
 
 Status, nesta ordem de precedência: `PAGO` (pago >= previsto), `ATRASADO` (vencimento anterior a hoje em `America/Sao_Paulo`), `PARCIAL` (pago > 0), `PENDENTE`. `saldo = max(previsto - pago, 0)`. A precedência existe só em `CalculoStatusParcela`; o banco calcula os três fatos e filtra pelos códigos que o service informa. Um estorno futuro (sem card) terá de ignorar pagamentos cancelados na subconsulta de `ParcelaRepository`.
 
+`GET /api/v1/parcelas/resumo` (F52, `docs/api/parcelas.md`): totais das parcelas em aberto por consulta agregada (`ParcelaRepository.somarPorSituacao`, projeção `ParcelaSomas`), sobre o mesmo recorte e relógio da listagem. O saldo é calculado só em `CalculoStatusParcela.saldo`. Uma futura rota `/parcelas/{id}` não captura `resumo`: o Spring prioriza o trecho literal.
+
 Implementado na F22 (registro de pagamento): `ParcelaPagamentoController`, `PagamentoService` e `FinanceiroService` (classes concretas), `PagamentoRepository`, `FinanceiroRepository`, `ParcelaRepository.buscarParaAtualizar`, `PagamentoCreateRequest`, `PagamentoResponse` e `PagamentoMapper`. Reusa `Pagamento`, `FormaPagamento`, `Financeiro`, `TipoLancamento` e `CalculoStatusParcela`. O cálculo de `saldo` fica em `CalculoStatusParcela`, num lugar só. Migration V17 (ADR-064).
 
 #### Contrato: `POST /api/v1/parcelas/{id}/pagamentos` (F22, ADR-064 e ADR-065)
@@ -364,6 +366,7 @@ PATCH  /api/v1/ordens-servico/{id}/status
 
 GET    /api/v1/ordens-servico/{id}/parcelas
 GET    /api/v1/parcelas
+GET    /api/v1/parcelas/resumo
 POST   /api/v1/parcelas/{id}/pagamentos
 
 GET    /api/v1/financeiro

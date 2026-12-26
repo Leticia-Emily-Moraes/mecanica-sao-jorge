@@ -44,6 +44,12 @@ Só API; a tela é da F42. Referência: `docs/api/ordens-servico.md`. Sem migrat
 - Adicionado: `GET /api/v1/ordens-servico/{id}`, inclusão e remoção de itens de serviço e peça (com saída e estorno de estoque) e `PATCH .../desconto`.
 - Adicionado: status `AGUARDANDO_PECA`, `EM_ANDAMENTO`, `FINALIZADA`, `ENTREGUE` e `CANCELADA`; o filtro da listagem passa a aceitá-los.
 
+### F52 — Resumo das parcelas em aberto (API)
+
+- Adicionado `GET /api/v1/parcelas/resumo` com total a receber, total em atraso
+  e quantidade em aberto. Só API; a tela é da F54. Sem migration. Referência:
+  `docs/api/parcelas.md`.
+
 ### F18 — OS: abrir a partir de cliente e veículo (API) — branch `feat/f18-f06b-os-criar-a-partir-de-cliente-e-veic`
 
 Só API; a tela é da F42. Referência: `docs/api/ordens-servico.md`.

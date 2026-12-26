@@ -2,10 +2,12 @@ package br.com.mecanicasaojorge.api.service;
 
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
 import br.com.mecanicasaojorge.api.dto.ParcelaListResponse;
+import br.com.mecanicasaojorge.api.dto.ParcelaResumoResponse;
 import br.com.mecanicasaojorge.api.entity.StatusParcela;
 import br.com.mecanicasaojorge.api.mapper.ParcelaMapper;
 import br.com.mecanicasaojorge.api.repository.ParcelaRepository;
 import br.com.mecanicasaojorge.api.repository.ParcelaSaldo;
+import br.com.mecanicasaojorge.api.repository.ParcelaSomas;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -51,7 +53,7 @@ public class ParcelaService {
   @Transactional(readOnly = true)
   public PaginaResponse<ParcelaListResponse> listar(
       StatusParcela status, int page, int size, String usuarioId) {
-    LocalDate hoje = LocalDate.now(clock.withZone(FUSO_DA_OFICINA));
+    LocalDate hoje = hoje();
     var codigos = CalculoStatusParcela.codigosDe(status == null ? EM_ABERTO : EnumSet.of(status));
     Page<ParcelaSaldo> resultado =
         Paginacao.paginar(
@@ -69,6 +71,31 @@ public class ParcelaService {
         resultado.map(ParcelaSaldo::id).getContent(),
         usuarioId);
     return PaginaResponse.de(resultado.map(parcela -> paraResposta(parcela, hoje)));
+  }
+
+  /**
+   * Totais das parcelas em aberto, numa unica consulta agregada sobre o mesmo recorte da lista
+   * padrao.
+   *
+   * @param usuarioId identificador de quem consultou, so para rastreio no log
+   */
+  @Transactional(readOnly = true)
+  public ParcelaResumoResponse resumir(String usuarioId) {
+    ParcelaSomas somas =
+        parcelaRepository.somarPorSituacao(
+            hoje(),
+            CalculoStatusParcela.codigosDe(EM_ABERTO),
+            CalculoStatusParcela.codigosDe(EnumSet.of(StatusParcela.ATRASADO)));
+
+    LOG.info("parcelas.resumir quantidade={} usuarioId={}", somas.quantidade(), usuarioId);
+    return new ParcelaResumoResponse(
+        emReais(CalculoStatusParcela.saldo(somas.previsto(), somas.pago())),
+        emReais(CalculoStatusParcela.saldo(somas.previstoEmAtraso(), somas.pagoEmAtraso())),
+        somas.quantidade());
+  }
+
+  private LocalDate hoje() {
+    return LocalDate.now(clock.withZone(FUSO_DA_OFICINA));
   }
 
   private ParcelaListResponse paraResposta(ParcelaSaldo parcela, LocalDate hoje) {
