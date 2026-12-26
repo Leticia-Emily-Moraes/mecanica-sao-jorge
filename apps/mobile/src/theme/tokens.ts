@@ -197,6 +197,8 @@ export const typography = {
   chipSelected: { fontFamily: fontFamily.bodySemiBold, fontSize: 13 },
   tabLabel: { fontFamily: fontFamily.bodyMedium, fontSize: 11 },
   tabLabelSelected: { fontFamily: fontFamily.bodySemiBold, fontSize: 11 },
+  /** "P" do quadrado da vaga livre (F53). */
+  freeSlot: { fontFamily: fontFamily.displaySemiBold, fontSize: 19 },
 } as const;
 
 /** Toque mínimo recomendado: 44pt (iOS) / 48dp (Android) — 48 atende os dois. */
@@ -343,4 +345,6 @@ export const glyph = {
   alert: '⚠',
   /** Ponto de exclamação do ícone de alerta da faixa de erro. */
   alertMark: '!',
+  /** Letra de estacionamento no quadrado da vaga livre (F53). */
+  freeSlot: 'P',
 } as const;
