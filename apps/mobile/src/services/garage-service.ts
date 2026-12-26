@@ -38,7 +38,11 @@ function isSemCorpo(valor: unknown): valor is undefined {
 }
 
 /** `DELETE /vagas/{id}/ocupacao`: 204, também quando a vaga já estava livre. */
-export function liberarVaga(vagaId: number, token: string, signal: AbortSignal): Promise<undefined> {
+export function liberarVaga(
+  vagaId: number,
+  token: string,
+  signal: AbortSignal,
+): Promise<undefined> {
   return chamarApi({
     caminho: caminhoDaOcupacao(vagaId),
     metodo: 'DELETE',
