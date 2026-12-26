@@ -103,9 +103,7 @@ descrever('Início com a API real de vagas', () => {
       </SafeAreaProvider>,
     );
 
-    fireEvent.press(
-      await screen.findByRole('button', { name: 'Vaga 01, livre. Ocupar.' }, ESPERA),
-    );
+    fireEvent.press(await screen.findByRole('button', { name: 'Vaga 01, livre. Ocupar.' }, ESPERA));
     fireEvent.changeText(
       screen.getByLabelText('Buscar cliente por nome, telefone ou e-mail'),
       NOME,
