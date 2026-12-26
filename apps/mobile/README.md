@@ -37,7 +37,10 @@ O que existe hoje:
   e capturas em [`docs/design/f54-capturas/`](../../docs/design/f54-capturas/).
   O fluxo contra a API real é `npm test -- qa/f54-real-api`, com `QA_F54_API`
   (com `/api/v1`), `QA_F54_EMAIL` e `QA_F54_SENHA` no ambiente e banco
-  descartável (o teste cria dados); sem as variáveis o teste é ignorado;
+  descartável (o teste cria dados); sem as variáveis o teste é ignorado.
+  Volume (45 parcelas, quitação e token recusado): `npm test -- f54-real-api-volume`,
+  com `QA_F54_VOLUME_API`, `QA_F54_VOLUME_EMAIL` e `QA_F54_VOLUME_SENHA`; rode
+  sozinho, porque confere a quantidade exata;
 - **Ordens de Serviço** (`app/(menu)/ordens-servico`, F42): lista com filtro por
   status, busca por cliente ou placa e paginação, e criação de OS. Sem detalhe
   ainda: o cartão não tem toque. Paridade com a F28 e capturas em
