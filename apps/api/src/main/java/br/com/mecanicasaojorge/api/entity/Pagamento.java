@@ -12,6 +12,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -42,4 +43,7 @@ public class Pagamento {
   @Enumerated(EnumType.STRING)
   @Column(name = "forma_pagamento", nullable = false, length = 20)
   private FormaPagamento formaPagamento;
+
+  @Column(name = "data_pagamento", nullable = false)
+  private LocalDate data;
 }
