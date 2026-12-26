@@ -1,4 +1,4 @@
-import type { ReactElement, Ref } from 'react';
+import { type ReactElement, type Ref, useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
 
 import { GarageLoadError, GarageLoading } from '@/components/garagem/garage-placeholder';
@@ -27,6 +27,15 @@ export function GarageSection({
   triggerRef,
 }: GarageSectionProps): ReactElement {
   const { estado } = garagem;
+  // Indicador só no gesto de puxar: ligado numa recarga programática, o iOS desloca a lista.
+  const [puxada, setPuxada] = useState(false);
+  const atualizando = estado.tipo === 'sucesso' && estado.atualizando;
+
+  useEffect(() => {
+    if (!atualizando) {
+      setPuxada(false);
+    }
+  }, [atualizando]);
 
   if (estado.tipo !== 'sucesso') {
     return (
@@ -50,8 +59,11 @@ export function GarageSection({
       data={estado.dados}
       extraData={agora}
       keyExtractor={(vaga) => String(vaga.id)}
-      refreshing={estado.atualizando}
-      onRefresh={garagem.atualizar}
+      refreshing={puxada && atualizando}
+      onRefresh={() => {
+        setPuxada(true);
+        garagem.atualizar();
+      }}
       ItemSeparatorComponent={Separador}
       ListHeaderComponent={
         <View style={styles.header}>

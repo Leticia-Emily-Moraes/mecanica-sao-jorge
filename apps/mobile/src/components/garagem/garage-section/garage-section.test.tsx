@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, StyleSheet } from 'react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import type { ReactElement } from 'react';
+import { AccessibilityInfo, FlatList, StyleSheet } from 'react-native';
 
 import type { Garagem } from '@/hooks/use-garage';
 import type { Vaga } from '@/services/garage-types';
@@ -107,6 +108,40 @@ describe('GarageSection', () => {
       );
     },
   );
+
+  it('should not show the pull spinner when the reload was not pulled', () => {
+    renderSecao(
+      garagem({ estado: { tipo: 'sucesso', dados: [vaga(1, true)], atualizando: true } }),
+    );
+
+    expect(screen.UNSAFE_getByType(FlatList).props.refreshing).toBe(false);
+  });
+
+  it('should show the pull spinner only while the pulled reload runs', () => {
+    const atualizar = jest.fn();
+    const com = (atualizando: boolean): ReactElement => (
+      <GarageSection
+        garagem={garagem({
+          estado: { tipo: 'sucesso', dados: [vaga(1, true)], atualizando },
+          atualizar,
+        })}
+        onPressVaga={jest.fn()}
+        focusSlotId={null}
+        triggerRef={null}
+      />
+    );
+    const girando = (): unknown => screen.UNSAFE_getByType(FlatList).props.refreshing;
+    render(com(false));
+
+    act(() => screen.UNSAFE_getByType(FlatList).props.onRefresh());
+    screen.rerender(com(true));
+    expect(atualizar).toHaveBeenCalledTimes(1);
+    expect(girando()).toBe(true);
+
+    screen.rerender(com(false));
+    screen.rerender(com(true));
+    expect(girando()).toBe(false);
+  });
 
   it('should keep the cards and warn when the refresh fails', () => {
     renderSecao({ ...sucesso([vaga(1, true)]), falhaAoAtualizar: true });
