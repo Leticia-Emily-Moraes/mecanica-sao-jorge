@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import type { EffectCallback } from 'react';
 
 import { lerParcelaSelecionada } from '@/navigation/selected-parcel';
+import { fakeEntry, fakePageOfEntries } from '@/test-utils/fake-entry';
 import { fakePageOfParcels, fakeParcel } from '@/test-utils/fake-parcel';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 import { renderWithSafeArea } from '@/test-utils/render-with-safe-area';
@@ -106,6 +107,18 @@ describe('FinanceiroScreen', () => {
 
     expect(mockPush).toHaveBeenCalledWith('/financeiro/parcelas/7/pagamento');
     expect(lerParcelaSelecionada(7)).toEqual(fakeParcel());
+  });
+
+  it('should switch to the entries tab and open an entry by id', async () => {
+    responder();
+    renderWithSafeArea(<FinanceiroScreen />);
+    await screen.findByText('1 parcela');
+    fetchMock.mockResolvedValue(fakeResponse(200, fakePageOfEntries([fakeEntry()])));
+
+    fireEvent.press(screen.getByRole('tab', { name: 'Lançamentos' }));
+    fireEvent.press(await screen.findByRole('button', { name: /^Entrada, mais/ }));
+
+    expect(mockPush).toHaveBeenCalledWith('/financeiro/lancamentos/31');
   });
 
   it('should confirm a registered payment', async () => {
