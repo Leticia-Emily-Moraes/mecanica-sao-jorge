@@ -28,7 +28,16 @@ O que existe hoje:
   [`docs/design/F53-especificacao-garagem.md`](../../docs/design/F53-especificacao-garagem.md).
   O fluxo contra a API real é `npm test -- qa/f53-real-api`, com `QA_F53_API`
   (com `/api/v1`), `QA_F53_EMAIL` e `QA_F53_SENHA` no ambiente e banco
-  descartável com a garagem livre; sem as variáveis o teste é ignorado;
+  descartável com a garagem livre; sem as variáveis o teste é ignorado. Abaixo
+  da Garagem, **Pagamentos pendentes** (F54): total a receber, total em atraso
+  e as parcelas em aberto na ordem da API, só leitura, na mesma lista rolável.
+  **Depende de `GET /api/v1/parcelas/resumo` (F52)**: sem ela o cartão de
+  totais mostra erro e a lista (`GET /api/v1/parcelas`) segue. Especificação em
+  [`docs/design/F54-especificacao-pagamentos-pendentes.md`](../../docs/design/F54-especificacao-pagamentos-pendentes.md)
+  e capturas em [`docs/design/f54-capturas/`](../../docs/design/f54-capturas/).
+  O fluxo contra a API real é `npm test -- qa/f54-real-api`, com `QA_F54_API`
+  (com `/api/v1`), `QA_F54_EMAIL` e `QA_F54_SENHA` no ambiente e banco
+  descartável (o teste cria dados); sem as variáveis o teste é ignorado;
 - **Ordens de Serviço** (`app/(menu)/ordens-servico`, F42): lista com filtro por
   status, busca por cliente ou placa e paginação, e criação de OS. Sem detalhe
   ainda: o cartão não tem toque. Paridade com a F28 e capturas em
