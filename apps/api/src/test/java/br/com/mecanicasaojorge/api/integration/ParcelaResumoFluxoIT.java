@@ -57,8 +57,8 @@ class ParcelaResumoFluxoIT extends OrdemServicoItemSuporte {
         "UPDATE parcelas SET data_vencimento = '2000-01-01' WHERE ordem_id = ? AND numero = 1",
         ordem);
     jdbcTemplate.update(
-        "INSERT INTO pagamentos (parcela_id, valor, forma_pagamento) "
-            + "SELECT id, 10.00, 'PIX' FROM parcelas WHERE ordem_id = ? AND numero = 1",
+        "INSERT INTO pagamentos (parcela_id, valor, forma_pagamento, data_pagamento) "
+            + "SELECT id, 10.00, 'PIX', CURRENT_DATE FROM parcelas WHERE ordem_id = ? AND numero = 1",
         ordem);
 
     String resumo =
