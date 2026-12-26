@@ -50,7 +50,8 @@ class CodigoErroTest {
             "OS_PARCELAS_TOTAL_ZERO",
             "PARCELA_NAO_ENCONTRADA",
             "PARCELA_QUITADA",
-            "PAGAMENTO_EXCEDE_SALDO");
+            "PAGAMENTO_EXCEDE_SALDO",
+            "LANCAMENTO_NAO_ENCONTRADO");
   }
 
   @Test
