@@ -372,9 +372,9 @@ descrever('F42 QA contra a API real', () => {
     expect(criada.status).toBe('ABERTA');
   });
 
-  // Aberto: no iOS só há anúncio com chamada explícita; `accessibilityLiveRegion`
-  // é do Android. Ao corrigir, trocar `it.failing` por `it`.
-  it.failing('should announce the connection error when the list cannot load', async () => {
+  // Regressão: no iOS só há anúncio com chamada explícita; `accessibilityLiveRegion`
+  // é do Android.
+  it('should announce the connection error when the list cannot load', async () => {
     const anunciar = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
     foraDoAr = true;
 
@@ -384,7 +384,7 @@ descrever('F42 QA contra a API real', () => {
     expect(anunciar.mock.calls.flat().join(' ')).toMatch(/Não foi possível|internet/);
   });
 
-  it.failing('should announce the field errors when the submit is refused', async () => {
+  it('should announce the field errors when the submit is refused', async () => {
     const anunciar = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
     renderWithSafeArea(<NovaOrdemScreen />);
     await screen.findByRole('button', { name: CAMPO_CLIENTE }, ESPERA);

@@ -30,6 +30,22 @@ Só API até aqui. Migration V18 (`financeiro.descricao`).
 
 - Adicionado: `GET /api/v1/financeiro/{id}`, com `origem` (pagamento e OS) no lançamento automático e `null` no manual, e o erro `LANCAMENTO_NAO_ENCONTRADO` (404).
 
+### F47 — Aba Início na tab bar (app) — branch `feat/f47-aba-inicio-na-tab-bar`
+
+A aprovação da barra `277:5053` segue pendente em `docs/design/figma.md`.
+
+- **Adicionado:** aba Início como primeiro item; a barra passa a ter Início, Ordens, Clientes,
+  Catálogo e Financeiro (ainda indisponível), com destaque na aba selecionada.
+- **Alterado:** trocar de aba não acumula histórico; o voltar leva ao Início.
+- **Corrigido:** rótulos da barra cortados ao mudar o tamanho do texto com o app aberto.
+- **Corrigido:** sessão com token vencido abre o Login, não o Início.
+- **Corrigido:** token recusado pela API (401) abre o Login na retomada; sem rede ou com erro da
+  API a sessão é mantida. A abertura pode ficar em carregando por até 5 s.
+- **Corrigido:** toque duplo na barra não empilha duas telas.
+- **Alterado:** ícones da barra iguais aos do Figma; nova dependência `react-native-svg`.
+- **Corrigido:** no iOS, o contêiner passa a ser uma barra de abas nativa. O anúncio no
+  VoiceOver ainda não foi conferido em aparelho.
+
 ### F20 — OS: transição de status validada (API) — branch `feat/f20-f06d-os-transicao-de-status-validada`
 
 Só API; a tela é da F42. Referência: `docs/api/ordens-servico.md`. Sem migration.

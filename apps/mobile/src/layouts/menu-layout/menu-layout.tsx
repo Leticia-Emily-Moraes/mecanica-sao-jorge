@@ -3,8 +3,11 @@ import type { ReactElement } from 'react';
 import { useEffect } from 'react';
 
 import { MenuShell } from '@/components/menu/menu-shell';
+import { ScreenContainer } from '@/components/ui/screen-container';
+import { StateView } from '@/components/ui/state-view';
 import { useAuth } from '@/hooks/use-auth';
 import { useMenuTabs } from '@/hooks/use-menu-tabs';
+import { t } from '@/i18n/strings';
 
 /**
  * Casa pós-login (F33, US-MENU-01/08): guarda a sessão de novo aqui, no nível
@@ -23,6 +26,15 @@ export default function MenuLayout(): ReactElement | null {
       router.replace('/login');
     }
   }, [status, router]);
+
+  // Deep link durante a conferência da sessão: só o carregando, sem barra nem conteúdo.
+  if (status.tipo === 'carregando') {
+    return (
+      <ScreenContainer>
+        <StateView state="loading" loadingLabel={t('sessao.inicializando.rotulo')} />
+      </ScreenContainer>
+    );
+  }
 
   if (status.tipo !== 'autenticado') {
     return null;

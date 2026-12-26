@@ -3,6 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 
 import { autenticar, CredenciaisInvalidasError } from '@/services/auth-service';
 import type { Usuario } from '@/services/auth-types';
+import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 
 import { AuthProvider, useAuth } from './use-auth';
 
@@ -22,9 +23,30 @@ const USUARIO_FICTICIO: Usuario = {
 };
 
 describe('AuthProvider / useAuth', () => {
+  let fetchMock: jest.Mock;
+
   beforeEach(() => {
     secureStoreMock.__limparArmazenamentoDeTeste();
     jest.clearAllMocks();
+    // Borda de rede: a retomada confere o token na API.
+    fetchMock = mockFetch();
+    fetchMock.mockResolvedValue(fakeResponse(200, {}));
+  });
+
+  it('should drop the stored session and flag sessaoExpirada when the API rejects the token', async () => {
+    await SecureStore.setItemAsync('mecanicaSaoJorge.auth.token', 'token-recusado');
+    await SecureStore.setItemAsync(
+      'mecanicaSaoJorge.auth.usuario',
+      JSON.stringify(USUARIO_FICTICIO),
+    );
+    fetchMock.mockResolvedValue(fakeResponse(401, {}));
+
+    const { result } = renderHook(() => useAuth(), { wrapper: AuthProvider });
+
+    await waitFor(() => expect(result.current.status.tipo).not.toBe('carregando'));
+    expect(result.current.status).toEqual({ tipo: 'naoAutenticado', sessaoExpirada: true });
+    expect(result.current.tokenAtual).toBeNull();
+    expect(await SecureStore.getItemAsync('mecanicaSaoJorge.auth.token')).toBeNull();
   });
 
   it('should start as naoAutenticado when SecureStore has no stored session', async () => {

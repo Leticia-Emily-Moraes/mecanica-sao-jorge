@@ -19,8 +19,9 @@ O que existe hoje:
   "Entrar novamente" quando a sessão salva não pode ser lida;
 - **Início** (`app/(menu)/inicio.tsx`, F41): destino pós-login. Sem módulo
   programado ainda, mostra o cabeçalho com o botão de usuário, o estado vazio
-  e a tab bar de 4 itens (Ordens, Clientes, Catálogo, Financeiro; Financeiro
-  segue desabilitado);
+  e a tab bar de 5 itens (F47: Início, Ordens, Clientes, Catálogo, Financeiro;
+  só Financeiro segue desabilitado). Com fonte ampliada em tela estreita a
+  barra quebra em duas linhas;
 - **Ordens de Serviço** (`app/(menu)/ordens-servico`, F42): lista com filtro por
   status, busca por cliente ou placa e paginação, e criação de OS. Sem detalhe
   ainda: o cartão não tem toque. Paridade com a F28 e capturas em
@@ -33,7 +34,11 @@ O que existe hoje:
 - **Reidratação de sessão** (`app/index.tsx`): ao abrir o app, decide sem
   interação do usuário entre Login e Início a partir do token salvo no
   `expo-secure-store` — cobre os estados de carregando e erro dessa decisão
-  (ver "Decisão: Perfil sem endpoint próprio" abaixo);
+  (ver "Decisão: Perfil sem endpoint próprio" abaixo). Token com `exp` vencido é
+  apagado e leva ao Login com o aviso de sessão expirada, mesmo sem rede;
+  revogação e assinatura só a API confere: a abertura chama
+  `GET /servicos?size=1` (`src/services/session-check.ts`, limite de 5 s) e só
+  o 401 encerra a sessão; sem rede ou com outro erro ela é mantida;
 - **Fontes (F41)**: Barlow Condensed e Inter vêm dos pacotes
   `@expo-google-fonts/barlow-condensed` e `@expo-google-fonts/inter` (fontes
   OFL-1.1), embutidas no bundle por `expo-font`; só os 5 pesos que
