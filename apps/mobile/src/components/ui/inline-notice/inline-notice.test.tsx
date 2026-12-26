@@ -46,6 +46,36 @@ describe('InlineNotice', () => {
     ).toBe(color.text.onBrand);
   });
 
+  it.each([
+    ['successOutline', color.feedback.success],
+    ['warningOutline', color.feedback.warning],
+  ] as const)('should draw %s as an outlined white card with dark text', (tone, contorno) => {
+    render(<InlineNotice tone={tone} message="Vaga 02 liberada." />);
+
+    expect(
+      StyleSheet.flatten(screen.getByTestId('inline-notice').props.style as TestStyle),
+    ).toMatchObject({ backgroundColor: color.surface.default, borderColor: contorno });
+    expect(
+      StyleSheet.flatten(screen.getByText('Vaga 02 liberada.').props.style as TestStyle).color,
+    ).toBe(color.text.primary);
+  });
+
+  it('should speak the announcement instead of the visible text, only once', () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    announce.mockClear();
+
+    render(<InlineNotice message="Curto." announcement="Frase completa." />);
+
+    expect(announce.mock.calls).toEqual([['Frase completa.']]);
+    expect(screen.getByTestId('inline-notice').props.accessibilityLiveRegion).toBe('none');
+  });
+
+  it('should interrupt the reader when assertive', () => {
+    render(<InlineNotice message="Conflito." assertive />);
+
+    expect(screen.getByTestId('inline-notice').props.accessibilityLiveRegion).toBe('assertive');
+  });
+
   it('should show no dismiss button when no handler is given', () => {
     render(<InlineNotice message="Cliente cadastrado." />);
 

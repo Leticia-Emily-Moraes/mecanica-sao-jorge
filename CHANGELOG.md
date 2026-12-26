@@ -30,6 +30,15 @@ Só API até aqui. Migration V18 (`financeiro.descricao`).
 
 - Adicionado: `GET /api/v1/financeiro/{id}`, com `origem` (pagamento e OS) no lançamento automático e `null` no manual, e o erro `LANCAMENTO_NAO_ENCONTRADO` (404).
 
+### F53 — Início: seção Garagem (app) — branch `feat/f53-inicio-secao-garagem`
+
+Depende da API de vagas da F48, que precisa entrar na `main` antes.
+
+- **Adicionado:** seção Garagem no Início, com total e situação das vagas, tempo na vaga, ocupar e
+  liberar com confirmação, e anúncio do resultado ao leitor de tela. VoiceOver e TalkBack não
+  foram conferidos em aparelho.
+- **Removido:** estado vazio do Início.
+
 ### F47 — Aba Início na tab bar (app) — branch `feat/f47-aba-inicio-na-tab-bar`
 
 A aprovação da barra `277:5053` segue pendente em `docs/design/figma.md`.

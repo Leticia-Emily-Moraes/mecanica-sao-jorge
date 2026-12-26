@@ -95,6 +95,8 @@ export const color = {
   /** Confirmação de ação concluída (aviso de sucesso e selo ENTREGUE). */
   feedback: {
     success: primitiveColor.moss,
+    /** Contorno e ícone do aviso de conflito (F53), 5,02:1 sobre branco. */
+    warning: primitiveColor.bronze,
   },
   /** Fundos dos selos de status da ordem de serviço (F28), sempre com texto branco. */
   status: {
@@ -129,6 +131,8 @@ export const spacing = {
 } as const;
 
 export const radius = {
+  /** Segmento da barra de ocupação (F53). */
+  xs: 2,
   sm: 8,
   /** Avatar de 40 (metade). */
   avatarSmall: 20,
@@ -193,6 +197,8 @@ export const typography = {
   chipSelected: { fontFamily: fontFamily.bodySemiBold, fontSize: 13 },
   tabLabel: { fontFamily: fontFamily.bodyMedium, fontSize: 11 },
   tabLabelSelected: { fontFamily: fontFamily.bodySemiBold, fontSize: 11 },
+  /** "P" do quadrado da vaga livre (F53). */
+  freeSlot: { fontFamily: fontFamily.displaySemiBold, fontSize: 19 },
 } as const;
 
 /** Toque mínimo recomendado: 44pt (iOS) / 48dp (Android) — 48 atende os dois. */
@@ -238,6 +244,13 @@ export const size = {
   /** Círculo de opção e miolo marcado em "Alterar status" (F28 T1). */
   radio: 22,
   radioDot: 12,
+  /** Altura da barra de ocupação da garagem (F53). */
+  occupancyBar: 4,
+  /** Barras do esqueleto do cartão de vaga (F53, A2): largura e altura. */
+  skeletonShortWidth: 90,
+  skeletonShortHeight: 12,
+  skeletonLongWidth: 180,
+  skeletonLongHeight: 14,
 } as const;
 
 /**
@@ -332,4 +345,6 @@ export const glyph = {
   alert: '⚠',
   /** Ponto de exclamação do ícone de alerta da faixa de erro. */
   alertMark: '!',
+  /** Letra de estacionamento no quadrado da vaga livre (F53). */
+  freeSlot: 'P',
 } as const;

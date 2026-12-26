@@ -1,5 +1,5 @@
-import type { ReactElement } from 'react';
-import { Modal, Text, View } from 'react-native';
+import { type ReactElement, useRef } from 'react';
+import { AccessibilityInfo, findNodeHandle, Modal, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { CloseButton } from '@/components/ui/close-button';
@@ -24,6 +24,16 @@ export interface ConfirmDialogProps {
   readonly stacked?: boolean;
   /** F36, S12: confirmar em cima e em destaque, cancelar embaixo e sem X. */
   readonly confirmFirst?: boolean;
+  /** Envio em curso: confirmar carrega, cancelar trava e o diálogo não fecha. */
+  readonly confirming?: boolean;
+  /** Texto do botão durante o envio ("Ocupando…"). */
+  readonly busyLabel?: string;
+  /** Nome falado durante o envio, sem reticências. */
+  readonly busyAccessibilityLabel?: string;
+  /** Nome falado do botão de confirmar, quando o texto sozinho não basta. */
+  readonly confirmAccessibilityLabel?: string;
+  /** Leva o foco do leitor de tela ao título quando o diálogo abre (F53). */
+  readonly focusTitle?: boolean;
 }
 
 /**
@@ -43,9 +53,41 @@ export function ConfirmDialog({
   onConfirm,
   stacked = false,
   confirmFirst = false,
+  confirming = false,
+  busyLabel,
+  busyAccessibilityLabel,
+  confirmAccessibilityLabel,
+  focusTitle = false,
 }: ConfirmDialogProps): ReactElement {
+  const tituloRef = useRef<Text>(null);
+
+  function focarTitulo(): void {
+    const no = focusTitle ? findNodeHandle(tituloRef.current) : null;
+    if (no !== null) {
+      AccessibilityInfo.setAccessibilityFocus(no);
+    }
+  }
+
+  function fecharPeloSistema(): void {
+    if (!confirming) {
+      onCancel();
+    }
+  }
+
+  const envio = {
+    loading: confirming,
+    loadingLabel: busyLabel,
+    accessibilityLabel: confirming ? busyAccessibilityLabel : confirmAccessibilityLabel,
+  };
+
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onShow={focarTitulo}
+      onRequestClose={fecharPeloSistema}
+    >
       <View style={styles.overlay}>
         <View
           style={styles.card}
@@ -54,14 +96,19 @@ export function ConfirmDialog({
           accessibilityLiveRegion="assertive"
         >
           {confirmFirst ? null : <CloseButton label={closeLabel} onPress={onCancel} />}
-          <Text accessibilityRole="header" style={styles.title}>
+          <Text ref={tituloRef} accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
           {message ? <Text style={styles.message}>{message}</Text> : null}
           {confirmFirst ? (
             <View style={styles.actionsStacked}>
-              <Button label={confirmLabel} onPress={onConfirm} variant="primary" />
-              <Button label={cancelLabel} onPress={onCancel} variant="secondary" />
+              <Button label={confirmLabel} onPress={onConfirm} variant="primary" {...envio} />
+              <Button
+                label={cancelLabel}
+                onPress={onCancel}
+                variant="secondary"
+                disabled={confirming}
+              />
             </View>
           ) : (
             <View style={stacked ? styles.actionsStacked : styles.actions}>
@@ -70,6 +117,7 @@ export function ConfirmDialog({
                   label={cancelLabel}
                   onPress={onCancel}
                   variant={stacked ? 'primary' : 'secondary'}
+                  disabled={confirming}
                 />
               </View>
               <View style={stacked ? undefined : styles.action}>
@@ -77,6 +125,7 @@ export function ConfirmDialog({
                   label={confirmLabel}
                   onPress={onConfirm}
                   variant={stacked ? 'secondary' : 'primary'}
+                  {...envio}
                 />
               </View>
             </View>
