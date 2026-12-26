@@ -302,7 +302,7 @@ describe('InicioScreen', () => {
 
       tocar('Ocupar vaga');
 
-      expect(await screen.findByText('O Onix já está na Vaga 01.')).toBeTruthy();
+      expect(await screen.findByText('O Onix · RBA2C45 já está na Vaga 01.')).toBeTruthy();
       expect(screen.getByText('Selecionar veículo')).toBeTruthy();
       expect(screen.queryByText('Ocupar a Vaga 02?')).toBeNull();
     });
@@ -316,7 +316,7 @@ describe('InicioScreen', () => {
         await screen.findByRole('button', { name: 'Honda Civic, placa ABC1D23, na Vaga 01' }),
       );
 
-      expect(screen.getByText('O Civic já está na Vaga 01.')).toBeTruthy();
+      expect(screen.getByText('O Civic · ABC1D23 já está na Vaga 01.')).toBeTruthy();
       expect(screen.queryByText('Ocupar a Vaga 02?')).toBeNull();
     });
 

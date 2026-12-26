@@ -151,7 +151,7 @@ function AvisoDeAlocado({
 }): ReactElement {
   const outra = vagas.find((vaga) => vaga.veiculo?.id === veiculo.id);
   const nome = { veiculo: t('inicio.garagem.veiculoFalado', veiculo) };
-  const curto = { veiculo: veiculo.modelo };
+  const curto = { veiculo: t('inicio.garagem.veiculo', veiculo) };
 
   if (outra === undefined) {
     return (
