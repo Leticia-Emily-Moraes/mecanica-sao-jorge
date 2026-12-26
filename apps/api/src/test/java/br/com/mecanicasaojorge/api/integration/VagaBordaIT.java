@@ -19,11 +19,13 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import javax.sql.DataSource;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -88,6 +90,15 @@ class VagaBordaIT {
   @Autowired private ObjectMapper objectMapper;
 
   private long veiculo;
+
+  /** O nivel do log vale para a JVM inteira: sem restaurar, as classes seguintes rodam em DEBUG. */
+  @AfterAll
+  static void restaurarNiveisDeLog() {
+    LoggingSystem log = LoggingSystem.get(VagaBordaIT.class.getClassLoader());
+    log.setLogLevel("br.com.mecanicasaojorge", null);
+    log.setLogLevel("org.springframework.web", null);
+    log.setLogLevel("org.hibernate", null);
+  }
 
   @BeforeEach
   void setUp() {
