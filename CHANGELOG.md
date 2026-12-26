@@ -24,11 +24,11 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
-### F52 — Resumo das parcelas em aberto (API)
+### F23 — Financeiro: detalhe de lançamento com origem (API) — branch `feat/f23-f07c-detalhe-de-lancamento-financeiro-co`
 
-- Adicionado `GET /api/v1/parcelas/resumo` com total a receber, total em atraso
-  e quantidade em aberto. Só API; a tela é da F54. Sem migration. Referência:
-  `docs/api/parcelas.md`.
+Só API até aqui. Migration V18 (`financeiro.descricao`).
+
+- Adicionado: `GET /api/v1/financeiro/{id}`, com `origem` (pagamento e OS) no lançamento automático e `null` no manual, e o erro `LANCAMENTO_NAO_ENCONTRADO` (404).
 
 ### F20 — OS: transição de status validada (API) — branch `feat/f20-f06d-os-transicao-de-status-validada`
 
@@ -43,6 +43,12 @@ Só API; a tela é da F42. Referência: `docs/api/ordens-servico.md`. Sem migrat
 
 - Adicionado: `GET /api/v1/ordens-servico/{id}`, inclusão e remoção de itens de serviço e peça (com saída e estorno de estoque) e `PATCH .../desconto`.
 - Adicionado: status `AGUARDANDO_PECA`, `EM_ANDAMENTO`, `FINALIZADA`, `ENTREGUE` e `CANCELADA`; o filtro da listagem passa a aceitá-los.
+
+### F52 — Resumo das parcelas em aberto (API)
+
+- Adicionado `GET /api/v1/parcelas/resumo` com total a receber, total em atraso
+  e quantidade em aberto. Só API; a tela é da F54. Sem migration. Referência:
+  `docs/api/parcelas.md`.
 
 ### F18 — OS: abrir a partir de cliente e veículo (API) — branch `feat/f18-f06b-os-criar-a-partir-de-cliente-e-veic`
 
