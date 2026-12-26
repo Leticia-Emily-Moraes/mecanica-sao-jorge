@@ -70,7 +70,8 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.s6,
-    maxWidth: '100%',
+    alignSelf: 'stretch',
+    justifyContent: 'center',
   },
   loadingRow: {
     flexDirection: 'row',
