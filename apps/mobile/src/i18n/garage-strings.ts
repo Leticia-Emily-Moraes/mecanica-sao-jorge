@@ -1,0 +1,102 @@
+/** Textos da seção Garagem do Início (F53, `docs/design/F53-especificacao-garagem.md`). */
+export const garageStrings = {
+  'inicio.garagem.titulo': 'Garagem',
+  'inicio.garagem.indicador': '{ocupadas} de {total} ocupadas',
+  'inicio.garagem.indicadorFalado': '{ocupadas} de {total} vagas ocupadas',
+  'inicio.garagem.numero': 'Vaga {numero}',
+  'inicio.garagem.comTempo': 'Vaga {numero} · {tempo}',
+  'inicio.garagem.veiculo': '{modelo} · {placa}',
+  'inicio.garagem.veiculoFalado': '{modelo}, placa {placa}',
+  'inicio.garagem.livre': 'Livre',
+  'inicio.garagem.ocupada': 'Ocupada',
+  'inicio.garagem.rotuloLivre': 'Vaga {numero}, livre. Ocupar.',
+  'inicio.garagem.rotuloOcupada': 'Vaga {numero}, ocupada {tempo}, {veiculo}. Liberar.',
+  'inicio.garagem.rotuloSemTempo': 'Vaga {numero}, ocupada, {tempo}, {veiculo}. Liberar.',
+  'inicio.garagem.carregando': 'Carregando vagas…',
+  'inicio.garagem.erro.titulo': 'Não foi possível carregar as vagas',
+  'inicio.garagem.erro.mensagem': 'Verifique a internet da oficina e tente de novo.',
+  'inicio.garagem.erro.tentar': 'Tentar novamente',
+  'inicio.garagem.erro.tentarRotulo': 'Tentar novamente, carregar as vagas',
+  'inicio.garagem.erro.anuncio':
+    'Não foi possível carregar as vagas. Verifique a internet da oficina e tente de novo.',
+  'inicio.garagem.falhaAtualizar': 'Não foi possível atualizar as vagas.',
+
+  'inicio.garagem.tempo.ausente': 'Tempo não informado',
+  'inicio.garagem.tempo.menosDeUm': 'há menos de 1 min',
+  'inicio.garagem.tempo.minutos': 'há {n} min',
+  'inicio.garagem.tempo.horas': 'há {n} h',
+  'inicio.garagem.tempo.dia': 'há {n} dia',
+  'inicio.garagem.tempo.dias': 'há {n} dias',
+  'inicio.garagem.tempo.falado.ausente': 'tempo não informado',
+  'inicio.garagem.tempo.falado.menosDeUm': 'há menos de 1 minuto',
+  'inicio.garagem.tempo.falado.minuto': 'há {n} minuto',
+  'inicio.garagem.tempo.falado.minutos': 'há {n} minutos',
+  'inicio.garagem.tempo.falado.hora': 'há {n} hora',
+  'inicio.garagem.tempo.falado.horas': 'há {n} horas',
+  'inicio.garagem.tempo.falado.dia': 'há {n} dia',
+  'inicio.garagem.tempo.falado.dias': 'há {n} dias',
+
+  'inicio.garagem.cliente.titulo': 'Selecionar cliente',
+  'inicio.garagem.cliente.voltar': 'Voltar',
+  'inicio.garagem.cliente.instrucao': 'Escolha o cliente que vai ocupar a Vaga {numero}.',
+  'inicio.garagem.cliente.buscaRotulo': 'Buscar cliente por nome, telefone ou e-mail',
+  'inicio.garagem.cliente.busca': 'Buscar por nome, telefone ou e-mail',
+  'inicio.garagem.cliente.dica': 'Escolhe o cliente',
+  'inicio.garagem.cliente.rodape': 'Depois de escolher o cliente, escolha o veículo.',
+  'inicio.garagem.cliente.carregando': 'Carregando clientes…',
+  'inicio.garagem.cliente.semResultado': 'Nenhum cliente encontrado',
+  'inicio.garagem.cliente.erro': 'Não foi possível carregar os clientes',
+
+  'inicio.garagem.veiculos.titulo': 'Selecionar veículo',
+  'inicio.garagem.veiculos.instrucao': 'Veículos de {cliente}. Escolha um para a Vaga {numero}.',
+  'inicio.garagem.veiculos.carregando': 'Carregando veículos…',
+  'inicio.garagem.veiculos.erro': 'Não foi possível carregar os veículos',
+  'inicio.garagem.veiculos.disponivel': 'Disponível',
+  'inicio.garagem.veiculos.naVaga': 'Na Vaga {numero}',
+  'inicio.garagem.veiculos.rotuloDisponivel': '{marca} {modelo}, placa {placa}, disponível',
+  'inicio.garagem.veiculos.rotuloNaVaga': '{marca} {modelo}, placa {placa}, na Vaga {numero}',
+  'inicio.garagem.veiculos.emOutraVaga': 'O {veiculo} já está na Vaga {numero}.',
+  'inicio.garagem.veiculos.emOutraVagaSemNumero': 'O {veiculo} já está em outra vaga.',
+  'inicio.garagem.veiculos.emOutraVagaFalado': 'O {veiculo}, já está na Vaga {numero}.',
+
+  'inicio.garagem.semVeiculo.mensagem': '{cliente} não tem veículo cadastrado.',
+  'inicio.garagem.semVeiculo.explicacao':
+    'Só é possível ocupar a vaga com um veículo já cadastrado. Adicione um veículo ou escolha outro cliente.',
+  'inicio.garagem.semVeiculo.adicionar': 'Adicionar veículo',
+  'inicio.garagem.semVeiculo.adicionarRotulo': 'Adicionar veículo para {cliente}',
+  'inicio.garagem.semVeiculo.outroCliente': 'Escolher outro cliente',
+
+  'inicio.garagem.cancelar': 'Cancelar',
+
+  'inicio.garagem.ocupar.titulo': 'Ocupar a Vaga {numero}?',
+  'inicio.garagem.ocupar.texto': '{veiculo}, de {cliente}.',
+  'inicio.garagem.ocupar.confirmar': 'Ocupar vaga',
+  'inicio.garagem.ocupar.enviando': 'Ocupando…',
+  'inicio.garagem.ocupar.enviandoRotulo': 'Ocupando',
+  'inicio.garagem.ocupar.erroTitulo': 'Não foi possível ocupar a vaga',
+  'inicio.garagem.ocupar.erroTexto':
+    'Verifique a internet da oficina e tente de novo. A Vaga {numero} continua livre.',
+  'inicio.garagem.ocupar.erroAnuncio':
+    'Não foi possível ocupar a vaga. A Vaga {numero} continua livre.',
+  'inicio.garagem.ocupar.tentarRotulo': 'Tentar novamente, ocupar a Vaga {numero}',
+  'inicio.garagem.ocupar.conflito': 'Outra pessoa ocupou a Vaga {numero} antes.',
+  'inicio.garagem.ocupar.sucesso': 'Vaga {numero} ocupada pelo {veiculo}.',
+
+  'inicio.garagem.liberar.titulo': 'Liberar a Vaga {numero}?',
+  'inicio.garagem.liberar.texto': 'O {veiculo} sai da vaga. A ordem de serviço não muda.',
+  'inicio.garagem.liberar.confirmar': 'Liberar vaga',
+  'inicio.garagem.liberar.enviando': 'Liberando…',
+  'inicio.garagem.liberar.enviandoRotulo': 'Liberando',
+  'inicio.garagem.liberar.erroTitulo': 'Não foi possível liberar a vaga',
+  'inicio.garagem.liberar.erroTexto':
+    'Verifique a internet da oficina e tente de novo. A Vaga {numero} continua ocupada.',
+  'inicio.garagem.liberar.erroAnuncio':
+    'Não foi possível liberar a vaga. A Vaga {numero} continua ocupada.',
+  'inicio.garagem.liberar.tentarRotulo': 'Tentar novamente, liberar a Vaga {numero}',
+  'inicio.garagem.liberar.sucesso': 'Vaga {numero} liberada.',
+
+  'inicio.garagem.conflito.simultaneo':
+    'Outra gravação aconteceu ao mesmo tempo. Confira as vagas e tente de novo.',
+  'inicio.garagem.conflito.naoEncontrado':
+    'Esse registro não existe mais. Confira as vagas e tente de novo.',
+} as const;
