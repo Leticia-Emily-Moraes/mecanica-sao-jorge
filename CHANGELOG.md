@@ -24,6 +24,12 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F23 — Financeiro: detalhe de lançamento com origem (API) — branch `feat/f23-f07c-detalhe-de-lancamento-financeiro-co`
+
+Só API até aqui. Migration V18 (`financeiro.descricao`).
+
+- Adicionado: `GET /api/v1/financeiro/{id}`, com `origem` (pagamento e OS) no lançamento automático e `null` no manual, e o erro `LANCAMENTO_NAO_ENCONTRADO` (404).
+
 ### F53 — Início: seção Garagem (app) — branch `feat/f53-inicio-secao-garagem`
 
 Depende da API de vagas da F48, que precisa entrar na `main` antes.
