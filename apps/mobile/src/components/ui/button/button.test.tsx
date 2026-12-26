@@ -119,7 +119,9 @@ describe('Button', () => {
       screen.getByRole('button', { name: 'Entrar' }).props.style as TestStyle,
     );
 
-    expect(style).toMatchObject({ height: 50, borderRadius: 8 });
+    expect(style).toMatchObject({ minHeight: 50, borderRadius: 8 });
+    // Altura fixa cortaria o rótulo com o texto do aparelho ampliado.
+    expect(style).not.toHaveProperty('height');
     expect(screen.getByRole('button', { name: 'Entrar' }).props.hitSlop).toEqual({
       top: 0,
       bottom: 0,

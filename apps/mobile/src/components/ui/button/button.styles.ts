@@ -35,15 +35,17 @@ export const styles = StyleSheet.create({
     borderRadius: focusRingRadius,
     margin: -(focusRingWidth + focusRingOffset),
   },
+  // Altura mínima, não fixa: com o texto do aparelho ampliado o rótulo quebra e o botão cresce.
   button: {
-    height: size.button,
+    minHeight: size.button,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.s6,
   },
   compact: {
-    height: size.buttonCompact,
+    minHeight: size.buttonCompact,
   },
   primary: {
     backgroundColor: color.action.primaryBackground,
@@ -68,6 +70,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.s6,
+    maxWidth: '100%',
   },
   loadingRow: {
     flexDirection: 'row',
@@ -84,6 +87,8 @@ export const styles = StyleSheet.create({
   label: {
     fontFamily: typography.button.fontFamily,
     fontSize: typography.button.fontSize,
+    flexShrink: 1,
+    textAlign: 'center',
   },
   labelPrimary: {
     color: color.text.onPrimaryAction,
