@@ -16,7 +16,11 @@ export type StatusTone =
   | 'neutral'
   | 'lowStock'
   | 'active'
-  | 'inactive';
+  | 'inactive'
+  | 'parcelOverdue'
+  | 'parcelPartial'
+  | 'parcelPending'
+  | 'parcelPaid';
 
 export interface StatusBadgeProps {
   /** Texto do status; o selo nunca depende só da cor para dizer o que é. */
