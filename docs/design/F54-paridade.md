@@ -44,3 +44,36 @@ não foram medidos de novo.
 
 Não executado: VoiceOver, TalkBack, teclado externo, ordem de foco em execução, aparelho físico,
 Android, largura de 320 pt e larguras de 768 e 1280. A tarefa 8 só fecha depois do leitor de tela.
+
+## Revisão ESQUADRO (25/12)
+
+iPhone 17e, iOS 26.5, simulador, Expo Go, API simulada e dados fictícios. Figma só leitura, sessão
+`3f16e18f-cdbf-400f-86df-a143722e712e`.
+
+### Visto nesta passagem
+
+| Situação | Resultado | Captura |
+|---|---|---|
+| Erro só da lista | resumo e contagem "2 parcelas" ficam; cartão de erro com "Tentar novamente" | [erro-so-lista.png](f54-capturas/erro-so-lista.png) |
+| Erro só do resumo | cartão de erro dos totais e lista com 2 linhas; nenhum total calculado no app | [erro-so-resumo.png](f54-capturas/erro-so-resumo.png) |
+| Erro geral a 200% | cabeçalho, oficina e título sem corte; botão em 2 linhas. Os cartões de erro de pagamentos ficaram abaixo da dobra e não foram vistos | [erro-fonte-200.png](f54-capturas/erro-fonte-200.png) |
+
+Os textos, tokens e medidas do cartão de resumo, da linha, do título e dos cartões de estado conferem
+com o código. A seção não tem ícone no frame nem no app. O status aparece em texto e cor.
+
+### Para a ORLA (código)
+
+| # | Divergência | Ajuste esperado |
+|---|---|---|
+| E1 | Botão secundário transparente; o componente `174:3037` e o L3 têm fundo branco | em `components/ui/button/button.styles.ts`, `secondary.backgroundColor: color.surface.default`. Vale para todo botão secundário do app; conferir as telas que o usam. Resolve a diferença 3 |
+| E2 | Rodapé do L3 (`376:10190`): lista → frase 12 e frase → botão 12; o app usa 10 e 8 | em `payments-list-footer.styles.ts`, `footer.marginTop: spacing.s12` e `footer.gap: spacing.s12` |
+
+Observação, sem pedido na F54: a borda do secundário é 1,5 no design system e hairline no app.
+
+Mantidas: data com ano (PAG-02), barra e quebra de "Financeiro" a 200% (F47).
+
+### Não visto
+
+Falha ao recarregar (sem toque no simulador), rodapé L3 nesta passagem e a 200%, A8, A9, L1,
+VoiceOver, TalkBack, teclado externo, ordem de foco, aparelho físico, Android, 320 pt, 768 e 1280.
+A tarefa 8 continua aberta.
