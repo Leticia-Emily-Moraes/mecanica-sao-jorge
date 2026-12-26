@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
     padding: spacing.s14,
     gap: spacing.sm,
   },
-  skeleton: {
+  compact: {
     paddingVertical: spacing.s12,
   },
   line: {
@@ -29,25 +29,13 @@ export const styles = StyleSheet.create({
     width: size.skeletonLongWidth,
     height: size.skeletonLongHeight,
   },
-  loadingText: {
+  text: {
     fontFamily: typography.caption.fontFamily,
     fontSize: typography.caption.fontSize,
     color: color.text.secondary,
     textAlign: 'center',
   },
-  error: {
-    alignItems: 'stretch',
-  },
-  errorTitle: {
-    fontFamily: typography.label.fontFamily,
-    fontSize: typography.label.fontSize,
-    color: color.text.primary,
-    textAlign: 'center',
-  },
-  errorMessage: {
-    fontFamily: typography.rowLabel.fontFamily,
-    fontSize: typography.rowLabel.fontSize,
-    color: color.text.secondary,
-    textAlign: 'center',
+  textStart: {
+    textAlign: 'left',
   },
 });
