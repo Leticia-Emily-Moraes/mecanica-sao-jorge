@@ -18,9 +18,9 @@ export function parcelaDaApi(id: number, parcial: Partial<Parcela> = {}): Parcel
 }
 
 /** Responde `/parcelas` e `/parcelas/resumo` a partir de uma lista em memória. */
-export function respostaDeParcelas(url: string, parcelas: ReadonlyArray<Parcela>): Response {
+export function respostaDeParcelas(url: string, parcelas: readonly Parcela[]): Response {
   if (url.endsWith('/parcelas/resumo')) {
-    const somar = (itens: ReadonlyArray<Parcela>): number =>
+    const somar = (itens: readonly Parcela[]): number =>
       itens.reduce((total, parcela) => total + parcela.saldo, 0);
     return fakeResponse(200, {
       totalAReceber: somar(parcelas),
