@@ -1,4 +1,10 @@
-import { diaDigitadoParaIso, formatarDia, hojeNaOficina, mascararDia } from './order-date';
+import {
+  diaDigitadoParaIso,
+  formatarDia,
+  hojeNaOficina,
+  mascararDia,
+  formatarDiaPorExtenso,
+} from './order-date';
 
 describe('formatarDia', () => {
   it('should keep the same day when formatting an ISO date', () => {
@@ -34,5 +40,11 @@ describe('diaDigitadoParaIso', () => {
 describe('hojeNaOficina', () => {
   it('should still be the previous day in Sao Paulo when it is already tomorrow in UTC', () => {
     expect(hojeNaOficina(new Date('2026-12-25T02:00:00Z'))).toBe('2026-12-24');
+  });
+});
+
+describe('formatarDiaPorExtenso', () => {
+  it('should keep the day of a date without time when spoken in full', () => {
+    expect(formatarDiaPorExtenso('2026-11-05')).toBe('5 de novembro de 2026');
   });
 });

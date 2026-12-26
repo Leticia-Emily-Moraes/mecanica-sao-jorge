@@ -14,6 +14,18 @@ const DIA_DA_OFICINA = new Intl.DateTimeFormat('pt-BR', {
   year: 'numeric',
 });
 
+const DIA_POR_EXTENSO = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'UTC',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+/** `AAAA-MM-DD` vira "5 de novembro de 2026", para o leitor de tela. */
+export function formatarDiaPorExtenso(iso: string): string {
+  return DIA_POR_EXTENSO.format(new Date(`${iso}T00:00:00Z`));
+}
+
 /** `AAAA-MM-DD` vira `dd/mm/aaaa`. */
 export function formatarDia(iso: string): string {
   return DIA.format(new Date(`${iso}T00:00:00Z`));

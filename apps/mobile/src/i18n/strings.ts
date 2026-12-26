@@ -2,6 +2,7 @@ import { catalogStrings } from './catalog-strings';
 import { garageStrings } from './garage-strings';
 import { orderDetailStrings } from './order-detail-strings';
 import { ordersStrings } from './orders-strings';
+import { paymentsStrings } from './payments-strings';
 
 /**
  * Dicionário de textos de interface, por chave `area.componente.texto`
@@ -18,6 +19,7 @@ const strings = {
   ...ordersStrings,
   ...orderDetailStrings,
   ...garageStrings,
+  ...paymentsStrings,
   'login.titulo': 'MECÂNICA SÃO JORGE',
   'login.subtitulo': 'Gestão da oficina',
   'login.campoEmail.rotulo': 'Usuário',
