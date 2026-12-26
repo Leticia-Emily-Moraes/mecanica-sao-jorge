@@ -78,7 +78,7 @@ public class ParcelaService {
         parcela,
         previsto,
         pago,
-        emReais(previsto.subtract(pago).max(BigDecimal.ZERO)),
+        emReais(CalculoStatusParcela.saldo(previsto, pago)),
         CalculoStatusParcela.calcular(previsto, pago, parcela.vencimento(), hoje));
   }
 
