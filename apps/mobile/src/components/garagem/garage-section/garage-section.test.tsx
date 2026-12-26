@@ -99,9 +99,7 @@ describe('GarageSection', () => {
       const tentarNovamente = jest.fn();
       renderSecao(garagem({ estado, tentarNovamente }));
 
-      fireEvent.press(
-        screen.getByRole('button', { name: 'Tentar novamente, carregar as vagas' }),
-      );
+      fireEvent.press(screen.getByRole('button', { name: 'Tentar novamente, carregar as vagas' }));
 
       expect(tentarNovamente).toHaveBeenCalledTimes(1);
       expect(anunciar).toHaveBeenCalledWith(

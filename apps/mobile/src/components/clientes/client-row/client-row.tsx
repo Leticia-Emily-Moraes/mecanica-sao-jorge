@@ -15,11 +15,7 @@ export interface ClientRowProps {
 }
 
 /** Linha da lista de clientes: iniciais, nome e o contato (telefone, e-mail ou aviso de ausência). */
-export function ClientRow({
-  cliente,
-  onPress,
-  accessibilityHint,
-}: ClientRowProps): ReactElement {
+export function ClientRow({ cliente, onPress, accessibilityHint }: ClientRowProps): ReactElement {
   const contato = contatoDoCliente(cliente) ?? t('clientes.lista.semContato');
 
   return (
