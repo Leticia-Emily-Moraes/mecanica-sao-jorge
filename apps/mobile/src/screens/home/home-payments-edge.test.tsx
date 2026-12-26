@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react-native';
 import { useFocusEffect } from 'expo-router';
-import { FlatList } from 'react-native';
+import { AccessibilityInfo, FlatList } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/hooks/use-auth';
@@ -187,6 +187,42 @@ describe('InicioScreen: bordas de Pagamentos pendentes', () => {
       'page=1&size=20',
     ]);
     expect(ids()).toHaveLength(20);
+  });
+
+  it('should offer to retry, keeping the session, when the list answers 403', async () => {
+    const tratarSessaoExpirada = jest.fn(async () => undefined);
+    jest.mocked(useAuth).mockReturnValue({
+      tokenAtual: 'token-de-teste',
+      tratarSessaoExpirada,
+    } as unknown as ReturnType<typeof useAuth>);
+    interceptar = (url) =>
+      url.includes('page=0') ? fakeResponse(403, { mensagem: 'Marina Exemplo 1' }) : undefined;
+
+    abrir();
+
+    expect(
+      await screen.findByRole('button', { name: 'Tentar novamente, carregar os pagamentos' }),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Marina/)).toBeNull();
+    expect(tratarSessaoExpirada).not.toHaveBeenCalled();
+  });
+
+  it('should announce only the loading when the retried next page succeeds', async () => {
+    const anunciar = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    abrir();
+    await screen.findByText('45 parcelas');
+    interceptar = (url) => (url.includes('page=1') ? semRede() : undefined);
+    fim();
+    await waitFor(() => expect(rodape().props.failed).toBe(true));
+    interceptar = () => undefined;
+    anunciar.mockClear();
+
+    act(() => rodape().props.onRetry());
+    await waitFor(() => expect(ids()).toHaveLength(40));
+
+    // Comportamento atual: a chegada das linhas não é anunciada (achado de QA).
+    expect(anunciar.mock.calls).toEqual([['Carregando mais parcelas…']]);
+    anunciar.mockRestore();
   });
 
   it('should read each status as text and show the fraction only for split orders', async () => {

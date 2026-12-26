@@ -8,11 +8,14 @@
  */
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react-native';
 import { useFocusEffect } from 'expo-router';
+import { FlatList } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { formatarMoeda } from '@/formatters/currency';
 import { useAuth } from '@/hooks/use-auth';
 import { usePendingPayments } from '@/hooks/use-pending-payments';
 import InicioScreen from '@/screens/home/home-screen';
+import type { Parcela } from '@/services/parcelas-types';
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('@/hooks/use-auth');
@@ -63,6 +66,7 @@ suite('F54 contra a API real', () => {
   let token = '';
   let parcelaId = 0;
   let vencimento = '';
+  let gerarParcela: () => Promise<void> = async () => undefined;
 
   async function chamar(
     caminho: string,
@@ -116,29 +120,32 @@ suite('F54 contra a API real', () => {
       modelo: 'Uno',
       ano: 2015,
     });
-    const ordem = await chamar('/ordens-servico', {
-      clienteId: cliente.id,
-      veiculoId: veiculo.id,
-      descricaoProblema: 'Revisao ficticia de teste',
-      previsaoEntrega: '2030-01-01',
-    });
     const servico = await chamar('/servicos', {
       nome: `Servico ficticio ${marca}`,
       valorPadraoMaoObra: 100.5,
       tempoEstimadoHoras: 1,
     });
-    await chamar(`/ordens-servico/${String(ordem.id)}/itens-servico`, {
-      servicoId: servico.id,
-      quantidade: 1,
-    });
-    // A API só gera parcela de OS finalizada.
-    for (const status of ['EM_ANALISE', 'EM_ANDAMENTO', 'FINALIZADA']) {
-      await chamar(`/ordens-servico/${String(ordem.id)}/status`, { status }, 'PATCH');
-    }
-    await chamar(`/ordens-servico/${String(ordem.id)}/parcelas`, {
-      numeroParcelas: 1,
-      periodicidade: 'SEMANAL',
-    });
+    gerarParcela = async () => {
+      const ordem = await chamar('/ordens-servico', {
+        clienteId: cliente.id,
+        veiculoId: veiculo.id,
+        descricaoProblema: 'Revisao ficticia de teste',
+        previsaoEntrega: '2030-01-01',
+      });
+      await chamar(`/ordens-servico/${String(ordem.id)}/itens-servico`, {
+        servicoId: servico.id,
+        quantidade: 1,
+      });
+      // A API só gera parcela de OS finalizada.
+      for (const status of ['EM_ANALISE', 'EM_ANDAMENTO', 'FINALIZADA']) {
+        await chamar(`/ordens-servico/${String(ordem.id)}/status`, { status }, 'PATCH');
+      }
+      await chamar(`/ordens-servico/${String(ordem.id)}/parcelas`, {
+        numeroParcelas: 1,
+        periodicidade: 'SEMANAL',
+      });
+    };
+    await gerarParcela();
     // Procura pela própria parcela: o banco descartável pode ter outras.
     const abertas = (await chamar('/parcelas?size=100')).itens as ReadonlyArray<
       Record<string, unknown>
@@ -194,5 +201,60 @@ suite('F54 contra a API real', () => {
     ).toBeTruthy();
     const [ano, mes, dia] = vencimento.split('-');
     expect(screen.getAllByText(new RegExp(`vence ${dia}/${mes}/${ano}`)).length).toBeGreaterThan(0);
+  });
+
+  it('should update the loaded Início when the tab regains focus after payments', async () => {
+    const focos = new Set<Parameters<typeof useFocusEffect>[0]>();
+    jest.mocked(useFocusEffect).mockImplementation((efeito) => {
+      focos.add(efeito);
+    });
+    // Duas passagens: a primeira é a montagem, a segunda é a volta à aba.
+    const voltarAoInicio = (): void => {
+      act(() => focos.forEach((efeito) => void efeito()));
+      act(() => focos.forEach((efeito) => void efeito()));
+    };
+    const linha = (): Parcela | undefined =>
+      (screen.UNSAFE_getByType(FlatList<Parcela>).props.data as readonly Parcela[]).find(
+        (parcela) => parcela.id === parcelaId,
+      );
+    const resumoFalado = (total: number): RegExp =>
+      new RegExp(
+        `^Total a receber, ${formatarMoeda(total).replace('$', '\\$').replace(/\s/g, '\\s')}\\.`,
+      );
+    // Sobra uma parcela depois da quitação: o cartão de totais continua na tela.
+    await gerarParcela();
+    const antes = await totais();
+
+    render(
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { x: 0, y: 0, width: 360, height: 740 },
+          insets: { top: 0, left: 0, right: 0, bottom: 0 },
+        }}
+      >
+        <InicioScreen />
+      </SafeAreaProvider>,
+    );
+    await waitFor(() => expect(linha()?.saldo).toBe(60.5), { timeout: 10000 });
+
+    await chamar(`/parcelas/${parcelaId}/pagamentos`, { valor: 10.5, formaPagamento: 'PIX' });
+    voltarAoInicio();
+
+    await waitFor(() => expect(linha()).toMatchObject({ saldo: 50, status: 'PARCIAL' }), {
+      timeout: 10000,
+    });
+    expect(
+      await screen.findByLabelText(resumoFalado(Number(antes.totalAReceber) - 10.5)),
+    ).toBeTruthy();
+
+    await chamar(`/parcelas/${parcelaId}/pagamentos`, { valor: 50, formaPagamento: 'PIX' });
+    voltarAoInicio();
+
+    await waitFor(() => expect(linha()).toBeUndefined(), { timeout: 10000 });
+    expect(
+      await screen.findByLabelText(resumoFalado(Number(antes.totalAReceber) - 60.5)),
+    ).toBeTruthy();
+    const restantes = Number(antes.quantidadeEmAberto) - 1;
+    expect(screen.getByText(restantes === 1 ? '1 parcela' : `${restantes} parcelas`)).toBeTruthy();
   });
 });
