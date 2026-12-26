@@ -1,7 +1,7 @@
 import { mostrarTabBar, tabDoCaminho } from './use-menu-tabs';
 
 describe('mostrarTabBar', () => {
-  it.each(['/inicio', '/ordens-servico', '/clientes', '/catalogo'])(
+  it.each(['/inicio', '/ordens-servico', '/clientes', '/catalogo', '/financeiro'])(
     'should show the tab bar on the root screen %s',
     (caminho) => {
       expect(mostrarTabBar(caminho)).toBe(true);
@@ -34,6 +34,13 @@ describe('tabDoCaminho', () => {
     'should select Catálogo when the path is %s',
     (caminho) => {
       expect(tabDoCaminho(caminho)).toBe('catalogo');
+    },
+  );
+
+  it.each(['/financeiro', '/financeiro/parcelas/7/pagamento'])(
+    'should select Financeiro when the path is %s',
+    (caminho) => {
+      expect(tabDoCaminho(caminho)).toBe('financeiro');
     },
   );
 

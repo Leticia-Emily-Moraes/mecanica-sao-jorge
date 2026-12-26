@@ -109,6 +109,10 @@ export const color = {
     inProgress: primitiveColor.deepTeal,
     finished: primitiveColor.fern,
     canceled: primitiveColor.primary600,
+    overdue: primitiveColor.primary600,
+    partial: primitiveColor.bronze,
+    pending: primitiveColor.flint,
+    paid: primitiveColor.fern,
   },
   focus: {
     ring: primitiveColor.petro900,

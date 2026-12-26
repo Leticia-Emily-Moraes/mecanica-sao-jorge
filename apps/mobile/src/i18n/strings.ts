@@ -1,4 +1,5 @@
 import { catalogStrings } from './catalog-strings';
+import { financeStrings } from './finance-strings';
 import { orderDetailStrings } from './order-detail-strings';
 import { ordersStrings } from './orders-strings';
 
@@ -14,6 +15,7 @@ import { ordersStrings } from './orders-strings';
  */
 const strings = {
   ...catalogStrings,
+  ...financeStrings,
   ...ordersStrings,
   ...orderDetailStrings,
   'login.titulo': 'MECÂNICA SÃO JORGE',
@@ -71,7 +73,6 @@ const strings = {
   'menu.tabbar.catalogo.rotulo': 'Catálogo',
   'menu.tabbar.catalogo.acessivel': 'Catálogo',
   'menu.tabbar.financeiro.rotulo': 'Financeiro',
-  'menu.tabbar.financeiro.indisponivel': 'Financeiro, indisponível nesta versão',
 
   /**
    * F35 · Clientes e Veículos. Textos do Figma F26/F35 (frames L1–L8, D1–D8);

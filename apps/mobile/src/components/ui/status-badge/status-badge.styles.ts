@@ -76,6 +76,22 @@ export const toneStyle = StyleSheet.create({
     backgroundColor: color.surface.neutral,
     borderColor: color.text.primary,
   },
+  parcelOverdue: {
+    backgroundColor: color.status.overdue,
+    borderColor: color.status.overdue,
+  },
+  parcelPartial: {
+    backgroundColor: color.status.partial,
+    borderColor: color.status.partial,
+  },
+  parcelPending: {
+    backgroundColor: color.status.pending,
+    borderColor: color.status.pending,
+  },
+  parcelPaid: {
+    backgroundColor: color.status.paid,
+    borderColor: color.status.paid,
+  },
 });
 
 export const labelStyleByTone = {
@@ -90,13 +106,25 @@ export const labelStyleByTone = {
   lowStock: styles.labelLowStock,
   active: styles.labelActive,
   inactive: styles.labelNeutral,
+  parcelOverdue: styles.labelFilled,
+  parcelPartial: styles.labelFilled,
+  parcelPending: styles.labelFilled,
+  parcelPaid: styles.labelFilled,
 } as const;
 
-export const iconByTone: Partial<
-  Record<keyof typeof labelStyleByTone, { name: 'warning-outline' | 'pause'; color: string }>
-> = {
+type ToneIcon = {
+  readonly name:
+    'warning-outline' | 'pause' | 'contrast-outline' | 'time-outline' | 'checkmark-outline';
+  readonly color: string;
+};
+
+export const iconByTone: Partial<Record<keyof typeof labelStyleByTone, ToneIcon>> = {
   lowStock: { name: 'warning-outline', color: color.text.error },
   inactive: { name: 'pause', color: color.text.primary },
+  parcelOverdue: { name: 'warning-outline', color: color.text.onBrand },
+  parcelPartial: { name: 'contrast-outline', color: color.text.onBrand },
+  parcelPending: { name: 'time-outline', color: color.text.onBrand },
+  parcelPaid: { name: 'checkmark-outline', color: color.text.onBrand },
 };
 
 export const visual = { iconSize: typography.badge.fontSize } as const;

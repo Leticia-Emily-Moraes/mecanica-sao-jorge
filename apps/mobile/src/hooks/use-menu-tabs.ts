@@ -9,7 +9,7 @@ export interface MenuTabs {
   readonly selectTab: (key: MenuTabKey) => void;
 }
 
-/** Aba escolhida a partir do caminho; Financeiro ainda não tem rota. */
+/** Aba escolhida a partir do caminho. */
 export function tabDoCaminho(caminho: string): MenuTabKey | null {
   if (caminho === '/ordens-servico' || caminho.startsWith('/ordens-servico/')) {
     return 'ordens';
@@ -17,12 +17,15 @@ export function tabDoCaminho(caminho: string): MenuTabKey | null {
   if (caminho === '/clientes' || caminho.startsWith('/clientes/')) {
     return 'clientes';
   }
+  if (caminho === '/financeiro' || caminho.startsWith('/financeiro/')) {
+    return 'financeiro';
+  }
   return caminho === '/catalogo' || caminho.startsWith('/catalogo/') ? 'catalogo' : null;
 }
 
-/** Telas raiz do menu: `/inicio`, `/ordens-servico`, `/clientes` e `/catalogo`. */
+/** Telas raiz do menu: `/inicio` e a primeira tela de cada aba. */
 export function mostrarTabBar(caminho: string): boolean {
-  return ['/inicio', '/ordens-servico', '/clientes', '/catalogo'].includes(caminho);
+  return ['/inicio', '/ordens-servico', '/clientes', '/catalogo', '/financeiro'].includes(caminho);
 }
 
 /** Liga a tab bar à navegação: qual aba está ativa e para onde cada toque leva. */
@@ -42,6 +45,9 @@ export function useMenuTabs(): MenuTabs {
       }
       if (key === 'catalogo') {
         router.navigate('/catalogo');
+      }
+      if (key === 'financeiro') {
+        router.navigate('/financeiro');
       }
     },
   };
