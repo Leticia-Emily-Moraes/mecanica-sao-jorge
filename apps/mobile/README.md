@@ -25,7 +25,10 @@ O que existe hoje:
   confirmação) e libera (confirmação); relê ao voltar à tela e ao puxar a
   lista, sem tempo real. **Depende da API de vagas (F48, `/api/v1/vagas`)**:
   sem ela a seção mostra o erro de carga. Especificação em
-  [`docs/design/F53-especificacao-garagem.md`](../../docs/design/F53-especificacao-garagem.md);
+  [`docs/design/F53-especificacao-garagem.md`](../../docs/design/F53-especificacao-garagem.md).
+  O fluxo contra a API real é `npm test -- qa/f53-real-api`, com `QA_F53_API`
+  (com `/api/v1`), `QA_F53_EMAIL` e `QA_F53_SENHA` no ambiente e banco
+  descartável com a garagem livre; sem as variáveis o teste é ignorado;
 - **Ordens de Serviço** (`app/(menu)/ordens-servico`, F42): lista com filtro por
   status, busca por cliente ou placa e paginação, e criação de OS. Sem detalhe
   ainda: o cartão não tem toque. Paridade com a F28 e capturas em
