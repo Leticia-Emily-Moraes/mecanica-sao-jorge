@@ -382,7 +382,8 @@ npm run typecheck      # tsc --noEmit
       (`npm install` basta). Pendências da F41 em
       `docs/design/F41-planilha-fpdb8.md`. Desde a F47 a barra tem 5 abas
       (Início, Ordens, Clientes, Catálogo, Financeiro); só Financeiro segue
-      indisponível.
+      indisponível. Desde a F54 o Início mostra os Pagamentos pendentes
+      (depende da API de resumo da F52).
 - [x] `docs/design/`: wireframe de baixa fidelidade das 24 telas (F24) e
       protótipo de alta fidelidade de Login/Perfil (F25) e da tab bar (F34)
       no Figma — **gate de "Aprovado" da F25 ainda aberto** (ver
