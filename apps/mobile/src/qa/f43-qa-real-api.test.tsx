@@ -330,7 +330,8 @@ suite('F43 QA telas contra a API real', () => {
   });
 
   it('should end the session without recording when submit gets 401', async () => {
-    const antes = (await listarLancamentos({ page: 0 }, token, sinal)).total;
+    const antes = (await listarLancamentos({ page: 0 }, token, sinal)).totalItens;
+    expect(antes).toBeGreaterThan(0);
     await abrirPagamento(4);
     // O token entra na próxima renderização, provocada pelo preenchimento.
     tokenEmUso = 'token-invalido';
@@ -339,13 +340,14 @@ suite('F43 QA telas contra a API real', () => {
     await tocar('Registrar pagamento');
 
     await waitFor(() => expect(tratarSessaoExpirada).toHaveBeenCalled(), ESPERA);
-    expect((await listarLancamentos({ page: 0 }, token, sinal)).total).toBe(antes);
+    expect((await listarLancamentos({ page: 0 }, token, sinal)).totalItens).toBe(antes);
   });
 
   it('should show the empty open list with a link to the paid ones', async () => {
     const abertas = await listarParcelas({ page: 0 }, token, sinal);
     for (const { id, saldo } of abertas.itens) {
-      await registrarPagamento(id, { valor: saldo, formaPagamento: 'PIX' }, token, sinal);
+      const pagamento = { valor: saldo, formaPagamento: 'PIX', data: '2026-12-26' } as const;
+      await registrarPagamento(id, pagamento, token, sinal);
     }
 
     renderWithSafeArea(<FinanceiroScreen />);
