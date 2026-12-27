@@ -26,9 +26,7 @@ describe('PaymentMethodSelector', () => {
     const marcas = screen.getAllByTestId('segment-check', { includeHiddenElements: true });
     const pix = screen.getByRole('radio', { name: 'Pix' });
     expect(marcas).toHaveLength(1);
-    expect(
-      within(pix).getByTestId('segment-check', { includeHiddenElements: true }),
-    ).toBeTruthy();
+    expect(within(pix).getByTestId('segment-check', { includeHiddenElements: true })).toBeTruthy();
   });
 
   it('should draw no check mark when nothing is selected', () => {

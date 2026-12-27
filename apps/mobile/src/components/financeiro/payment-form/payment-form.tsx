@@ -118,11 +118,7 @@ export function PaymentForm({ parcela, onSair, onRegistrado }: PaymentFormProps)
         onBack={voltar}
         guarda={guarda}
         footer={
-          <Button
-            label={t('fin.pagamento.voltarParcelas')}
-            onPress={onSair}
-            variant="secondary"
-          />
+          <Button label={t('fin.pagamento.voltarParcelas')} onPress={onSair} variant="secondary" />
         }
       >
         <View style={styles.form}>
