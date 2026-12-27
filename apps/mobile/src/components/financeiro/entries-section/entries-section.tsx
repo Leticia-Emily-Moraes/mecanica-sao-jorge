@@ -81,7 +81,7 @@ export function EntriesSection({ onAbrir }: EntriesSectionProps): ReactElement {
           title={t('fin.lancamentos.vazioTitulo')}
           message={textoDoVazio(periodo)}
           actionLabel={t('fin.lancamentos.ajustar')}
-          actionVariant="secondary"
+          actionVariant="primary"
           onAction={() => filtroRef.current?.focarInicio()}
         />
       ) : null}

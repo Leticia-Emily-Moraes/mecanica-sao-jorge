@@ -14,4 +14,13 @@ describe('SectionError', () => {
 
     expect(onTentar).toHaveBeenCalledTimes(1);
   });
+
+  it('should draw the offline illustration with the title as a header', () => {
+    render(<SectionError onTentar={jest.fn()} />);
+
+    expect(
+      screen.getByTestId('state-illustration-circle', { includeHiddenElements: true }),
+    ).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Não foi possível carregar' })).toBeTruthy();
+  });
 });
