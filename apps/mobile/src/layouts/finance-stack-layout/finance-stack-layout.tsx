@@ -14,6 +14,7 @@ export default function FinanceiroLayout(): ReactElement {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="parcelas/[parcelaId]/pagamento" options={{ gestureEnabled: false }} />
+      <Stack.Screen name="lancamentos/novo" options={{ gestureEnabled: false }} />
     </Stack>
   );
 }

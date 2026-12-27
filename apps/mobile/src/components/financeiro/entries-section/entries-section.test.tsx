@@ -17,9 +17,11 @@ jest.mock('expo-router', () => {
 });
 
 const URL_BASE = 'http://localhost:8080/api/v1';
+const onNovo = jest.fn();
 let fetchMock: jest.Mock;
 
 beforeEach(() => {
+  onNovo.mockClear();
   fetchMock = mockFetch();
 });
 
@@ -37,7 +39,7 @@ describe('EntriesSection', () => {
   it('should announce loading and then list the entries', async () => {
     responder();
 
-    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} />);
+    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} onNovo={onNovo} />);
 
     expect(screen.getByLabelText('Carregando lançamentos…')).toBeTruthy();
     expect(await screen.findByText('1 lançamento')).toBeTruthy();
@@ -47,7 +49,7 @@ describe('EntriesSection', () => {
 
   it('should ask the API for the applied period', async () => {
     responder();
-    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} />);
+    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} onNovo={onNovo} />);
     await screen.findByText('1 lançamento');
 
     digitarPeriodo('01112026', '30112026');
@@ -60,7 +62,7 @@ describe('EntriesSection', () => {
 
   it('should keep the list and call nothing when the end date is before the start', async () => {
     responder();
-    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} />);
+    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} onNovo={onNovo} />);
     await screen.findByText('1 lançamento');
 
     digitarPeriodo('30112026', '01112026');
@@ -73,7 +75,7 @@ describe('EntriesSection', () => {
   it('should describe the empty period and offer to adjust it', async () => {
     responder([]);
 
-    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} />);
+    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} onNovo={onNovo} />);
 
     expect(await screen.findByText('Ainda não há lançamentos.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Ajustar o período' })).toBeTruthy();
@@ -81,12 +83,32 @@ describe('EntriesSection', () => {
 
   it('should show a retry when the connection fails and recover with it', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('sem rede'));
-    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} />);
+    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} onNovo={onNovo} />);
     const tentar = await screen.findByRole('button', { name: 'Tentar novamente' });
     responder();
 
     fireEvent.press(tentar);
 
     expect(await screen.findByText('Pagamento fictício')).toBeTruthy();
+  });
+
+  it('should open the manual entry form from the list', async () => {
+    responder();
+    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} onNovo={onNovo} />);
+    await screen.findByText('1 lançamento');
+
+    fireEvent.press(screen.getByRole('button', { name: 'Novo lançamento' }));
+
+    expect(onNovo).toHaveBeenCalledTimes(1);
+  });
+
+  it('should offer a single shortcut to the manual entry when the list is empty', async () => {
+    responder([]);
+    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} onNovo={onNovo} />);
+    await screen.findByText('Ainda não há lançamentos.');
+
+    fireEvent.press(screen.getByRole('button', { name: 'Novo lançamento' }));
+
+    expect(onNovo).toHaveBeenCalledTimes(1);
   });
 });
