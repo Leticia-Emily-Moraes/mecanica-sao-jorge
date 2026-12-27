@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { getAppVersion } from '@/config/app-version';
 import { AuthProvider } from '@/hooks/use-auth';
+import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 import type { TestStyle } from '@/test-utils/flat-style';
 
 import PerfilScreen from './profile-screen';
@@ -62,6 +63,8 @@ describe('PerfilScreen', () => {
     jest.clearAllMocks();
     getAppVersionMock.mockReturnValue('0.1.0');
     mockCanGoBack.mockReturnValue(true);
+    // Borda de rede: a retomada confere o token na API.
+    mockFetch().mockResolvedValue(fakeResponse(200, {}));
     await guardarSessao();
   });
 
