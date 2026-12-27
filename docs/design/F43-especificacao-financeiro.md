@@ -1,6 +1,6 @@
 # F43 · Financeiro no app: especificação das telas
 
-Autoria: ESQUADRO, 2026-12-26. Base: branch `feat/f43-front-mobile-de-financeiro`, commit `2e7123a`.
+Autoria: ESQUADRO, 2026-12-26. Base: branch `feat/f43-front-mobile-de-financeiro`, commit `2e7123a`. Conferida contra o código implementado em `774ee44` (mesmo dia); o que mudou está na seção 0.1.
 
 ## 0. Situação de partida
 
@@ -8,6 +8,13 @@ Autoria: ESQUADRO, 2026-12-26. Base: branch `feat/f43-front-mobile-de-financeiro
 - `POST /api/v1/financeiro` não existe nesta branch: só há os DTOs `LancamentoManualRequest` e `LancamentoResponse`. O lançamento manual (critério 15, tarefa 12) não pode ser ligado à API.
 - A API não filtra lançamentos por tipo (critério 12).
 - O F54 não está nesta branch nem na `main` (`origin/feat/f54-inicio-secao-pagamentos-pendentes`, `1cdb109`).
+
+### 0.1 Conferência com a implementação (`774ee44`)
+
+- Feito no app: aba Financeiro, Parcelas, Registrar pagamento, Lançamentos por período, detalhe, os quatro tokens e tons de selo.
+- Não feito: rota `lancamentos/novo`, botão "Novo lançamento", textos `fin.manual.*` e `fin.lancamentos.registrado` (V4); filtro por tipo e seus textos (V3).
+- Comparação visual: só os estados preenchidos de FR1 e FL1 contra `F43-capturas-app/`, além de FP1. Os demais estados não foram comparados lado a lado, e Android não foi verificado. A paridade (critério 28) segue aberta.
+- A seção 4 em diante continua sendo o alvo; onde o app difere, vale a tabela da seção 9 (V19 a V24).
 
 ## 1. O que foi lido
 
@@ -63,12 +70,12 @@ Parâmetro de rota leva só o número. Não há `GET /parcelas/{id}`: a parcela 
 
 Selo de status: estender `StatusBadge` com tons próprios, sem componente novo. Usar `tone="osCanceled"` para parcela atrasada ligaria a parcela ao status da OS.
 
-| Status da API | Texto | Tom novo | Token novo | Primitivo existente | Ícone Ionicons | Branco sobre a cor |
+| Status da API | Texto | Tom | Token | Primitivo existente | Ícone Ionicons | Branco sobre a cor |
 |---|---|---|---|---|---|---|
 | `ATRASADO` | Atrasada | `parcelOverdue` | `color.status.overdue` | `primary600` `#B5453D` | `warning-outline` | 5,41 |
 | `PARCIAL` | Parcial | `parcelPartial` | `color.status.partial` | `bronze` `#8A6A2F` | `contrast-outline` | 5,02 |
 | `PENDENTE` | Pendente | `parcelPending` | `color.status.pending` | `flint` `#6E6A66` | `time-outline` | 5,36 |
-| `PAGO` | Paga | `parcelPaid` | `color.status.paid` | `fern` `#4D7A58` | `checkmark` | 4,95 |
+| `PAGO` | Paga | `parcelPaid` | `color.status.paid` | `fern` `#4D7A58` | `checkmark-outline` | 4,95 |
 
 O comentário de `fern` em `tokens.ts` diz 4,93; o cálculo dá 4,95. Ambos passam AA.
 
@@ -111,7 +118,7 @@ O selo mostra o texto como está na tabela, sem caixa alta (o F29 desenha em cai
 
 ### 3.6 Barra de abas (critério 22)
 
-Em `menu-tab-bar.tsx`, `financeiro` passa a `available: true` e usa só `menu.tabbar.financeiro.rotulo`. `use-menu-tabs.ts` ganha `/financeiro` em `tabDoCaminho`, `mostrarTabBar` e `selectTab`. Ícone atual: `card-outline`. A barra desta branch tem 4 itens; o F29 desenha 5 (com Início), que chegam com o F47 na branch do F54. A F43 não cria o item Início.
+Em `menu-tab-bar.tsx`, `financeiro` passa a `available: true` e usa só `menu.tabbar.financeiro.rotulo`. `use-menu-tabs.ts` ganha `/financeiro` em `tabDoCaminho`, `mostrarTabBar` e `selectTab`. Ícone atual: `card-outline`. Isso está implementado. A barra desta branch tem 4 itens; o F29 desenha 5 (com Início), que chegam com o F47 na branch do F54. A F43 não cria o item Início.
 
 ## 4. Parcelas
 
@@ -172,6 +179,7 @@ Chips em linha rolável: "Em aberto" (sem `status`), "Atrasadas", "Pendentes", "
 | `fin.status.parcial` | Parcial |
 | `fin.status.paga` | Paga |
 | `fin.parcelas.carregando` | Carregando parcelas… |
+| `fin.parcelas.erroAtualizar` | Não foi possível atualizar. Os dados abaixo podem estar antigos. |
 | `fin.parcelas.vazioTitulo` | Nenhuma parcela em aberto |
 | `fin.parcelas.vazioTexto` | Quando uma OS for parcelada, o que falta receber aparece aqui. |
 | `fin.parcelas.verPagas` | Ver parcelas pagas |
@@ -191,7 +199,7 @@ Chips em linha rolável: "Em aberto" (sem `status`), "Atrasadas", "Pendentes", "
 | Erro | `StateView state="error"` | repete a mesma consulta, mantém o filtro |
 | Sucesso | lista; depois de pagar, `InlineNotice` | "Pagamento registrado." |
 
-Na falha ao carregar mais uma página, a lista fica e o `ListFooter` oferece repetir. O `ErrorState` ocupa a tela inteira, sem cabeçalho; dentro da aba, o FP5 mantém cabeçalho e barra: usar o `StateCard` do F54 quando ele entrar, ou o `EmptyCard` com botão até lá (V14).
+Na falha ao carregar mais uma página, a lista fica e o `ListFooter` oferece repetir. O `ErrorState` ocupa a tela inteira, sem cabeçalho; dentro da aba, o FP5 mantém cabeçalho e barra: o app usa `SectionError` (`EmptyCard` mais `Button` secundário, anunciando título e texto), a trocar pelo `StateCard` do F54 quando ele entrar (V14).
 
 ### Acessibilidade
 
@@ -228,13 +236,14 @@ Data (V1): o critério 5 pede o campo e o F29 não o desenha. Proposta: `TextFie
 
 ### Componentes
 
-`ScreenHeader`, `TextField` (`keyboardType="decimal-pad"`), `SegmentedControl`, `InlineAlert`, `Button` (`loading`, `loadingLabel`), `useFormSubmit` (impede envio duplo), `useDiscardChangesGuard`, `useRouteNotice`. O quadro da parcela usa `InfoCard` com cabeçalho; nada novo.
+`ScreenHeader`, `TextField` (`keyboardType="decimal-pad"`), `SegmentedControl`, `InlineAlert`, `Button` (`loading`, `loadingLabel`), `useFormSubmit` (impede envio duplo), `useDiscardChangesGuard`, `useRouteNotice`. O formulário usa `CatalogFormLayout`; o quadro da parcela usa uma linha de `InfoCard`, sem cabeçalho (V23). Sem a parcela em memória, a rota redireciona para a lista.
 
 ### Textos
 
 | Chave | Texto |
 |---|---|
 | `fin.pagamento.titulo` | Registrar pagamento |
+| `fin.pagamento.cliente` | OS #{numero} · {cliente} |
 | `fin.pagamento.resumo` | Valor previsto {valor} · vence em {data} |
 | `fin.pagamento.parcela` | Parcela {parcela} de {parcelas} · {status} |
 | `fin.pagamento.saldo` | Saldo {saldo} |
@@ -245,6 +254,7 @@ Data (V1): o critério 5 pede o campo e o F29 não o desenha. Proposta: `TextFie
 | `fin.pagamento.formaCartao` | Cartão |
 | `fin.pagamento.formaBoleto` | Boleto |
 | `fin.pagamento.data` | Data do pagamento |
+| `fin.pagamento.dataExemplo` | dd/mm/aaaa |
 | `fin.pagamento.enviar` | Registrar pagamento |
 | `fin.pagamento.enviando` | Registrando… |
 | `fin.pagamento.cancelar` | Cancelar |
@@ -255,6 +265,8 @@ Data (V1): o critério 5 pede o campo e o F29 não o desenha. Proposta: `TextFie
 | `fin.pagamento.falha` | Não foi possível registrar o pagamento. Seus dados foram mantidos. Tente de novo. |
 | `fin.pagamento.quitada` | Esta parcela não tem saldo em aberto. Não há pagamento para registrar. |
 | `fin.pagamento.voltarParcelas` | Voltar para parcelas |
+| `fin.pagamento.naoEncontradaTitulo` | Parcela não encontrada |
+| `fin.pagamento.naoEncontradaTexto` | Volte para a lista de parcelas e escolha outra. |
 
 O texto de saldo excedido vem da API ("Valor do pagamento excede o saldo da parcela"), como pede o critério 9. O FR8 mostra outro texto, com o saldo (V9).
 
@@ -322,8 +334,11 @@ Filtro por tipo (V3): chips "Todos", "Entradas", "Saídas" abaixo do período. S
 | `fin.lancamentos.filtroEntradas` | Entradas |
 | `fin.lancamentos.filtroSaidas` | Saídas |
 | `fin.lancamentos.carregando` | Carregando lançamentos… |
+| `fin.lancamentos.erroAtualizar` | Não foi possível atualizar. Os dados abaixo podem estar antigos. |
 | `fin.lancamentos.vazioTitulo` | Nenhum lançamento no período |
 | `fin.lancamentos.vazioTexto` | Não há entradas nem saídas entre {inicio} e {fim}. |
+| `fin.lancamentos.vazioDesde` | Não há entradas nem saídas a partir de {inicio}. |
+| `fin.lancamentos.vazioAte` | Não há entradas nem saídas até {fim}. |
 | `fin.lancamentos.vazioSemPeriodo` | Ainda não há lançamentos. |
 | `fin.lancamentos.ajustar` | Ajustar o período |
 | `fin.lancamentos.erroPeriodo` | Data final não pode ser anterior à inicial |
@@ -333,6 +348,8 @@ Filtro por tipo (V3): chips "Todos", "Entradas", "Saídas" abaixo do período. S
 | `fin.tipo.saida` | Saída |
 | `fin.sinal.mais` | mais |
 | `fin.sinal.menos` | menos |
+| `fin.valor.entrada` | + {valor} |
+| `fin.valor.saida` | − {valor} |
 
 ### Estados
 
@@ -363,7 +380,7 @@ Vale a `F23-conferencia-detalhe-lancamento.md`, com chaves `fin.detalhe.*` (V7).
 
 ### Hierarquia
 
-Cabeçalho "Lançamento"; cartões Tipo, Valor, Descrição, Data (328 × 65); só no automático: Origem, Ordem de serviço e o botão. Os cartões "Pagamento" e "Parcela" do FD1 saem: a API não traz os dados.
+Cabeçalho "Lançamento"; cartões Tipo, Valor, Data, Descrição (328 × 65); só no automático: Origem, Ordem de serviço e o botão. Os cartões "Pagamento" e "Parcela" do FD1 saem: a API não traz os dados.
 
 ### API e componentes
 
@@ -378,6 +395,7 @@ Cabeçalho "Lançamento"; cartões Tipo, Valor, Descrição, Data (328 × 65); s
 | `fin.detalhe.tipoEntrada` | Entrada (+) |
 | `fin.detalhe.tipoSaida` | Saída (−) |
 | `fin.detalhe.valor` | Valor |
+| `fin.detalhe.valorFalado` | Valor: {sinal} {valor} |
 | `fin.detalhe.descricao` | Descrição |
 | `fin.detalhe.data` | Data |
 | `fin.detalhe.origem` | Origem |
@@ -400,9 +418,11 @@ Cabeçalho "Lançamento"; cartões Tipo, Valor, Descrição, Data (328 × 65); s
 
 ### Acessibilidade
 
-Ordem de foco: voltar, "Abrir ordem de serviço". Cada cartão é lido como par ("Valor: mais R$ 100,00"). Na falha e no não encontrado, o foco vai para a mensagem (o `ErrorState` só anuncia: implementar).
+Ordem de foco: voltar, "Abrir ordem de serviço". Cada cartão é lido como par ("Valor: mais R$ 100,00"). Na falha e no não encontrado, o foco vai para a mensagem (o `ErrorState` só anuncia: ainda não implementado, V24).
 
 ## 8. Novo lançamento
+
+Não implementado: depende do `POST` (V4). Esta seção é o alvo para quando ele existir.
 
 ### Frames
 
@@ -480,6 +500,12 @@ Ordem de foco: voltar, Entrada, Saída, Valor, Descrição, Data, Salvar, Cancel
 | V16 | Limite da descrição | 200 (FM6) | | DTO: 255 | 255, ajustar o FM6 | PO |
 | V17 | Botão desabilitado | dois desenhos | 24 | app: opacidade 0,5 | manter o componente | PO |
 | V18 | Detalhe | cartões de pagamento e parcela | 13 | API não traz | retirar (F23, D1) | PO |
+| V19 | 409 no pagamento | sem frame | erros tipados (20) | app mostra `fin.pagamento.falha`, não a mensagem da API (seção 3.5) | aceitar o texto do app: mantém os dados e permite repetir | QA |
+| V20 | Contagem de parcelas | "4 parcelas em aberto" | | app: "{n} parcelas" | manter: vale para qualquer filtro | PO |
+| V21 | Botão do detalhe | "Abrir OS #0212" | | app: "Abrir ordem de serviço {numero}" | manter por extenso, mais claro no leitor de tela | PO |
+| V22 | Forma de pagamento | quatro chips separados | | app: `SegmentedControl` `radio`, um quadro só | manter o componente base | PO |
+| V23 | Quadro da parcela | parcela e status em destaque, saldo em apoio | | `InfoCard`: parcela em apoio, saldo em destaque | manter o componente base | PO |
+| V24 | Foco no erro do detalhe | | 23 | falha e não encontrado não movem o foco | mover o foco para a mensagem | ORLA |
 
 Riscos de integração com o F54: ele cria `services/parcelas-types.ts` e `parcelas-service.ts`, e altera `tokens.ts`, `strings.ts`, `menu-tab-bar.tsx`, `use-menu-tabs.ts` e `button.styles.ts`. Fazer a F43 antes dele gera arquivo duplicado e conflito. No tipo do F54 faltam `valorPrevisto` e `valorPago`, e `PAGO` é recusado: a F43 precisa ampliar, não copiar. O ajuste E1 (botão secundário com fundo branco), pedido na revisão do F54, não está no `1cdb109`.
 
@@ -498,5 +524,5 @@ Riscos de integração com o F54: ele cria `services/parcelas-types.ts` e `parce
 - Na tela: nome do cliente e valores, na parcela. O `clienteNome` do lançamento não é exibido. Sem CPF, telefone ou endereço.
 - A descrição manual é texto livre e pode citar nome.
 - Nada de `AsyncStorage`, log, analytics, parâmetro de rota ou mensagem de erro com esses dados; contexto em memória limpo na saída da sessão.
-- Testes e capturas só com dado fictício (as capturas são do Figma).
+- Testes e capturas só com dado fictício (as de `f43-capturas/` são do Figma; as de `F43-capturas-app/` são do app).
 - Base legal e retenção: `docs/security/lgpd-registro-dados-pessoais.md` (execução do contrato e obrigação fiscal; 5 anos). A base e o prazo de `financeiro.descricao` estão lá como "assumido, confirmar".

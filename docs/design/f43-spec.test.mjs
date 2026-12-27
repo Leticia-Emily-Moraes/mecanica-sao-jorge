@@ -39,12 +39,12 @@ const hexOf = (path) => {
   return value ? primitives[value[1]] : undefined;
 };
 
-const proposed = ['status.overdue', 'status.partial', 'status.paid', 'status.pending'];
+const badgeTokens = ['status.overdue', 'status.partial', 'status.paid', 'status.pending'];
 
-test('cited color tokens exist, except the four proposed ones', () => {
+test('cited color tokens exist', () => {
   const cited = unique([...spec.matchAll(/`color\.(\w+\.\w+)`/g)].map((m) => m[1]));
   assert.ok(cited.length > 15);
-  assert.deepEqual(cited.filter((path) => !hexOf(path)).sort(), [...proposed].sort());
+  assert.deepEqual(cited.filter((path) => !hexOf(path)), []);
 });
 
 test('cited spacing, typography, size and radius tokens exist', () => {
@@ -69,9 +69,10 @@ const contrast = (a, b) => {
 
 test('badge table: primitive, hex and white text contrast are true and reach AA', () => {
   const badges = [...spec.matchAll(/`color\.(status\.\w+)` \| `(\w+)` `(#\w{6})` \| `[\w-]+` \| ([\d,]+) \|/g)];
-  assert.deepEqual(badges.map((b) => b[1]).sort(), [...proposed].sort());
+  assert.deepEqual(badges.map((b) => b[1]).sort(), [...badgeTokens].sort());
   for (const [, token, primitive, hex, ratio] of badges) {
     assert.equal(primitives[primitive], hex, token);
+    assert.equal(hexOf(token), hex, token);
     const real = contrast('#FFFFFF', hex);
     assert.ok(real >= 4.5, token);
     assert.equal(real.toFixed(2).replace('.', ','), ratio, token);
@@ -124,4 +125,25 @@ test('every existing app piece named in the spec is there', () => {
     ...['order-date', 'order-number', 'currency', 'decimal-input'].map((n) => `formatters/${n}.ts`),
   ];
   assert.deepEqual(files.filter((f) => !fs.existsSync(new URL(app + f, import.meta.url))), []);
+});
+
+test('badge icons in the spec match the status badge', () => {
+  const styles = read(app + 'components/ui/status-badge/status-badge.styles.ts');
+  const rows = [...spec.matchAll(/\| `(parcel\w+)` \|[^\n]*\| `([\w-]+-outline|[\w-]+)` \| [\d,]+ \|/g)];
+  assert.equal(rows.length, 4);
+  for (const [, tone, icon] of rows) {
+    assert.ok(styles.includes(`${tone}: { name: '${icon}'`), `${tone} ${icon}`);
+  }
+});
+
+test('app texts match the spec, and only manual entry and type filter are missing', () => {
+  const code = Object.fromEntries(
+    [...read(app + 'i18n/finance-strings.ts').matchAll(/'(fin\.\w+\.\w+)':\s*'([^']*)'/g)].map((m) => [m[1], m[2]]),
+  );
+  const documented = Object.fromEntries(
+    [...spec.matchAll(/^\| `(fin\.\w+\.\w+)` \| ([^|]+) \|$/gm)].map((m) => [m[1], m[2]]),
+  );
+  for (const [key, value] of Object.entries(code)) assert.equal(documented[key], value, key);
+  const pending = /^fin\.(manual\.\w+|lancamentos\.(novo|registrado|filtro\w+))$/;
+  assert.deepEqual(Object.keys(documented).filter((key) => !(key in code) && !pending.test(key)), []);
 });
