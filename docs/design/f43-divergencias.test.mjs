@@ -37,7 +37,7 @@ test('toda linha de tabela tem um destino', () => {
 test('os textos do app citados continuam no código', () => {
   const textos = ler(`${app}i18n/finance-strings.ts`);
   for (const texto of [
-    'Sem descrição',
+    'Pagamento da OS #{numero}',
     'Ainda não há lançamentos.',
     'Data final não pode ser anterior à inicial',
     'Nenhuma parcela neste filtro',
@@ -46,7 +46,7 @@ test('os textos do app citados continuam no código', () => {
     assert.ok(textos.includes(texto), texto);
   }
   const inicio = ler(`${app}i18n/payments-strings.ts`).split('\n');
-  assert.match(inicio[18], /'Atrasad[oa]'/);
+  assert.match(inicio[18], /'Atrasada'/);
 });
 
 test('o contrato citado confere com o controller', () => {

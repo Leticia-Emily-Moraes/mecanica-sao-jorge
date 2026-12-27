@@ -20,6 +20,10 @@ Autoria: ESQUADRO, 2026-12-26. Base: branch `feat/f43-front-mobile-de-financeiro
 
 A lista atual de divergências, tela a tela, está em `F43-divergencias-f29.md` e prevalece sobre 0.1. Mudou desde então: a barra de abas com cinco itens já está na branch (V13 superada) e o `POST`, o filtro `tipo` e a parcela no detalhe seguem bloqueados no contrato. A revisão humana pede ícone de marcação na forma de pagamento (complementa V22).
 
+### 0.3 Ajustes da revisão humana (`568ab05`)
+
+Implementados: ícone na forma escolhida; reenvio que relê a parcela e tempo limite de 20 s no envio; `ConflitoError` para 409; título e origem do lançamento automático; "Atrasada" também no Início. Onde as seções abaixo falam em "Sem descrição" ou em 409 como falha genérica, vale esta seção e as tabelas de textos.
+
 ## 1. O que foi lido
 
 - Figma `FPdB8RymAnN81pbKfizdzE`, página `20:2132`, seção `356:7911`: 32 frames, 5 anotações e o componente de status `356:7931`. Somente leitura, nada alterado.
@@ -52,7 +56,7 @@ Parâmetro de rota leva só o número. Não há `GET /parcelas/{id}`: a parcela 
 - Conteúdo com margem 16 (`spacing.md`) e intervalo 12 (`spacing.s12`); no detalhe, 8 (`spacing.sm`).
 - 360: uma coluna. 768 e 1280: coluna central de `layout.contentMaxWidth` (560) via `ScreenContainer`. O F29 propõe 600; vale o 560 do app.
 - Sem largura fixa e sem `numberOfLines` em valor, nome ou mensagem. A 200% de fonte: "De" e "Até" empilham, segmentos e botões crescem em altura, telas rolam.
-- O `Button` desta branch tem altura fixa; a correção para `minHeight` está só na branch do F54. Sem ela o rótulo corta em fonte grande.
+- O `Button` usa `minHeight` e cresce com a fonte. O `TextField` mantém altura fixa na linha do campo: conferir com fonte grande.
 
 ### 3.2 Cores
 
@@ -114,7 +118,7 @@ O selo mostra o texto como está na tabela, sem caixa alta (o F29 desenha em cai
 |---|---|---|
 | Sem rede, 5xx, corpo fora do contrato | `FalhaDeConexaoError` | `ErrorState` na carga; `InlineAlert` com "Tentar novamente" no envio; dados mantidos |
 | 400 `VALIDACAO_CAMPO` | `ErroDeValidacaoError` | mensagem no campo de `erros[].campo` |
-| 409 `GRAVACAO_SIMULTANEA` | `ErroDeValidacaoError` | faixa com a mensagem da API e "Tentar novamente" |
+| 409 `GRAVACAO_SIMULTANEA` | `ConflitoError` | faixa `fin.pagamento.conflito` e "Tentar novamente" |
 | 422 `PAGAMENTO_EXCEDE_SALDO` | `RegraDeNegocioError` | mensagem da API junto ao campo de valor |
 | 422 `PARCELA_QUITADA` | `RegraDeNegocioError` | estado FR2, sem repetir |
 | 404 | `RecursoNaoEncontradoError` | `NotFoundState`, só voltar |
@@ -269,6 +273,11 @@ Data (V1): o critério 5 pede o campo e o F29 não o desenha. Proposta: `TextFie
 | `fin.pagamento.falha` | Não foi possível registrar o pagamento. Seus dados foram mantidos. Tente de novo. |
 | `fin.pagamento.quitada` | Esta parcela não tem saldo em aberto. Não há pagamento para registrar. |
 | `fin.pagamento.voltarParcelas` | Voltar para parcelas |
+| `fin.pagamento.prefixo` | R$ |
+| `fin.pagamento.valorExemplo` | R$ 0,00 |
+| `fin.pagamento.resumoQuitada` | Parcela {parcela} de {parcelas} · {valor} · {status} |
+| `fin.pagamento.conflito` | Houve outra gravação nesta parcela ao mesmo tempo. Confira o saldo antes de tentar de novo. |
+| `fin.pagamento.parcelaMudou` | Esta parcela mudou desde a tentativa sem resposta. Nada foi enviado de novo. Confira a lista. |
 | `fin.pagamento.naoEncontradaTitulo` | Parcela não encontrada |
 | `fin.pagamento.naoEncontradaTexto` | Volte para a lista de parcelas e escolha outra. |
 
@@ -311,7 +320,7 @@ Filtro por tipo (V3): chips "Todos", "Entradas", "Saídas" abaixo do período. S
 
 ### API
 
-`GET /api/v1/financeiro?dataInicio=&dataFim=&page=&size=20`, do mais novo ao mais antigo. Sem período preenchido, lista tudo. Automático vem sem `descricao`: a lista e o detalhe mostram "Sem descrição" em `color.text.secondary` (F23), e o número da OS vai na linha de origem (V10).
+`GET /api/v1/financeiro?dataInicio=&dataFim=&page=&size=20`, do mais novo ao mais antigo. Sem período preenchido, lista tudo. Automático vem sem `descricao`: a lista e o detalhe mostram "Pagamento da OS #{numero}" como título, e a linha de origem não repete o número (V10).
 
 ### Componentes
 
@@ -331,7 +340,9 @@ Filtro por tipo (V3): chips "Todos", "Entradas", "Saídas" abaixo do período. S
 | `fin.lancamentos.tipoData` | {tipo} · {data} |
 | `fin.lancamentos.origemPagamento` | Origem: pagamento da OS #{numero} |
 | `fin.lancamentos.origemManual` | Origem: Manual |
-| `fin.lancamentos.semDescricao` | Sem descrição |
+| `fin.lancamentos.tituloPagamento` | Pagamento da OS #{numero} |
+| `fin.lancamentos.tituloManual` | Lançamento manual |
+| `fin.lancamentos.origemPagamentoSemNumero` | Origem: pagamento da OS |
 | `fin.lancamentos.falado` | {tipo}, {sinal} {valor}, {descricao}, {data}, {origem}. |
 | `fin.lancamentos.filtroRotulo` | Filtrar por tipo |
 | `fin.lancamentos.filtroTodos` | Todos |
@@ -406,6 +417,10 @@ Cabeçalho "Lançamento"; cartões Tipo, Valor, Data, Descrição (328 × 65); s
 | `fin.detalhe.origemPagamento` | Pagamento da OS |
 | `fin.detalhe.ordem` | Ordem de serviço |
 | `fin.detalhe.abrirOs` | Abrir ordem de serviço {numero} |
+| `fin.detalhe.numeroOs` | OS #{numero} |
+| `fin.detalhe.origemManual` | Manual |
+| `fin.detalhe.pagamento` | Pagamento |
+| `fin.detalhe.pagamentoValorData` | {valor} em {data} |
 | `fin.detalhe.carregando` | Carregando lançamento… |
 | `fin.detalhe.naoEncontradoTitulo` | Lançamento não encontrado |
 | `fin.detalhe.naoEncontradoTexto` | Não encontramos este lançamento. Volte para a lista e escolha outro. |
