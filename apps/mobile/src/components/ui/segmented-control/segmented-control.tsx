@@ -1,6 +1,8 @@
+import { Ionicons } from '@expo/vector-icons';
 import type { ReactElement } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { color, iconSize } from '@/theme/tokens';
 import { useFocusRing } from '@/theme/use-focus-ring';
 
 import { SEGMENT_SLOP, styles } from './segmented-control.styles';
@@ -21,6 +23,8 @@ export interface SegmentedControlProps<Value extends string> {
   readonly kind: 'tab' | 'radio';
   readonly disabled?: boolean;
   readonly invalid?: boolean;
+  /** Ícone de marcação no escolhido, para a escolha não depender só de cor. */
+  readonly showCheck?: boolean;
 }
 
 export function SegmentedControl<Value extends string>({
@@ -31,6 +35,7 @@ export function SegmentedControl<Value extends string>({
   kind,
   disabled = false,
   invalid = false,
+  showCheck = false,
 }: SegmentedControlProps<Value>): ReactElement {
   return (
     <View
@@ -44,6 +49,7 @@ export function SegmentedControl<Value extends string>({
           label={option.label}
           kind={kind}
           selected={option.value === value}
+          checkMark={showCheck && option.value === value}
           disabled={disabled}
           onPress={() => onChange(option.value)}
         />
@@ -56,12 +62,14 @@ function Segment({
   label,
   kind,
   selected,
+  checkMark,
   disabled,
   onPress,
 }: {
   readonly label: string;
   readonly kind: 'tab' | 'radio';
   readonly selected: boolean;
+  readonly checkMark: boolean;
   readonly disabled: boolean;
   readonly onPress: () => void;
 }): ReactElement {
@@ -83,6 +91,15 @@ function Segment({
         onBlur={onBlur}
         style={[styles.segment, selected && styles.selected]}
       >
+        {checkMark ? (
+          <View
+            testID="segment-check"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            <Ionicons name="checkmark" size={iconSize.button} color={color.text.onBrand} />
+          </View>
+        ) : null}
         <Text style={[styles.label, selected && styles.labelSelected]}>{label}</Text>
       </Pressable>
     </View>

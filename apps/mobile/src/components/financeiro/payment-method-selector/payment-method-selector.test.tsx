@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import { PaymentMethodSelector } from './payment-method-selector';
 
@@ -18,6 +18,23 @@ describe('PaymentMethodSelector', () => {
     render(<PaymentMethodSelector value="PIX" onChange={jest.fn()} />);
 
     expect(screen.getByRole('radio', { checked: true, name: 'Pix' })).toBeTruthy();
+  });
+
+  it('should draw one check mark, inside the selected method only', () => {
+    render(<PaymentMethodSelector value="PIX" onChange={jest.fn()} />);
+
+    const marcas = screen.getAllByTestId('segment-check', { includeHiddenElements: true });
+    const pix = screen.getByRole('radio', { name: 'Pix' });
+    expect(marcas).toHaveLength(1);
+    expect(
+      within(pix).getByTestId('segment-check', { includeHiddenElements: true }),
+    ).toBeTruthy();
+  });
+
+  it('should draw no check mark when nothing is selected', () => {
+    render(<PaymentMethodSelector value={null} onChange={jest.fn()} />);
+
+    expect(screen.queryByTestId('segment-check', { includeHiddenElements: true })).toBeNull();
   });
 
   it('should return the API value of the pressed method', () => {

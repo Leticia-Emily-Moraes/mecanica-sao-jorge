@@ -11,7 +11,13 @@ export const styles = StyleSheet.create({
     fontSize: typography.fieldLabel.fontSize,
     color: color.text.secondary,
   },
+  errorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
   error: {
+    flexShrink: 1,
     fontFamily: typography.subtitle.fontFamily,
     fontSize: typography.subtitle.fontSize,
     color: color.text.error,
