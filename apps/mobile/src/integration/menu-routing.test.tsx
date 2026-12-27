@@ -124,13 +124,7 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
 
     await waitFor(() => expect(screen.getByRole('header', { name: 'Início' })).toBeTruthy());
     const names = screen.getAllByRole('tab').map((tab) => tab.props.accessibilityLabel as string);
-    expect(names).toEqual([
-      'Início',
-      'Ordens',
-      'Clientes',
-      'Catálogo',
-      'Financeiro',
-    ]);
+    expect(names).toEqual(['Início', 'Ordens', 'Clientes', 'Catálogo', 'Financeiro']);
     expectOnlySelected('Início');
     expect(screen.getByRole('button', { name: 'Perfil' })).toBeTruthy();
   });

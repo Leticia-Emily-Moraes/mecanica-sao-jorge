@@ -3,10 +3,7 @@ import type { Parcela, ParcelaEmAberto } from '@/services/parcelas-types';
 import { fakeResponse } from './fake-response';
 
 /** Dados fictícios de parcelas em aberto, no formato de `GET /parcelas`. */
-export function parcelaDaApi(
-  id: number,
-  parcial: Partial<ParcelaEmAberto> = {},
-): ParcelaEmAberto {
+export function parcelaDaApi(id: number, parcial: Partial<ParcelaEmAberto> = {}): ParcelaEmAberto {
   return {
     id,
     ordemServicoId: 100 + id,

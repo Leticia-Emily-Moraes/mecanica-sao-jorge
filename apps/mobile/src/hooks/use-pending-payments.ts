@@ -10,7 +10,7 @@ import { type EstadoCarga, useResource } from './use-resource';
 /** O resumo é um só: a chave existe apenas para o `useResource` carregar. */
 const CHAVE_DO_RESUMO = 1;
 
-const listar: ListarPagina<ParcelaEmAberto> =({ page }, token, signal) =>
+const listar: ListarPagina<ParcelaEmAberto> = ({ page }, token, signal) =>
   listarParcelasEmAberto(page, token, signal);
 
 const carregarResumo = (

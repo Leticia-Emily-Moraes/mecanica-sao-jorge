@@ -1,9 +1,8 @@
-import { type ReactElement, useEffect } from 'react';
-import { AccessibilityInfo, View } from 'react-native';
+import { type ReactElement, type Ref, useEffect } from 'react';
+import { AccessibilityInfo, type Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { StateIllustration } from '@/components/ui/state-illustration';
-import { useFocusOnMount } from '@/hooks/use-focus-on-mount';
 
 import { styles, visual } from './error-state.styles';
 
@@ -14,8 +13,8 @@ export interface ErrorStateProps {
   readonly onRetry: () => void;
   readonly secondaryLabel?: string;
   readonly onSecondaryPress?: () => void;
-  /** Leva o foco do leitor ao título quando o erro aparece. */
-  readonly focusTitle?: boolean;
+  /** Para a tela levar o foco do leitor ao título. */
+  readonly titleRef?: Ref<Text>;
 }
 
 /**
@@ -31,10 +30,8 @@ export function ErrorState({
   onRetry,
   secondaryLabel,
   onSecondaryPress,
-  focusTitle = false,
+  titleRef,
 }: ErrorStateProps): ReactElement {
-  const titleRef = useFocusOnMount(focusTitle);
-
   // A região viva abaixo só vale no Android; o iOS precisa do anúncio explícito.
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(`${title}. ${message}`);

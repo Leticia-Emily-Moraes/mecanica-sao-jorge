@@ -9,6 +9,7 @@ import { ScreenContainer } from '@/components/ui/screen-container';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { StateView } from '@/components/ui/state-view';
 import { useEntry } from '@/hooks/use-entry';
+import { useFocusOnMount } from '@/hooks/use-focus-on-mount';
 import { t } from '@/i18n/strings';
 import { lerIdDaRota } from '@/navigation/route-params';
 
@@ -18,6 +19,8 @@ export default function LancamentoScreen(): ReactElement {
   const parametros = useLocalSearchParams<{ lancamentoId?: string }>();
   const lancamento = useEntry(lerIdDaRota(parametros.lancamentoId));
   const { estado } = lancamento;
+  const erroRef = useFocusOnMount(estado.tipo === 'erroConexao');
+  const naoEncontradoRef = useFocusOnMount(estado.tipo === 'naoEncontrado');
 
   function voltar(): void {
     if (router.canGoBack()) {
@@ -47,7 +50,7 @@ export default function LancamentoScreen(): ReactElement {
             onRetry={lancamento.tentarNovamente}
             secondaryLabel={t('fin.detalhe.voltarLista')}
             onSecondaryPress={voltar}
-            focusTitle
+            titleRef={erroRef}
           />
         ) : null}
 
@@ -58,7 +61,7 @@ export default function LancamentoScreen(): ReactElement {
             message={t('fin.detalhe.naoEncontradoTexto')}
             actionLabel={t('fin.detalhe.voltarLista')}
             onAction={voltar}
-            focusTitle
+            titleRef={naoEncontradoRef}
           />
         ) : null}
 
