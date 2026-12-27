@@ -58,6 +58,15 @@ Só API; a tela é da F42. Referência: `docs/api/ordens-servico.md`.
 - Alterado: as mensagens 404 passam a ser "Cliente não encontrado" e "Veículo não encontrado" (com acento) em todas as rotas; o `codigo` não muda.
 - Segurança: loggers que imprimiam o corpo da requisição, o `Authorization` ou valores gravados ficam fixados em `INFO`.
 
+### F48 — API de vagas da garagem — branch `feat/f48-api-de-vagas-da-garagem`
+
+Só API; a tela Início fica em outra feature. Referência: `docs/api/vagas.md`. Migration V20.
+
+#### Adicionado
+
+- `GET /api/v1/vagas`, `PUT` e `DELETE /api/v1/vagas/{id}/ocupacao`: 3 vagas fixas com veículo e data de entrada definida pelo servidor.
+- Códigos de erro `VAGA_NAO_ENCONTRADA`, `VAGA_OCUPADA` e `VEICULO_EM_OUTRA_VAGA`.
+
 ### F12 — Serviços: editar (API) — branch `feat/f12-f05c-servicos-editar`
 
 Só API e contrato. A tela de edição, o toggle e o indicador "Inativo" são da F36.
