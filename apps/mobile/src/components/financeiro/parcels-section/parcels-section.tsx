@@ -1,4 +1,4 @@
-import { type ReactElement, useMemo, useState } from 'react';
+import { type ReactElement, type ReactNode, useMemo, useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
 
 import { ListFooter } from '@/components/catalogo/list-footer';
@@ -19,10 +19,12 @@ type ValorDoFiltro = StatusParcela | typeof ABERTO;
 
 export interface ParcelsSectionProps {
   readonly onRegistrar: (parcela: Parcela) => void;
+  /** Aviso de resultado, logo abaixo dos filtros. */
+  readonly aviso?: ReactNode;
 }
 
 /** Parcelas por status (F43, FP1 a FP5): filtro na API, paginação e os quatro estados. */
-export function ParcelsSection({ onRegistrar }: ParcelsSectionProps): ReactElement {
+export function ParcelsSection({ onRegistrar, aviso }: ParcelsSectionProps): ReactElement {
   const lista = useParcelList();
   const { estado, status } = lista;
   const [filtrou, setFiltrou] = useState(false);
@@ -63,6 +65,7 @@ export function ParcelsSection({ onRegistrar }: ParcelsSectionProps): ReactEleme
         value={status ?? ABERTO}
         onChange={filtrar}
       />
+      {aviso}
 
       {estado.tipo === 'carregando' ? (
         <StateView state="loading" loadingLabel={t('fin.parcelas.carregando')} />
@@ -77,7 +80,7 @@ export function ParcelsSection({ onRegistrar }: ParcelsSectionProps): ReactEleme
           title={tituloDoVazio}
           message={t('fin.parcelas.vazioTexto')}
           actionLabel={t('fin.parcelas.verPagas')}
-          actionVariant="secondary"
+          actionVariant="primary"
           onAction={() => filtrar('PAGO')}
         />
       ) : null}

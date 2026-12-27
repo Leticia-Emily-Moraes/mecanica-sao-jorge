@@ -1,5 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import type { EffectCallback } from 'react';
+import { Text } from 'react-native';
 
 import { fakePageOfParcels, fakeParcel } from '@/test-utils/fake-parcel';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
@@ -31,6 +32,22 @@ describe('ParcelsSection', () => {
     fireEvent.press(await screen.findByRole('button', { name: /^Registrar pagamento da parcela/ }));
 
     expect(onRegistrar).toHaveBeenCalledWith(fakeParcel());
+  });
+
+  it('should place the result notice after the filters', async () => {
+    fetchMock.mockResolvedValue(fakeResponse(200, fakePageOfParcels([])));
+    renderWithSafeArea(
+      <ParcelsSection onRegistrar={jest.fn()} aviso={<Text>Aviso de teste</Text>} />,
+    );
+    await screen.findByText('Nenhuma parcela em aberto');
+
+    const textos = screen.getAllByText(/^(Atrasadas|Aviso de teste|Nenhuma parcela em aberto)$/);
+
+    expect(textos.map((texto) => texto.props.children)).toEqual([
+      'Atrasadas',
+      'Aviso de teste',
+      'Nenhuma parcela em aberto',
+    ]);
   });
 
   it('should show the filtered empty state when the status has no parcel', async () => {

@@ -21,7 +21,22 @@ describe('PeriodFilter', () => {
     expect(onChange).toHaveBeenCalledWith('de', '01/11/2026');
   });
 
-  it('should show the end date error next to the field', () => {
+  it('should show one error line and say it on both invalid fields', () => {
+    render(
+      <PeriodFilter
+        valores={{ de: '99/99/9999', ate: '99/99/9999' }}
+        erros={{ de: 'fin.lancamentos.erroData', ate: 'fin.lancamentos.erroData' }}
+        onChange={jest.fn()}
+        onAplicar={jest.fn()}
+      />,
+    );
+
+    expect(screen.getAllByText(/Informe uma data válida/)).toHaveLength(1);
+    expect(screen.getByLabelText(/^De, Informe uma data válida/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Até, Informe uma data válida/)).toBeTruthy();
+  });
+
+  it('should show the end date error under the fields', () => {
     render(
       <PeriodFilter
         valores={{ de: '10/11/2026', ate: '01/11/2026' }}

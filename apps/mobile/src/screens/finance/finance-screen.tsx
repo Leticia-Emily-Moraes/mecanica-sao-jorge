@@ -27,6 +27,16 @@ export default function FinanceiroScreen(): ReactElement {
     router.push(`/financeiro/parcelas/${parcela.id}/pagamento`);
   }
 
+  const aviso =
+    notice.aviso === 'pagamentoRegistrado' ? (
+      <InlineNotice
+        tone="successOutline"
+        message={t('fin.parcelas.pagamentoRegistrado')}
+        onDismiss={notice.dispensar}
+        dismissLabel={t('comum.aviso.dispensar')}
+      />
+    ) : null;
+
   return (
     <>
       <ScreenHeader
@@ -44,15 +54,8 @@ export default function FinanceiroScreen(): ReactElement {
           value={aba}
           onChange={setAba}
         />
-        {notice.aviso === 'pagamentoRegistrado' ? (
-          <InlineNotice
-            message={t('fin.parcelas.pagamentoRegistrado')}
-            onDismiss={notice.dispensar}
-            dismissLabel={t('comum.aviso.dispensar')}
-          />
-        ) : null}
         {aba === 'parcelas' ? (
-          <ParcelsSection onRegistrar={registrar} />
+          <ParcelsSection onRegistrar={registrar} aviso={aviso} />
         ) : (
           <EntriesSection
             onAbrir={(lancamento) => router.push(`/financeiro/lancamentos/${lancamento.id}`)}
