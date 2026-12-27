@@ -35,6 +35,8 @@ export interface TextFieldProps {
   readonly onSubmitEditing?: () => void;
   /** Erro da F27: fundo tingido, ícone de alerta e a ajuda continua visível. */
   readonly detailedError?: boolean;
+  /** Texto fixo antes do valor digitado (ex.: "R$"); some com o campo vazio. */
+  readonly prefix?: string;
 }
 
 /**
@@ -66,6 +68,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
     returnKeyType,
     onSubmitEditing,
     detailedError = false,
+    prefix,
   },
   ref,
 ): ReactElement {
@@ -96,6 +99,9 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
           detailedError && hasError && styles.inputRowTinted,
         ]}
       >
+        {prefix !== undefined && value !== '' ? (
+          <Text style={styles.prefix}>{prefix}</Text>
+        ) : null}
         <TextInput
           ref={ref}
           value={value}

@@ -35,8 +35,8 @@ export interface PaymentFormProps {
 
 /** "Registrar pagamento" (F43, FR1 a FR8). Saldo e status vêm da API, sem conta no app. */
 export function PaymentForm({ parcela, onSair, onRegistrado }: PaymentFormProps): ReactElement {
-  const form = usePaymentForm(parcela.id);
-  const { valores, errosDeCampo, estadoEnvio, regra, recusas } = form;
+  const form = usePaymentForm(parcela);
+  const { valores, errosDeCampo, estadoEnvio, regra, recusas, parcelaMudou } = form;
   const valorRef = useRef<TextInput>(null);
   const formaRef = useRef<Text>(null);
   const dataRef = useRef<TextInput>(null);
@@ -44,7 +44,11 @@ export function PaymentForm({ parcela, onSair, onRegistrado }: PaymentFormProps)
   const quitada = parcela.status === 'PAGO' || regra?.codigo === 'PARCELA_QUITADA';
   const excedeSaldo = regra?.codigo === 'PAGAMENTO_EXCEDE_SALDO';
   const guarda = useDiscardChangesGuard(
-    form.temAlteracao && !quitada && estadoEnvio !== 'salvo' && estadoEnvio !== 'naoEncontrado',
+    form.temAlteracao &&
+      !quitada &&
+      !parcelaMudou &&
+      estadoEnvio !== 'salvo' &&
+      estadoEnvio !== 'naoEncontrado',
   );
   useAnnounce(enviando ? t('fin.pagamento.enviando') : null);
 
@@ -89,28 +93,69 @@ export function PaymentForm({ parcela, onSair, onRegistrado }: PaymentFormProps)
 
   const titulo = t('fin.pagamento.titulo');
 
-  if (estadoEnvio === 'naoEncontrado' || quitada) {
+  const contexto = t('fin.pagamento.cliente', {
+    numero: formatarNumeroDaOs(parcela.ordemServicoId),
+    cliente: parcela.clienteNome,
+  });
+
+  if (estadoEnvio === 'naoEncontrado') {
     return (
       <CatalogFormLayout title={titulo} onBack={voltar} guarda={guarda}>
-        {quitada ? (
-          <>
-            <InlineAlert message={t('fin.pagamento.quitada')} tone="info" flush />
-            <Button label={t('fin.pagamento.voltarParcelas')} onPress={onSair} />
-          </>
-        ) : (
-          <NotFoundState
-            title={t('fin.pagamento.naoEncontradaTitulo')}
-            message={t('fin.pagamento.naoEncontradaTexto')}
-            actionLabel={t('fin.pagamento.voltarParcelas')}
-            onAction={onSair}
+        <NotFoundState
+          title={t('fin.pagamento.naoEncontradaTitulo')}
+          message={t('fin.pagamento.naoEncontradaTexto')}
+          actionLabel={t('fin.pagamento.voltarParcelas')}
+          onAction={onSair}
+        />
+      </CatalogFormLayout>
+    );
+  }
+
+  if (quitada || parcelaMudou) {
+    return (
+      <CatalogFormLayout
+        title={titulo}
+        onBack={voltar}
+        guarda={guarda}
+        footer={
+          <Button
+            label={t('fin.pagamento.voltarParcelas')}
+            onPress={onSair}
+            variant="secondary"
           />
-        )}
+        }
+      >
+        <View style={styles.form}>
+          {quitada ? (
+            <View accessible>
+              <Text style={styles.summary}>{contexto}</Text>
+              <Text style={styles.summary}>
+                {t('fin.pagamento.resumoQuitada', {
+                  parcela: parcela.numeroParcela,
+                  parcelas: parcela.totalParcelas,
+                  valor: formatarMoeda(parcela.valorPrevisto),
+                  status: textoDoStatus('PAGO'),
+                })}
+              </Text>
+            </View>
+          ) : null}
+          <InlineAlert
+            message={t(quitada ? 'fin.pagamento.quitada' : 'fin.pagamento.parcelaMudou')}
+            tone={quitada ? 'info' : 'warning'}
+            flush
+          />
+        </View>
       </CatalogFormLayout>
     );
   }
 
   let faixa: string | null = null;
-  if (estadoEnvio === 'erroConexao' || (estadoEnvio === 'erroValidacao' && form.recusaGeral)) {
+  if (form.conflito) {
+    faixa = t('fin.pagamento.conflito');
+  } else if (
+    estadoEnvio === 'erroConexao' ||
+    (estadoEnvio === 'erroValidacao' && form.recusaGeral)
+  ) {
     faixa = t('fin.pagamento.falha');
   } else if (regra !== null && !excedeSaldo) {
     faixa = regra.mensagem;
@@ -131,13 +176,9 @@ export function PaymentForm({ parcela, onSair, onRegistrado }: PaymentFormProps)
       }
     >
       <View style={styles.form}>
+        {faixa === null ? null : <InlineAlert message={faixa} tone="warning" flush />}
         <View accessible>
-          <Text style={styles.summary}>
-            {t('fin.pagamento.cliente', {
-              numero: formatarNumeroDaOs(parcela.ordemServicoId),
-              cliente: parcela.clienteNome,
-            })}
-          </Text>
+          <Text style={styles.summary}>{contexto}</Text>
           <Text style={styles.summary}>
             {t('fin.pagamento.resumo', {
               valor: formatarMoeda(parcela.valorPrevisto),
@@ -164,6 +205,8 @@ export function PaymentForm({ parcela, onSair, onRegistrado }: PaymentFormProps)
           onChangeText={(texto) => form.alterar('valor', texto)}
           keyboardType="decimal-pad"
           maxLength={14}
+          prefix={t('fin.pagamento.prefixo')}
+          placeholder={t('fin.pagamento.valorExemplo')}
           editable={!enviando}
           errorMessage={excedeSaldo ? regra.mensagem : textoDoErro(errosDeCampo.valor)}
           detailedError
@@ -186,7 +229,6 @@ export function PaymentForm({ parcela, onSair, onRegistrado }: PaymentFormProps)
           errorMessage={textoDoErro(errosDeCampo.data)}
           detailedError
         />
-        {faixa === null ? null : <InlineAlert message={faixa} tone="warning" flush />}
         <Button
           label={t(
             estadoEnvio === 'erroConexao' ? 'fin.comum.tentarNovamente' : 'fin.pagamento.enviar',

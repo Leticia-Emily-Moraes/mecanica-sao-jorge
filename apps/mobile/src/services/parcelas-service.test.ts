@@ -9,6 +9,7 @@ import {
 } from './api-errors';
 import { SessaoExpiradaError } from './http-client';
 import {
+  buscarParcelaEmAberto,
   listarParcelas,
   listarParcelasEmAberto,
   obterResumoDasParcelas,
@@ -108,6 +109,25 @@ describe('registrarPagamento', () => {
 
     expect(erro).toBeInstanceOf(tipo);
     expect(erro).toMatchObject({ codigo: corpo.codigo });
+  });
+});
+
+describe('buscarParcelaEmAberto', () => {
+  const pagina = (id: number, totalPaginas: number): Response =>
+    fakeResponse(200, { ...PAGINA, itens: [{ ...PARCELA, id }], totalPaginas });
+
+  it('should walk the open pages until it finds the parcel', async () => {
+    fetchMock.mockResolvedValueOnce(pagina(1, 2)).mockResolvedValueOnce(pagina(7, 2));
+
+    await expect(buscarParcelaEmAberto(7, 'tok', signal)).resolves.toMatchObject({ id: 7 });
+
+    expect(fetchMock.mock.calls[1][0]).toBe(`${URL_BASE}/parcelas?page=1&size=20`);
+  });
+
+  it('should return null when no open page has the parcel', async () => {
+    fetchMock.mockResolvedValue(pagina(1, 1));
+
+    await expect(buscarParcelaEmAberto(7, 'tok', signal)).resolves.toBeNull();
   });
 });
 

@@ -1,13 +1,20 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { lerDecimal } from '@/formatters/decimal-input';
 import { diaDigitadoParaIso, formatarDia, hojeNaOficina } from '@/formatters/order-date';
-import { ErroDeValidacaoError, RegraDeNegocioError } from '@/services/api-errors';
-import { registrarPagamento } from '@/services/parcelas-service';
+import {
+  ConflitoError,
+  ErroDeValidacaoError,
+  FalhaDeConexaoError,
+  RegraDeNegocioError,
+  RequisicaoCanceladaError,
+} from '@/services/api-errors';
+import { buscarParcelaEmAberto, registrarPagamento } from '@/services/parcelas-service';
 import {
   FORMAS_DE_PAGAMENTO,
   type FormaDePagamento,
   type Pagamento,
+  type Parcela,
 } from '@/services/parcelas-types';
 import { type PagamentoValores, validarPagamento } from '@/validators/payment-form';
 
@@ -31,6 +38,10 @@ export type RecusaDaRegra = {
 export interface PaymentForm extends FormSubmit<PagamentoValores, Pagamento> {
   /** 422 do último envio; some quando o valor muda ou há novo envio. */
   readonly regra: RecusaDaRegra | null;
+  /** 409 no último envio. */
+  readonly conflito: boolean;
+  /** A releitura mostrou a parcela diferente: nada foi reenviado. */
+  readonly parcelaMudou: boolean;
 }
 
 function comChaves(erro: unknown): unknown {
@@ -44,16 +55,33 @@ function comChaves(erro: unknown): unknown {
   return new ErroDeValidacaoError(erro.status, campos, erro.conflito, erro.codigo);
 }
 
-/** Registro de pagamento: um envio por vez, sem reenvio automático. */
-export function usePaymentForm(parcelaId: number): PaymentForm {
+/**
+ * Registro de pagamento: um envio por vez, sem reenvio automático. Depois de um
+ * envio sem resposta conhecida, a parcela é relida antes de enviar de novo: se o
+ * valor pago mudou, nada é reenviado (a API não tem chave de idempotência).
+ */
+export function usePaymentForm({
+  id: parcelaId,
+  valorPago,
+}: Pick<Parcela, 'id' | 'valorPago'>): PaymentForm {
   const [regra, setRegra] = useState<RecusaDaRegra | null>(null);
+  const [conflito, setConflito] = useState(false);
+  const [parcelaMudou, setParcelaMudou] = useState(false);
+  const desfechoIncertoRef = useRef(false);
   const form = useFormSubmit<PagamentoValores, Pagamento>({
     iniciais: { valor: '', formaPagamento: '', data: formatarDia(hojeNaOficina()) },
     validar: validarPagamento,
     salvar: async ({ valor, formaPagamento, data }, token, signal) => {
+      if (desfechoIncertoRef.current) {
+        const atual = await buscarParcelaEmAberto(parcelaId, token, signal);
+        if (atual === null || atual.valorPago !== valorPago) {
+          setParcelaMudou(true);
+          throw new RequisicaoCanceladaError();
+        }
+      }
       try {
         // `validar` já barrou os três vazios: as conversões abaixo não falham.
-        return await registrarPagamento(
+        const pagamento = await registrarPagamento(
           parcelaId,
           {
             valor: lerDecimal(valor) as number,
@@ -63,7 +91,13 @@ export function usePaymentForm(parcelaId: number): PaymentForm {
           token,
           signal,
         );
+        desfechoIncertoRef.current = false;
+        return pagamento;
       } catch (erro) {
+        // Sem resposta, resposta ilegível ou envio abortado: a API pode ter gravado.
+        desfechoIncertoRef.current =
+          erro instanceof FalhaDeConexaoError || erro instanceof RequisicaoCanceladaError;
+        setConflito(erro instanceof ConflitoError);
         if (erro instanceof RegraDeNegocioError) {
           setRegra({ codigo: erro.codigo, mensagem: erro.mensagemDaApi });
         }
@@ -86,10 +120,11 @@ export function usePaymentForm(parcelaId: number): PaymentForm {
   const enviar = useCallback<PaymentForm['enviar']>(
     (alteracoes) => {
       setRegra(null);
+      setConflito(false);
       return enviarFormulario(alteracoes);
     },
     [enviarFormulario],
   );
 
-  return { ...form, alterar, enviar, regra };
+  return { ...form, alterar, enviar, regra, conflito, parcelaMudou };
 }
