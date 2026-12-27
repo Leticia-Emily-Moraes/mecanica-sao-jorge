@@ -77,7 +77,7 @@ Foi usado um atalho temporário (login automático, troca de aba por link, preen
 | <img src="F43-capturas-qa/parcelas.png" width="280"> | <img src="f43-capturas/fp1.png" width="280"> | Cinco filtros contra dois; "4 parcelas" sem "em aberto"; selo sem caixa alta; destaque da aba |
 | <img src="F43-capturas-qa/parc-carregando.png" width="280"> | <img src="f43-capturas/fp4.png" width="280"> | Indicador nativo |
 | <img src="F43-capturas-qa/parcelas-vazio.png" width="280"> | <img src="f43-capturas/fp3.png" width="280"> | Botão secundário |
-| <img src="F43-capturas-qa/parc-erro.png" width="280"> | sem frame aberto nesta etapa | Cartão de erro na seção |
+| <img src="F43-capturas-qa/parc-erro.png" width="280"> | <img src="f43-capturas/fp5.png" width="280"> | Cartão sem ilustração; botão secundário |
 | <img src="F43-capturas-qa/lancamentos.png" width="280"> | <img src="f43-capturas/fl1.png" width="280"> | Sem "Novo lançamento"; período vazio; "Sem descrição" |
 | <img src="F43-capturas-qa/lanc-carregando.png" width="280"> | <img src="f43-capturas/fl3.png" width="280"> | Sem "Novo lançamento" |
 | <img src="F43-capturas-qa/lanc-vazio.png" width="280"> | <img src="f43-capturas/fl2.png" width="280"> | Sem "Novo lançamento"; texto sem as datas; botão secundário |
