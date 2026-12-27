@@ -22,12 +22,23 @@ export function EntryCard({ lancamento, onAbrir }: EntryCardProps): ReactElement
   const valor = formatarMoeda(lancamento.valor);
   const data = formatarDia(lancamento.data);
   const descricao = lancamento.descricao?.trim() || null;
-  const origem =
+  const numeroDaOs =
     lancamento.pagamentoId !== null && lancamento.ordemServicoId !== null
-      ? t('fin.lancamentos.origemPagamento', {
-          numero: formatarNumeroDaOs(lancamento.ordemServicoId),
-        })
-      : t('fin.lancamentos.origemManual');
+      ? formatarNumeroDaOs(lancamento.ordemServicoId)
+      : null;
+  // Sem descrição, o título diz a origem; o número da OS aparece uma vez só.
+  const titulo =
+    descricao ??
+    (numeroDaOs === null
+      ? t('fin.lancamentos.tituloManual')
+      : t('fin.lancamentos.tituloPagamento', { numero: numeroDaOs }));
+  let origem = t('fin.lancamentos.origemManual');
+  if (numeroDaOs !== null) {
+    origem =
+      descricao === null
+        ? t('fin.lancamentos.origemPagamentoSemNumero')
+        : t('fin.lancamentos.origemPagamento', { numero: numeroDaOs });
+  }
 
   return (
     <ListCard
@@ -35,7 +46,7 @@ export function EntryCard({ lancamento, onAbrir }: EntryCardProps): ReactElement
         tipo,
         sinal: t(entrada ? 'fin.sinal.mais' : 'fin.sinal.menos'),
         valor,
-        descricao: descricao ?? t('fin.lancamentos.semDescricao'),
+        descricao: titulo,
         data,
         origem,
       })}
@@ -43,9 +54,7 @@ export function EntryCard({ lancamento, onAbrir }: EntryCardProps): ReactElement
     >
       <View style={styles.row}>
         <View style={styles.texts}>
-          <Text style={descricao === null ? styles.noDescription : styles.title}>
-            {descricao ?? t('fin.lancamentos.semDescricao')}
-          </Text>
+          <Text style={styles.title}>{titulo}</Text>
           <Text style={styles.support}>{t('fin.lancamentos.tipoData', { tipo, data })}</Text>
           <Text style={styles.support}>{origem}</Text>
         </View>

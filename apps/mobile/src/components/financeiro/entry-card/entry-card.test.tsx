@@ -31,8 +31,15 @@ describe('EntryCard', () => {
 
     expect(screen.getByText('Saída · 10/11/2026')).toBeTruthy();
     expect(screen.getByText(/^− R\$\s100,00$/)).toBeTruthy();
-    expect(screen.getByText('Sem descrição')).toBeTruthy();
+    expect(screen.getByText('Lançamento manual')).toBeTruthy();
     expect(screen.getByText('Origem: Manual')).toBeTruthy();
+  });
+
+  it('should name the payment origin when there is no description', () => {
+    render(<EntryCard lancamento={fakeEntry({ descricao: null })} onAbrir={jest.fn()} />);
+
+    expect(screen.getByText('Pagamento da OS #0012')).toBeTruthy();
+    expect(screen.getByText('Origem: pagamento da OS')).toBeTruthy();
   });
 
   it('should open the pressed entry', () => {

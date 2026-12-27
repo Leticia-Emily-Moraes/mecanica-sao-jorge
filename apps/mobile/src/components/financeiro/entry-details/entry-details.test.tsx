@@ -26,8 +26,19 @@ describe('EntryDetails', () => {
     );
 
     expect(screen.getByText('Saída (−)')).toBeTruthy();
-    expect(screen.getByText('Sem descrição')).toBeTruthy();
-    expect(screen.queryByText('Origem')).toBeNull();
+    expect(screen.getByText('Lançamento manual')).toBeTruthy();
+    expect(screen.getByText('Manual')).toBeTruthy();
+    expect(screen.queryByText('Pagamento')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('should identify the origin payment by value, date and service order', () => {
+    render(
+      <EntryDetails lancamento={fakeEntryDetail({ descricao: null })} onAbrirOs={jest.fn()} />,
+    );
+
+    expect(screen.getByText('Pagamento da OS #0012')).toBeTruthy();
+    expect(screen.getByText(/^R\$\s100,00 em 10\/11\/2026$/)).toBeTruthy();
+    expect(screen.getByText('OS #0012')).toBeTruthy();
   });
 });

@@ -19,11 +19,6 @@ export const styles = StyleSheet.create({
     fontSize: typography.cardTitle.fontSize,
     color: color.text.primary,
   },
-  noDescription: {
-    fontFamily: typography.cardTitle.fontFamily,
-    fontSize: typography.cardTitle.fontSize,
-    color: color.text.secondary,
-  },
   support: {
     fontFamily: typography.caption.fontFamily,
     fontSize: typography.caption.fontSize,
