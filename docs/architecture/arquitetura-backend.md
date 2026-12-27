@@ -317,6 +317,28 @@ Dado pessoal: **entra** só por associação (valor, forma e data ligados a parc
 
 `FinanceiroController`, `FinanceiroService`, `FinanceiroRepository`, `Financeiro` — aceita lançamento manual sem OS associada (despesas).
 
+#### Contrato: `GET /api/v1/financeiro` (F31)
+
+Exige JWT. Somente leitura, paginado.
+
+| Parâmetro | Regra |
+|---|---|
+| `dataInicio`, `dataFim` | opcionais, `yyyy-MM-dd`, inclusivos, ano de 1 a 9999 |
+| `page` | padrão 0, a partir de 0 |
+| `size` | padrão 20, de 1 a 100 |
+
+Ordem fixa: `data` decrescente, depois `id` decrescente.
+
+```json
+{"itens":[{"id":12,"tipo":"ENTRADA","valor":60.00,"data":"2026-11-12","descricao":null,
+ "pagamentoId":7,"ordemServicoId":12,"clienteId":3,"clienteNome":"Maria Souza"}],
+ "pagina":0,"tamanho":20,"totalItens":1,"totalPaginas":1}
+```
+
+`pagamentoId`, `ordemServicoId`, `clienteId` e `clienteNome` são `null` em lançamento manual. A origem sai do caminho pagamento, parcela, OS e cliente, numa única consulta, mais a de contagem. Erros: 400 `PARAMETRO_INVALIDO` (data fora do formato, período invertido, `page` ou `size` fora do limite) e 401. O log leva só o período e a quantidade de itens.
+
+Diferenças em relação ao card: o envelope é o do ADR-040 (`itens`, `pagina`, `tamanho`, `totalItens`, `totalPaginas`, no lugar de `content`, `page`, `size`, `totalElements`, `totalPages`) e a OS sai como `ordemServicoId` (ADR-067), não `osId`.
+
 #### Contrato: `GET /api/v1/financeiro/{id}` (F23)
 
 Exige JWT. Somente leitura: `PUT`, `PATCH` e `DELETE` respondem 405.
@@ -329,6 +351,60 @@ Exige JWT. Somente leitura: `PUT`, `PATCH` e `DELETE` respondem 405.
 `tipo` é `ENTRADA` ou `SAIDA`. `origem` é `null` em lançamento manual; no gerado por pagamento, vem do caminho pagamento, parcela e OS. `descricao` pode ser `null`. Erros: 400 `PARAMETRO_INVALIDO` (id não numérico ou não positivo), 401, 404 `LANCAMENTO_NAO_ENCONTRADO`. O log leva só o id e o status (200 ou 404).
 
 Os nomes dos campos seguem o ADR-067 (proposto, na branch da F32). Diferença: aqui `pagamentoId` e `ordemServicoId` ficam dentro de `origem`, como pede o card da F23, e não soltos como no `LancamentoResponse` da F32.
+
+#### Contrato: `POST /api/v1/financeiro` (F32, ADR-066 e ADR-067, propostos)
+
+Especificação; ainda não implementado. Depende da V17 e do `FinanceiroService` da F22. Exige JWT.
+
+| Campo de entrada | Regra | Leitura |
+|---|---|---|
+| `tipo` | obrigatório, texto exato `ENTRADA` ou `SAIDA` | desserializador novo, no molde de `TipoMovimentacaoEstritoOuNuloDeserializer`, com `@NotNull` |
+| `valor` | obrigatório, número JSON maior que zero, até 8 inteiros e 2 casas | `DecimalEstritoOuNuloDeserializer`, com `@NotNull`, `@Positive` e `@Digits(integer = 8, fraction = 2)` |
+| `descricao` | obrigatória, 1 a 255 caracteres depois de aparar as pontas | `TextoEstritoOuNuloDeserializer`, `AparoUnicode.aparar`, `@NotBlank` e `@Size(max = 255)` |
+| `data` | obrigatória, `AAAA-MM-DD`, dia existente, ano a partir de 1000, não futura em `America/Sao_Paulo` | desserializador novo que devolve nulo, com `@NotNull`; futura é julgada no service |
+
+O `DataIsoEstritaDeserializer` da F22 não serve: ele lança erro e o 400 sai como `CORPO_INVALIDO`, sem campo. O critério 07 pede o campo `data`. A interpretação do texto deve ser a mesma nos dois, num método só.
+
+Qualquer outro campo no corpo, inclusive `ordemServicoId` e `pagamentoId`, é ignorado.
+
+Resposta 201, com `Location: /api/v1/financeiro/{id}` (a rota de leitura chega com a F23; até lá esse endereço não responde). Exemplo ilustrativo:
+
+```json
+{
+  "id": 12,
+  "tipo": "SAIDA",
+  "valor": 1500.00,
+  "descricao": "Aluguel de novembro",
+  "data": "2026-11-05",
+  "ordemServicoId": null,
+  "pagamentoId": null
+}
+```
+
+| Status | Código | Campo | Quando | Mensagem |
+|---|---|---|---|---|
+| 400 | `VALIDACAO_CAMPO` | `tipo` | ausente, outra caixa, outro texto ou outro tipo | O tipo deve ser ENTRADA ou SAIDA |
+| 400 | `VALIDACAO_CAMPO` | `valor` | ausente ou que não é número | Informe um valor válido |
+| 400 | `VALIDACAO_CAMPO` | `valor` | zero ou negativo | O valor deve ser maior que zero |
+| 400 | `VALIDACAO_CAMPO` | `valor` | mais de 2 casas ou de 8 inteiros | O valor deve ter no máximo 8 dígitos inteiros e 2 casas decimais |
+| 400 | `VALIDACAO_CAMPO` | `descricao` | ausente, vazia, só espaços ou que não é texto | Informe a descrição |
+| 400 | `VALIDACAO_CAMPO` | `descricao` | mais de 255 caracteres | A descrição deve ter no máximo 255 caracteres |
+| 400 | `VALIDACAO_CAMPO` | `data` | ausente, fora do formato ou dia inexistente | Informe uma data válida no formato AAAA-MM-DD |
+| 400 | `VALIDACAO_CAMPO` | `data` | futura | A data não pode ser futura |
+| 400 | `CORPO_INVALIDO` | nenhum | JSON ilegível | a que já existe |
+| 401 | `NAO_AUTENTICADO` | nenhum | sem token, inválido ou expirado | a que já existe |
+| 500 | `ERRO_INTERNO` | nenhum | banco fora do ar | a que já existe |
+
+Data futura só é reportada quando os outros campos estão certos, porque o service roda depois do Bean Validation. Log: `financeiro.criar lancamentoId= tipo= usuarioId=`, só depois do commit, sem valor nem descrição.
+
+| Pacote | Classe | Mudança |
+|---|---|---|
+| `controller` | `FinanceiroController` | nova |
+| `dto` | `LancamentoManualRequest`, `LancamentoResponse`, desserializadores de tipo e de data | novas |
+| `mapper` | `LancamentoMapper`: `dataMovimento` para `data`, `ordem.id` para `ordemServicoId`, `pagamento.id` para `pagamentoId` | nova |
+| `service` | `FinanceiroService.criarManual` | método novo; o construtor ganha `Clock` e o mapper |
+| `entity` | `Financeiro.descricao` | campo novo |
+| `exception` | subclasse de `CampoInvalidoException` para data futura | nova |
 
 ### Usuário / Autenticação
 `AuthController` (`/api/v1/auth/login`), `UsuarioService`/`Impl`, `UsuarioRepository`, `Usuario`, `Perfil` (enum), `LoginRequestDTO`, `LoginResponseDTO` (token JWT). Sem `UsuarioController` de CRUD público por ora — fora do escopo até existir tela de gestão de funcionários.
