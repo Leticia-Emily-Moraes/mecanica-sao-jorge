@@ -5,6 +5,7 @@ import * as SecureStore from 'expo-secure-store';
 import { AccessibilityInfo } from 'react-native';
 
 import { t } from '@/i18n/strings';
+import { fakePageOfParcels, fakeParcel } from '@/test-utils/fake-parcel';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 
 import RootLayout from '../../app/_layout';
@@ -286,6 +287,22 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
       expect(await SecureStore.getItemAsync('mecanicaSaoJorge.auth.token')).toBeNull();
     },
   );
+
+  it('should erase the token and hide financial data on a 401 in Financeiro (F43)', async () => {
+    await openWithSession();
+    fetchMock.mockResolvedValue(fakeResponse(200, fakePageOfParcels([fakeParcel()])));
+    pressTab('Financeiro');
+    expect(await screen.findByRole('button', { name: /^Registrar pagamento/ })).toBeTruthy();
+    fetchMock.mockResolvedValue(fakeResponse(401, {}));
+
+    fireEvent.press(screen.getByText('Pagas'));
+
+    await waitFor(() => expect(app.getPathname()).toBe('/login'));
+    expect(screen.getByText('Sua sessão expirou. Faça login novamente.')).toBeTruthy();
+    expect(await SecureStore.getItemAsync('mecanicaSaoJorge.auth.token')).toBeNull();
+    expect(screen.queryByText(/R\$/)).toBeNull();
+    expect(screen.queryByText(fakeParcel().clienteNome, { exact: false })).toBeNull();
+  });
 
   it('should keep only Início behind the current tab after switching tabs', async () => {
     await openWithSession();
