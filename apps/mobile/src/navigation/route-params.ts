@@ -28,8 +28,7 @@ export type AvisoDeSucesso =
   | 'osAberta'
   | 'statusAlterado'
   | 'descontoSalvo'
-  | 'pagamentoRegistrado'
-  | 'lancamentoRegistrado';
+  | 'pagamentoRegistrado';
 
 const AVISOS_VALIDOS: readonly AvisoDeSucesso[] = [
   'statusAlterado',
@@ -43,7 +42,6 @@ const AVISOS_VALIDOS: readonly AvisoDeSucesso[] = [
   'movimentacaoRegistrada',
   'osAberta',
   'pagamentoRegistrado',
-  'lancamentoRegistrado',
 ];
 
 /**

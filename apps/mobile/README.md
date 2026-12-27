@@ -42,8 +42,8 @@ O que existe hoje:
   com `QA_F54_VOLUME_API`, `QA_F54_VOLUME_EMAIL` e `QA_F54_VOLUME_SENHA`; rode
   sozinho, porque confere a quantidade exata;
 - **Financeiro** (`app/(menu)/financeiro`, F43): parcelas com filtro por status
-  e registro de pagamento; lançamentos por período com detalhe e lançamento
-  manual. Sem filtro por tipo (a API não o oferece). Capturas em
+  e registro de pagamento; lançamentos por período com detalhe. Sem lançamento
+  manual nem filtro por tipo (a API não os oferece). Capturas em
   [`docs/design/F43-capturas-app/`](../../docs/design/F43-capturas-app/). O teste
   `src/qa/f43-real-api.test.tsx` só roda com `src/qa/qa-f43.local.json`;
 - **Ordens de Serviço** (`app/(menu)/ordens-servico`, F42): lista com filtro por

@@ -35,24 +35,6 @@ export type LancamentoDetalhe = {
   readonly origem: OrigemDoLancamento | null;
 };
 
-/** Corpo de `POST /financeiro` (lançamento manual, sem vínculo com OS ou pagamento). */
-export type LancamentoEntrada = {
-  readonly tipo: TipoLancamento;
-  readonly valor: number;
-  readonly descricao: string;
-  /** `AAAA-MM-DD`, hoje ou passada. */
-  readonly data: string;
-};
-
-/** Da resposta do `POST` o app só usa o id. */
-export type LancamentoCriado = {
-  readonly id: number;
-};
-
-export function isLancamentoCriado(valor: unknown): valor is LancamentoCriado {
-  return isRecord(valor) && isId(valor.id);
-}
-
 function isTipo(valor: unknown): valor is TipoLancamento {
   return TIPOS_DE_LANCAMENTO.some((tipo) => tipo === valor);
 }
