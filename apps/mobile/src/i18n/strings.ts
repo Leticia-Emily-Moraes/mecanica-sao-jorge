@@ -1,7 +1,9 @@
 import { catalogStrings } from './catalog-strings';
 import { financeStrings } from './finance-strings';
+import { garageStrings } from './garage-strings';
 import { orderDetailStrings } from './order-detail-strings';
 import { ordersStrings } from './orders-strings';
+import { paymentsStrings } from './payments-strings';
 
 /**
  * Dicionário de textos de interface, por chave `area.componente.texto`
@@ -18,6 +20,8 @@ const strings = {
   ...financeStrings,
   ...ordersStrings,
   ...orderDetailStrings,
+  ...garageStrings,
+  ...paymentsStrings,
   'login.titulo': 'MECÂNICA SÃO JORGE',
   'login.subtitulo': 'Gestão da oficina',
   'login.campoEmail.rotulo': 'Usuário',
@@ -38,8 +42,6 @@ const strings = {
   'cabecalho.voltar.rotulo': 'Voltar',
 
   'inicio.titulo': 'Início',
-  'inicio.vazio.titulo': 'Em breve',
-  'inicio.vazio.mensagem': 'Os módulos da oficina chegam nas próximas versões.',
 
   'perfil.titulo': 'Perfil',
   'perfil.rotuloUsuario': 'Usuário',
@@ -65,8 +67,9 @@ const strings = {
   'sessao.erroInicializacao.botaoTentarNovamente': 'Tentar novamente',
   'sessao.erroInicializacao.botaoEntrarNovamente': 'Entrar novamente',
 
+  'menu.tabbar.inicio.rotulo': 'Início',
+  'menu.tabbar.inicio.acessivel': 'Início',
   'menu.tabbar.ordens.rotulo': 'Ordens',
-  'menu.tabbar.ordens.indisponivel': 'Ordens, indisponível nesta versão',
   'menu.tabbar.clientes.rotulo': 'Clientes',
   /** Aba habilitada pela F35: o papel `tab` e `selected` já dizem o estado. */
   'menu.tabbar.clientes.acessivel': 'Clientes',

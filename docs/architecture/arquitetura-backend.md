@@ -253,6 +253,8 @@ Exige JWT. Parâmetros: `status` (`PENDENTE`, `PARCIAL`, `PAGO`, `ATRASADO`; sem
 
 Status, nesta ordem de precedência: `PAGO` (pago >= previsto), `ATRASADO` (vencimento anterior a hoje em `America/Sao_Paulo`), `PARCIAL` (pago > 0), `PENDENTE`. `saldo = max(previsto - pago, 0)`. A precedência existe só em `CalculoStatusParcela`; o banco calcula os três fatos e filtra pelos códigos que o service informa. Um estorno futuro (sem card) terá de ignorar pagamentos cancelados na subconsulta de `ParcelaRepository`.
 
+`GET /api/v1/parcelas/resumo` (F52, `docs/api/parcelas.md`): totais das parcelas em aberto por consulta agregada (`ParcelaRepository.somarPorSituacao`, projeção `ParcelaSomas`), sobre o mesmo recorte e relógio da listagem. O saldo é calculado só em `CalculoStatusParcela.saldo`. Uma futura rota `/parcelas/{id}` não captura `resumo`: o Spring prioriza o trecho literal.
+
 Implementado na F22 (registro de pagamento): `ParcelaPagamentoController`, `PagamentoService` e `FinanceiroService` (classes concretas), `PagamentoRepository`, `FinanceiroRepository`, `ParcelaRepository.buscarParaAtualizar`, `PagamentoCreateRequest`, `PagamentoResponse` e `PagamentoMapper`. Reusa `Pagamento`, `FormaPagamento`, `Financeiro`, `TipoLancamento` e `CalculoStatusParcela`. O cálculo de `saldo` fica em `CalculoStatusParcela`, num lugar só. Migration V17 (ADR-064).
 
 #### Contrato: `POST /api/v1/parcelas/{id}/pagamentos` (F22, ADR-064 e ADR-065)
@@ -406,6 +408,9 @@ Data futura só é reportada quando os outros campos estão certos, porque o ser
 | `entity` | `Financeiro.descricao` | campo novo |
 | `exception` | subclasse de `CampoInvalidoException` para data futura | nova |
 
+### Vagas da garagem (F48)
+`VagaController`, `VagaService`, `VagaRepository`, `Vaga`, `VagaMapper`, `OcupacaoVagaRequest`, `VagaResponse`, `VeiculoVagaResponse`. 3 linhas fixas criadas na migration; a ocupação bloqueia a linha da vaga e `uk_vagas_veiculo` impede o mesmo veículo em duas (ADR-068).
+
 ### Usuário / Autenticação
 `AuthController` (`/api/v1/auth/login`), `UsuarioService`/`Impl`, `UsuarioRepository`, `Usuario`, `Perfil` (enum), `LoginRequestDTO`, `LoginResponseDTO` (token JWT). Sem `UsuarioController` de CRUD público por ora — fora do escopo até existir tela de gestão de funcionários.
 
@@ -440,10 +445,15 @@ PATCH  /api/v1/ordens-servico/{id}/status
 
 GET    /api/v1/ordens-servico/{id}/parcelas
 GET    /api/v1/parcelas
+GET    /api/v1/parcelas/resumo
 POST   /api/v1/parcelas/{id}/pagamentos
 
 GET    /api/v1/financeiro
 POST   /api/v1/financeiro
+
+GET    /api/v1/vagas
+PUT    /api/v1/vagas/{id}/ocupacao
+DELETE /api/v1/vagas/{id}/ocupacao
 ```
 
 Substantivos no plural, recursos aninhados só quando expressam hierarquia real (ex.: parcelas de uma OS). `PATCH` reservado para mudança de status (operação semântica diferente de update completo).

@@ -3,6 +3,7 @@ package br.com.mecanicasaojorge.api.controller;
 import br.com.mecanicasaojorge.api.config.OpenApiConfig;
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
 import br.com.mecanicasaojorge.api.dto.ParcelaListResponse;
+import br.com.mecanicasaojorge.api.dto.ParcelaResumoResponse;
 import br.com.mecanicasaojorge.api.entity.StatusParcela;
 import br.com.mecanicasaojorge.api.exception.ErrorResponse;
 import br.com.mecanicasaojorge.api.service.ParcelaService;
@@ -33,6 +34,26 @@ public class ParcelaController {
 
   public ParcelaController(ParcelaService parcelaService) {
     this.parcelaService = parcelaService;
+  }
+
+  @GetMapping("/resumo")
+  @Operation(
+      summary = "Resume o total a receber e o total em atraso das parcelas em aberto",
+      description =
+          "Soma dos saldos (previsto menos pago) das parcelas em aberto. totalEmAtraso ja esta "
+              + "contido em totalAReceber. Vencimento igual a hoje (America/Sao_Paulo) nao e "
+              + "atraso. Valores com 2 casas; sem parcela em aberto, tudo zero.")
+  @ApiResponse(responseCode = "200", description = "Totais e quantidade em aberto")
+  @ApiResponse(
+      responseCode = "401",
+      description = "Token ausente, invalido ou expirado",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "500",
+      description = "Erro interno inesperado",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  public ResponseEntity<ParcelaResumoResponse> resumir(@AuthenticationPrincipal Jwt jwt) {
+    return ResponseEntity.ok(parcelaService.resumir(jwt.getSubject()));
   }
 
   @GetMapping

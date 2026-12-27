@@ -10,10 +10,12 @@ import type { ClienteResumo } from '@/services/clients-types';
 export interface ClientRowProps {
   readonly cliente: ClienteResumo;
   readonly onPress: (id: number) => void;
+  /** Dica do leitor de tela quando tocar não abre o cliente (F53). */
+  readonly accessibilityHint?: string;
 }
 
 /** Linha da lista de clientes: iniciais, nome e o contato (telefone, e-mail ou aviso de ausência). */
-export function ClientRow({ cliente, onPress }: ClientRowProps): ReactElement {
+export function ClientRow({ cliente, onPress, accessibilityHint }: ClientRowProps): ReactElement {
   const contato = contatoDoCliente(cliente) ?? t('clientes.lista.semContato');
 
   return (
@@ -22,7 +24,7 @@ export function ClientRow({ cliente, onPress }: ClientRowProps): ReactElement {
       title={cliente.nome}
       subtitle={contato}
       onPress={() => onPress(cliente.id)}
-      accessibilityHint={t('clientes.lista.item.dica')}
+      accessibilityHint={accessibilityHint ?? t('clientes.lista.item.dica')}
     />
   );
 }

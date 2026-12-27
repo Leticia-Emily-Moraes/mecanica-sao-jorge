@@ -974,6 +974,18 @@ Mesmo arquivo e seção `170:2912`, agora com 3200 × 17720, 64 frames e 186 rea
 
 Mesma seção `170:2912`, hoje com 3200 × 30022, 93 frames e 468 reações (458 de clique, 10 de tempo): 92 frames O, N, D, T e P mais o aviso X1 `329:8292`. Nesta rodada: voltar condicional em 21 cabeçalhos, data da D24 e aviso de status final da D29 corrigidos, 31 anotações novas com chaves, grade sem sobreposição, pontos de partida em D7, O14 e O15. O mestre `184:3835` está na seção `329:8689` (F29). Capturas em `docs/design/f28-capturas/`. **Não aprovado:** F39 sem aprovação, D1 a D5 e critério 12 sem decisão registrada, modo Present não percorrido. Detalhe: `docs/design/F28-prototipo-os.md`.
 
+### F46 · Protótipo do Início: estados e fluxo de vagas (2026-12-24, ESQUADRO)
+
+Seção [`373:9123`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=373-9123) na página `20:2132` do arquivo de referência `FPdB8RymAnN81pbKfizdzE`: estados de Garagem e Pagamentos, fluxos de ocupar e liberar, lista longa, componente de aba (`376:10993`), anotações de acessibilidade e 7 pontos de partida. Frames, ids e medidas: `docs/design/F46-prototipo-inicio.md`.
+
+Ajustes da revisão (2026-12-25): "Livre" nas vagas sem veículo, tempo na vaga, 21 barras trocadas por instâncias de `376:10993` com pílula branca, áreas de toque de 44 × 44 em Perfil e Voltar, "Cancelar" ligado em quatro diálogos, vagas clicáveis no A7 e frame de origem `276:4987` corrigido (ordem das parcelas e "Livre"). Capturas em `docs/design/f46-capturas/`.
+
+Cliente sem veículo (2026-12-25): O2s (`375:9441`) ganhou "Adicionar veículo" (`391:10531`), ligado ao cadastro de veículo já existente (`106:2334`, F35); "Escolher outro cliente" virou secundário e as anotações N1 a N3 foram atualizadas. O retorno à escolha de veículo fica para a F53. A observação da revisão sobre os roteiros não é a aprovação formal.
+
+Segunda revisão (2026-12-25): ligações, variantes da aba e alvos de toque relidos no Figma; captura 02 recomposta com o O2s atual; numeração alinhada ao card (F52, F53, F54). Detalhe: seção 13 de `docs/design/F46-prototipo-inicio.md`.
+
+Aprovação (Product Owner): **pendente**, sem data. Versão nomeada: **não criada** (depende da aprovação). Modo Present não percorrido.
+
 ### F29 · Protótipo de alta fidelidade de Financeiro (2026-12-24, ESQUADRO)
 
 Seção [`356:7911`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=356-7911) na página `20:2132` do arquivo de referência `FPdB8RymAnN81pbKfizdzE`: 32 frames (parcelas FP1–FP6, registro de pagamento FR1–FR8, lançamentos FL1–FL7, lançamento manual FM1–FM6, detalhe FD1–FD5), 1 componente novo (`356:7931`, status de parcela com ícone e rótulo), 110 reações, camadas de foco ocultas nos 32 frames e anotações. Ponto de partida "F29 — Financeiro".
@@ -981,3 +993,48 @@ Seção [`356:7911`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id
 Fora da seção, em nós criados nesta operação: variável `navegacao/origemOS` (`365:9050`), voltar do detalhe de OS (`I225:5322;174:3019`), cartão `328:9469` e ícones no selo de status `170:2935` da F28.
 
 Capturas em `docs/design/f29-capturas/`. **Aguardando aprovação; a F39 segue sem aprovação** e o modo Present não foi percorrido. Detalhe, links, textos e dúvidas: `docs/design/F29-prototipo-financeiro.md`.
+
+### F47 · Tab bar de 5 itens (2026-12-24, ESQUADRO)
+
+Frame [`276:4987`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=276-4987), barra `277:5053` (360 × 62, cinco células de 72). Ordem: Início, Ordens, Clientes, Catálogo, Financeiro. **Esta ordem substitui a barra de 4 itens de `20:1102` e `20:1340` (F34/F41)**, que não foram alterados. Só leitura no Figma. Especificação: `docs/design/F47-especificacao-tab-bar-5-itens.md`.
+
+| Aprovação da barra `277:5053` (gate do ADR-056) | |
+|---|---|
+| Situação | **Pendente**: falta a confirmação da pessoa |
+| Data | |
+| Versão nomeada | |
+| Inclui trocar o coral da D-17 por branco no item selecionado? | |
+
+2026-12-24 (ORLA): a barra foi implementada por instrução do comandante, já com o item selecionado branco. A instrução não é registro de aprovação: o quadro acima segue pendente.
+
+2026-12-25 (ESQUADRO): o item Início foi inserido em `20:1102`, `20:1340`, `20:1544`, `20:1850`, `20:409`, `20:650`, `20:941` e `1:350`; a frase "não foram alterados" acima deixa de valer para `20:1102` e `20:1340`. Cores não mudaram. Comparação com o app, divergências e nós ajustados: `docs/design/F47-paridade-tab-bar.md`. A aprovação segue pendente.
+
+2026-12-25 (ESQUADRO, segunda passagem, só leitura, sessão `ccfcb1ed-4be3-4ea7-99e1-e9d0fc12511e`): lidos `277:5053`, `276:4987`, `376:10993` e `83:844`. Além das decisões já listadas, falta decidir o destaque do selecionado: `277:5055` usa branco a 12%; `376:10970` usa branco cheio com ícone escuro. Achados para o ORLA em `docs/design/F47-paridade-tab-bar.md`.
+
+2026-12-25 (ESQUADRO, após a revisão humana das 17:20, só leitura, sessão `15eb53bc-c5eb-4181-8370-1bf83c9fdaae`): lidos `277:5053`, `276:4987`, `373:9124`, `373:9207` e `376:10993`. Os comentários do arquivo não foram lidos (permissão negada). **Nenhuma aprovação foi dada; o quadro segue pendente.** O que a pessoa precisa decidir:
+
+| Pergunta | Resposta |
+|---|---|
+| Aprova a barra `277:5053` (ADR-056)? | |
+| Referência da paridade: `276:4987` ou F46-A1 (`373:9124`, ainda aguardando aprovação)? | |
+| Destaque: branco a 12% (`277:5055`) ou branco cheio com ícone escuro (`373:9207`)? | |
+| Selecionado branco no lugar do coral da D-17? | |
+| Financeiro indisponível a 50% (`83:844`) ou cheio (`277:5076`)? | |
+| Destaque em qualquer aba selecionada, não só no Início? | |
+
+2026-12-25 (ORLA): os ícones da barra passaram a ser os vetores de `277:5053`, e o modo de duas linhas ganhou recuo vertical. **Nenhuma aprovação foi dada; o quadro segue pendente.**
+
+#### Decisão da pessoa aprovadora (pedida na revisão de 25/12, 20:06)
+
+A revisão perguntou: "Se a aprovação da barra 277:5053 for sua, qual é a decisão?" (opções: aprovo como está, com destaque branco a 12%; aprovo com mudanças; ainda não aprovo; quem aprova é outra pessoa). **Nenhuma resposta chegou a esta etapa.** Sessão de leitura: `0178ff24-44c0-4d6c-8b75-5f1279d85d08`.
+
+| Item | Está no app | Alternativa no arquivo | Recomendação (ESQUADRO) | Decisão |
+|---|---|---|---|---|
+| Barra `277:5053` (ADR-056) | implementada | — | aprovar | **Pendente** |
+| D1 Financeiro indisponível | 50% (`83:844`) | cheio (`277:5076`) ou cheio com risco (`376:10986`) | 50% | **Pendente** |
+| D2 Item selecionado | branco, 12,12:1 | coral `#EE8279`, 4,68:1 (D-17, F41) | branco | **Pendente** |
+| D3 Destaque nas outras abas | em qualquer aba ativa | `277:5053` só desenha no Início | qualquer aba | **Pendente** |
+| D6 Destaque | branco a 12%, ícone branco (`277:5055`) | branco cheio, ícone escuro (`376:10970`) | 12% | **Pendente** |
+| Frame de referência | `276:4987` | F46-A1 `373:9124`, não aprovado | `276:4987` | **Pendente** |
+
+Quem aprova, data e versão nomeada: em branco até a resposta.

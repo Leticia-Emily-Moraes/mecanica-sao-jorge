@@ -1,10 +1,13 @@
-import { isPaginaDe, type Pagina } from './pagination';
+import { isContagem, isPaginaDe, type Pagina } from './pagination';
 import { isDia, isId, isRecord, isValor } from './type-guards';
 
 /** Status calculado pela API (F07). O app só exibe, nunca calcula. */
 export const STATUS_PARCELA = ['PENDENTE', 'PARCIAL', 'PAGO', 'ATRASADO'] as const;
 
 export type StatusParcela = (typeof STATUS_PARCELA)[number];
+
+/** `GET /parcelas` sem status nunca devolve parcela quitada. */
+export type StatusParcelaEmAberto = Exclude<StatusParcela, 'PAGO'>;
 
 export const FORMAS_DE_PAGAMENTO = ['DINHEIRO', 'PIX', 'CARTAO', 'BOLETO'] as const;
 
@@ -23,6 +26,15 @@ export type Parcela = {
   readonly valorPago: number;
   readonly saldo: number;
   readonly status: StatusParcela;
+};
+
+export type ParcelaEmAberto = Parcela & { readonly status: StatusParcelaEmAberto };
+
+/** `GET /parcelas/resumo` (F52). `totalEmAtraso` já está contido em `totalAReceber`. */
+export type ResumoDasParcelas = {
+  readonly totalAReceber: number;
+  readonly totalEmAtraso: number;
+  readonly quantidadeEmAberto: number;
 };
 
 export type PagamentoEntrada = {
@@ -58,8 +70,25 @@ function isParcela(valor: unknown): valor is Parcela {
   );
 }
 
+function isParcelaEmAberto(valor: unknown): valor is ParcelaEmAberto {
+  return isParcela(valor) && valor.status !== 'PAGO';
+}
+
 export function isPaginaDeParcelas(valor: unknown): valor is Pagina<Parcela> {
   return isPaginaDe(valor, isParcela);
+}
+
+export function isPaginaDeParcelasEmAberto(valor: unknown): valor is Pagina<ParcelaEmAberto> {
+  return isPaginaDe(valor, isParcelaEmAberto);
+}
+
+export function isResumoDasParcelas(valor: unknown): valor is ResumoDasParcelas {
+  return (
+    isRecord(valor) &&
+    isValor(valor.totalAReceber) &&
+    isValor(valor.totalEmAtraso) &&
+    isContagem(valor.quantidadeEmAberto)
+  );
 }
 
 export function isPagamento(valor: unknown): valor is Pagamento {
