@@ -72,6 +72,50 @@ describe('ConfirmDialog stacked', () => {
   });
 });
 
+describe('ConfirmDialog while sending', () => {
+  function renderEnviando(): { onCancel: jest.Mock; onConfirm: jest.Mock } {
+    const onCancel = jest.fn();
+    const onConfirm = jest.fn();
+    render(
+      <ConfirmDialog
+        visible
+        confirmFirst
+        confirming
+        title="Ocupar a Vaga 02?"
+        closeLabel="Fechar"
+        cancelLabel="Cancelar"
+        confirmLabel="Ocupar vaga"
+        busyLabel="Ocupando…"
+        busyAccessibilityLabel="Ocupando"
+        onCancel={onCancel}
+        onConfirm={onConfirm}
+      />,
+    );
+    return { onCancel, onConfirm };
+  }
+
+  it('should show a busy confirm button and block both actions', () => {
+    const { onCancel, onConfirm } = renderEnviando();
+
+    const confirmar = screen.getByRole('button', { name: 'Ocupando' });
+    fireEvent.press(confirmar);
+    fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(confirmar.props.accessibilityState).toMatchObject({ busy: true, disabled: true });
+    expect(screen.getByText('Ocupando…')).toBeTruthy();
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(onCancel).not.toHaveBeenCalled();
+  });
+
+  it('should ignore the system back while sending', () => {
+    const { onCancel } = renderEnviando();
+
+    fireEvent(screen.UNSAFE_getByType(Modal), 'requestClose');
+
+    expect(onCancel).not.toHaveBeenCalled();
+  });
+});
+
 describe('ConfirmDialog', () => {
   it('should expose the card as a modal assertive alert, as approved in F30', () => {
     renderDialog();
