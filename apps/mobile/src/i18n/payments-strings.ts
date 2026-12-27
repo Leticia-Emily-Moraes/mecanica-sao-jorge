@@ -16,7 +16,7 @@ export const paymentsStrings = {
     '{cliente}, ordem de serviço {numero}, vence em {data}, {valor}, {status}.',
   'inicio.pagamentos.linha.faladoParcelada':
     '{cliente}, ordem de serviço {numero}, parcela {parcela} de {parcelas}, vence em {data}, {valor}, {status}.',
-  'inicio.pagamentos.status.atrasado': 'Atrasado',
+  'inicio.pagamentos.status.atrasado': 'Atrasada',
   'inicio.pagamentos.status.parcial': 'Parcial',
   'inicio.pagamentos.status.pendente': 'Pendente',
   'inicio.pagamentos.carregando': 'Carregando pagamentos…',

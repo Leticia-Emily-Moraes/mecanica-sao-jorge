@@ -234,7 +234,7 @@ describe('InicioScreen: bordas de Pagamentos pendentes', () => {
 
     abrir();
 
-    expect(await screen.findByText('Atrasado')).toBeTruthy();
+    expect(await screen.findByText('Atrasada')).toBeTruthy();
     expect(screen.getByText('Parcial')).toBeTruthy();
     expect(screen.getByText('Pendente')).toBeTruthy();
     expect(screen.queryByText(/1\/1/)).toBeNull();
