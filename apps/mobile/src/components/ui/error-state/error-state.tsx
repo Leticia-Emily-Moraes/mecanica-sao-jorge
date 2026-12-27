@@ -3,6 +3,7 @@ import { AccessibilityInfo, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { StateIllustration } from '@/components/ui/state-illustration';
+import { useFocusOnMount } from '@/hooks/use-focus-on-mount';
 
 import { styles, visual } from './error-state.styles';
 
@@ -13,6 +14,8 @@ export interface ErrorStateProps {
   readonly onRetry: () => void;
   readonly secondaryLabel?: string;
   readonly onSecondaryPress?: () => void;
+  /** Leva o foco do leitor ao título quando o erro aparece. */
+  readonly focusTitle?: boolean;
 }
 
 /**
@@ -28,7 +31,10 @@ export function ErrorState({
   onRetry,
   secondaryLabel,
   onSecondaryPress,
+  focusTitle = false,
 }: ErrorStateProps): ReactElement {
+  const titleRef = useFocusOnMount(focusTitle);
+
   // A região viva abaixo só vale no Android; o iOS precisa do anúncio explícito.
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(`${title}. ${message}`);
@@ -49,6 +55,7 @@ export function ErrorState({
           titleGap={visual.titleGap}
           messageGap={visual.messageGap}
           titleIsHeader
+          titleRef={titleRef}
         />
       </View>
       <View testID="error-state-actions" style={styles.actions}>

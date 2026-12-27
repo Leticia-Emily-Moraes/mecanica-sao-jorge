@@ -1,5 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import type { EffectCallback } from 'react';
+import { AccessibilityInfo } from 'react-native';
 
 import { fakeEntryDetail } from '@/test-utils/fake-entry';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
@@ -86,5 +87,20 @@ describe('LancamentoScreen', () => {
 
     expect(mockAuth.tratarSessaoExpirada).toHaveBeenCalled();
     expect(screen.queryByText('Pagamento fictício')).toBeNull();
+  });
+
+  it.each([
+    ['the connection fails', () => fetchMock.mockRejectedValue(new TypeError('sem rede'))],
+    ['the entry does not exist', () => fetchMock.mockResolvedValue(fakeResponse(404))],
+  ])('should move the screen reader focus to the message when %s', async (_caso, preparar) => {
+    const focar = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus');
+    focar.mockClear();
+    jest.spyOn(require('react-native'), 'findNodeHandle').mockReturnValue(42);
+    preparar();
+
+    renderWithSafeArea(<LancamentoScreen />);
+    await screen.findByRole('button', { name: 'Voltar para a lista' });
+
+    expect(focar).toHaveBeenCalledWith(42);
   });
 });
