@@ -5,7 +5,6 @@ import { ListFooter } from '@/components/catalogo/list-footer';
 import { EntryCard } from '@/components/financeiro/entry-card';
 import { PeriodFilter, type PeriodFilterRef } from '@/components/financeiro/period-filter';
 import { SectionError } from '@/components/financeiro/section-error';
-import { Button } from '@/components/ui/button';
 import { InlineAlert } from '@/components/ui/inline-alert';
 import { StateView } from '@/components/ui/state-view';
 import { formatarDia } from '@/formatters/order-date';
@@ -17,7 +16,6 @@ import { styles } from './entries-section.styles';
 
 export interface EntriesSectionProps {
   readonly onAbrir: (lancamento: Lancamento) => void;
-  readonly onNovo: () => void;
 }
 
 function textoDoVazio({ dataInicio, dataFim }: Periodo): string {
@@ -39,7 +37,7 @@ function textoDoVazio({ dataInicio, dataFim }: Periodo): string {
  * Lançamentos por período (F43, FL1 a FL5 e FL7). O filtro rola junto com a
  * lista, para caber em tela pequena e com fonte ampliada.
  */
-export function EntriesSection({ onAbrir, onNovo }: EntriesSectionProps): ReactElement {
+export function EntriesSection({ onAbrir }: EntriesSectionProps): ReactElement {
   const lista = useEntryList();
   const { estado, periodo } = lista;
   const filtroRef = useRef<PeriodFilterRef>(null);
@@ -72,10 +70,6 @@ export function EntriesSection({ onAbrir, onNovo }: EntriesSectionProps): ReactE
         onChange={lista.alterarCampo}
         onAplicar={aplicar}
       />
-      {/* No vazio a ação fica no próprio estado (FL2), sem botão repetido. */}
-      {estado.tipo === 'vazio' ? null : (
-        <Button label={t('fin.lancamentos.novo')} onPress={onNovo} />
-      )}
       {estado.tipo === 'carregando' ? (
         <StateView state="loading" loadingLabel={t('fin.lancamentos.carregando')} />
       ) : null}
@@ -89,8 +83,6 @@ export function EntriesSection({ onAbrir, onNovo }: EntriesSectionProps): ReactE
           actionLabel={t('fin.lancamentos.ajustar')}
           actionVariant="secondary"
           onAction={() => filtroRef.current?.focarInicio()}
-          extraActionLabel={t('fin.lancamentos.novo')}
-          onExtraAction={onNovo}
         />
       ) : null}
       {sucesso?.falhaAoAtualizar ? (

@@ -28,8 +28,6 @@ import OrdensRoute from '../../app/(menu)/ordens-servico/index';
 import NovaOrdemRoute from '../../app/(menu)/ordens-servico/nova';
 import FinanceiroLayout from '../../app/(menu)/financeiro/_layout';
 import FinanceiroRoute from '../../app/(menu)/financeiro/index';
-import LancamentoRoute from '../../app/(menu)/financeiro/lancamentos/[lancamentoId]';
-import NovoLancamentoRoute from '../../app/(menu)/financeiro/lancamentos/novo';
 
 /**
  * Integração real do Expo Router (sem mockar `expo-router`): confirma que a
@@ -61,8 +59,6 @@ const CONTEXTO_APP = {
   '(menu)/ordens-servico/[ordemId]/index': OrdemDetalheRoute,
   '(menu)/financeiro/_layout': FinanceiroLayout,
   '(menu)/financeiro/index': FinanceiroRoute,
-  '(menu)/financeiro/lancamentos/[lancamentoId]': LancamentoRoute,
-  '(menu)/financeiro/lancamentos/novo': NovoLancamentoRoute,
 };
 
 const secureStoreMock = SecureStore as unknown as { __limparArmazenamentoDeTeste: () => void };
@@ -172,17 +168,6 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
       expect(screen.getByRole('header', { name: 'MECÂNICA SÃO JORGE' })).toBeTruthy(),
     );
     expect(screen.queryByText('Ana Beatriz Souza')).toBeNull();
-  });
-
-  it('should serve the manual entry form, without tab bar, at /financeiro/lancamentos/novo', async () => {
-    await guardarSessao();
-
-    renderApp('/financeiro/lancamentos/novo');
-
-    await waitFor(() =>
-      expect(screen.getByRole('header', { name: 'Novo lançamento' })).toBeTruthy(),
-    );
-    expect(screen.queryByTestId('menu-tab-bar')).toBeNull();
   });
 
   it('should go from the client list back to Início (US-INI-NAV-02)', async () => {

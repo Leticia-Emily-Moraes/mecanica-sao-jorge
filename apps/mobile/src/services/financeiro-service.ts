@@ -1,12 +1,9 @@
 import { chamarApi, comParametros } from './api-request';
 import {
-  isLancamentoCriado,
   isLancamentoDetalhe,
   isPaginaDeLancamentos,
   type Lancamento,
-  type LancamentoCriado,
   type LancamentoDetalhe,
-  type LancamentoEntrada,
 } from './financeiro-types';
 import type { Pagina } from './pagination';
 
@@ -63,20 +60,4 @@ export function obterLancamento(
     signal,
     guarda: isLancamentoDetalhe,
   });
-}
-
-export async function criarLancamento(
-  { tipo, valor, descricao, data }: LancamentoEntrada,
-  token: string,
-  signal: AbortSignal,
-): Promise<LancamentoCriado> {
-  const { id } = await chamarApi({
-    caminho: '/financeiro',
-    metodo: 'POST',
-    corpo: { tipo, valor, descricao, data },
-    token,
-    signal,
-    guarda: isLancamentoCriado,
-  });
-  return { id };
 }
