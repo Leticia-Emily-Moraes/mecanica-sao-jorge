@@ -105,6 +105,13 @@ export const financeStrings = {
     'Não foi possível registrar o pagamento. Seus dados foram mantidos. Tente de novo.',
   'fin.pagamento.quitada': 'Esta parcela não tem saldo em aberto. Não há pagamento para registrar.',
   'fin.pagamento.voltarParcelas': 'Voltar para parcelas',
+  'fin.pagamento.prefixo': 'R$',
+  'fin.pagamento.valorExemplo': 'R$ 0,00',
+  'fin.pagamento.resumoQuitada': 'Parcela {parcela} de {parcelas} · {valor} · {status}',
+  'fin.pagamento.conflito':
+    'Houve outra gravação nesta parcela ao mesmo tempo. Confira o saldo antes de tentar de novo.',
+  'fin.pagamento.parcelaMudou':
+    'Esta parcela mudou desde a tentativa sem resposta. Nada foi enviado de novo. Confira a lista.',
   'fin.pagamento.naoEncontradaTitulo': 'Parcela não encontrada',
   'fin.pagamento.naoEncontradaTexto': 'Volte para a lista de parcelas e escolha outra.',
 } as const;

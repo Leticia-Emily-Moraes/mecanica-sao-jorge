@@ -25,6 +25,15 @@ function fieldBorder(node: TestNode): { width?: number; color?: string } {
 }
 
 describe('TextField', () => {
+  it.each([
+    ['', 0],
+    ['10,00', 1],
+  ])('should show the prefix only when there is a value ("%s")', (value, quantidade) => {
+    render(<TextField label="Valor" value={value} onChangeText={jest.fn()} prefix="R$" />);
+
+    expect(screen.queryAllByText('R$')).toHaveLength(quantidade);
+  });
+
   it('should show the visible label and use it as the accessible name when there is no error', () => {
     render(<TextField label="Usuário" value="" onChangeText={jest.fn()} />);
 

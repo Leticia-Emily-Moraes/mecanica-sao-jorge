@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
-import { fakeParcel } from '@/test-utils/fake-parcel';
+import { fakePageOfParcels, fakeParcel } from '@/test-utils/fake-parcel';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 import { renderWithSafeArea } from '@/test-utils/render-with-safe-area';
 
@@ -53,6 +53,51 @@ describe('PaymentForm', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Registrar pagamento' }));
 
     await waitFor(() => expect(onRegistrado).toHaveBeenCalledTimes(1));
+  });
+
+  it('should show the parcel context when it is already paid', () => {
+    renderizar(fakeParcel({ status: 'PAGO', saldo: 0 }));
+
+    expect(screen.getByText(/^Parcela 2 de 3 · R\$\s150,00 · Paga$/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Voltar para parcelas' })).toBeTruthy();
+  });
+
+  it('should show the currency prefix once there is a value', () => {
+    renderizar();
+    expect(screen.queryByText('R$')).toBeNull();
+
+    fireEvent.changeText(screen.getByLabelText(/^Valor do pagamento/), '10');
+
+    expect(screen.getByText('R$')).toBeTruthy();
+  });
+
+  it('should explain the conflict when the API answers 409', async () => {
+    fetchMock.mockResolvedValue(fakeResponse(409, { mensagem: 'Conflito' }));
+    renderizar();
+
+    fireEvent.changeText(screen.getByLabelText(/^Valor do pagamento/), '10,00');
+    fireEvent.press(screen.getByRole('radio', { name: 'Pix' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Registrar pagamento' }));
+
+    expect(await screen.findByText(/outra gravação nesta parcela/)).toBeTruthy();
+  });
+
+  it('should stop the form instead of resending when the parcel changed', async () => {
+    fetchMock.mockResolvedValue(fakeResponse(500, {}));
+    renderizar();
+    fireEvent.changeText(screen.getByLabelText(/^Valor do pagamento/), '10,00');
+    fireEvent.press(screen.getByRole('radio', { name: 'Pix' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Registrar pagamento' }));
+    await screen.findByText(/Não foi possível registrar/);
+    fetchMock.mockResolvedValue(
+      fakeResponse(200, fakePageOfParcels([fakeParcel({ valorPago: 60 })])),
+    );
+
+    fireEvent.press(screen.getByRole('button', { name: 'Tentar novamente' }));
+
+    expect(await screen.findByText(/Nada foi enviado de novo/)).toBeTruthy();
+    expect(screen.queryByLabelText(/^Valor do pagamento/)).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('should leave without sending when cancelled', () => {

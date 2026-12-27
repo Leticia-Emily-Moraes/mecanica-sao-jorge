@@ -71,6 +71,12 @@ export const styles = StyleSheet.create({
     fontSize: typography.input.fontSize,
     color: color.text.primary,
   },
+  prefix: {
+    marginRight: spacing.xs,
+    fontFamily: typography.input.fontFamily,
+    fontSize: typography.input.fontSize,
+    color: color.text.primary,
+  },
   inputRowTinted: {
     backgroundColor: color.surface.errorTint,
   },

@@ -5,9 +5,6 @@
  * cinco parcelas: 1 paga, 2 de R$ 150,00 vencida com R$ 50,00 pagos, 3 e 5 pendentes de
  * R$ 150,00, 4 de R$ 200,00 a vencer com R$ 80,00 pagos; quatro pagamentos ou lançamentos
  * anteriores a hoje. Os testes dependem da ordem e alteram os dados.
- *
- * `it.failing` marca defeito aberto: quando for corrigido, o teste passa a falhar e deve
- * virar `it`.
  */
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { EffectCallback } from 'react';
@@ -293,29 +290,27 @@ suite('F43 QA telas contra a API real', () => {
   });
 
   // Achado F43-QA-01: a resposta se perde depois de a API gravar.
-  it.failing(
-    'should record one payment when the response is lost and the user retries',
-    async () => {
-      await abrirPagamento(4);
-      preencher('30,00');
-      const registrar = global.fetch;
-      global.fetch = (async (entrada: RequestInfo | URL, init?: RequestInit) => {
-        await registrar(entrada, init);
-        throw new TypeError('Network request failed');
-      }) as typeof fetch;
-      await tocar('Registrar pagamento');
-      await screen.findByText(/Não foi possível registrar/, {}, ESPERA);
-      global.fetch = registrar;
+  it('should record one payment when the response is lost and the user retries', async () => {
+    await abrirPagamento(4);
+    preencher('30,00');
+    const registrar = global.fetch;
+    global.fetch = (async (entrada: RequestInfo | URL, init?: RequestInit) => {
+      await registrar(entrada, init);
+      throw new TypeError('Network request failed');
+    }) as typeof fetch;
+    await tocar('Registrar pagamento');
+    await screen.findByText(/Não foi possível registrar/, {}, ESPERA);
+    global.fetch = registrar;
 
-      await tocar('Tentar novamente');
-      await waitFor(() => expect(mockRouter.dismissTo).toHaveBeenCalled(), ESPERA);
+    await tocar('Tentar novamente');
 
-      expect((await parcelaDaApi(4)).valorPago).toBe(110);
-    },
-  );
+    expect(await screen.findByText(/Nada foi enviado de novo/, {}, ESPERA)).toBeTruthy();
+    expect(envios).toHaveLength(1);
+    expect((await parcelaDaApi(4)).valorPago).toBe(110);
+  });
 
   // Achado F43-QA-02: sem tempo limite, o formulário fica preso em "Registrando…".
-  it.failing('should release the form when the API never answers', async () => {
+  it('should release the form when the API never answers', async () => {
     await abrirPagamento(4);
     preencher('1,00');
     jest.useFakeTimers();

@@ -88,6 +88,21 @@ export class ErroDeValidacaoError extends Error {
   }
 }
 
+/**
+ * 409: o pedido colide com o que já está gravado. Estende o erro de validação
+ * para as telas que tratam os `erros` por campo do 409 continuarem iguais.
+ */
+export class ConflitoError extends ErroDeValidacaoError {
+  constructor(
+    campos: ReadonlyArray<CampoComErro> = [],
+    conflito: string | null = null,
+    codigo: string | null = null,
+  ) {
+    super(409, campos, conflito, codigo);
+    this.name = 'ConflitoError';
+  }
+}
+
 export type ErroDeApi =
   | FalhaDeConexaoError
   | RequisicaoCanceladaError
