@@ -39,9 +39,14 @@ export const styles = StyleSheet.create({
     borderRadius: focusRingRadius,
     margin: -(focusRingWidth + focusRingOffset),
   },
+  // Ícone e rótulo quebram de linha quando não cabem juntos (360 pt, fonte grande).
   segment: {
     minHeight: SEGMENT_HEIGHT,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: spacing.xs,
     alignItems: 'center',
+    alignContent: 'center',
     justifyContent: 'center',
     borderRadius: radius.sm,
   },

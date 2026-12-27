@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { forwardRef, type ReactElement, useEffect } from 'react';
 import { AccessibilityInfo, Text, View } from 'react-native';
 
@@ -5,6 +6,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import type { FormaDePagamento } from '@/hooks/use-payment-form';
 import type { ChaveTexto } from '@/i18n/strings';
 import { t } from '@/i18n/strings';
+import { color, iconSize } from '@/theme/tokens';
 
 import { styles } from './payment-method-selector.styles';
 
@@ -50,17 +52,23 @@ export const PaymentMethodSelector = forwardRef<Text, PaymentMethodSelectorProps
           onChange={onChange}
           disabled={disabled}
           invalid={errorMessage !== undefined}
+          showCheck
           options={FORMAS.map((forma) => ({ value: forma, label: t(ROTULOS[forma]) }))}
         />
         {errorMessage === undefined ? null : (
-          <Text
-            ref={ref}
-            accessibilityRole="alert"
-            accessibilityLiveRegion="polite"
-            style={styles.error}
-          >
-            {errorMessage}
-          </Text>
+          <View style={styles.errorRow}>
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Ionicons name="warning-outline" size={iconSize.button} color={color.text.error} />
+            </View>
+            <Text
+              ref={ref}
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+              style={styles.error}
+            >
+              {errorMessage}
+            </Text>
+          </View>
         )}
       </View>
     );
