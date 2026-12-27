@@ -24,6 +24,18 @@ não corta a primeira tag, as entregas ficam em `[Não lançado]`.
 > para quem usa". Detalhe completo da auditoria, por feature, PR e teste:
 > `docs/product/F37-auditoria-sprint-01.md`.
 
+### F31 — Financeiro: listar com filtro por período (API) — branch `feat/f31-financeiro-listar-com-filtro-por-periodo`
+
+Só API; a tela é da F43. Migration V19 (índice por data em `financeiro`).
+
+- Adicionado: `GET /api/v1/financeiro`, paginado, com `dataInicio` e `dataFim` inclusivos, do mais recente para o mais antigo, com a origem (pagamento, OS e cliente) no lançamento automático e `null` no manual.
+
+### F23 — Financeiro: detalhe de lançamento com origem (API) — branch `feat/f23-f07c-detalhe-de-lancamento-financeiro-co`
+
+Só API até aqui. Migration V18 (`financeiro.descricao`).
+
+- Adicionado: `GET /api/v1/financeiro/{id}`, com `origem` (pagamento e OS) no lançamento automático e `null` no manual, e o erro `LANCAMENTO_NAO_ENCONTRADO` (404).
+
 ### F54 — Início: seção Pagamentos pendentes (app) — branch `feat/f54-inicio-secao-pagamentos-pendentes`
 
 Depende da API de resumo das parcelas da F52, que precisa entrar na `main` antes.
@@ -74,6 +86,12 @@ Só API; a tela é da F42. Referência: `docs/api/ordens-servico.md`. Sem migrat
 - Adicionado: `GET /api/v1/ordens-servico/{id}`, inclusão e remoção de itens de serviço e peça (com saída e estorno de estoque) e `PATCH .../desconto`.
 - Adicionado: status `AGUARDANDO_PECA`, `EM_ANDAMENTO`, `FINALIZADA`, `ENTREGUE` e `CANCELADA`; o filtro da listagem passa a aceitá-los.
 
+### F52 — Resumo das parcelas em aberto (API)
+
+- Adicionado `GET /api/v1/parcelas/resumo` com total a receber, total em atraso
+  e quantidade em aberto. Só API; a tela é da F54. Sem migration. Referência:
+  `docs/api/parcelas.md`.
+
 ### F18 — OS: abrir a partir de cliente e veículo (API) — branch `feat/f18-f06b-os-criar-a-partir-de-cliente-e-veic`
 
 Só API; a tela é da F42. Referência: `docs/api/ordens-servico.md`.
@@ -81,6 +99,15 @@ Só API; a tela é da F42. Referência: `docs/api/ordens-servico.md`.
 - Adicionado: `POST /api/v1/ordens-servico`, com migration V15 (`descricao_problema`).
 - Alterado: as mensagens 404 passam a ser "Cliente não encontrado" e "Veículo não encontrado" (com acento) em todas as rotas; o `codigo` não muda.
 - Segurança: loggers que imprimiam o corpo da requisição, o `Authorization` ou valores gravados ficam fixados em `INFO`.
+
+### F48 — API de vagas da garagem — branch `feat/f48-api-de-vagas-da-garagem`
+
+Só API; a tela Início fica em outra feature. Referência: `docs/api/vagas.md`. Migration V20.
+
+#### Adicionado
+
+- `GET /api/v1/vagas`, `PUT` e `DELETE /api/v1/vagas/{id}/ocupacao`: 3 vagas fixas com veículo e data de entrada definida pelo servidor.
+- Códigos de erro `VAGA_NAO_ENCONTRADA`, `VAGA_OCUPADA` e `VEICULO_EM_OUTRA_VAGA`.
 
 ### F12 — Serviços: editar (API) — branch `feat/f12-f05c-servicos-editar`
 
