@@ -4,6 +4,7 @@ import br.com.mecanicasaojorge.api.dto.ParcelasChaves;
 import br.com.mecanicasaojorge.api.entity.StatusParcela;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.List;
@@ -257,6 +258,14 @@ public class GlobalExceptionHandler {
                   .map(Enum::name)
                   .collect(Collectors.joining(", ")),
           request);
+    }
+    if (LocalDate.class.equals(ex.getRequiredType())) {
+      return buildResponse(
+          HttpStatus.BAD_REQUEST,
+          CodigoErro.PARAMETRO_INVALIDO,
+          FiltroInvalidoException.mensagemDeData(ex.getName()),
+          request,
+          List.of(new ErroCampo(ex.getName(), FiltroInvalidoException.DATA_INVALIDA)));
     }
     return parametroInvalido(ex.getName(), request);
   }
