@@ -12,6 +12,7 @@ import br.com.mecanicasaojorge.api.entity.StatusParcela;
 import br.com.mecanicasaojorge.api.mapper.ParcelaMapper;
 import br.com.mecanicasaojorge.api.repository.ParcelaRepository;
 import br.com.mecanicasaojorge.api.repository.ParcelaSaldo;
+import br.com.mecanicasaojorge.api.repository.ParcelaSomas;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
@@ -86,5 +87,56 @@ class ParcelaServiceTest {
 
     assertThat(pagina.itens()).isEmpty();
     assertThat(pagina.totalItens()).isZero();
+  }
+
+  private void somar(String previsto, String pago, String previstoAtraso, String pagoAtraso) {
+    when(repository.somarPorSituacao(any(), any(), any()))
+        .thenReturn(
+            new ParcelaSomas(
+                2,
+                new BigDecimal(previsto),
+                new BigDecimal(pago),
+                new BigDecimal(previstoAtraso),
+                new BigDecimal(pagoAtraso)));
+  }
+
+  @Test
+  void shouldSubtractPaymentsWithScaleTwoWhenSummarizing() {
+    somar("500", "100", "200.5", "0");
+
+    var resumo = service.resumir("3");
+
+    assertThat(resumo.totalAReceber()).isEqualTo(new BigDecimal("400.00"));
+    assertThat(resumo.totalEmAtraso()).isEqualTo(new BigDecimal("200.50"));
+    assertThat(resumo.quantidadeEmAberto()).isEqualTo(2);
+  }
+
+  @Test
+  void shouldReturnZerosWithScaleTwoWhenThereIsNothingToSum() {
+    somar("0", "0", "0", "0");
+
+    var resumo = service.resumir("3");
+
+    assertThat(resumo.totalAReceber()).isEqualTo(new BigDecimal("0.00"));
+    assertThat(resumo.totalEmAtraso()).isEqualTo(new BigDecimal("0.00"));
+  }
+
+  @Test
+  void shouldAskForOpenAndOverdueCodesWithSaoPauloDateWhenSummarizing() {
+    somar("0", "0", "0", "0");
+
+    service.resumir("3");
+
+    verify(repository).somarPorSituacao(HOJE, List.of(0, 1, 2, 3), List.of(2, 3));
+  }
+
+  @Test
+  void shouldTurnTheDayWhenItIsMidnightInSaoPaulo() {
+    somar("0", "0", "0", "0");
+    var meiaNoite = Clock.fixed(Instant.parse("2026-11-13T03:00:00Z"), ZoneOffset.UTC);
+
+    new ParcelaService(repository, Mappers.getMapper(ParcelaMapper.class), meiaNoite).resumir("3");
+
+    verify(repository).somarPorSituacao(HOJE.plusDays(1), List.of(0, 1, 2, 3), List.of(2, 3));
   }
 }
