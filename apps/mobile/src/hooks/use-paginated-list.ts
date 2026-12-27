@@ -18,9 +18,9 @@ export type EstadoDeLista<T> =
   /** `naoEncontrado` marca o 404: o registro dono da lista não existe. */
   | { readonly tipo: 'erroConexao'; readonly naoEncontrado?: true }
   /** Sem termo e sem nenhum item cadastrado. */
-  | { readonly tipo: 'vazio' }
+  | { readonly tipo: 'vazio'; readonly falhaAoAtualizar?: true }
   /** Com termo e sem nenhum item que combine. */
-  | { readonly tipo: 'semResultado' }
+  | { readonly tipo: 'semResultado'; readonly falhaAoAtualizar?: true }
   | {
       readonly tipo: 'sucesso';
       readonly itens: readonly T[];
@@ -121,11 +121,14 @@ export function usePaginatedList<T extends ItemDeLista>(listar: ListarPagina<T>)
         return;
       }
       if (mantendoDados) {
-        setEstado((atual) =>
-          atual.tipo === 'sucesso'
-            ? { ...atual, atualizando: false, falhaAoAtualizar: true }
-            : atual,
-        );
+        setEstado((atual) => {
+          if (atual.tipo === 'sucesso') {
+            return { ...atual, atualizando: false, falhaAoAtualizar: true };
+          }
+          return atual.tipo === 'vazio' || atual.tipo === 'semResultado'
+            ? { ...atual, falhaAoAtualizar: true }
+            : atual;
+        });
         return;
       }
       setEstado(
@@ -194,10 +197,13 @@ export function usePaginatedList<T extends ItemDeLista>(listar: ListarPagina<T>)
   const atualizar = useCallback((): void => {
     const atual = estadoRef.current;
     if (atual.tipo === 'sucesso') {
-      if (atual.carregandoMais) {
-        return;
-      }
-      setEstado({ ...atual, atualizando: true, falhaAoAtualizar: false });
+      // A primeira página aborta a próxima em andamento (mesmo canal).
+      setEstado({ ...atual, atualizando: true, carregandoMais: false, falhaAoAtualizar: false });
+      void buscarPrimeiraPagina(true);
+      return;
+    }
+    if (atual.tipo === 'vazio' || atual.tipo === 'semResultado') {
+      // Item criado em outro lugar tem de aparecer na volta à tela.
       void buscarPrimeiraPagina(true);
       return;
     }

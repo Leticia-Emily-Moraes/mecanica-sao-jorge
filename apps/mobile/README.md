@@ -17,9 +17,30 @@ O que existe hoje:
 - **Abertura do app** (`app/index.tsx`): carregando com o texto visível
   "Carregando sessão…" e erro de tela cheia com "Tentar novamente" e
   "Entrar novamente" quando a sessão salva não pode ser lida;
-- **Início** (`app/(menu)/inicio.tsx`, F41): destino pós-login. Sem módulo
-  programado ainda, mostra o cabeçalho com o botão de usuário, o estado vazio
-  e a tab bar de 4 itens (Ordens, Clientes, Catálogo, Financeiro);
+- **Início** (`app/(menu)/inicio.tsx`, F41 e F53): destino pós-login, com o
+  cabeçalho, o botão de usuário, a seção **Garagem** e a tab bar de 5 itens
+  (F47: Início, Ordens, Clientes, Catálogo, Financeiro; Financeiro habilitado
+  pela F43). Com fonte ampliada em tela estreita a barra quebra em duas
+  linhas. A Garagem lista as vagas que a API devolve, ocupa (cliente, veículo,
+  confirmação) e libera (confirmação); relê ao voltar à tela e ao puxar a
+  lista, sem tempo real. **Depende da API de vagas (F48, `/api/v1/vagas`)**:
+  sem ela a seção mostra o erro de carga. Especificação em
+  [`docs/design/F53-especificacao-garagem.md`](../../docs/design/F53-especificacao-garagem.md).
+  O fluxo contra a API real é `npm test -- qa/f53-real-api`, com `QA_F53_API`
+  (com `/api/v1`), `QA_F53_EMAIL` e `QA_F53_SENHA` no ambiente e banco
+  descartável com a garagem livre; sem as variáveis o teste é ignorado. Abaixo
+  da Garagem, **Pagamentos pendentes** (F54): total a receber, total em atraso
+  e as parcelas em aberto na ordem da API, só leitura, na mesma lista rolável.
+  **Depende de `GET /api/v1/parcelas/resumo` (F52)**: sem ela o cartão de
+  totais mostra erro e a lista (`GET /api/v1/parcelas`) segue. Especificação em
+  [`docs/design/F54-especificacao-pagamentos-pendentes.md`](../../docs/design/F54-especificacao-pagamentos-pendentes.md)
+  e capturas em [`docs/design/f54-capturas/`](../../docs/design/f54-capturas/).
+  O fluxo contra a API real é `npm test -- qa/f54-real-api`, com `QA_F54_API`
+  (com `/api/v1`), `QA_F54_EMAIL` e `QA_F54_SENHA` no ambiente e banco
+  descartável (o teste cria dados); sem as variáveis o teste é ignorado.
+  Volume (45 parcelas, quitação e token recusado): `npm test -- f54-real-api-volume`,
+  com `QA_F54_VOLUME_API`, `QA_F54_VOLUME_EMAIL` e `QA_F54_VOLUME_SENHA`; rode
+  sozinho, porque confere a quantidade exata;
 - **Financeiro** (`app/(menu)/financeiro`, F43): parcelas com filtro por status
   e registro de pagamento; lançamentos por período com detalhe. Sem lançamento
   manual nem filtro por tipo (a API não os oferece). Capturas em
@@ -37,7 +58,11 @@ O que existe hoje:
 - **Reidratação de sessão** (`app/index.tsx`): ao abrir o app, decide sem
   interação do usuário entre Login e Início a partir do token salvo no
   `expo-secure-store` — cobre os estados de carregando e erro dessa decisão
-  (ver "Decisão: Perfil sem endpoint próprio" abaixo);
+  (ver "Decisão: Perfil sem endpoint próprio" abaixo). Token com `exp` vencido é
+  apagado e leva ao Login com o aviso de sessão expirada, mesmo sem rede;
+  revogação e assinatura só a API confere: a abertura chama
+  `GET /servicos?size=1` (`src/services/session-check.ts`, limite de 5 s) e só
+  o 401 encerra a sessão; sem rede ou com outro erro ela é mantida;
 - **Fontes (F41)**: Barlow Condensed e Inter vêm dos pacotes
   `@expo-google-fonts/barlow-condensed` e `@expo-google-fonts/inter` (fontes
   OFL-1.1), embutidas no bundle por `expo-font`; só os 5 pesos que

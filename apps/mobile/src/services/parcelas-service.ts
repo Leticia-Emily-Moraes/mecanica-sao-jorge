@@ -3,9 +3,13 @@ import type { Pagina } from './pagination';
 import {
   isPagamento,
   isPaginaDeParcelas,
+  isPaginaDeParcelasEmAberto,
+  isResumoDasParcelas,
   type Pagamento,
   type PagamentoEntrada,
   type Parcela,
+  type ParcelaEmAberto,
+  type ResumoDasParcelas,
   type StatusParcela,
 } from './parcelas-types';
 
@@ -28,6 +32,28 @@ export function listarParcelas(
     signal,
     guarda: isPaginaDeParcelas,
   });
+}
+
+/** `GET /parcelas` sem status: só as em aberto, do vencimento mais antigo ao mais novo. */
+export function listarParcelasEmAberto(
+  page: number,
+  token: string,
+  signal: AbortSignal,
+): Promise<Pagina<ParcelaEmAberto>> {
+  return chamarApi({
+    caminho: comParametros('/parcelas', { page, size: PARCELAS_POR_PAGINA }),
+    token,
+    signal,
+    guarda: isPaginaDeParcelasEmAberto,
+  });
+}
+
+/** `GET /parcelas/resumo`: os totais vêm prontos da API. */
+export function obterResumoDasParcelas(
+  token: string,
+  signal: AbortSignal,
+): Promise<ResumoDasParcelas> {
+  return chamarApi({ caminho: '/parcelas/resumo', token, signal, guarda: isResumoDasParcelas });
 }
 
 export function registrarPagamento(

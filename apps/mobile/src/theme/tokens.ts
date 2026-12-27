@@ -7,10 +7,9 @@
  *
  * Três pares do Figma reprovavam AA (placeholder Dawn 2,50:1, borda de campo
  * Westar 1,34:1, item selecionado Crail sobre petro 2,24:1). A pessoa aprovou
- * em 16/11 os valores que passam: placeholder = Flint, borda de campo =
- * `#8C8780` e aba selecionada = `#EE8279` (planilha F41, decisão D-17). As três
- * variáveis correspondentes no FPdB8 são criadas pelo ESQUADRO; enquanto não
- * existirem, os valores daqui são os da decisão, não leitura do arquivo.
+ * em 16/11 os valores que passam: placeholder = Flint e borda de campo =
+ * `#8C8780` (planilha F41, decisão D-17). A aba selecionada passou a ser branca
+ * na F47 (frame `276:4987`), no lugar do `#EE8279` da D-17.
  */
 
 const primitiveColor = {
@@ -23,8 +22,6 @@ const primitiveColor = {
   tide: '#B7B2AC',
   /** Borda de campo em repouso (aprovada em 16/11), 3,56:1 sobre branco. */
   stone: '#8C8780',
-  /** Item selecionado da tab bar (aprovado em 16/11), 4,68:1 sobre petro. */
-  coral: '#EE8279',
   spectra: '#33575D',
   /** Círculo neutro do ícone de estado do P2 (`color/grey/91` no FPdB8). */
   grey91: '#EDE9E4',
@@ -41,6 +38,8 @@ const primitiveColor = {
   deepTeal: '#2C5258',
   /** Selo AGUARDANDO PEÇA (F28), 5,02:1 com texto branco. */
   bronze: '#8A6A2F',
+  /** Valor e status em atraso (F54, `color/red/41`), 6,61:1 sobre branco. */
+  red41: '#8C4A44',
   /** Selo FINALIZADA (F28), 4,93:1 com texto branco. */
   fern: '#4D7A58',
 } as const;
@@ -79,8 +78,10 @@ export const color = {
     placeholder: primitiveColor.flint,
     /** Item inativo da tab bar (Tide), 5,76:1 sobre petro. */
     onBrandMuted: primitiveColor.tide,
-    /** Item selecionado da tab bar, 4,68:1 sobre petro. */
-    tabSelected: primitiveColor.coral,
+    /** Parcela em atraso (F54), 6,61:1 sobre branco. */
+    overdue: primitiveColor.red41,
+    /** Parcela paga em parte (F54), 5,02:1 sobre branco. */
+    partial: primitiveColor.bronze,
   },
   border: {
     /** Borda de campo em repouso, 3,56:1 sobre branco e 3,28:1 sobre Pampas. */
@@ -100,6 +101,8 @@ export const color = {
   /** Confirmação de ação concluída (aviso de sucesso e selo ENTREGUE). */
   feedback: {
     success: primitiveColor.moss,
+    /** Contorno e ícone do aviso de conflito (F53), 5,02:1 sobre branco. */
+    warning: primitiveColor.bronze,
   },
   /** Fundos dos selos de status da ordem de serviço (F28), sempre com texto branco. */
   status: {
@@ -124,9 +127,12 @@ export const color = {
 
 /** Escala do Figma FPdB8: as chaves `sN` repetem o valor em px. */
 export const spacing = {
+  s2: 2,
+  s3: 3,
   xs: 4,
   s6: 6,
   sm: 8,
+  s9: 9,
   s10: 10,
   s12: 12,
   s14: 14,
@@ -138,6 +144,8 @@ export const spacing = {
 } as const;
 
 export const radius = {
+  /** Segmento da barra de ocupação (F53). */
+  xs: 2,
   sm: 8,
   /** Avatar de 40 (metade). */
   avatarSmall: 20,
@@ -147,6 +155,8 @@ export const radius = {
   dialog: 10,
   /** Anel de foco do item da tab bar (T1 `84:786`): 86 × 58 dentro da célula de 90 × 62. */
   tabFocus: 10,
+  /** Destaque atrás do ícone da aba selecionada (F47, `277:5055`). */
+  tabHighlight: 10,
   /** Avatar de 84 px (metade). */
   avatar: 42,
   pill: 999,
@@ -183,6 +193,10 @@ export const typography = {
   rowLabel: { fontFamily: fontFamily.body, fontSize: 14 },
   rowValue: { fontFamily: fontFamily.bodyMedium, fontSize: 14 },
   badge: { fontFamily: fontFamily.bodySemiBold, fontSize: 12 },
+  /** Status em texto da parcela (F54, `373:9182`). */
+  statusText: { fontFamily: fontFamily.bodySemiBold, fontSize: 12, letterSpacing: 0.24 },
+  /** Totais do cartão de resumo (F54, `373:9169`). */
+  amount: { fontFamily: fontFamily.bodySemiBold, fontSize: 20 },
   avatarInitials: { fontFamily: fontFamily.displaySemiBold, fontSize: 32 },
   /** Iniciais do avatar de 40 das listas. */
   avatarInitialsSmall: { fontFamily: fontFamily.displaySemiBold, fontSize: 17 },
@@ -200,6 +214,8 @@ export const typography = {
   chipSelected: { fontFamily: fontFamily.bodySemiBold, fontSize: 13 },
   tabLabel: { fontFamily: fontFamily.bodyMedium, fontSize: 11 },
   tabLabelSelected: { fontFamily: fontFamily.bodySemiBold, fontSize: 11 },
+  /** "P" do quadrado da vaga livre (F53). */
+  freeSlot: { fontFamily: fontFamily.displaySemiBold, fontSize: 19 },
 } as const;
 
 /** Toque mínimo recomendado: 44pt (iOS) / 48dp (Android) — 48 atende os dois. */
@@ -215,6 +231,9 @@ export const size = {
   toggleRow: 56,
   appBar: 56,
   tabBar: 62,
+  /** Destaque do item selecionado da tab bar (F47, `277:5055`). */
+  tabHighlightWidth: 40,
+  tabHighlightHeight: 22,
   avatar: 84,
   /** Botão de ícone do cabeçalho (seta de voltar e botão de usuário). */
   iconButton: 36,
@@ -242,6 +261,16 @@ export const size = {
   /** Círculo de opção e miolo marcado em "Alterar status" (F28 T1). */
   radio: 22,
   radioDot: 12,
+  /** Altura da barra de ocupação da garagem (F53). */
+  occupancyBar: 4,
+  /** Barras do esqueleto do cartão de vaga (F53, A2): largura e altura. */
+  skeletonShortWidth: 90,
+  skeletonShortHeight: 12,
+  skeletonLongWidth: 180,
+  skeletonLongHeight: 14,
+  /** Altura mínima da linha de parcela e do rodapé da lista (F54). */
+  installmentRow: 52,
+  listFooter: 44,
 } as const;
 
 /**
@@ -289,6 +318,10 @@ export const iconSize = {
 export const layout = {
   dialogMaxWidth: 320,
   tabBarMaxWidth: 480,
+  /** Largura do rótulo mais longo da barra ("Financeiro", `277:5080`) em fonte 100%. */
+  tabWidestLabel: 55,
+  /** Célula mínima quando a barra quebra em duas linhas (320 ÷ 5). */
+  tabCellMinWidth: 64,
   /** Coluna de ações do estado de tela cheia (P2): botões de 328 no frame de 360. */
   stateActionsMaxWidth: 328,
   /** Largura da mensagem do estado de tela cheia (P2 `83:769` e Início I1 `89:985`). */
@@ -332,4 +365,6 @@ export const glyph = {
   alert: '⚠',
   /** Ponto de exclamação do ícone de alerta da faixa de erro. */
   alertMark: '!',
+  /** Letra de estacionamento no quadrado da vaga livre (F53). */
+  freeSlot: 'P',
 } as const;

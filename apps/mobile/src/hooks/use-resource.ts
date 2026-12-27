@@ -19,6 +19,8 @@ export interface Resource<T> {
   readonly tentarNovamente: () => void;
   /** Recarrega mantendo os dados na tela (`atualizando: true`). */
   readonly atualizar: () => void;
+  /** Aplica nos dados em tela o que uma gravação já devolveu; sem dados, não faz nada. */
+  readonly alterarDados: (alterar: (dados: T) => T) => void;
 }
 
 /**
@@ -108,5 +110,16 @@ export function useResource<T>(
     }
   }, [chave, buscar]);
 
-  return { estado, falhaAoAtualizar, tentarNovamente, atualizar };
+  const alterarDados = useCallback((alterar: (dados: T) => T): void => {
+    const atual = estadoRef.current;
+    if (atual.tipo !== 'sucesso') {
+      return;
+    }
+    const proximo = { ...atual, dados: alterar(atual.dados) };
+    // Já no ref: um `atualizar` no mesmo ciclo não pode devolver o dado antigo à tela.
+    estadoRef.current = proximo;
+    setEstado(proximo);
+  }, []);
+
+  return { estado, falhaAoAtualizar, tentarNovamente, atualizar, alterarDados };
 }
