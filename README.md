@@ -232,11 +232,24 @@ curl "http://localhost:8080/api/v1/servicos?q=oleo&ativo=true" \
 
 Exemplos e erros reais: [docs/api/servicos.md](docs/api/servicos.md).
 
+### Resumo das parcelas (F52)
+
+`GET /api/v1/parcelas/resumo` devolve o total a receber, o total em atraso e a
+quantidade de parcelas em aberto. Referência:
+[docs/api/parcelas.md](docs/api/parcelas.md).
+
 ### Peças (F14)
 
 Peças: `POST /api/v1/pecas` cadastra uma peça e, se `quantidadeInicial` for maior
 que zero, grava a entrada "Estoque inicial". Exemplos reais, erros e regra do
 código único: [docs/api/pecas.md](docs/api/pecas.md).
+
+### Vagas da garagem (F48)
+
+São 3 vagas fixas. `GET /api/v1/vagas` lista a ocupação;
+`PUT /api/v1/vagas/{id}/ocupacao` com `{"veiculoId": n}` ocupa uma vaga livre e
+`DELETE /api/v1/vagas/{id}/ocupacao` libera. A liberação é manual. Exemplos e
+erros: [docs/api/vagas.md](docs/api/vagas.md).
 
 ### Rodar o app mobile
 
@@ -387,7 +400,8 @@ npm run typecheck      # tsc --noEmit
 - [x] `docs/design/`: wireframe de baixa fidelidade das 24 telas (F24) e
       protótipo de alta fidelidade de Login/Perfil (F25) e da tab bar (F34)
       no Figma — **gate de "Aprovado" da F25 ainda aberto** (ver
-      `CHANGELOG.md`).
+      `CHANGELOG.md`). Protótipo do Início com estados e fluxo de vagas (F46)
+      em `docs/design/F46-prototipo-inicio.md`, **aguardando aprovação**.
 - [x] CI (`.github/workflows/ci-api.yml`), `apps/api/Dockerfile`,
       `apps/api/.dockerignore`, `.gitleaks.toml` e o plugin
       `dependency-check-maven` do `pom.xml`.

@@ -303,7 +303,8 @@ class ParcelaListagemIT extends OrdemServicoItemSuporte {
 
   private void pagar(long parcela, String valor) {
     jdbcTemplate.update(
-        "INSERT INTO pagamentos (parcela_id, valor, forma_pagamento) VALUES (?, ?, 'PIX')",
+        "INSERT INTO pagamentos (parcela_id, valor, forma_pagamento, data_pagamento) "
+            + "VALUES (?, ?, 'PIX', CURRENT_DATE)",
         parcela,
         new BigDecimal(valor));
   }

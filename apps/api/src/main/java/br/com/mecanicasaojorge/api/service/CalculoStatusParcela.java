@@ -23,6 +23,14 @@ final class CalculoStatusParcela {
 
   private CalculoStatusParcela() {}
 
+  /**
+   * Unica definicao do saldo: previsto menos pago, nunca negativo. Aceita tambem somas de varias
+   * parcelas, desde que todas estejam em aberto (nelas o piso em zero nunca atua).
+   */
+  static BigDecimal saldo(BigDecimal valorPrevisto, BigDecimal valorPago) {
+    return valorPrevisto.subtract(valorPago).max(BigDecimal.ZERO);
+  }
+
   static StatusParcela calcular(
       BigDecimal valorPrevisto, BigDecimal valorPago, LocalDate vencimento, LocalDate hoje) {
     return classificar(
