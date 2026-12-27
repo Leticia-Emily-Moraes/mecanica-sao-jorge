@@ -47,6 +47,7 @@ export default function LancamentoScreen(): ReactElement {
             onRetry={lancamento.tentarNovamente}
             secondaryLabel={t('fin.detalhe.voltarLista')}
             onSecondaryPress={voltar}
+            focusTitle
           />
         ) : null}
 
@@ -57,6 +58,7 @@ export default function LancamentoScreen(): ReactElement {
             message={t('fin.detalhe.naoEncontradoTexto')}
             actionLabel={t('fin.detalhe.voltarLista')}
             onAction={voltar}
+            focusTitle
           />
         ) : null}
 

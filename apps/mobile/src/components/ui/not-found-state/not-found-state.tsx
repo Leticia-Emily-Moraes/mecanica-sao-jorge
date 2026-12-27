@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { StateIllustration, type StateIconName } from '@/components/ui/state-illustration';
+import { useFocusOnMount } from '@/hooks/use-focus-on-mount';
 
 import { styles, visual } from './not-found-state.styles';
 
@@ -12,6 +13,8 @@ export interface NotFoundStateProps {
   readonly actionLabel: string;
   readonly onAction: () => void;
   readonly icon?: StateIconName;
+  /** Leva o foco do leitor ao título quando o estado aparece. */
+  readonly focusTitle?: boolean;
 }
 
 /**
@@ -24,7 +27,10 @@ export function NotFoundState({
   actionLabel,
   onAction,
   icon = 'search-outline',
+  focusTitle = false,
 }: NotFoundStateProps): ReactElement {
+  const titleRef = useFocusOnMount(focusTitle);
+
   return (
     <View testID="not-found-state" style={styles.container}>
       <View style={styles.illustration}>
@@ -35,6 +41,7 @@ export function NotFoundState({
           titleGap={visual.titleGap}
           messageGap={visual.messageGap}
           titleIsHeader
+          titleRef={titleRef}
         />
       </View>
       <View style={styles.actions}>
