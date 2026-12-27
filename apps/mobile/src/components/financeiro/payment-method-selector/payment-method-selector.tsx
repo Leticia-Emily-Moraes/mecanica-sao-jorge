@@ -6,9 +6,8 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import type { FormaDePagamento } from '@/hooks/use-payment-form';
 import type { ChaveTexto } from '@/i18n/strings';
 import { t } from '@/i18n/strings';
-import { color, iconSize } from '@/theme/tokens';
 
-import { styles } from './payment-method-selector.styles';
+import { styles, visual } from './payment-method-selector.styles';
 
 const ROTULOS: Readonly<Record<FormaDePagamento, ChaveTexto>> = {
   DINHEIRO: 'fin.pagamento.formaDinheiro',
@@ -58,7 +57,11 @@ export const PaymentMethodSelector = forwardRef<Text, PaymentMethodSelectorProps
         {errorMessage === undefined ? null : (
           <View style={styles.errorRow}>
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Ionicons name="warning-outline" size={iconSize.button} color={color.text.error} />
+              <Ionicons
+                name="warning-outline"
+                size={visual.errorIconSize}
+                color={visual.errorColor}
+              />
             </View>
             <Text
               ref={ref}

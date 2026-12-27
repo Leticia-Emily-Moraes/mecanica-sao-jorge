@@ -1,6 +1,8 @@
 import { StyleSheet } from 'react-native';
 
-import { color, spacing, typography } from '@/theme/tokens';
+import { color, iconSize, spacing, typography } from '@/theme/tokens';
+
+export const visual = { errorIconSize: iconSize.button, errorColor: color.text.error } as const;
 
 export const styles = StyleSheet.create({
   container: {

@@ -9,9 +9,8 @@ import { mascararDia } from '@/formatters/order-date';
 import { useAnnounce } from '@/hooks/use-announce';
 import type { ErrosDePeriodo, PeriodoDigitado } from '@/hooks/use-entry-list';
 import { t } from '@/i18n/strings';
-import { color, iconSize } from '@/theme/tokens';
 
-import { styles } from './period-filter.styles';
+import { styles, visual } from './period-filter.styles';
 
 export interface PeriodFilterRef {
   /** Leva o foco ao campo "De" ("Ajustar o período"). */
@@ -75,7 +74,11 @@ function PeriodFilterComponent(
         {erro === undefined ? null : (
           <View style={styles.errorRow}>
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Ionicons name="warning-outline" size={iconSize.button} color={color.text.error} />
+              <Ionicons
+                name="warning-outline"
+                size={visual.errorIconSize}
+                color={visual.errorColor}
+              />
             </View>
             <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>
               {erro}

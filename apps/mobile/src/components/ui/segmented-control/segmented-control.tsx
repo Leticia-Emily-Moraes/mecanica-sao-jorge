@@ -2,10 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import type { ReactElement } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { color, iconSize } from '@/theme/tokens';
 import { useFocusRing } from '@/theme/use-focus-ring';
 
-import { SEGMENT_SLOP, styles } from './segmented-control.styles';
+import { SEGMENT_SLOP, styles, visual } from './segmented-control.styles';
 
 export interface SegmentedOption<Value extends string> {
   readonly value: Value;
@@ -97,7 +96,7 @@ function Segment({
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           >
-            <Ionicons name="checkmark" size={iconSize.button} color={color.text.onBrand} />
+            <Ionicons name="checkmark" size={visual.checkSize} color={visual.checkColor} />
           </View>
         ) : null}
         <Text style={[styles.label, selected && styles.labelSelected]}>{label}</Text>

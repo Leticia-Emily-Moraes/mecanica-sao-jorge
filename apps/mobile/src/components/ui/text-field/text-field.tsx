@@ -99,9 +99,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
           detailedError && hasError && styles.inputRowTinted,
         ]}
       >
-        {prefix !== undefined && value !== '' ? (
-          <Text style={styles.prefix}>{prefix}</Text>
-        ) : null}
+        {prefix !== undefined && value !== '' ? <Text style={styles.prefix}>{prefix}</Text> : null}
         <TextInput
           ref={ref}
           value={value}

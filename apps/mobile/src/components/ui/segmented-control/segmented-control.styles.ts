@@ -6,6 +6,7 @@ import {
   focusRingOffset,
   focusRingRadius,
   focusRingWidth,
+  iconSize,
   minTouchTarget,
   radius,
   size,
@@ -17,6 +18,8 @@ const SEGMENT_HEIGHT = size.button - 2 * (spacing.xs + borderWidth.hairline);
 const SLOP = (minTouchTarget - SEGMENT_HEIGHT) / 2;
 
 export const SEGMENT_SLOP = { top: SLOP, bottom: SLOP };
+
+export const visual = { checkSize: iconSize.button, checkColor: color.text.onBrand } as const;
 
 export const styles = StyleSheet.create({
   group: {

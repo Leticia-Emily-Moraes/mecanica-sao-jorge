@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { esquecerParcelaSelecionada, selecionarParcela } from '@/navigation/selected-parcel';
-import { fakeParcel } from '@/test-utils/fake-parcel';
+import { fakePageOfParcels, fakeParcel } from '@/test-utils/fake-parcel';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 import { renderWithSafeArea } from '@/test-utils/render-with-safe-area';
 
@@ -147,12 +147,15 @@ describe('PagamentoScreen', () => {
     enviar();
     expect(await screen.findByText(/Seus dados foram mantidos/)).toBeTruthy();
     expect(screen.getByDisplayValue('10')).toBeTruthy();
-    fetchMock.mockResolvedValue(fakeResponse(201, REGISTRADO));
+    // Antes de reenviar, a tela relê a parcela em aberto.
+    fetchMock
+      .mockResolvedValueOnce(fakeResponse(200, fakePageOfParcels([fakeParcel()])))
+      .mockResolvedValueOnce(fakeResponse(201, REGISTRADO));
 
     fireEvent.press(screen.getByRole('button', { name: 'Tentar novamente' }));
 
     await waitFor(() => expect(mockRouter.dismissTo).toHaveBeenCalledTimes(1));
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it('should show that the parcel is not found on 404', async () => {
