@@ -22,13 +22,7 @@ function renderMenuTabBar(props: MenuTabBarProps = {}): ReturnType<typeof render
   );
 }
 
-const ROTULOS = [
-  'Início',
-  'Ordens',
-  'Clientes',
-  'Catálogo',
-  'Financeiro',
-];
+const ROTULOS = ['Início', 'Ordens', 'Clientes', 'Catálogo', 'Financeiro'];
 
 // O Jest do React Native parte de 750 de largura e fonte 200%: cada caso fixa a janela.
 const mockWindowDimensions = jest.fn();

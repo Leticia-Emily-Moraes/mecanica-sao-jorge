@@ -1,9 +1,8 @@
-import type { ReactElement } from 'react';
-import { View } from 'react-native';
+import type { ReactElement, Ref } from 'react';
+import { type Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { StateIllustration, type StateIconName } from '@/components/ui/state-illustration';
-import { useFocusOnMount } from '@/hooks/use-focus-on-mount';
 
 import { styles, visual } from './not-found-state.styles';
 
@@ -13,8 +12,8 @@ export interface NotFoundStateProps {
   readonly actionLabel: string;
   readonly onAction: () => void;
   readonly icon?: StateIconName;
-  /** Leva o foco do leitor ao título quando o estado aparece. */
-  readonly focusTitle?: boolean;
+  /** Para a tela levar o foco do leitor ao título. */
+  readonly titleRef?: Ref<Text>;
 }
 
 /**
@@ -27,10 +26,8 @@ export function NotFoundState({
   actionLabel,
   onAction,
   icon = 'search-outline',
-  focusTitle = false,
+  titleRef,
 }: NotFoundStateProps): ReactElement {
-  const titleRef = useFocusOnMount(focusTitle);
-
   return (
     <View testID="not-found-state" style={styles.container}>
       <View style={styles.illustration}>
