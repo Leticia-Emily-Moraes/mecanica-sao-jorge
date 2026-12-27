@@ -42,7 +42,7 @@ describe('InstallmentRow', () => {
 
     const linha = screen.getByLabelText(
       'Marina Exemplo, ordem de serviço 0127, parcela 2 de 3, vence em 5 de novembro de 2026, ' +
-        'R$ 350,00, Atrasado.',
+        'R$ 350,00, Atrasada.',
     );
     expect(linha.props.accessible).toBe(true);
     expect(linha.props.onPress).toBeUndefined();
@@ -50,7 +50,7 @@ describe('InstallmentRow', () => {
   });
 
   it.each([
-    ['ATRASADO', 'Atrasado', color.text.overdue, color.text.overdue],
+    ['ATRASADO', 'Atrasada', color.text.overdue, color.text.overdue],
     ['PARCIAL', 'Parcial', color.text.partial, color.text.primary],
     ['PENDENTE', 'Pendente', color.text.secondary, color.text.primary],
   ] as const)(
