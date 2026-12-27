@@ -17,11 +17,18 @@ O que existe hoje:
 - **Abertura do app** (`app/index.tsx`): carregando com o texto visível
   "Carregando sessão…" e erro de tela cheia com "Tentar novamente" e
   "Entrar novamente" quando a sessão salva não pode ser lida;
-- **Início** (`app/(menu)/inicio.tsx`, F41): destino pós-login. Sem módulo
-  programado ainda, mostra o cabeçalho com o botão de usuário, o estado vazio
-  e a tab bar de 5 itens (F47: Início, Ordens, Clientes, Catálogo, Financeiro;
-  só Financeiro segue desabilitado). Com fonte ampliada em tela estreita a
-  barra quebra em duas linhas;
+- **Início** (`app/(menu)/inicio.tsx`, F41 e F53): destino pós-login, com o
+  cabeçalho, o botão de usuário, a seção **Garagem** e a tab bar de 5 itens
+  (F47: Início, Ordens, Clientes, Catálogo, Financeiro; só Financeiro segue
+  desabilitado). Com fonte ampliada em tela estreita a barra quebra em duas
+  linhas. A Garagem lista as vagas que a API devolve, ocupa (cliente, veículo,
+  confirmação) e libera (confirmação); relê ao voltar à tela e ao puxar a
+  lista, sem tempo real. **Depende da API de vagas (F48, `/api/v1/vagas`)**:
+  sem ela a seção mostra o erro de carga. Especificação em
+  [`docs/design/F53-especificacao-garagem.md`](../../docs/design/F53-especificacao-garagem.md).
+  O fluxo contra a API real é `npm test -- qa/f53-real-api`, com `QA_F53_API`
+  (com `/api/v1`), `QA_F53_EMAIL` e `QA_F53_SENHA` no ambiente e banco
+  descartável com a garagem livre; sem as variáveis o teste é ignorado;
 - **Ordens de Serviço** (`app/(menu)/ordens-servico`, F42): lista com filtro por
   status, busca por cliente ou placa e paginação, e criação de OS. Sem detalhe
   ainda: o cartão não tem toque. Paridade com a F28 e capturas em

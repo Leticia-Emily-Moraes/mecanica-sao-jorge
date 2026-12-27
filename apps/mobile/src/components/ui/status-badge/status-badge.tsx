@@ -14,6 +14,7 @@ export type StatusTone =
   | 'inProgress'
   | 'success'
   | 'neutral'
+  | 'filled'
   | 'lowStock'
   | 'active'
   | 'inactive';
