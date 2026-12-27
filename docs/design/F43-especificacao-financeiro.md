@@ -16,6 +16,10 @@ Autoria: ESQUADRO, 2026-12-26. Base: branch `feat/f43-front-mobile-de-financeiro
 - Comparação visual: só os estados preenchidos de FR1 e FL1 contra `F43-capturas-app/`, além de FP1. Os demais estados não foram comparados lado a lado, e Android não foi verificado. A paridade (critério 28) segue aberta.
 - A seção 4 em diante continua sendo o alvo; onde o app difere, vale a tabela da seção 9 (V19 a V24).
 
+### 0.2 Comparação com o F29 (`0cf1114`)
+
+A lista atual de divergências, tela a tela, está em `F43-divergencias-f29.md` e prevalece sobre 0.1. Mudou desde então: a barra de abas com cinco itens já está na branch (V13 superada) e o `POST`, o filtro `tipo` e a parcela no detalhe seguem bloqueados no contrato. A revisão humana pede ícone de marcação na forma de pagamento (complementa V22).
+
 ## 1. O que foi lido
 
 - Figma `FPdB8RymAnN81pbKfizdzE`, página `20:2132`, seção `356:7911`: 32 frames, 5 anotações e o componente de status `356:7931`. Somente leitura, nada alterado.
