@@ -19,6 +19,14 @@ export function EntryDetails({ lancamento, onAbrirOs }: EntryDetailsProps): Reac
   const valor = formatarMoeda(lancamento.valor);
   const descricao = lancamento.descricao?.trim() || null;
   const { origem } = lancamento;
+  const data = formatarDia(lancamento.data);
+  const titulo =
+    descricao ??
+    (origem === null
+      ? t('fin.lancamentos.tituloManual')
+      : t('fin.lancamentos.tituloPagamento', {
+          numero: formatarNumeroDaOs(origem.ordemServicoId),
+        }));
 
   const linhas: InfoRow[] = [
     {
@@ -33,17 +41,25 @@ export function EntryDetails({ lancamento, onAbrirOs }: EntryDetailsProps): Reac
         valor,
       }),
     },
-    { label: t('fin.detalhe.data'), value: formatarDia(lancamento.data) },
-    {
-      label: t('fin.detalhe.descricao'),
-      value: descricao ?? t('fin.lancamentos.semDescricao'),
-      muted: descricao === null,
-    },
+    { label: t('fin.detalhe.data'), value: data },
+    { label: t('fin.detalhe.descricao'), value: titulo },
   ];
-  if (origem !== null) {
+  if (origem === null) {
+    linhas.push({ label: t('fin.detalhe.origem'), value: t('fin.detalhe.origemManual') });
+  } else {
     linhas.push(
       { label: t('fin.detalhe.origem'), value: t('fin.detalhe.origemPagamento') },
-      { label: t('fin.detalhe.ordem'), value: `#${formatarNumeroDaOs(origem.ordemServicoId)}` },
+      // O lançamento copia valor e data do pagamento que o gerou.
+      {
+        label: t('fin.detalhe.pagamento'),
+        value: t('fin.detalhe.pagamentoValorData', { valor, data }),
+      },
+      {
+        label: t('fin.detalhe.ordem'),
+        value: t('fin.detalhe.numeroOs', {
+          numero: formatarNumeroDaOs(origem.ordemServicoId),
+        }),
+      },
     );
   }
 
