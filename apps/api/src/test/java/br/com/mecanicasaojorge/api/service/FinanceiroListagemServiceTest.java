@@ -46,8 +46,7 @@ class FinanceiroListagemServiceTest {
   @BeforeEach
   void preparar() {
     service =
-        new FinanceiroService(
-            financeiroRepository, new FinanceiroMapperImpl(), Clock.systemUTC());
+        new FinanceiroService(financeiroRepository, new FinanceiroMapperImpl(), Clock.systemUTC());
   }
 
   @Test
@@ -95,15 +94,13 @@ class FinanceiroListagemServiceTest {
 
     service.listar(DIA, DIA, null, 2, 100);
 
-    verify(financeiroRepository)
-        .buscarPorPeriodo(eq(DIA), eq(DIA), isNull(), paginacao.capture());
+    verify(financeiroRepository).buscarPorPeriodo(eq(DIA), eq(DIA), isNull(), paginacao.capture());
     assertThat(paginacao.getValue()).isEqualTo(PageRequest.of(2, 100));
   }
 
   @Test
   void shouldPassTypeToTheQueryWhenItIsInformed() {
-    when(financeiroRepository.buscarPorPeriodo(
-            isNull(), isNull(), eq(TipoLancamento.SAIDA), any()))
+    when(financeiroRepository.buscarPorPeriodo(isNull(), isNull(), eq(TipoLancamento.SAIDA), any()))
         .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 
     assertThat(service.listar(null, null, TipoLancamento.SAIDA, 0, 20).itens()).isEmpty();

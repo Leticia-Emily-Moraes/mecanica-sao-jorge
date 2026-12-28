@@ -73,8 +73,7 @@ class PagamentoIdempotenciaIT extends OrdemServicoItemSuporte {
 
     for (var resposta :
         List.of(
-            pagar(parcela, CORPO.replace("PIX", "DINHEIRO"), chave),
-            pagar(outra, CORPO, chave))) {
+            pagar(parcela, CORPO.replace("PIX", "DINHEIRO"), chave), pagar(outra, CORPO, chave))) {
       assertThat(resposta.getStatus()).isEqualTo(422);
       assertThat(texto(resposta))
           .contains("\"codigo\":\"CHAVE_IDEMPOTENCIA_REUTILIZADA\"")
@@ -138,8 +137,7 @@ class PagamentoIdempotenciaIT extends OrdemServicoItemSuporte {
   private void assertUmRecebimento() {
     assertThat(contar("pagamentos")).isEqualTo(1);
     assertThat(contar("financeiro")).isEqualTo(1);
-    assertThat(
-            jdbcTemplate.queryForObject("SELECT SUM(valor) FROM financeiro", BigDecimal.class))
+    assertThat(jdbcTemplate.queryForObject("SELECT SUM(valor) FROM financeiro", BigDecimal.class))
         .isEqualByComparingTo("100.00");
   }
 
@@ -152,8 +150,7 @@ class PagamentoIdempotenciaIT extends OrdemServicoItemSuporte {
     return ultimoId("parcelas");
   }
 
-  private MockHttpServletResponse pagar(long parcela, String corpo, String chave)
-      throws Exception {
+  private MockHttpServletResponse pagar(long parcela, String corpo, String chave) throws Exception {
     var requisicao =
         post("/api/v1/parcelas/" + parcela + "/pagamentos")
             .with(usuario())

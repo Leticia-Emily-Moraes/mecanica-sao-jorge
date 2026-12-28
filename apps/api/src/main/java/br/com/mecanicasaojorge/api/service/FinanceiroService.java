@@ -71,8 +71,7 @@ public class FinanceiroService {
       throw new DataLancamentoFuturaException();
     }
     if (envio != null) {
-      Optional<Financeiro> anterior =
-          financeiroRepository.findByChaveIdempotencia(envio.chave());
+      Optional<Financeiro> anterior = financeiroRepository.findByChaveIdempotencia(envio.chave());
       if (anterior.isPresent()) {
         return repetir(anterior.get(), envio, usuarioId);
       }
@@ -94,9 +93,7 @@ public class FinanceiroService {
         throw corrida;
       }
       Financeiro vencedor =
-          financeiroRepository
-              .findByChaveIdempotencia(envio.chave())
-              .orElseThrow(() -> corrida);
+          financeiroRepository.findByChaveIdempotencia(envio.chave()).orElseThrow(() -> corrida);
       return repetir(vencedor, envio, usuarioId);
     }
     LOG.info(
@@ -108,8 +105,7 @@ public class FinanceiroService {
   }
 
   /** Lancamento e imutavel (ADR-064): a resposta remontada e igual a do envio original. */
-  private LancamentoResponse repetir(
-      Financeiro original, Idempotencia envio, String usuarioId) {
+  private LancamentoResponse repetir(Financeiro original, Idempotencia envio, String usuarioId) {
     envio.conferir(original.getHashConteudo());
     LOG.info(
         "financeiro.criar resultado=repetido lancamentoId={} usuarioId={}",
@@ -132,8 +128,7 @@ public class FinanceiroService {
             page,
             size,
             Sort.unsorted(),
-            pageable ->
-                financeiroRepository.buscarPorPeriodo(dataInicio, dataFim, tipo, pageable));
+            pageable -> financeiroRepository.buscarPorPeriodo(dataInicio, dataFim, tipo, pageable));
     LOG.info(
         "financeiro.listar dataInicio={} dataFim={} tipo={} itens={}",
         dataInicio,

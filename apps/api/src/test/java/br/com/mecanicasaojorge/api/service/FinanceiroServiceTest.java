@@ -204,8 +204,7 @@ class FinanceiroServiceTest {
     FinanceiroDetalheResponse resposta = service.detalhar(1L);
 
     assertThat(resposta.origem())
-        .isEqualTo(
-            new FinanceiroDetalheResponse.Origem(7L, 12L, new ParcelaOrigemResponse(2, 3)));
+        .isEqualTo(new FinanceiroDetalheResponse.Origem(7L, 12L, new ParcelaOrigemResponse(2, 3)));
     assertThat(resposta.tipo()).isEqualTo(TipoLancamento.ENTRADA);
     assertThat(resposta.valor()).isEqualByComparingTo("1500.50");
     assertThat(resposta.data()).isEqualTo(LocalDate.of(2026, 11, 5));

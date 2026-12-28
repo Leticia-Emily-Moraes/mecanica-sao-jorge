@@ -121,7 +121,8 @@ public class ParcelaPagamentoController {
           "formaPagamento aceita DINHEIRO, PIX, CARTAO ou BOLETO. data e opcional (AAAA-MM-DD, "
               + "hoje em America/Sao_Paulo) e nao pode ser futura. Pagamento e lancamento sao "
               + "gravados juntos ou nenhum. Nao ha edicao nem estorno. Idempotency-Key opcional "
-              + "(UUID): a mesma chave com o mesmo conteudo devolve a resposta original sem gravar.")
+              + "(UUID): a mesma chave com o mesmo conteudo devolve a resposta original "
+              + "sem gravar.")
   @io.swagger.v3.oas.annotations.parameters.RequestBody(
       required = true,
       content =

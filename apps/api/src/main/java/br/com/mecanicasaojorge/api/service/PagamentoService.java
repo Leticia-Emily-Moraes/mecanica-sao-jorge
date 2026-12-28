@@ -70,10 +70,7 @@ public class PagamentoService {
    */
   @Transactional
   public PagamentoResponse registrar(
-      Long parcelaId,
-      PagamentoCreateRequest request,
-      String chaveIdempotencia,
-      String usuarioId) {
+      Long parcelaId, PagamentoCreateRequest request, String chaveIdempotencia, String usuarioId) {
     LocalDate hoje = LocalDate.now(clock.withZone(FUSO_DA_OFICINA));
     LocalDate data = request.data() == null ? hoje : request.data();
     BigDecimal valor = emReais(request.valor());
@@ -91,8 +88,7 @@ public class PagamentoService {
     BigDecimal previsto = emReais(parcela.getValorPrevisto());
     // Antes do saldo: o reenvio de um recebimento que quitou a parcela nao pode virar 422.
     if (envio != null) {
-      Optional<Pagamento> anterior =
-          pagamentoRepository.findByChaveIdempotencia(envio.chave());
+      Optional<Pagamento> anterior = pagamentoRepository.findByChaveIdempotencia(envio.chave());
       if (anterior.isPresent()) {
         return repetir(anterior.get(), envio, parcela, previsto, usuarioId);
       }
@@ -142,9 +138,7 @@ public class PagamentoService {
         original.getId(),
         usuarioId);
     return pagamentoMapper.toResponse(
-        original,
-        lancamentoId,
-        estado(parcela, previsto, pago, original.getStatusResposta()));
+        original, lancamentoId, estado(parcela, previsto, pago, original.getStatusResposta()));
   }
 
   /** Mesma chave gravada ao mesmo tempo em outra parcela: o lock nao cobre, o indice sim. */
