@@ -106,8 +106,9 @@ test('text keys are unique and follow fin.componente.texto', () => {
 
 test('API facts written in the spec match the code', () => {
   const finance = read(api + 'controller/FinanceiroController.java');
-  assert.doesNotMatch(finance, /@PostMapping/);
-  assert.doesNotMatch(finance, /RequestParam[^;{]*\btipo\b/);
+  assert.match(finance, /@PostMapping/);
+  assert.match(finance, /TipoLancamento tipo,/);
+  assert.match(finance, /Idempotency-Key/);
   assert.match(finance, /"\/api\/v1\/financeiro"/);
   const payment = read(api + 'controller/ParcelaPagamentoController.java');
   assert.match(payment, /pagamentos/);
@@ -136,7 +137,7 @@ test('badge icons in the spec match the status badge', () => {
   }
 });
 
-test('app texts match the spec, and only manual entry and type filter are missing', () => {
+test('app texts match the spec in both directions', () => {
   const code = Object.fromEntries(
     [...read(app + 'i18n/finance-strings.ts').matchAll(/'(fin\.\w+\.\w+)':\s*'([^']*)'/g)].map((m) => [m[1], m[2]]),
   );
@@ -144,6 +145,5 @@ test('app texts match the spec, and only manual entry and type filter are missin
     [...spec.matchAll(/^\| `(fin\.\w+\.\w+)` \| ([^|]+) \|$/gm)].map((m) => [m[1], m[2]]),
   );
   for (const [key, value] of Object.entries(code)) assert.equal(documented[key], value, key);
-  const pending = /^fin\.(manual\.\w+|lancamentos\.(novo|registrado|filtro\w+))$/;
-  assert.deepEqual(Object.keys(documented).filter((key) => !(key in code) && !pending.test(key)), []);
+  assert.deepEqual(Object.keys(documented).filter((key) => !(key in code)), []);
 });
