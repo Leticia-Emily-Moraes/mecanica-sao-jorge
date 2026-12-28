@@ -21,8 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Contrato de erro do {@link LancamentoManualRequest} com o handler global. Usa uma rota de sonda
- * porque o {@code POST /api/v1/financeiro} ainda nao existe: nao prova o endpoint, a gravacao nem a
- * autenticacao.
+ * para isolar a validacao: o endpoint, a gravacao e a autenticacao ficam no {@code
+ * LancamentoManualIT}.
  */
 class LancamentoManualContratoTest {
 

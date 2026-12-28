@@ -54,7 +54,8 @@ class CodigoErroTest {
             "LANCAMENTO_NAO_ENCONTRADO",
             "VAGA_NAO_ENCONTRADA",
             "VAGA_OCUPADA",
-            "VEICULO_EM_OUTRA_VAGA");
+            "VEICULO_EM_OUTRA_VAGA",
+            "CHAVE_IDEMPOTENCIA_REUTILIZADA");
   }
 
   @Test

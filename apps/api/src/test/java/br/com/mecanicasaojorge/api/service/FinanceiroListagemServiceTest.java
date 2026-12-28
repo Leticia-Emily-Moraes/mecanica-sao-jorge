@@ -19,6 +19,7 @@ import br.com.mecanicasaojorge.api.mapper.FinanceiroMapperImpl;
 import br.com.mecanicasaojorge.api.repository.FinanceiroRepository;
 import br.com.mecanicasaojorge.api.repository.LancamentoComOrigem;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,7 +45,9 @@ class FinanceiroListagemServiceTest {
 
   @BeforeEach
   void preparar() {
-    service = new FinanceiroService(financeiroRepository, new FinanceiroMapperImpl());
+    service =
+        new FinanceiroService(
+            financeiroRepository, new FinanceiroMapperImpl(), Clock.systemUTC());
   }
 
   @Test
