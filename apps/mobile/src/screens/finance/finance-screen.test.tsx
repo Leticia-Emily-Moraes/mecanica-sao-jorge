@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import type { EffectCallback } from 'react';
 
 import { lerParcelaSelecionada } from '@/navigation/selected-parcel';
@@ -150,5 +150,18 @@ describe('FinanceiroScreen', () => {
     renderWithSafeArea(<FinanceiroScreen />);
 
     expect(await screen.findByText('Lançamento registrado.')).toBeTruthy();
+  });
+
+  it('should render the entry confirmation inside the entry list', async () => {
+    mockParams = { aviso: 'lancamentoRegistrado', avisoId: '1' };
+    responder();
+    renderWithSafeArea(<FinanceiroScreen />);
+    await screen.findByText('1 parcela');
+
+    fireEvent.press(screen.getByRole('tab', { name: 'Lançamentos' }));
+
+    const lista = await screen.findByTestId('entry-list');
+    expect(within(lista).getByText('Lançamento registrado.')).toBeTruthy();
+    expect(screen.getAllByText('Lançamento registrado.')).toHaveLength(1);
   });
 });

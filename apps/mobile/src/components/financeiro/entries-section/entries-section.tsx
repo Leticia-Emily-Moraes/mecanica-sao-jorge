@@ -1,4 +1,4 @@
-import { type ReactElement, useRef, useState } from 'react';
+import { type ReactElement, type ReactNode, useRef, useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
 
 import { ListFooter } from '@/components/catalogo/list-footer';
@@ -28,6 +28,8 @@ type ValorDoFiltro = TipoLancamento | typeof TODOS;
 export interface EntriesSectionProps {
   readonly onAbrir: (lancamento: Lancamento) => void;
   readonly onNovo: () => void;
+  /** Aviso de resultado, no topo da lista (FL6). */
+  readonly aviso?: ReactNode;
 }
 
 function textoDoVazio({ dataInicio, dataFim }: Periodo, tipo?: TipoLancamento): string {
@@ -52,7 +54,7 @@ function textoDoVazio({ dataInicio, dataFim }: Periodo, tipo?: TipoLancamento): 
  * Lançamentos por tipo e período (F43, FL1 a FL7). Os filtros rolam junto com a
  * lista, para caber em tela pequena e com fonte ampliada.
  */
-export function EntriesSection({ onAbrir, onNovo }: EntriesSectionProps): ReactElement {
+export function EntriesSection({ onAbrir, onNovo, aviso }: EntriesSectionProps): ReactElement {
   const lista = useEntryList();
   const { estado, periodo, tipo } = lista;
   const filtroRef = useRef<PeriodFilterRef>(null);
@@ -91,6 +93,7 @@ export function EntriesSection({ onAbrir, onNovo }: EntriesSectionProps): ReactE
   const sucesso = estado.tipo === 'sucesso' ? estado : null;
   const cabecalho = (
     <View style={styles.header}>
+      {aviso}
       <PeriodFilter
         ref={filtroRef}
         valores={lista.campos}
