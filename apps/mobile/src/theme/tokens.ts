@@ -38,6 +38,8 @@ const primitiveColor = {
   deepTeal: '#2C5258',
   /** Selo AGUARDANDO PEÇA (F28), 5,02:1 com texto branco. */
   bronze: '#8A6A2F',
+  /** Valor e status em atraso (F54, `color/red/41`), 6,61:1 sobre branco. */
+  red41: '#8C4A44',
   /** Selo FINALIZADA (F28), 4,93:1 com texto branco. */
   fern: '#4D7A58',
 } as const;
@@ -76,6 +78,10 @@ export const color = {
     placeholder: primitiveColor.flint,
     /** Item inativo da tab bar (Tide), 5,76:1 sobre petro. */
     onBrandMuted: primitiveColor.tide,
+    /** Parcela em atraso (F54), 6,61:1 sobre branco. */
+    overdue: primitiveColor.red41,
+    /** Parcela paga em parte (F54), 5,02:1 sobre branco. */
+    partial: primitiveColor.bronze,
   },
   border: {
     /** Borda de campo em repouso, 3,56:1 sobre branco e 3,28:1 sobre Pampas. */
@@ -117,9 +123,12 @@ export const color = {
 
 /** Escala do Figma FPdB8: as chaves `sN` repetem o valor em px. */
 export const spacing = {
+  s2: 2,
+  s3: 3,
   xs: 4,
   s6: 6,
   sm: 8,
+  s9: 9,
   s10: 10,
   s12: 12,
   s14: 14,
@@ -180,6 +189,10 @@ export const typography = {
   rowLabel: { fontFamily: fontFamily.body, fontSize: 14 },
   rowValue: { fontFamily: fontFamily.bodyMedium, fontSize: 14 },
   badge: { fontFamily: fontFamily.bodySemiBold, fontSize: 12 },
+  /** Status em texto da parcela (F54, `373:9182`). */
+  statusText: { fontFamily: fontFamily.bodySemiBold, fontSize: 12, letterSpacing: 0.24 },
+  /** Totais do cartão de resumo (F54, `373:9169`). */
+  amount: { fontFamily: fontFamily.bodySemiBold, fontSize: 20 },
   avatarInitials: { fontFamily: fontFamily.displaySemiBold, fontSize: 32 },
   /** Iniciais do avatar de 40 das listas. */
   avatarInitialsSmall: { fontFamily: fontFamily.displaySemiBold, fontSize: 17 },
@@ -251,6 +264,9 @@ export const size = {
   skeletonShortHeight: 12,
   skeletonLongWidth: 180,
   skeletonLongHeight: 14,
+  /** Altura mínima da linha de parcela e do rodapé da lista (F54). */
+  installmentRow: 52,
+  listFooter: 44,
 } as const;
 
 /**

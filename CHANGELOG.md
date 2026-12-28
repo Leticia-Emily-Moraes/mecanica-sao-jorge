@@ -36,6 +36,17 @@ Só API até aqui. Migration V18 (`financeiro.descricao`).
 
 - Adicionado: `GET /api/v1/financeiro/{id}`, com `origem` (pagamento e OS) no lançamento automático e `null` no manual, e o erro `LANCAMENTO_NAO_ENCONTRADO` (404).
 
+### F54 — Início: seção Pagamentos pendentes (app) — branch `feat/f54-inicio-secao-pagamentos-pendentes`
+
+Depende da API de resumo das parcelas da F52, que precisa entrar na `main` antes.
+
+- **Adicionado:** abaixo da Garagem, total a receber, total em atraso e a lista das parcelas em
+  aberto (vencimento mais antigo primeiro), com próxima página ao rolar, erro com nova tentativa e
+  releitura ao voltar à tela. Só leitura: a linha não tem toque. VoiceOver e TalkBack não foram
+  conferidos em aparelho.
+- **Corrigido:** com o texto do aparelho ampliado, o rótulo dos botões quebra em linhas em vez de
+  sair cortado.
+
 ### F53 — Início: seção Garagem (app) — branch `feat/f53-inicio-secao-garagem`
 
 Depende da API de vagas da F48, que precisa entrar na `main` antes.
