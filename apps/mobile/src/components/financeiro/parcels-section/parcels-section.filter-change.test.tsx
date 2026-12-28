@@ -1,7 +1,4 @@
-/**
- * QA F43, QA-07: troca de filtro mantém a lista anterior. `it.failing` documenta
- * o defeito aberto; ao corrigir, trocar por `it`.
- */
+/** QA F43, QA-07: a troca de filtro não pode manter a lista anterior. */
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import type { EffectCallback } from 'react';
 
@@ -39,19 +36,19 @@ async function trocarFiltroCom(resposta: () => Promise<unknown>): Promise<void> 
 }
 
 describe('ParcelsSection ao trocar o filtro', () => {
-  it.failing('should hide the previous list when the new filter is still loading', async () => {
+  it('should hide the previous list when the new filter is still loading', async () => {
     await trocarFiltroCom(() => new Promise(() => undefined));
 
     expect(screen.queryByRole('button', { name: CARTAO_ANTERIOR })).toBeNull();
   });
 
-  it.failing('should offer a retry when the new filter fails to load', async () => {
+  it('should offer a retry when the new filter fails to load', async () => {
     await trocarFiltroCom(() => Promise.reject(new TypeError('sem rede')));
 
     expect(screen.queryByRole('button', { name: 'Tentar novamente' })).not.toBeNull();
   });
 
-  it.failing('should leave loading when the filter fails after an empty list', async () => {
+  it('should leave loading when the filter fails after an empty list', async () => {
     fetchMock.mockReset();
     fetchMock.mockResolvedValueOnce(fakeResponse(200, fakePageOfParcels([])));
     fetchMock.mockRejectedValue(new TypeError('sem rede'));

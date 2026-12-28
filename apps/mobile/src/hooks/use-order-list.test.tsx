@@ -1,4 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { useFocusEffect } from 'expo-router';
+import { useEffect } from 'react';
 
 import { SEARCH_DEBOUNCE_MS } from '@/config/search';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
@@ -8,6 +10,7 @@ import { useOrderList } from './use-order-list';
 
 jest.mock('./use-auth');
 jest.mock('expo-router', () => ({ useFocusEffect: jest.fn() }));
+// O caso de troca de filtro precisa do foco como no app: roda quando o efeito muda.
 
 function ordem(id: number): unknown {
   return {
@@ -60,6 +63,19 @@ describe('useOrderList', () => {
 
     expect(urls(fetchMock)[1]).toBe('/ordens-servico?status=CANCELADA&page=0&size=20');
     expect(result.current.mostrarFiltros).toBe(true);
+  });
+
+  it('should not keep the previous list when the new filter fails to load', async () => {
+    jest.mocked(useFocusEffect).mockImplementation((efeito) => useEffect(efeito, [efeito]));
+    fetchMock.mockResolvedValueOnce(pagina([1]));
+    fetchMock.mockRejectedValue(new TypeError('sem rede'));
+    const { result } = renderHook(() => useOrderList());
+    await waitFor(() => expect(result.current.estado.tipo).toBe('sucesso'));
+
+    act(() => result.current.filtrar('CANCELADA'));
+
+    await waitFor(() => expect(result.current.estado.tipo).toBe('erroConexao'));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('should call the API once when the typing pauses', async () => {
