@@ -1,6 +1,6 @@
 # F43 · Comparação lado a lado com o F29
 
-ESQUADRO, 2026-12-27, sobre o commit `3f54c6e`; capturas do app e situação atualizadas pela ORLA em 2026-12-27, sobre o commit `754bea5`. Complementa [F43-divergencias-f29.md](F43-divergencias-f29.md) e [F43-divergencias-atual.md](F43-divergencias-atual.md): os códigos G, P, R, L, D, N e E são os já registrados ali.
+ESQUADRO, 2026-12-27, sobre o commit `c2b975d`; capturas do app e situação atualizadas pela ORLA em 2026-12-27, sobre o commit `6110f14`. Complementa [F43-divergencias-f29.md](F43-divergencias-f29.md) e [F43-divergencias-atual.md](F43-divergencias-atual.md): os códigos G, P, R, L, D, N e E são os já registrados ali.
 
 ## Limites
 
@@ -15,7 +15,7 @@ Destino: **C** corrigir (ORLA) · **A** manter e registrar o aceite (quem decide
 
 ## Divergências novas
 
-| # | Onde | F29 | App em `3f54c6e` | Origem no código (`apps/mobile/src/`) | Situação em `754bea5` | Destino |
+| # | Onde | F29 | App em `c2b975d` | Origem no código (`apps/mobile/src/`) | Situação em `6110f14` | Destino |
 |---|---|---|---|---|---|---|
 | N1 | FP5, FL2, FL4 | vazio e erro centrados na área livre | bloco encostado abaixo dos filtros | `components/financeiro/section-error`; `entries-section` | corrigido, conferido em captura | C |
 | N2 | FP6 | chips inteiros com o aviso na tela | chips cortados embaixo | `components/ui/filter-chips/filter-chips.styles.ts` | corrigido, conferido em captura | C |
@@ -79,7 +79,7 @@ Capturas do QA anteriores à correção; a correção não foi reconferida em si
 | FL3 carregando | <img src="f43-capturas/fl3.png" width="260"> | <img src="F43-capturas-app/lancamentos-carregando.png" width="260"> | L9, G5 | sem divergência nova |
 | FL4 erro | <img src="f43-capturas/fl4.png" width="260"> | <img src="F43-capturas-app/lancamentos-erro.png" width="260"> | G3, G4 | N1 corrigido |
 | FL5 período invertido | <img src="f43-capturas/fl5.png" width="260"> | <img src="F43-capturas-app/lancamentos-periodo-invalido.png" width="260"> | L10, L11 | sem divergência nova |
-| FL6 lançamento registrado | <img src="f43-capturas/fl6.png" width="260"> | <img src="F43-capturas-app/lancamentos-registrado.png" width="260"> | L2, E2 | aviso movido para dentro da lista (`754bea5`); botão de fechar como em P9 |
+| FL6 lançamento registrado | <img src="f43-capturas/fl6.png" width="260"> | <img src="F43-capturas-app/lancamentos-registrado.png" width="260"> | L2, E2 | aviso movido para dentro da lista (`6110f14`); botão de fechar como em P9 |
 | FL7 data incompleta | <img src="f43-capturas/fl7.png" width="260"> | <img src="F43-capturas-app/lancamentos-data-incompleta.png" width="260"> | L10 | sem divergência nova |
 
 ### Novo lançamento

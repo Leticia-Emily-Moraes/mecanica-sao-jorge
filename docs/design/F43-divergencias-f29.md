@@ -1,8 +1,8 @@
 # F43 · Divergências entre o F29 e as telas de Financeiro
 
-Histórico. A lista vigente é [F43-divergencias-atual.md](F43-divergencias-atual.md) (commit `3b39761`); o que está abaixo sobre telas e contrato pode ter mudado.
+Histórico. A lista vigente é [F43-divergencias-atual.md](F43-divergencias-atual.md) (commit `8d1f626`); o que está abaixo sobre telas e contrato pode ter mudado.
 
-Autoria: ESQUADRO, 2026-12-26 (comparação no commit `0cf1114`). Atualizado pela ORLA em 2026-12-26 com as correções até `568ab05`.
+Autoria: ESQUADRO, 2026-12-26 (comparação no commit `63fd3c3`). Atualizado pela ORLA em 2026-12-26 com as correções até `fc1b52f`.
 
 Comparação lado a lado e divergências novas (N1 a N11, 2026-12-27): [F43-comparacao-f29.md](F43-comparacao-f29.md).
 
@@ -16,7 +16,7 @@ Comparação lado a lado e divergências novas (N1 a N11, 2026-12-27): [F43-comp
 
 Destino: **C** corrigir (ORLA) · **A** manter e registrar o aceite (quem decide) · **B** bloqueado por contrato. Nenhum item **A** está aceito ainda.
 
-Caminhos abaixo relativos a `apps/mobile/src/`. A coluna "App" descreve o que foi comparado em `0cf1114`.
+Caminhos abaixo relativos a `apps/mobile/src/`. A coluna "App" descreve o que foi comparado em `63fd3c3`.
 
 ## Comum
 
@@ -93,14 +93,14 @@ FD3: texto igual; visual não conferido.
 
 ## Novo lançamento
 
-FM1 a FM6 inteiros ausentes (tela retirada em `98b94bc`). B: depende do `POST`. Ao restaurar, comparar os seis frames.
+FM1 a FM6 inteiros ausentes (tela retirada em `81975a3`). B: depende do `POST`. Ao restaurar, comparar os seis frames.
 
 ## Estados novos, sem frame no F29 (aguardam aceite)
 
 - Registrar pagamento, 409: faixa `fin.pagamento.conflito`.
 - Registrar pagamento, reenvio depois de resposta perdida com a parcela já alterada: aviso `fin.pagamento.parcelaMudou` e "Voltar para parcelas".
 
-## Contrato (lido em `apps/api`, commit `0cf1114`)
+## Contrato (lido em `apps/api`, commit `63fd3c3`)
 
 - `FinanceiroController`: só `GET` (lista e `/{id}`). Sem `POST`: bloqueia os critérios 15 a 17.
 - A lista é paginada (`page`, `size`) e não aceita `tipo`. Filtrar no app daria resultado incompleto (C12): **bloqueio para o back-end**, parâmetro `tipo` em `GET /api/v1/financeiro`.

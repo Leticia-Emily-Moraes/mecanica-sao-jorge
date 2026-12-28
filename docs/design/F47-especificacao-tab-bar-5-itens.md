@@ -219,4 +219,4 @@ O prazo de cliente, veículo e OS segue como proposta não aprovada em `docs/sec
 
 ### 12.4 Padrão de commit (tarefa 13)
 
-Divergência registrada, sem reescrever o histórico: a branch tem commits em português sem prefixo Conventional Commits (por exemplo, `eea06ea`) e outros no padrão (`88dba57`, `56858b1`). Os commits novos seguem Conventional Commits, em inglês, sem trailer de coautor.
+Divergência registrada, sem reescrever o histórico: a branch tem commits em português sem prefixo Conventional Commits (por exemplo, `430f393`) e outros no padrão (`5fe472d`, `2be53df`). Os commits novos seguem Conventional Commits, em inglês, sem trailer de coautor.

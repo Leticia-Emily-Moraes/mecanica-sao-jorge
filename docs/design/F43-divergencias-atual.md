@@ -1,6 +1,6 @@
 # F43 · Divergências atuais entre o F29 e o código
 
-ESQUADRO, 2026-12-28. Lista vigente. Código em `62633ea` (telas sem mudança desde `754bea5`). Frames do arquivo `FPdB8RymAnN81pbKfizdzE` (seção `356:7911`) lidos e ajustados nesta data. [F43-divergencias-f29.md](F43-divergencias-f29.md) e [F43-comparacao-f29.md](F43-comparacao-f29.md) guardam o histórico; os códigos G, P, R, L, D e N são os deles, os códigos E são novos.
+ESQUADRO, 2026-12-28. Lista vigente. Código em `8ecce53` (telas sem mudança desde `6110f14`). Frames do arquivo `FPdB8RymAnN81pbKfizdzE` (seção `356:7911`) lidos e ajustados nesta data. [F43-divergencias-f29.md](F43-divergencias-f29.md) e [F43-comparacao-f29.md](F43-comparacao-f29.md) guardam o histórico; os códigos G, P, R, L, D e N são os deles, os códigos E são novos.
 
 ## O que falta fazer
 
@@ -11,7 +11,7 @@ Destino: **C** corrigir (ORLA) · **A** manter, falta o aceite · **F** resolvid
 
 ## Limites
 
-- Comparação estática: código, frames e capturas já versionadas do app (commit `754bea5`, iPhone 17, iOS 26.5). Nenhuma captura nova do app nesta rodada.
+- Comparação estática: código, frames e capturas já versionadas do app (commit `6110f14`, iPhone 17, iOS 26.5). Nenhuma captura nova do app nesta rodada.
 - Android, VoiceOver, teclado externo, fonte ampliada e largura de 360: não verificados.
 - `get_design_context` não usado.
 - O F29 segue sem aprovação registrada no repositório.
@@ -112,8 +112,8 @@ Sem pendência no código: L1 e L2 (lançamento manual e aviso), L9 (indicador c
 
 | # | Frame | Aspecto | F29 | App | Correção esperada | Destino |
 |---|---|---|---|---|---|---|
-| E3 | [FM5](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=358-9688) | estrutura | faixa de falha no topo, acima de "Tipo" | igual desde `754bea5` | nenhuma | V |
-| E4 | [FM1](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=358-9406) | estrutura | "Descrição" em uma linha | igual desde `754bea5` | nenhuma | V |
+| E3 | [FM5](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=358-9688) | estrutura | faixa de falha no topo, acima de "Tipo" | igual desde `6110f14` | nenhuma | V |
+| E4 | [FM1](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=358-9406) | estrutura | "Descrição" em uma linha | igual desde `6110f14` | nenhuma | V |
 | E5 | [FM6](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=364-9611) | texto | "A descrição pode ter no máximo 255 caracteres." | igual (limite da API) | nenhuma | F |
 | E6 | [FM3](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=358-9536) | token | seletor com borda cinza no erro | borda `color.border.error` | manter: reforça o erro | A |
 | E7 | [FM3](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=358-9536) | acessibilidade | anotação `358:10186`: erro de campo anunciado como assertivo | `polite`, com anúncio por `useAnnounce` | manter: campo compartilhado e o anúncio já é pedido | A |

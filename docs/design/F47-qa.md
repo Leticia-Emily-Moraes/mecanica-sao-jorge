@@ -77,7 +77,7 @@ A restauração da sessão só confere se há token (comportamento da F30, anter
 
 ### A5 — Baixa: convenções
 
-Aviso de lint em `apps/mobile/src/hooks/use-menu-tabs.ts:20`; commits `1ed7910` e `b1f9480` em inglês; `CHANGELOG.md` sem a F47.
+Aviso de lint em `apps/mobile/src/hooks/use-menu-tabs.ts:20`; commits `f894ba7` e `bb1f2b4` em inglês; `CHANGELOG.md` sem a F47.
 
 ## Paridade com o Figma
 

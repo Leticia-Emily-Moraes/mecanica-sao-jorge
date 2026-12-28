@@ -5,7 +5,7 @@ As rodadas anteriores estão no histórico do git deste arquivo.
 
 ## Como foi verificado
 
-- iPhone 17 (simulador), iOS 26.5, Expo Go. Código em `8205d08`.
+- iPhone 17 (simulador), iOS 26.5, Expo Go. Código em `9fc564e`.
 - API Java e MySQL 8.4 em contêineres locais (22 migrations), dados fictícios, removidos ao fim.
 - Testes `real-api`: telas do app em Jest (autenticação e navegação simuladas) chamando a API real por HTTP. Não são E2E em aparelho.
 - No simulador, as telas foram abertas por link e por um atalho temporário de código, revertido antes do commit. Nada foi tocado nem rolado à mão.
@@ -58,7 +58,7 @@ Obtido: um pagamento e uma linha em `financeiro`; log `resultado=registrado paga
 
 | Achado | Severidade | Situação |
 |---|---|---|
-| QA-12 título e campos cortados ao mudar o tamanho do texto com o app aberto | Baixa | Corrigido em `8205d08`, com teste; **não reverificado no simulador** |
+| QA-12 título e campos cortados ao mudar o tamanho do texto com o app aberto | Baixa | Corrigido em `9fc564e`, com teste; **não reverificado no simulador** |
 | QA-13 contraste do exemplo em campo com erro | Baixa | Corrigido; visto em `r4/pagamento-validacao.png`; FM3 não recapturado |
 
 QA-12, para reverificar: abrir Financeiro; sem fechar o app, `xcrun simctl ui <udid> content_size accessibility-large`; voltar à tela. Esperado: título inteiro.

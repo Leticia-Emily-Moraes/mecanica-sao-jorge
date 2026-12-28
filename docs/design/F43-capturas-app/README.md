@@ -1,7 +1,7 @@
 # F43: capturas do app
 
 Plataforma: iOS 26.5, simulador iPhone 17, Expo Go 54, API real local com dados fictícios,
-imagens reduzidas a 440 px de largura. Código: commit `754bea5`. Android não verificado.
+imagens reduzidas a 440 px de largura. Código: commit `6110f14`. Android não verificado.
 
 | Tela | Carregando | Vazio | Erro | Sucesso |
 | --- | --- | --- | --- | --- |

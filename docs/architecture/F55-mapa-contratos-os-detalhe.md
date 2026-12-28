@@ -1,7 +1,7 @@
 # F55: mapa de contratos do detalhe da OS
 
 - Autor: CARTOGRAFO (etapa 1 de 4). Data: 2026-12-24, conferido de novo após a revisão humana do mesmo dia.
-- Base: `8ca0f71` mais as alterações locais da branch. O backend é o da `origin/main` (`fbd927a`), sem alteração.
+- Base: `bf33df7` mais as alterações locais da branch. O backend é o da `origin/main` (`e5078a8`), sem alteração.
 - Itens, desconto e status: código lido e testes do backend executados contra MySQL 8.4 (seção 10). Parcelas: só leitura do ramo da F21.
 - Pendência: nos arquivos, os ADR-056 e 059 a 063 estão com `status: proposto`, e a regra da casa pede ADR aceito antes da implementação.
 - Decisões aplicadas: ADR-059 (detalhe, itens, desconto), ADR-060 (lock e total), ADR-061 (transições), ADR-062 (devolução de peças), ADR-030 (serviço e hooks), ADR-029 (rota só com id), ADR-015 (rota, tela, estilo). Sem ADR novo (seção 7).
@@ -153,7 +153,7 @@ Situação dos ajustes no código da branch:
 | H3 | Ligar o 400 ao campo certo pelo `campo` | **Parcial**: `recusaDe`, em `hooks/use-order-item-mutations.ts`, trata todo 400 como quantidade inválida, até o de `servicoId`, `pecaId` ou id de rota. Usar `erro.campos` |
 | H4 | Trava por `ref` em status e itens | Feito: `use-order-item-mutations.ts`, `use-change-order-status.ts` |
 | H5 | Reler a OS depois de gravar | Feito em itens: `recarregar()` em `use-order-item-editor.ts` |
-| H6 | Card da lista abre o detalhe | Feito no commit `da088a9` |
+| H6 | Card da lista abre o detalhe | Feito no commit `20eb5ff` |
 
 Falta no app, embora as tarefas estejam marcadas como concluídas: nenhum código chama `PATCH /desconto` (tarefa 9) nem `POST /parcelas` (tarefa 10, bloqueada por B1 a B4).
 
@@ -165,7 +165,7 @@ Fonte: `docs/design/F42-qa.md` e `docs/design/F42-conferencia-esquadro.md`. Situ
 
 | Defeito | Situação na branch | Critérios |
 |---|---|---|
-| A1: erro não é anunciado no iOS (`ErrorState`, `InlineAlert`) | Corrigido em `4b43251` e `8ac8d26`. Falta ouvir no VoiceOver | 4, 11, 14, 15, 19, 23, 24 |
+| A1: erro não é anunciado no iOS (`ErrorState`, `InlineAlert`) | Corrigido em `80fb3a3` e `1dfd017`. Falta ouvir no VoiceOver | 4, 11, 14, 15, 19, 23, 24 |
 | A2 e D3: barra de status some no seletor | Corrigido nas alterações locais (`picker-panel.tsx`) | 12, 13, 25 |
 | M1 e D2: borda de erro presa no `select-field` depois da escolha | **Aberto**: `focus()` liga o destaque e só um `onBlur` o desliga | 12, 13 |
 | M2: opção do seletor sem anel de foco | **Aberto**: `picker-panel.tsx` só muda o estilo ao pressionar | 24 |
