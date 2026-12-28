@@ -12,7 +12,11 @@ export const styles = StyleSheet.create({
     fontSize: typography.subtitle.fontSize,
     color: color.text.secondary,
   },
+  free: {
+    flex: 1,
+  },
   content: {
+    flexGrow: 1,
     paddingTop: spacing.s12,
     paddingBottom: spacing.md,
   },

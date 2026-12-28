@@ -4,7 +4,9 @@ import { layout, spacing } from '@/theme/tokens';
 
 export const styles = StyleSheet.create({
   container: {
+    flex: 1,
     alignItems: 'center',
+    justifyContent: 'center',
     paddingVertical: spacing.lg,
   },
   action: {

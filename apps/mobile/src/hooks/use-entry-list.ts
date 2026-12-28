@@ -19,20 +19,25 @@ export interface EntryList extends PaginatedList<Lancamento> {
   readonly errosDoPeriodo: ErrosDePeriodo;
   /** Período da última consulta. */
   readonly periodo: Periodo;
+  /** `undefined` é "Todos". */
+  readonly tipo: TipoLancamento | undefined;
+  readonly filtrarTipo: (tipo: TipoLancamento | undefined) => void;
   readonly alterarCampo: (campo: keyof PeriodoDigitado, texto: string) => void;
   /** Consulta o período digitado; inválido não chama a API e mantém a lista. */
   readonly aplicar: () => boolean;
 }
 
-/** Lançamentos por período, do mais novo ao mais antigo (a ordem é da API). */
+/** Lançamentos por tipo e período, filtrados e ordenados pela API. */
 export function useEntryList(): EntryList {
   const [campos, setCampos] = useState<PeriodoDigitado>({ de: '', ate: '' });
   const [errosDoPeriodo, setErros] = useState<ErrosDePeriodo>({});
   const [periodo, setPeriodo] = useState<Periodo>({});
 
+  const [tipo, filtrarTipo] = useState<TipoLancamento | undefined>(undefined);
+
   const listar = useCallback<ListarPagina<Lancamento>>(
-    ({ page }, token, signal) => listarLancamentos({ ...periodo, page }, token, signal),
-    [periodo],
+    ({ page }, token, signal) => listarLancamentos({ ...periodo, tipo, page }, token, signal),
+    [periodo, tipo],
   );
   const lista = usePaginatedList(listar);
 
@@ -52,5 +57,5 @@ export function useEntryList(): EntryList {
     return true;
   }, [campos]);
 
-  return { ...lista, campos, errosDoPeriodo, periodo, alterarCampo, aplicar };
+  return { ...lista, campos, errosDoPeriodo, periodo, tipo, filtrarTipo, alterarCampo, aplicar };
 }
