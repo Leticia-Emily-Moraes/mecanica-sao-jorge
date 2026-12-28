@@ -122,6 +122,24 @@ describe('EntryForm', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('should show the failure banner above the type when saving fails', async () => {
+    fetchMock.mockRejectedValue(new TypeError('sem rede'));
+    renderizar();
+
+    preencher();
+    salvar();
+    await screen.findByText(/Seus dados foram mantidos/);
+
+    const arvore = JSON.stringify(screen.toJSON());
+    expect(arvore.indexOf('Seus dados foram mantidos')).toBeLessThan(arvore.indexOf('"Tipo"'));
+  });
+
+  it('should keep the description on a single line', () => {
+    renderizar();
+
+    expect(screen.getByLabelText(/^Descrição/).props.multiline).toBe(false);
+  });
+
   it('should show the currency prefix once there is a value', () => {
     renderizar();
     expect(screen.queryByText('R$')).toBeNull();

@@ -97,6 +97,13 @@ export function EntryForm({ onSair, onRegistrado }: EntryFormProps): ReactElemen
   return (
     <CatalogFormLayout title={t('fin.manual.titulo')} onBack={voltar} guarda={guarda}>
       <View style={styles.form}>
+        {falhou ? (
+          <InlineAlert
+            message={t(jaRegistrado ? 'fin.manual.jaRegistrado' : 'fin.manual.falha')}
+            tone="warning"
+            flush
+          />
+        ) : null}
         <View style={styles.group}>
           <Text style={styles.label}>{t('fin.manual.tipo')}</Text>
           <SegmentedControl<TipoLancamento>
@@ -148,7 +155,6 @@ export function EntryForm({ onSair, onRegistrado }: EntryFormProps): ReactElemen
           placeholder={t('fin.manual.descricaoExemplo')}
           value={valores.descricao}
           onChangeText={(texto) => form.alterar('descricao', texto)}
-          multiline
           maxLength={DESCRICAO_MAXIMA}
           editable={!enviando}
           errorMessage={textoDoErro(errosDeCampo.descricao)}
@@ -167,13 +173,6 @@ export function EntryForm({ onSair, onRegistrado }: EntryFormProps): ReactElemen
           detailedError
           flush
         />
-        {falhou ? (
-          <InlineAlert
-            message={t(jaRegistrado ? 'fin.manual.jaRegistrado' : 'fin.manual.falha')}
-            tone="warning"
-            flush
-          />
-        ) : null}
         {jaRegistrado ? null : (
           <Button
             label={t(
