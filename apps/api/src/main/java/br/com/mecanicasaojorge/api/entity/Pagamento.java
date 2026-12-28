@@ -46,4 +46,16 @@ public class Pagamento {
 
   @Column(name = "data_pagamento", nullable = false)
   private LocalDate data;
+
+  /** Cabecalho {@code Idempotency-Key} do recebimento; nulo sem ele. */
+  @Column(name = "chave_idempotencia", length = 36)
+  private String chaveIdempotencia;
+
+  @Column(name = "hash_conteudo", length = 64)
+  private String hashConteudo;
+
+  /** Status da parcela respondido no envio original, so quando ha chave. */
+  @Enumerated(EnumType.STRING)
+  @Column(name = "status_resposta", length = 10)
+  private StatusParcela statusResposta;
 }

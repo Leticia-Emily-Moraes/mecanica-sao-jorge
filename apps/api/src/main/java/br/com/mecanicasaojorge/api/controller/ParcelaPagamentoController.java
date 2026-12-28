@@ -6,6 +6,7 @@ import br.com.mecanicasaojorge.api.dto.PagamentoResponse;
 import br.com.mecanicasaojorge.api.exception.ErrorResponse;
 import br.com.mecanicasaojorge.api.service.PagamentoService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -22,6 +23,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -118,7 +120,8 @@ public class ParcelaPagamentoController {
       description =
           "formaPagamento aceita DINHEIRO, PIX, CARTAO ou BOLETO. data e opcional (AAAA-MM-DD, "
               + "hoje em America/Sao_Paulo) e nao pode ser futura. Pagamento e lancamento sao "
-              + "gravados juntos ou nenhum. Nao ha edicao nem estorno.")
+              + "gravados juntos ou nenhum. Nao ha edicao nem estorno. Idempotency-Key opcional "
+              + "(UUID): a mesma chave com o mesmo conteudo devolve a resposta original sem gravar.")
   @io.swagger.v3.oas.annotations.parameters.RequestBody(
       required = true,
       content =
@@ -183,7 +186,8 @@ public class ParcelaPagamentoController {
               examples = @ExampleObject(value = EXEMPLO_409)))
   @ApiResponse(
       responseCode = "422",
-      description = "Parcela quitada ou valor maior que o saldo",
+      description =
+          "Parcela quitada, valor maior que o saldo ou Idempotency-Key usada com outro conteudo",
       content =
           @Content(
               mediaType = JSON,
@@ -194,9 +198,12 @@ public class ParcelaPagamentoController {
               }))
   public ResponseEntity<PagamentoResponse> registrar(
       @PathVariable @Positive Long id,
+      @Parameter(description = "UUID do envio, para repetir sem duplicar")
+          @RequestHeader(name = "Idempotency-Key", required = false)
+          String chaveIdempotencia,
       @Valid @RequestBody PagamentoCreateRequest request,
       @AuthenticationPrincipal Jwt jwt) {
     return ResponseEntity.status(HttpStatus.CREATED)
-        .body(pagamentoService.registrar(id, request, jwt.getSubject()));
+        .body(pagamentoService.registrar(id, request, chaveIdempotencia, jwt.getSubject()));
   }
 }

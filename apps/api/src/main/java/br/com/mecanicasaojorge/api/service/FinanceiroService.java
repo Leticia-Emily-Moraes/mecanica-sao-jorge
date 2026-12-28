@@ -212,6 +212,14 @@ public class FinanceiroService {
             .build());
   }
 
+  /** Id do lancamento de um pagamento ja gravado, para repetir a resposta do recebimento. */
+  @Transactional(propagation = Propagation.MANDATORY)
+  public Long lancamentoDoPagamento(Long pagamentoId) {
+    return financeiroRepository
+        .buscarIdPorPagamento(pagamentoId)
+        .orElseThrow(() -> new IllegalStateException("Pagamento sem lancamento: " + pagamentoId));
+  }
+
   /** Origem pelo caminho Pagamento, Parcela, OrdemServico; lancamento manual nao tem. */
   private static FinanceiroDetalheResponse.Origem origemDe(Pagamento pagamento) {
     if (pagamento == null) {

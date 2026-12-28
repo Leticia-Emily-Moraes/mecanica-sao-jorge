@@ -16,6 +16,9 @@ public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
   /** Lancamento ja gravado com a chave do cabecalho {@code Idempotency-Key}. */
   Optional<Financeiro> findByChaveIdempotencia(String chaveIdempotencia);
 
+  @Query("select f.id from Financeiro f where f.pagamento.id = :pagamentoId")
+  Optional<Long> buscarIdPorPagamento(@Param("pagamentoId") Long pagamentoId);
+
   /** Lancamento com o caminho ate a OS de origem numa consulta so; manual vem sem pagamento. */
   @Query(
       """
