@@ -49,11 +49,21 @@ test('os textos do app citados continuam no código', () => {
   assert.match(inicio[18], /'Atrasada'/);
 });
 
-test('o contrato citado confere com o controller', () => {
-  const controller = ler(
-    '../../apps/api/src/main/java/br/com/mecanicasaojorge/api/controller/FinanceiroController.java',
+test('o contrato citado na lista vigente confere com os controllers', () => {
+  const pasta = '../../apps/api/src/main/java/br/com/mecanicasaojorge/api/controller/';
+  assert.match(ler(`${pasta}FinanceiroController.java`), /@PostMapping/);
+  assert.ok(!ler(`${pasta}ParcelaController.java`).includes('"/{id}"'));
+});
+
+test('a lista vigente liga os 32 frames e dá destino a cada linha', () => {
+  const atual = ler('./F43-divergencias-atual.md');
+  const nos = new Set(
+    [...atual.matchAll(/\[F[PRLMD]\d\]\([^)]*node-id=(\d+-\d+)\)/g)].map((m) => m[1]),
   );
-  assert.ok(!controller.includes('@PostMapping'));
-  assert.ok(!/\btipo\b\s*[,)]/.test(controller));
-  assert.match(controller, /\bsize\b/);
+  assert.equal(nos.size, 32);
+  const linhas = atual.split('\n').filter((linha) => /^\| [GPRLDNE]\d+ \|/.test(linha));
+  assert.ok(linhas.length >= 30);
+  for (const linha of linhas) {
+    assert.match(linha.split('|').at(-2).trim(), /^[ACD]$/, linha);
+  }
 });
