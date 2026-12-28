@@ -2,20 +2,29 @@ package br.com.mecanicasaojorge.api.service;
 
 import br.com.mecanicasaojorge.api.dto.FinanceiroDetalheResponse;
 import br.com.mecanicasaojorge.api.dto.FinanceiroResponse;
+import br.com.mecanicasaojorge.api.dto.LancamentoManualRequest;
+import br.com.mecanicasaojorge.api.dto.LancamentoResponse;
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
 import br.com.mecanicasaojorge.api.dto.ParcelaOrigemResponse;
 import br.com.mecanicasaojorge.api.entity.Financeiro;
 import br.com.mecanicasaojorge.api.entity.Pagamento;
 import br.com.mecanicasaojorge.api.entity.Parcela;
 import br.com.mecanicasaojorge.api.entity.TipoLancamento;
+import br.com.mecanicasaojorge.api.exception.DataLancamentoFuturaException;
 import br.com.mecanicasaojorge.api.exception.FiltroInvalidoException;
 import br.com.mecanicasaojorge.api.exception.LancamentoNaoEncontradoException;
 import br.com.mecanicasaojorge.api.mapper.FinanceiroMapper;
 import br.com.mecanicasaojorge.api.repository.FinanceiroRepository;
 import br.com.mecanicasaojorge.api.repository.LancamentoComOrigem;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -30,13 +39,83 @@ public class FinanceiroService {
   private static final int TAMANHO_MAXIMO = 100;
   private static final int ANO_MAXIMO = 9999;
 
+  private static final ZoneId FUSO_DA_OFICINA = ZoneId.of("America/Sao_Paulo");
+
   private final FinanceiroRepository financeiroRepository;
   private final FinanceiroMapper financeiroMapper;
+  private final Clock clock;
 
   public FinanceiroService(
-      FinanceiroRepository financeiroRepository, FinanceiroMapper financeiroMapper) {
+      FinanceiroRepository financeiroRepository, FinanceiroMapper financeiroMapper, Clock clock) {
     this.financeiroRepository = financeiroRepository;
     this.financeiroMapper = financeiroMapper;
+    this.clock = clock;
+  }
+
+  /**
+   * Lancamento manual, sem OS nem pagamento (F32). Sem {@code @Transactional} de proposito: a
+   * gravacao e um unico insert, e quem perde a corrida pela chave precisa consultar o vencedor numa
+   * transacao nova. O log leva so ids e o tipo, nunca descricao, valor ou chave.
+   *
+   * @param request entrada ja validada pelo Bean Validation
+   * @param chaveIdempotencia cabecalho {@code Idempotency-Key}, opcional
+   * @throws DataLancamentoFuturaException data depois de hoje em Sao Paulo (400)
+   */
+  public LancamentoResponse criarManual(
+      LancamentoManualRequest request, String chaveIdempotencia, String usuarioId) {
+    BigDecimal valor = request.valor().setScale(2, RoundingMode.UNNECESSARY);
+    Idempotencia envio =
+        Idempotencia.de(
+            chaveIdempotencia, request.tipo(), valor, request.data(), request.descricao());
+    if (request.data().isAfter(LocalDate.now(clock.withZone(FUSO_DA_OFICINA)))) {
+      throw new DataLancamentoFuturaException();
+    }
+    if (envio != null) {
+      Optional<Financeiro> anterior =
+          financeiroRepository.findByChaveIdempotencia(envio.chave());
+      if (anterior.isPresent()) {
+        return repetir(anterior.get(), envio, usuarioId);
+      }
+    }
+    Financeiro lancamento;
+    try {
+      lancamento =
+          financeiroRepository.save(
+              Financeiro.builder()
+                  .tipo(request.tipo())
+                  .valor(valor)
+                  .dataMovimento(request.data())
+                  .descricao(request.descricao())
+                  .chaveIdempotencia(envio == null ? null : envio.chave())
+                  .hashConteudo(envio == null ? null : envio.hash())
+                  .build());
+    } catch (DataIntegrityViolationException corrida) {
+      if (envio == null) {
+        throw corrida;
+      }
+      Financeiro vencedor =
+          financeiroRepository
+              .findByChaveIdempotencia(envio.chave())
+              .orElseThrow(() -> corrida);
+      return repetir(vencedor, envio, usuarioId);
+    }
+    LOG.info(
+        "financeiro.criar lancamentoId={} tipo={} usuarioId={}",
+        lancamento.getId(),
+        lancamento.getTipo(),
+        usuarioId);
+    return financeiroMapper.toLancamentoManual(lancamento);
+  }
+
+  /** Lancamento e imutavel (ADR-064): a resposta remontada e igual a do envio original. */
+  private LancamentoResponse repetir(
+      Financeiro original, Idempotencia envio, String usuarioId) {
+    envio.conferir(original.getHashConteudo());
+    LOG.info(
+        "financeiro.criar resultado=repetido lancamentoId={} usuarioId={}",
+        original.getId(),
+        usuarioId);
+    return financeiroMapper.toLancamentoManual(original);
   }
 
   /**

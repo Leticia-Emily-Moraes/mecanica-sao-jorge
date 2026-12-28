@@ -13,6 +13,9 @@ import org.springframework.data.repository.query.Param;
 /** Lancamentos financeiros. A escrita passa so pelo {@code FinanceiroService} (ADR-064). */
 public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
 
+  /** Lancamento ja gravado com a chave do cabecalho {@code Idempotency-Key}. */
+  Optional<Financeiro> findByChaveIdempotencia(String chaveIdempotencia);
+
   /** Lancamento com o caminho ate a OS de origem numa consulta so; manual vem sem pagamento. */
   @Query(
       """

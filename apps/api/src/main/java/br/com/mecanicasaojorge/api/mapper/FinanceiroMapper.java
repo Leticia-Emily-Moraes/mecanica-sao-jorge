@@ -2,6 +2,7 @@ package br.com.mecanicasaojorge.api.mapper;
 
 import br.com.mecanicasaojorge.api.dto.FinanceiroDetalheResponse;
 import br.com.mecanicasaojorge.api.dto.FinanceiroResponse;
+import br.com.mecanicasaojorge.api.dto.LancamentoResponse;
 import br.com.mecanicasaojorge.api.dto.ParcelaOrigemResponse;
 import br.com.mecanicasaojorge.api.entity.Financeiro;
 import br.com.mecanicasaojorge.api.repository.LancamentoComOrigem;
@@ -19,6 +20,12 @@ public interface FinanceiroMapper {
   @Mapping(target = "origem", source = "origem")
   FinanceiroDetalheResponse toDetalhe(
       Financeiro lancamento, FinanceiroDetalheResponse.Origem origem);
+
+  /** Saida do lancamento manual, que nao tem OS nem pagamento. */
+  @Mapping(target = "data", source = "dataMovimento")
+  @Mapping(target = "ordemServicoId", ignore = true)
+  @Mapping(target = "pagamentoId", ignore = true)
+  LancamentoResponse toLancamentoManual(Financeiro lancamento);
 
   @Mapping(target = "parcela", expression = "java(parcelaDe(lancamento))")
   FinanceiroResponse toResponse(LancamentoComOrigem lancamento);

@@ -54,4 +54,11 @@ public class Financeiro {
   /** Texto livre, pode citar pessoa: nunca vai para log. Nulo no lancamento de pagamento. */
   @Column(length = 255)
   private String descricao;
+
+  /** Cabecalho {@code Idempotency-Key} do lancamento manual; nulo sem ele. */
+  @Column(name = "chave_idempotencia", length = 36)
+  private String chaveIdempotencia;
+
+  @Column(name = "hash_conteudo", length = 64)
+  private String hashConteudo;
 }
