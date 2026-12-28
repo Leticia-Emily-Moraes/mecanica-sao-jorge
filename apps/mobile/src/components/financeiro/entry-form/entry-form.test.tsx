@@ -98,6 +98,21 @@ describe('EntryForm', () => {
     expect(onRegistrado).not.toHaveBeenCalled();
   });
 
+  it('should offer only the way back when an earlier attempt already saved the entry', async () => {
+    fetchMock.mockResolvedValue(
+      fakeResponse(422, { codigo: 'CHAVE_IDEMPOTENCIA_REUTILIZADA', mensagem: 'x', erros: [] }),
+    );
+    renderizar();
+
+    preencher();
+    salvar();
+
+    expect(await screen.findByText(/Nada foi gravado de novo/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Salvar lançamento' })).toBeNull();
+    fireEvent.press(screen.getByRole('button', { name: 'Voltar para a lista' }));
+    expect(onSair).toHaveBeenCalledTimes(1);
+  });
+
   it('should leave without sending when cancelled', () => {
     renderizar();
 

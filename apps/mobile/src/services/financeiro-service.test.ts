@@ -110,6 +110,15 @@ describe('obterLancamento', () => {
 });
 
 describe('criarLancamento', () => {
+  it('should send the idempotency key when one is given', async () => {
+    fetchMock.mockResolvedValue(fakeResponse(201, { id: 50 }));
+    const entrada = { tipo: 'SAIDA', valor: 1, descricao: 'x', data: '2026-01-01' } as const;
+
+    await criarLancamento(entrada, 'tok', new AbortController().signal, 'chave-1');
+
+    expect(fetchMock.mock.calls[0][1].headers).toMatchObject({ 'Idempotency-Key': 'chave-1' });
+  });
+
   const entrada = {
     tipo: 'SAIDA' as const,
     valor: 86.9,

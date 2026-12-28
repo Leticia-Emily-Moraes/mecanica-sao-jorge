@@ -13,7 +13,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { selecionarParcela } from '@/navigation/selected-parcel';
 import FinanceiroScreen from '@/screens/finance/finance-screen';
 import PagamentoScreen from '@/screens/parcel-payment/parcel-payment-screen';
-import { listarLancamentos } from '@/services/financeiro-service';
+import { criarLancamento, listarLancamentos } from '@/services/financeiro-service';
 import { listarParcelas, registrarPagamento } from '@/services/parcelas-service';
 import { renderWithSafeArea } from '@/test-utils/render-with-safe-area';
 
@@ -260,7 +260,7 @@ suite('F43 QA telas contra a API real', () => {
     expect(await screen.findByText(/^\d+ parcelas?$/, {}, ESPERA)).toBeTruthy();
   });
 
-  it('should show the empty period without the manual entry shortcut', async () => {
+  it('should show the empty period with the manual entry shortcut', async () => {
     renderWithSafeArea(<FinanceiroScreen />);
     fireEvent.press(screen.getByRole('tab', { name: 'Lançamentos' }));
     await screen.findByText('Aplicar período', {}, ESPERA);
@@ -270,23 +270,23 @@ suite('F43 QA telas contra a API real', () => {
     await tocar('Aplicar período');
 
     expect(await screen.findByText('Nenhum lançamento no período', {}, ESPERA)).toBeTruthy();
-    // Critérios 15 a 17: não há lançamento manual.
-    expect(screen.queryByText('Novo lançamento')).toBeNull();
+    // Critério 17: o estado vazio tem o atalho do lançamento manual.
+    expect(screen.getByRole('button', { name: 'Novo lançamento' })).toBeTruthy();
   });
 
-  it('should get no manual entry route from the API', async () => {
-    const resposta = await fetchReal(`${API}/financeiro`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        tipo: 'SAIDA',
-        valor: 1,
-        descricao: 'Ficticio',
-        data: '2026-01-01',
-      }),
-    });
+  it('should record one manual entry when the same key is sent twice', async () => {
+    const enviar = (): Promise<{ id: number }> =>
+      criarLancamento(
+        { tipo: 'SAIDA', valor: 1, descricao: 'Ficticio', data: '2026-01-01' },
+        token,
+        sinal,
+        '00000000-0000-4000-8000-000000000001',
+      );
 
-    expect([404, 405]).toContain(resposta.status);
+    const primeiro = await enviar();
+    const segundo = await enviar();
+
+    expect(segundo.id).toBe(primeiro.id);
   });
 
   // Achado F43-QA-01: a resposta se perde depois de a API gravar.
@@ -304,8 +304,8 @@ suite('F43 QA telas contra a API real', () => {
 
     await tocar('Tentar novamente');
 
-    expect(await screen.findByText(/Nada foi enviado de novo/, {}, ESPERA)).toBeTruthy();
-    expect(envios).toHaveLength(1);
+    await waitFor(() => expect(mockRouter.dismissTo).toHaveBeenCalled(), ESPERA);
+    expect(envios).toHaveLength(2);
     expect((await parcelaDaApi(4)).valorPago).toBe(110);
   });
 

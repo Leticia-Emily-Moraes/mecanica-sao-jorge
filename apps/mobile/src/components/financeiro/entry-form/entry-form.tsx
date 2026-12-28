@@ -39,13 +39,15 @@ export interface EntryFormProps {
 /** "Novo lançamento" manual (F43, FM1 a FM6). Sem edição nem estorno: lançamento é imutável. */
 export function EntryForm({ onSair, onRegistrado }: EntryFormProps): ReactElement {
   const form = useEntryForm();
-  const { valores, errosDeCampo, estadoEnvio, recusas } = form;
+  const { valores, errosDeCampo, estadoEnvio, recusas, jaRegistrado } = form;
   const tipoRef = useRef<Text>(null);
   const valorRef = useRef<TextInput>(null);
   const descricaoRef = useRef<TextInput>(null);
   const dataRef = useRef<TextInput>(null);
   const enviando = estadoEnvio === 'enviando';
-  const guarda = useDiscardChangesGuard(form.temAlteracao && estadoEnvio !== 'salvo');
+  const guarda = useDiscardChangesGuard(
+    form.temAlteracao && !jaRegistrado && estadoEnvio !== 'salvo',
+  );
   const erroDoTipo = textoDoErro(errosDeCampo.tipo);
   useAnnounce(enviando ? t('fin.manual.salvando') : null);
   useAnnounce(erroDoTipo ?? null);
@@ -151,17 +153,25 @@ export function EntryForm({ onSair, onRegistrado }: EntryFormProps): ReactElemen
           errorMessage={textoDoErro(errosDeCampo.data)}
           detailedError
         />
-        {falhou ? <InlineAlert message={t('fin.manual.falha')} tone="warning" flush /> : null}
+        {falhou ? (
+          <InlineAlert
+            message={t(jaRegistrado ? 'fin.manual.jaRegistrado' : 'fin.manual.falha')}
+            tone="warning"
+            flush
+          />
+        ) : null}
+        {jaRegistrado ? null : (
+          <Button
+            label={t(
+              estadoEnvio === 'erroConexao' ? 'fin.comum.tentarNovamente' : 'fin.manual.salvar',
+            )}
+            onPress={() => void form.enviar()}
+            loading={enviando}
+            loadingLabel={t('fin.manual.salvando')}
+          />
+        )}
         <Button
-          label={t(
-            estadoEnvio === 'erroConexao' ? 'fin.comum.tentarNovamente' : 'fin.manual.salvar',
-          )}
-          onPress={() => void form.enviar()}
-          loading={enviando}
-          loadingLabel={t('fin.manual.salvando')}
-        />
-        <Button
-          label={t('fin.manual.cancelar')}
+          label={t(jaRegistrado ? 'fin.detalhe.voltarLista' : 'fin.manual.cancelar')}
           onPress={voltar}
           variant="secondary"
           disabled={enviando}
