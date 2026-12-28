@@ -77,7 +77,7 @@ class FinanceiroDetalheLogVerbosoIT extends OrdemServicoItemSuporte {
         .andExpect(jsonPath("$.itens[0].clienteNome").value(NOME_CLIENTE));
 
     assertThat(saida.getAll().substring(antes))
-        .contains("DEBUG", "financeiro.listar dataInicio=null dataFim=null itens=1")
+        .contains("DEBUG", "financeiro.listar dataInicio=null dataFim=null tipo=null itens=1")
         .doesNotContain(NOME_CLIENTE, "8765.43");
   }
 

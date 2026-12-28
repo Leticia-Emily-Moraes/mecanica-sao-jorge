@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import br.com.mecanicasaojorge.api.dto.FinanceiroResponse;
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
+import br.com.mecanicasaojorge.api.dto.ParcelaOrigemResponse;
 import br.com.mecanicasaojorge.api.entity.TipoLancamento;
 import br.com.mecanicasaojorge.api.exception.CodigoErro;
 import br.com.mecanicasaojorge.api.exception.FiltroInvalidoException;
@@ -58,7 +59,9 @@ class FinanceiroListagemServiceTest {
             7L,
             12L,
             3L,
-            "Maria Souza");
+            "Maria Souza",
+            2,
+            3);
     when(financeiroRepository.buscarPorPeriodo(isNull(), isNull(), isNull(), any()))
         .thenReturn(new PageImpl<>(List.of(lancamento), PageRequest.of(0, 20), 1));
 
@@ -75,7 +78,8 @@ class FinanceiroListagemServiceTest {
                 7L,
                 12L,
                 3L,
-                "Maria Souza"));
+                "Maria Souza",
+                new ParcelaOrigemResponse(2, 3)));
     assertThat(pagina.totalItens()).isEqualTo(1);
     assertThat(pagina.totalPaginas()).isEqualTo(1);
   }

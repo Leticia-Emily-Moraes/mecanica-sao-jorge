@@ -21,7 +21,12 @@ public record FinanceiroResponse(
     @Schema(description = "Nulo no lancamento manual", nullable = true, example = "3")
         Long clienteId,
     @Schema(description = "Nulo no lancamento manual", nullable = true, example = "Maria Souza")
-        String clienteNome) {
+        String clienteNome,
+    @Schema(
+            description = "Nula no lancamento manual",
+            nullable = true,
+            example = "{\"numero\":2,\"total\":3}")
+        ParcelaOrigemResponse parcela) {
 
   @Override
   public String toString() {

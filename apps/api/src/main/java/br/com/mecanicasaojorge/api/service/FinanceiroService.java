@@ -3,8 +3,10 @@ package br.com.mecanicasaojorge.api.service;
 import br.com.mecanicasaojorge.api.dto.FinanceiroDetalheResponse;
 import br.com.mecanicasaojorge.api.dto.FinanceiroResponse;
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
+import br.com.mecanicasaojorge.api.dto.ParcelaOrigemResponse;
 import br.com.mecanicasaojorge.api.entity.Financeiro;
 import br.com.mecanicasaojorge.api.entity.Pagamento;
+import br.com.mecanicasaojorge.api.entity.Parcela;
 import br.com.mecanicasaojorge.api.entity.TipoLancamento;
 import br.com.mecanicasaojorge.api.exception.FiltroInvalidoException;
 import br.com.mecanicasaojorge.api.exception.LancamentoNaoEncontradoException;
@@ -136,7 +138,10 @@ public class FinanceiroService {
     if (pagamento == null) {
       return null;
     }
+    Parcela parcela = pagamento.getParcela();
     return new FinanceiroDetalheResponse.Origem(
-        pagamento.getId(), pagamento.getParcela().getOrdem().getId());
+        pagamento.getId(),
+        parcela.getOrdem().getId(),
+        new ParcelaOrigemResponse(parcela.getNumero(), parcela.getTotalParcelas()));
   }
 }

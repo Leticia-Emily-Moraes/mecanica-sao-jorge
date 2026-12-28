@@ -17,7 +17,9 @@ public record LancamentoComOrigem(
     Long pagamentoId,
     Long ordemServicoId,
     Long clienteId,
-    String clienteNome) {
+    String clienteNome,
+    Integer parcelaNumero,
+    Integer parcelaTotal) {
 
   @Override
   public String toString() {

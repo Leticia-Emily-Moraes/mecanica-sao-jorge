@@ -73,7 +73,9 @@ class FinanceiroDetalheIT extends OrdemServicoItemSuporte {
         .andExpect(jsonPath("$.data").value("2026-11-05"))
         .andExpect(jsonPath("$.descricao").isEmpty())
         .andExpect(jsonPath("$.origem.pagamentoId").value(ultimoId("pagamentos")))
-        .andExpect(jsonPath("$.origem.ordemServicoId").value(os));
+        .andExpect(jsonPath("$.origem.ordemServicoId").value(os))
+        .andExpect(jsonPath("$.origem.parcela.numero").value(1))
+        .andExpect(jsonPath("$.origem.parcela.total").value(1));
 
     assertThat(consultas.getPrepareStatementCount()).isEqualTo(1);
     consultas.setStatisticsEnabled(false);

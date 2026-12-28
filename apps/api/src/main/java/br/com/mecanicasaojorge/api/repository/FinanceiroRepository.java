@@ -32,7 +32,8 @@ public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
       value =
           """
           select new br.com.mecanicasaojorge.api.repository.LancamentoComOrigem(
-            f.id, f.tipo, f.valor, f.dataMovimento, f.descricao, p.id, o.id, c.id, c.nome)
+            f.id, f.tipo, f.valor, f.dataMovimento, f.descricao, p.id, o.id, c.id, c.nome,
+            pa.numero, pa.totalParcelas)
           from Financeiro f
           left join f.pagamento p
           left join p.parcela pa
