@@ -13,7 +13,11 @@ import {
   type TipoLancamento,
   TIPOS_DE_LANCAMENTO,
 } from '@/services/financeiro-types';
-import { DESCRICAO_MAXIMA, type LancamentoValores, validarLancamento } from '@/validators/entry-form';
+import {
+  DESCRICAO_MAXIMA,
+  type LancamentoValores,
+  validarLancamento,
+} from '@/validators/entry-form';
 
 import { type FormSubmit, useFormSubmit } from './use-form-submit';
 import { useIdempotencyKey } from './use-idempotency-key';
