@@ -60,6 +60,16 @@ Causa não determinada. Não testado em aparelho nem em telas fora do Financeiro
 
 <img src="F43-capturas-qa/rodada-3/fonte-troca-com-app-aberto.png" width="260">
 
+### QA-13 (Baixa): contraste do exemplo abaixo de AA em campo vazio com erro
+
+Vem de antes da F43 (D22 da F42). Os formulários do Financeiro usam `detailedError`, que aplica o fundo de erro.
+
+1. Abrir Novo lançamento.
+2. Tocar em "Salvar lançamento" com os campos vazios.
+3. Medir o texto de exemplo sobre o fundo de erro.
+
+Esperado: 4,5:1 ou mais. Obtido: 4,46:1. Evidência: `theme/tokens.test.ts:52` (`it.failing`) e leitura de `text-field.tsx:109`; não capturado na tela.
+
 ### Situação dos achados anteriores
 
 | Achado | Situação |
