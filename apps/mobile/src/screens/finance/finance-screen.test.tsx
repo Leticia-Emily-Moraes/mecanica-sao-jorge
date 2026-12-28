@@ -129,4 +129,26 @@ describe('FinanceiroScreen', () => {
 
     expect(await screen.findByText('Pagamento registrado.')).toBeTruthy();
   });
+
+  it('should open the manual entry form from the entries tab', async () => {
+    responder();
+    renderWithSafeArea(<FinanceiroScreen />);
+    await screen.findByText('1 parcela');
+    fetchMock.mockResolvedValue(fakeResponse(200, fakePageOfEntries([fakeEntry()])));
+
+    fireEvent.press(screen.getByRole('tab', { name: 'Lançamentos' }));
+    await screen.findByText('1 lançamento');
+    fireEvent.press(screen.getByRole('button', { name: 'Novo lançamento' }));
+
+    expect(mockPush).toHaveBeenCalledWith('/financeiro/lancamentos/novo');
+  });
+
+  it('should confirm a registered entry', async () => {
+    mockParams = { aviso: 'lancamentoRegistrado', avisoId: '1' };
+    responder();
+
+    renderWithSafeArea(<FinanceiroScreen />);
+
+    expect(await screen.findByText('Lançamento registrado.')).toBeTruthy();
+  });
 });

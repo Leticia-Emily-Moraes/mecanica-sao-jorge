@@ -54,10 +54,19 @@ export default function FinanceiroScreen(): ReactElement {
           value={aba}
           onChange={setAba}
         />
+        {notice.aviso === 'lancamentoRegistrado' ? (
+          <InlineNotice
+            tone="successOutline"
+            message={t('fin.lancamentos.registrado')}
+            onDismiss={notice.dispensar}
+            dismissLabel={t('comum.aviso.dispensar')}
+          />
+        ) : null}
         {aba === 'parcelas' ? (
           <ParcelsSection onRegistrar={registrar} aviso={aviso} />
         ) : (
           <EntriesSection
+            onNovo={() => router.push('/financeiro/lancamentos/novo')}
             onAbrir={(lancamento) => router.push(`/financeiro/lancamentos/${lancamento.id}`)}
           />
         )}
