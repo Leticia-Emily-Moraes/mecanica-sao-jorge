@@ -1,7 +1,7 @@
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 
 import { FalhaDeConexaoError, RecursoNaoEncontradoError } from './api-errors';
-import { listarLancamentos, obterLancamento } from './financeiro-service';
+import { criarLancamento, listarLancamentos, obterLancamento } from './financeiro-service';
 import { SessaoExpiradaError } from './http-client';
 
 const ITEM = {
@@ -106,5 +106,32 @@ describe('obterLancamento', () => {
     fetchMock.mockResolvedValue(fakeResponse(200, { ...DETALHE, origem: { pagamentoId: 1 } }));
 
     await expect(obterLancamento(41, 'tok', signal)).rejects.toBeInstanceOf(FalhaDeConexaoError);
+  });
+});
+
+describe('criarLancamento', () => {
+  const entrada = {
+    tipo: 'SAIDA' as const,
+    valor: 86.9,
+    descricao: 'Compra fictícia',
+    data: '2026-11-12',
+  };
+
+  it('should post the entry and keep only the new id', async () => {
+    fetchMock.mockResolvedValue(fakeResponse(201, { ...DETALHE, id: 50 }));
+
+    await expect(criarLancamento(entrada, 'tok', signal)).resolves.toEqual({ id: 50 });
+
+    expect(fetchMock.mock.calls[0][0]).toBe(`${URL_BASE}/financeiro`);
+    expect(fetchMock.mock.calls[0][1].method).toBe('POST');
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual(entrada);
+  });
+
+  it('should treat a response without id as a failure', async () => {
+    fetchMock.mockResolvedValue(fakeResponse(201, {}));
+
+    await expect(criarLancamento(entrada, 'tok', signal)).rejects.toBeInstanceOf(
+      FalhaDeConexaoError,
+    );
   });
 });
