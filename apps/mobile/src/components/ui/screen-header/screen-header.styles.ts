@@ -8,7 +8,9 @@ export const styles = StyleSheet.create({
     backgroundColor: color.surface.brand,
   },
   bar: {
-    height: size.appBar,
+    // Mínima, não fixa: com a fonte ampliada o título ocupa duas linhas.
+    minHeight: size.appBar,
+    paddingVertical: spacing.xs,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.s12,

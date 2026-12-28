@@ -23,6 +23,7 @@ export type Lancamento = {
 export type OrigemDoLancamento = {
   readonly pagamentoId: number;
   readonly ordemServicoId: number;
+  readonly parcela: { readonly numero: number; readonly total: number };
 };
 
 /** Corpo de `GET /financeiro/{id}`. `origem` nula é lançamento manual. */
@@ -85,7 +86,14 @@ function isLancamento(valor: unknown): valor is Lancamento {
 }
 
 function isOrigem(valor: unknown): valor is OrigemDoLancamento {
-  return isRecord(valor) && isId(valor.pagamentoId) && isId(valor.ordemServicoId);
+  return (
+    isRecord(valor) &&
+    isId(valor.pagamentoId) &&
+    isId(valor.ordemServicoId) &&
+    isRecord(valor.parcela) &&
+    isId(valor.parcela.numero) &&
+    isId(valor.parcela.total)
+  );
 }
 
 export function isPaginaDeLancamentos(valor: unknown): valor is Pagina<Lancamento> {

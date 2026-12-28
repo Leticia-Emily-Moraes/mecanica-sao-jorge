@@ -51,4 +51,27 @@ describe('SegmentedControl', () => {
       quantidade,
     );
   });
+
+  it.each([
+    [1, 'row'],
+    [2.35, 'column'],
+  ])('should lay the segments out by the font scale (%s)', (fontScale, direcao) => {
+    const janela = jest
+      .spyOn(jest.requireActual('react-native/Libraries/Utilities/useWindowDimensions'), 'default')
+      .mockReturnValue({ width: 360, height: 740, scale: 1, fontScale });
+    render(
+      <SegmentedControl
+        label="Seção"
+        kind="tab"
+        value="a"
+        onChange={jest.fn()}
+        options={[{ value: 'a', label: 'A' }]}
+      />,
+    );
+
+    const grupo = StyleSheet.flatten<ViewStyle>(screen.getByLabelText('Seção').props.style);
+
+    expect(grupo.flexDirection).toBe(direcao);
+    janela.mockRestore();
+  });
 });

@@ -3,6 +3,9 @@ import { StyleSheet } from 'react-native';
 import {
   borderWidth,
   color,
+  focusRingOffset,
+  focusRingRadius,
+  focusRingWidth,
   minTouchTarget,
   radius,
   size,
@@ -22,6 +25,14 @@ export const styles = StyleSheet.create({
   container: {
     marginBottom: spacing.md,
   },
+  flush: {
+    marginBottom: 0,
+  },
+  // A margem negativa devolve o espaço do anel: o campo não muda de lugar.
+  ring: {
+    margin: -(focusRingWidth + focusRingOffset),
+    borderRadius: focusRingRadius,
+  },
   label: {
     fontFamily: typography.fieldLabel.fontFamily,
     fontSize: typography.fieldLabel.fontSize,
@@ -31,7 +42,8 @@ export const styles = StyleSheet.create({
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: size.field,
+    // Mínima, não fixa: com a fonte ampliada o texto não é cortado.
+    minHeight: size.field,
     borderRadius: radius.sm,
     backgroundColor: color.surface.default,
   },
@@ -48,7 +60,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: FIELD_PADDING,
   },
   inputRowMultiline: {
-    height: size.textArea,
+    minHeight: size.textArea,
     alignItems: 'flex-start',
   },
   inputRowDisabled: {

@@ -119,11 +119,19 @@ describe('ScreenHeader', () => {
     expect(tree.indexOf('"OS #0207"')).toBeLessThan(tree.indexOf('"EM ANDAMENTO"'));
   });
 
-  it('should keep the bar 56 high', () => {
+  it('should keep the bar at least 56 high without fixing its height', () => {
     renderHeader({ title: 'Perfil' });
 
-    expect(
-      StyleSheet.flatten(screen.getByTestId('screen-header-bar').props.style as TestStyle).height,
-    ).toBe(size.appBar);
+    const barra = StyleSheet.flatten(
+      screen.getByTestId('screen-header-bar').props.style as TestStyle,
+    );
+    expect(barra.minHeight).toBe(size.appBar);
+    expect(barra.height).toBeUndefined();
+  });
+
+  it('should let a long title take a second line', () => {
+    renderHeader({ title: 'Registrar pagamento' });
+
+    expect(screen.getByRole('header').props.numberOfLines).toBe(2);
   });
 });

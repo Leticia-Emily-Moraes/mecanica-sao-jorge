@@ -56,7 +56,7 @@ export function ScreenHeader({
             onPress={back.onPress}
           />
         ) : null}
-        <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>
+        <Text accessibilityRole="header" numberOfLines={2} style={styles.title}>
           {title}
         </Text>
         {/* O invólucro centraliza o selo: ele se alinha ao topo quando está solto na linha. */}

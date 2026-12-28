@@ -24,7 +24,9 @@ export function EntryDetails({ lancamento, onAbrirOs }: EntryDetailsProps): Reac
     descricao ??
     (origem === null
       ? t('fin.lancamentos.tituloManual')
-      : t('fin.lancamentos.tituloPagamento', {
+      : t('fin.detalhe.descricaoPagamento', {
+          parcela: origem.parcela.numero,
+          parcelas: origem.parcela.total,
           numero: formatarNumeroDaOs(origem.ordemServicoId),
         }));
 
@@ -53,6 +55,13 @@ export function EntryDetails({ lancamento, onAbrirOs }: EntryDetailsProps): Reac
       {
         label: t('fin.detalhe.pagamento'),
         value: t('fin.detalhe.pagamentoValorData', { valor, data }),
+      },
+      {
+        label: t('fin.detalhe.parcela'),
+        value: t('fin.detalhe.parcelaDe', {
+          parcela: origem.parcela.numero,
+          parcelas: origem.parcela.total,
+        }),
       },
       {
         label: t('fin.detalhe.ordem'),

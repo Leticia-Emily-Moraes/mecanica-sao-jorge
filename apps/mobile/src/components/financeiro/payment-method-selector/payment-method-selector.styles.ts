@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
 
-import { color, iconSize, spacing, typography } from '@/theme/tokens';
+import { color, spacing, typography } from '@/theme/tokens';
 
-export const visual = { errorIconSize: iconSize.button, errorColor: color.text.error } as const;
+export const visual = { errorIconSize: typography.badge.fontSize, errorColor: color.text.error } as const;
 
 export const styles = StyleSheet.create({
   container: {
@@ -20,8 +20,8 @@ export const styles = StyleSheet.create({
   },
   error: {
     flexShrink: 1,
-    fontFamily: typography.subtitle.fontFamily,
-    fontSize: typography.subtitle.fontSize,
+    fontFamily: typography.caption.fontFamily,
+    fontSize: typography.caption.fontSize,
     color: color.text.error,
   },
 });

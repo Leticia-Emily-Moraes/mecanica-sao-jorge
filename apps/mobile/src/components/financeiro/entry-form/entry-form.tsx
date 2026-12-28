@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { type ReactElement, useEffect, useRef } from 'react';
 import {
   AccessibilityInfo,
@@ -24,7 +25,7 @@ import {
 } from '@/hooks/use-entry-form';
 import { type ChaveTexto, t } from '@/i18n/strings';
 
-import { styles } from './entry-form.styles';
+import { styles, visual } from './entry-form.styles';
 
 const ROTULOS: Readonly<Record<TipoLancamento, ChaveTexto>> = {
   ENTRADA: 'fin.tipo.entrada',
@@ -108,14 +109,23 @@ export function EntryForm({ onSair, onRegistrado }: EntryFormProps): ReactElemen
             options={TIPOS_DE_LANCAMENTO.map((tipo) => ({ value: tipo, label: t(ROTULOS[tipo]) }))}
           />
           {erroDoTipo === undefined ? null : (
-            <Text
-              ref={tipoRef}
-              accessibilityRole="alert"
-              accessibilityLiveRegion="polite"
-              style={styles.error}
-            >
-              {erroDoTipo}
-            </Text>
+            <View style={styles.errorRow}>
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <Ionicons
+                  name="warning-outline"
+                  size={visual.errorIconSize}
+                  color={visual.errorColor}
+                />
+              </View>
+              <Text
+                ref={tipoRef}
+                accessibilityRole="alert"
+                accessibilityLiveRegion="polite"
+                style={styles.error}
+              >
+                {erroDoTipo}
+              </Text>
+            </View>
           )}
         </View>
         <TextField
@@ -126,9 +136,11 @@ export function EntryForm({ onSair, onRegistrado }: EntryFormProps): ReactElemen
           onChangeText={(texto) => form.alterar('valor', texto)}
           keyboardType="decimal-pad"
           maxLength={14}
+          prefix={t('fin.pagamento.prefixo')}
           editable={!enviando}
           errorMessage={textoDoErro(errosDeCampo.valor)}
           detailedError
+          flush
         />
         <TextField
           ref={descricaoRef}
@@ -141,6 +153,7 @@ export function EntryForm({ onSair, onRegistrado }: EntryFormProps): ReactElemen
           editable={!enviando}
           errorMessage={textoDoErro(errosDeCampo.descricao)}
           detailedError
+          flush
         />
         <TextField
           ref={dataRef}
@@ -152,6 +165,7 @@ export function EntryForm({ onSair, onRegistrado }: EntryFormProps): ReactElemen
           editable={!enviando}
           errorMessage={textoDoErro(errosDeCampo.data)}
           detailedError
+          flush
         />
         {falhou ? (
           <InlineAlert

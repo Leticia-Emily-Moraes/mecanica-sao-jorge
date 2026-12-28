@@ -21,7 +21,7 @@ export function fakeEntryDetail(mudancas: Partial<LancamentoDetalhe> = {}): Lanc
     valor: 100,
     data: '2026-11-10',
     descricao: 'Pagamento fictício',
-    origem: { pagamentoId: 5, ordemServicoId: 12 },
+    origem: { pagamentoId: 5, ordemServicoId: 12, parcela: { numero: 1, total: 3 } },
     ...mudancas,
   };
 }

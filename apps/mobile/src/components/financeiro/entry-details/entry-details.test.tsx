@@ -37,8 +37,16 @@ describe('EntryDetails', () => {
       <EntryDetails lancamento={fakeEntryDetail({ descricao: null })} onAbrirOs={jest.fn()} />,
     );
 
-    expect(screen.getByText('Pagamento da OS #0012')).toBeTruthy();
+    expect(screen.getByText('Pagamento da parcela 1 de 3 da OS #0012')).toBeTruthy();
     expect(screen.getByText(/^R\$\s100,00 em 10\/11\/2026$/)).toBeTruthy();
     expect(screen.getByText('OS #0012')).toBeTruthy();
+  });
+
+  it('should show which installment the origin payment belongs to', () => {
+    render(<EntryDetails lancamento={fakeEntryDetail()} onAbrirOs={jest.fn()} />);
+
+    expect(screen.getByText('Parcela')).toBeTruthy();
+    expect(screen.getByText('1 de 3')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Editar/ })).toBeNull();
   });
 });

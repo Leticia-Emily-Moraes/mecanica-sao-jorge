@@ -1,6 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { createRef } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, type TextInput } from 'react-native';
+import {
+  AccessibilityInfo,
+  StyleSheet,
+  Text,
+  type TextInput,
+  type ViewStyle,
+} from 'react-native';
 
 import { findFixedWidths } from '@/test-utils/find-fixed-widths';
 import type { TestStyle } from '@/test-utils/flat-style';
@@ -189,7 +195,7 @@ describe('TextField', () => {
 
     expect(
       StyleSheet.flatten(screen.getByTestId('text-field-box').props.style as TestStyle),
-    ).toMatchObject({ height: 46 });
+    ).toMatchObject({ minHeight: 46 });
     expect(input.props.hitSlop).toEqual({ top: 1, bottom: 1 });
   });
 
@@ -292,7 +298,7 @@ describe('TextField', () => {
     expect(input.props.multiline).toBe(true);
     expect(input.props.maxLength).toBe(200);
     const box = StyleSheet.flatten(screen.getByTestId('text-field-box').props.style as TestStyle);
-    expect(box).toMatchObject({ height: 76 });
+    expect(box).toMatchObject({ minHeight: 76 });
   });
 
   it('should call onSubmitEditing when the keyboard action is pressed', () => {
@@ -320,5 +326,18 @@ describe('TextField', () => {
       color: color.border.error,
     });
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('should ring the invalid field only while it is focused', () => {
+    render(<TextField label="Valor" value="" invalid onChangeText={jest.fn()} />);
+    const anel = (): ViewStyle | undefined =>
+      StyleSheet.flatten<ViewStyle>(screen.getByTestId('text-field-ring').props.style);
+    expect(anel()).toBeUndefined();
+
+    fireEvent(screen.getByLabelText('Valor'), 'focus');
+
+    expect(anel()).toMatchObject({ borderColor: color.focus.ring });
+    fireEvent(screen.getByLabelText('Valor'), 'blur');
+    expect(anel()).toBeUndefined();
   });
 });
