@@ -182,6 +182,24 @@ describe('TextField', () => {
     expect(input.props.placeholderTextColor).toBe(color.text.placeholder);
   });
 
+  it.each([
+    ['a tinted field with error', true, '#66625E'],
+    ['a field with error and no tint', false, '#6E6A66'],
+  ])('should pick the placeholder color for %s', (_case, detailedError, expected) => {
+    render(
+      <TextField
+        label="Valor"
+        value=""
+        placeholder="0,00"
+        errorMessage="Informe o valor."
+        detailedError={detailedError}
+        onChangeText={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByPlaceholderText('0,00').props.placeholderTextColor).toBe(expected);
+  });
+
   it('should give the visible box 46 of height and a touch area of at least 48 by hitSlop', () => {
     render(<TextField label="Usuário" value="" onChangeText={jest.fn()} />);
 

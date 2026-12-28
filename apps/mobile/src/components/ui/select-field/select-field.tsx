@@ -70,7 +70,15 @@ export const SelectField = forwardRef<SelectFieldHandle, SelectFieldProps>(funct
           hasError && styles.boxError,
         ]}
       >
-        <Text style={[styles.value, value === undefined && styles.placeholder]}>{shown}</Text>
+        <Text
+          style={[
+            styles.value,
+            value === undefined && styles.placeholder,
+            value === undefined && hasError && styles.placeholderError,
+          ]}
+        >
+          {shown}
+        </Text>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Ionicons name="chevron-down" size={visual.iconSize} color={visual.iconColor} />
         </View>

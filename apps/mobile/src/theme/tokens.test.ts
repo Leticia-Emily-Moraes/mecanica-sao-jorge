@@ -35,6 +35,7 @@ describe('tokens (FPdB8 literal values)', () => {
     it.each([
       ['secondary', color.text.secondary, '#6E6A66'],
       ['placeholder', color.text.placeholder, '#6E6A66'],
+      ['placeholderError', color.text.placeholderError, '#66625E'],
       ['onBrandMuted', color.text.onBrandMuted, '#B7B2AC'],
       ['onBrand (selected tab)', color.text.onBrand, '#FFFFFF'],
       ['errorOnBanner', color.text.errorOnBanner, '#923631'],
@@ -47,9 +48,7 @@ describe('tokens (FPdB8 literal values)', () => {
     });
   });
 
-  // QA F55, defeito aberto (D22 da F42): 4,46:1 no seletor do item com erro e sem
-  // escolha. Quando o par passar de 4,5:1, trocar `it.failing` por `it`.
-  it.failing('should reach AA contrast when the placeholder sits on the error tint', () => {
+  it('should reach AA contrast when the placeholder sits on the error tint', () => {
     const luminancia = (hex: string): number => {
       const [r, g, b] = [1, 3, 5].map((inicio) => {
         const canal = parseInt(hex.slice(inicio, inicio + 2), 16) / 255;
@@ -59,7 +58,8 @@ describe('tokens (FPdB8 literal values)', () => {
     };
 
     const razao =
-      (luminancia(color.surface.errorTint) + 0.05) / (luminancia(color.text.placeholder) + 0.05);
+      (luminancia(color.surface.errorTint) + 0.05) /
+      (luminancia(color.text.placeholderError) + 0.05);
 
     expect(razao).toBeGreaterThanOrEqual(4.5);
   });
