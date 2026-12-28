@@ -1,5 +1,6 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import type { EffectCallback } from 'react';
+import { AccessibilityInfo } from 'react-native';
 
 import { fakeEntry, fakePageOfEntries } from '@/test-utils/fake-entry';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
@@ -110,5 +111,106 @@ describe('EntriesSection', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Novo lançamento' }));
 
     expect(onNovo).toHaveBeenCalledTimes(1);
+  });
+
+  it('should keep "Todos" selected and send no type at first', async () => {
+    responder();
+    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} onNovo={onNovo} />);
+    await screen.findByText('1 lançamento');
+
+    expect(screen.getByRole('radio', { name: 'Todos', checked: true })).toBeTruthy();
+    expect(fetchMock.mock.calls[0][0]).not.toContain('tipo=');
+  });
+
+  it('should combine the type with the applied period when both are chosen', async () => {
+    responder();
+    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} onNovo={onNovo} />);
+    await screen.findByText('1 lançamento');
+    digitarPeriodo('01112026', '30112026');
+    await screen.findByText('1 lançamento');
+
+    fireEvent.press(screen.getByRole('radio', { name: 'Saída' }));
+    await screen.findByText('1 lançamento');
+
+    expect(fetchMock.mock.lastCall?.[0]).toBe(
+      `${URL_BASE}/financeiro?tipo=SAIDA&dataInicio=2026-11-01&dataFim=2026-11-30&page=0&size=20`,
+    );
+  });
+
+  it('should keep the type on the next page and restart at page zero when it changes', async () => {
+    fetchMock.mockImplementation((url: string) => {
+      const page = Number(new URL(url).searchParams.get('page'));
+      const itens = [fakeEntry({ id: page + 1 })];
+      return Promise.resolve(
+        fakeResponse(200, { itens, pagina: page, tamanho: 20, totalItens: 2, totalPaginas: 2 }),
+      );
+    });
+    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} onNovo={onNovo} />);
+    await screen.findByText('2 lançamentos');
+    fireEvent.press(screen.getByRole('radio', { name: 'Entrada' }));
+    await screen.findByText('2 lançamentos');
+
+    await act(async () => {
+      fireEvent(screen.getByTestId('entry-list'), 'endReached');
+    });
+    fireEvent.press(screen.getByRole('radio', { name: 'Saída' }));
+    await screen.findByText('2 lançamentos');
+
+    expect(fetchMock.mock.calls.slice(1).map(([url]) => String(url).split('?')[1])).toEqual([
+      'tipo=ENTRADA&page=0&size=20',
+      'tipo=ENTRADA&page=1&size=20',
+      'tipo=SAIDA&page=0&size=20',
+    ]);
+  });
+
+  it.each([
+    ['still loading', () => new Promise<Response>(() => undefined), 'Carregando lançamentos…'],
+    ['failing', () => Promise.reject(new TypeError('sem rede')), 'Tentar novamente'],
+  ])('should drop the previous list when the new filter is %s', async (_caso, resposta, texto) => {
+    responder();
+    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} onNovo={onNovo} />);
+    await screen.findByText('1 lançamento');
+    fetchMock.mockImplementation(resposta);
+
+    await act(async () => {
+      fireEvent.press(screen.getByRole('radio', { name: 'Entrada' }));
+    });
+
+    expect(screen.queryByText('Pagamento fictício')).toBeNull();
+    expect(screen.getByText(texto)).toBeTruthy();
+  });
+
+  it('should announce loading again when the filter changes', async () => {
+    const anuncio = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    responder();
+    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} onNovo={onNovo} />);
+    await screen.findByText('1 lançamento');
+    anuncio.mockClear();
+
+    fireEvent.press(screen.getByRole('radio', { name: 'Entrada' }));
+    await screen.findByText('1 lançamento');
+
+    expect(anuncio).toHaveBeenCalledWith('Carregando lançamentos…');
+  });
+
+  it('should announce the empty state on the first load', async () => {
+    const anuncio = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    anuncio.mockClear();
+    responder([]);
+
+    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} onNovo={onNovo} />);
+    await screen.findByText('Ainda não há lançamentos.');
+
+    expect(anuncio).toHaveBeenCalledWith('Nenhum lançamento no período');
+  });
+
+  it('should name the chosen type when the filtered list is empty', async () => {
+    responder([]);
+    renderWithSafeArea(<EntriesSection onAbrir={jest.fn()} onNovo={onNovo} />);
+    await screen.findByText('Ainda não há lançamentos.');
+
+    fireEvent.press(screen.getByRole('radio', { name: 'Saída' }));
+
+    expect(await screen.findByText('Não há saídas para os filtros escolhidos.')).toBeTruthy();
   });
 });

@@ -12,9 +12,11 @@ import {
 } from '@/theme/tokens';
 
 export const styles = StyleSheet.create({
-  // Sem isto a rolagem horizontal cresce e toma a altura da lista.
+  // Sem isto a rolagem horizontal cresce e toma a altura da lista, ou encolhe e
+  // corta os chips com a fonte ampliada.
   scroll: {
     flexGrow: 0,
+    flexShrink: 0,
   },
   content: {
     gap: spacing.xs,

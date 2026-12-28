@@ -49,6 +49,9 @@ export const financeStrings = {
   'fin.lancamentos.vazioDesde': 'Não há entradas nem saídas a partir de {inicio}.',
   'fin.lancamentos.vazioAte': 'Não há entradas nem saídas até {fim}.',
   'fin.lancamentos.vazioSemPeriodo': 'Ainda não há lançamentos.',
+  'fin.lancamentos.vazioEntradas': 'Não há entradas para os filtros escolhidos.',
+  'fin.lancamentos.vazioSaidas': 'Não há saídas para os filtros escolhidos.',
+  'fin.lancamentos.filtroRotulo': 'Filtrar por tipo',
   'fin.lancamentos.ajustar': 'Ajustar o período',
   'fin.lancamentos.erroPeriodo': 'Data final não pode ser anterior à inicial',
   'fin.lancamentos.erroData': 'Informe uma data válida no formato dd/mm/aaaa.',
@@ -76,6 +79,7 @@ export const financeStrings = {
   'fin.manual.jaRegistrado':
     'Uma tentativa anterior já salvou este lançamento. Nada foi gravado de novo. Confira a lista.',
 
+  'fin.tipo.todos': 'Todos',
   'fin.tipo.entrada': 'Entrada',
   'fin.tipo.saida': 'Saída',
   'fin.sinal.mais': 'mais',

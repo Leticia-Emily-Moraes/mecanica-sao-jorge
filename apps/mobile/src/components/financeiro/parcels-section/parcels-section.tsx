@@ -55,7 +55,12 @@ export function ParcelsSection({ onRegistrar, aviso }: ParcelsSectionProps): Rea
   const tituloDoVazio = t(
     status === undefined ? 'fin.parcelas.vazioTitulo' : 'fin.parcelas.vazioFiltroTitulo',
   );
-  useAnnounce(filtrou ? (estado.tipo === 'vazio' ? tituloDoVazio : contagem) : null);
+  // O vazio é anunciado também na carga inicial (QA-11); a contagem, só depois de filtrar.
+  let anuncio = filtrou ? contagem : null;
+  if (estado.tipo === 'vazio') {
+    anuncio = tituloDoVazio;
+  }
+  useAnnounce(anuncio);
 
   return (
     <View style={styles.container}>

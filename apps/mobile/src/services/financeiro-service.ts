@@ -7,6 +7,7 @@ import {
   type LancamentoCriado,
   type LancamentoDetalhe,
   type LancamentoEntrada,
+  type TipoLancamento,
 } from './financeiro-types';
 import type { Pagina } from './pagination';
 
@@ -15,6 +16,8 @@ export const LANCAMENTOS_POR_PAGINA = 20;
 export const TEMPO_LIMITE_DO_LANCAMENTO_MS = 20_000;
 
 export type BuscaDeLancamentos = {
+  /** Sem tipo a API devolve entradas e saídas. */
+  readonly tipo?: TipoLancamento;
   /** `AAAA-MM-DD`. Sem período a API devolve tudo. */
   readonly dataInicio?: string;
   readonly dataFim?: string;
@@ -22,12 +25,13 @@ export type BuscaDeLancamentos = {
 };
 
 export async function listarLancamentos(
-  { dataInicio, dataFim, page }: BuscaDeLancamentos,
+  { tipo, dataInicio, dataFim, page }: BuscaDeLancamentos,
   token: string,
   signal: AbortSignal,
 ): Promise<Pagina<Lancamento>> {
   const pagina = await chamarApi({
     caminho: comParametros('/financeiro', {
+      tipo,
       dataInicio,
       dataFim,
       page,
