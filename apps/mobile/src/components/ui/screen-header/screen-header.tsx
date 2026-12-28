@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import type { ReactElement, ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HeaderIconButton, type HeaderIconName } from '@/components/ui/header-icon-button';
@@ -42,6 +42,7 @@ export function ScreenHeader({
   badge,
 }: ScreenHeaderProps): ReactElement {
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
   const trailing: ScreenHeaderIconAction | undefined =
     action ?? (user ? { ...user, icon: 'person-outline' } : undefined);
 
@@ -56,7 +57,8 @@ export function ScreenHeader({
             onPress={back.onPress}
           />
         ) : null}
-        <Text accessibilityRole="header" numberOfLines={2} style={styles.title}>
+        {/* A chave refaz a medida quando o tamanho do texto muda com o app aberto. */}
+        <Text key={fontScale} accessibilityRole="header" numberOfLines={2} style={styles.title}>
           {title}
         </Text>
         {/* O invólucro centraliza o selo: ele se alinha ao topo quando está solto na linha. */}
