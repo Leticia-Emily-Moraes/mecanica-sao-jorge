@@ -18,7 +18,7 @@ beforeEach(() => {
 
 function preencherEEnviar(resposta: Response): { current: ReturnType<typeof usePaymentForm> } {
   fetchMock.mockResolvedValue(resposta);
-  const { result } = renderHook(() => usePaymentForm({ id: 7, valorPago: 0 }));
+  const { result } = renderHook(() => usePaymentForm({ id: 7 }));
   act(() => {
     result.current.alterar('valor', '10');
     result.current.alterar('formaPagamento', 'DINHEIRO');
@@ -34,61 +34,36 @@ async function enviar(result: Formulario): Promise<void> {
   });
 }
 
-function paginaCom(valorPago: number | null): Response {
-  const itens = valorPago === null ? [] : [fakeParcel({ valorPago })];
-  return fakeResponse(200, fakePageOfParcels(itens));
-}
-
 const PAGAMENTO_GRAVADO = { id: 1, lancamentoId: 2 };
 
-const metodos = (): string[] =>
-  fetchMock.mock.calls.map(([, opcoes]) => (opcoes as RequestInit).method ?? 'GET');
+const chavesEnviadas = (): string[] =>
+  fetchMock.mock.calls.map(
+    ([, opcoes]) => ((opcoes as RequestInit).headers as Record<string, string>)['Idempotency-Key'],
+  );
 
 describe('usePaymentForm', () => {
-  it('should not resend when the reread parcel shows another paid value', async () => {
+  it('should resend with the same key when the first answer is lost', async () => {
     const result = preencherEEnviar(fakeResponse(500, {}));
     await enviar(result);
-    fetchMock.mockResolvedValueOnce(paginaCom(10));
-
-    await enviar(result);
-
-    expect(result.current.parcelaMudou).toBe(true);
-    expect(metodos()).toEqual(['POST', 'GET']);
-  });
-
-  it('should not resend when the parcel is no longer open', async () => {
-    const result = preencherEEnviar(fakeResponse(500, {}));
-    await enviar(result);
-    fetchMock.mockResolvedValueOnce(paginaCom(null));
-
-    await enviar(result);
-
-    expect(result.current.parcelaMudou).toBe(true);
-    expect(metodos()).toEqual(['POST', 'GET']);
-  });
-
-  it('should resend when the reread parcel has not changed', async () => {
-    const result = preencherEEnviar(fakeResponse(500, {}));
-    await enviar(result);
-    fetchMock
-      .mockResolvedValueOnce(paginaCom(0))
-      .mockResolvedValueOnce(fakeResponse(201, PAGAMENTO_GRAVADO));
+    fetchMock.mockResolvedValueOnce(fakeResponse(201, PAGAMENTO_GRAVADO));
 
     await enviar(result);
 
     expect(result.current.estadoEnvio).toBe('salvo');
-    expect(metodos()).toEqual(['POST', 'GET', 'POST']);
+    const [primeira, segunda] = chavesEnviadas();
+    expect(primeira).toMatch(/^[0-9a-f-]{36}$/);
+    expect(segunda).toBe(primeira);
   });
 
-  it('should not resend while the parcel cannot be reread', async () => {
-    const result = preencherEEnviar(fakeResponse(500, {}));
-    await enviar(result);
-    fetchMock.mockRejectedValueOnce(new TypeError('sem rede'));
+  it('should flag the payment as already registered when the API refuses the reused key', async () => {
+    const result = preencherEEnviar(
+      fakeResponse(422, { codigo: 'CHAVE_IDEMPOTENCIA_REUTILIZADA', mensagem: 'x', erros: [] }),
+    );
 
     await enviar(result);
 
-    expect(result.current.estadoEnvio).toBe('erroConexao');
-    expect(metodos()).toEqual(['POST', 'GET']);
+    expect(result.current.jaRegistrado).toBe(true);
+    expect(result.current.regra).toBeNull();
   });
 
   it('should flag the conflict when the API answers 409', async () => {

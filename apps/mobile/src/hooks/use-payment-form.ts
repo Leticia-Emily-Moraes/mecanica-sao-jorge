@@ -1,15 +1,14 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { lerDecimal } from '@/formatters/decimal-input';
 import { diaDigitadoParaIso, formatarDia, hojeNaOficina } from '@/formatters/order-date';
 import {
+  CHAVE_IDEMPOTENCIA_REUTILIZADA,
   ConflitoError,
   ErroDeValidacaoError,
-  FalhaDeConexaoError,
   RegraDeNegocioError,
-  RequisicaoCanceladaError,
 } from '@/services/api-errors';
-import { buscarParcelaEmAberto, registrarPagamento } from '@/services/parcelas-service';
+import { registrarPagamento } from '@/services/parcelas-service';
 import {
   FORMAS_DE_PAGAMENTO,
   type FormaDePagamento,
@@ -19,6 +18,7 @@ import {
 import { type PagamentoValores, validarPagamento } from '@/validators/payment-form';
 
 import { type FormSubmit, useFormSubmit } from './use-form-submit';
+import { useIdempotencyKey } from './use-idempotency-key';
 
 export { FORMAS_DE_PAGAMENTO, type FormaDePagamento, type PagamentoValores };
 
@@ -40,8 +40,8 @@ export interface PaymentForm extends FormSubmit<PagamentoValores, Pagamento> {
   readonly regra: RecusaDaRegra | null;
   /** 409 no último envio. */
   readonly conflito: boolean;
-  /** A releitura mostrou a parcela diferente: nada foi reenviado. */
-  readonly parcelaMudou: boolean;
+  /** Uma tentativa anterior já gravou o pagamento, com outros dados. */
+  readonly jaRegistrado: boolean;
 }
 
 function comChaves(erro: unknown): unknown {
@@ -56,32 +56,22 @@ function comChaves(erro: unknown): unknown {
 }
 
 /**
- * Registro de pagamento: um envio por vez, sem reenvio automático. Depois de um
- * envio sem resposta conhecida, a parcela é relida antes de enviar de novo: se o
- * valor pago mudou, nada é reenviado (a API não tem chave de idempotência).
+ * Registro de pagamento: um envio por vez, sem reenvio automático. A chave de
+ * idempotência é a mesma em toda tentativa do formulário: reenviar um pagamento
+ * que a API já gravou não grava outro.
  */
-export function usePaymentForm({
-  id: parcelaId,
-  valorPago,
-}: Pick<Parcela, 'id' | 'valorPago'>): PaymentForm {
+export function usePaymentForm({ id: parcelaId }: Pick<Parcela, 'id'>): PaymentForm {
   const [regra, setRegra] = useState<RecusaDaRegra | null>(null);
   const [conflito, setConflito] = useState(false);
-  const [parcelaMudou, setParcelaMudou] = useState(false);
-  const desfechoIncertoRef = useRef(false);
+  const [jaRegistrado, setJaRegistrado] = useState(false);
+  const chave = useIdempotencyKey();
   const form = useFormSubmit<PagamentoValores, Pagamento>({
     iniciais: { valor: '', formaPagamento: '', data: formatarDia(hojeNaOficina()) },
     validar: validarPagamento,
     salvar: async ({ valor, formaPagamento, data }, token, signal) => {
-      if (desfechoIncertoRef.current) {
-        const atual = await buscarParcelaEmAberto(parcelaId, token, signal);
-        if (atual === null || atual.valorPago !== valorPago) {
-          setParcelaMudou(true);
-          throw new RequisicaoCanceladaError();
-        }
-      }
       try {
         // `validar` já barrou os três vazios: as conversões abaixo não falham.
-        const pagamento = await registrarPagamento(
+        return await registrarPagamento(
           parcelaId,
           {
             valor: lerDecimal(valor) as number,
@@ -90,16 +80,16 @@ export function usePaymentForm({
           },
           token,
           signal,
+          chave,
         );
-        desfechoIncertoRef.current = false;
-        return pagamento;
       } catch (erro) {
-        // Sem resposta, resposta ilegível ou envio abortado: a API pode ter gravado.
-        desfechoIncertoRef.current =
-          erro instanceof FalhaDeConexaoError || erro instanceof RequisicaoCanceladaError;
         setConflito(erro instanceof ConflitoError);
         if (erro instanceof RegraDeNegocioError) {
-          setRegra({ codigo: erro.codigo, mensagem: erro.mensagemDaApi });
+          if (erro.codigo === CHAVE_IDEMPOTENCIA_REUTILIZADA) {
+            setJaRegistrado(true);
+          } else {
+            setRegra({ codigo: erro.codigo, mensagem: erro.mensagemDaApi });
+          }
         }
         throw comChaves(erro);
       }
@@ -126,5 +116,5 @@ export function usePaymentForm({
     [enviarFormulario],
   );
 
-  return { ...form, alterar, enviar, regra, conflito, parcelaMudou };
+  return { ...form, alterar, enviar, regra, conflito, jaRegistrado };
 }

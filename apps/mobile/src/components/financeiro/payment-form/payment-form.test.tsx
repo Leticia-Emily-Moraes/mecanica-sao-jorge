@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
-import { fakePageOfParcels, fakeParcel } from '@/test-utils/fake-parcel';
+import { fakeParcel } from '@/test-utils/fake-parcel';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 import { renderWithSafeArea } from '@/test-utils/render-with-safe-area';
 
@@ -82,7 +82,7 @@ describe('PaymentForm', () => {
     expect(await screen.findByText(/outra gravação nesta parcela/)).toBeTruthy();
   });
 
-  it('should stop the form instead of resending when the parcel changed', async () => {
+  it('should stop the form when an earlier attempt already registered the payment', async () => {
     fetchMock.mockResolvedValue(fakeResponse(500, {}));
     renderizar();
     fireEvent.changeText(screen.getByLabelText(/^Valor do pagamento/), '10,00');
@@ -90,14 +90,15 @@ describe('PaymentForm', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Registrar pagamento' }));
     await screen.findByText(/Não foi possível registrar/);
     fetchMock.mockResolvedValue(
-      fakeResponse(200, fakePageOfParcels([fakeParcel({ valorPago: 60 })])),
+      fakeResponse(422, { codigo: 'CHAVE_IDEMPOTENCIA_REUTILIZADA', mensagem: 'x', erros: [] }),
     );
 
+    fireEvent.changeText(screen.getByLabelText(/^Valor do pagamento/), '20,00');
     fireEvent.press(screen.getByRole('button', { name: 'Tentar novamente' }));
 
-    expect(await screen.findByText(/Nada foi enviado de novo/)).toBeTruthy();
+    expect(await screen.findByText(/Nada foi gravado de novo/)).toBeTruthy();
     expect(screen.queryByLabelText(/^Valor do pagamento/)).toBeNull();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: 'Voltar para parcelas' })).toBeTruthy();
   });
 
   it('should leave without sending when cancelled', () => {

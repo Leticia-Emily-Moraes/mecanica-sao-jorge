@@ -73,6 +73,8 @@ export const financeStrings = {
   'fin.manual.erroDataFutura': 'A data não pode ser futura.',
   'fin.manual.falha':
     'Não foi possível salvar o lançamento. Seus dados foram mantidos. Tente de novo.',
+  'fin.manual.jaRegistrado':
+    'Uma tentativa anterior já salvou este lançamento. Nada foi gravado de novo. Confira a lista.',
 
   'fin.tipo.entrada': 'Entrada',
   'fin.tipo.saida': 'Saída',
@@ -138,8 +140,8 @@ export const financeStrings = {
   'fin.pagamento.resumoQuitada': 'Parcela {parcela} de {parcelas} · {valor} · {status}',
   'fin.pagamento.conflito':
     'Houve outra gravação nesta parcela ao mesmo tempo. Confira o saldo antes de tentar de novo.',
-  'fin.pagamento.parcelaMudou':
-    'Esta parcela mudou desde a tentativa sem resposta. Nada foi enviado de novo. Confira a lista.',
+  'fin.pagamento.jaRegistrado':
+    'Uma tentativa anterior já registrou um pagamento. Nada foi gravado de novo. Confira a lista.',
   'fin.pagamento.naoEncontradaTitulo': 'Parcela não encontrada',
   'fin.pagamento.naoEncontradaTexto': 'Volte para a lista de parcelas e escolha outra.',
 } as const;

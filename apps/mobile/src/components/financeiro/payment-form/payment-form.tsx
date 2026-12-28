@@ -36,7 +36,7 @@ export interface PaymentFormProps {
 /** "Registrar pagamento" (F43, FR1 a FR8). Saldo e status vêm da API, sem conta no app. */
 export function PaymentForm({ parcela, onSair, onRegistrado }: PaymentFormProps): ReactElement {
   const form = usePaymentForm(parcela);
-  const { valores, errosDeCampo, estadoEnvio, regra, recusas, parcelaMudou } = form;
+  const { valores, errosDeCampo, estadoEnvio, regra, recusas, jaRegistrado } = form;
   const valorRef = useRef<TextInput>(null);
   const formaRef = useRef<Text>(null);
   const dataRef = useRef<TextInput>(null);
@@ -46,7 +46,7 @@ export function PaymentForm({ parcela, onSair, onRegistrado }: PaymentFormProps)
   const guarda = useDiscardChangesGuard(
     form.temAlteracao &&
       !quitada &&
-      !parcelaMudou &&
+      !jaRegistrado &&
       estadoEnvio !== 'salvo' &&
       estadoEnvio !== 'naoEncontrado',
   );
@@ -111,7 +111,7 @@ export function PaymentForm({ parcela, onSair, onRegistrado }: PaymentFormProps)
     );
   }
 
-  if (quitada || parcelaMudou) {
+  if (quitada || jaRegistrado) {
     return (
       <CatalogFormLayout
         title={titulo}
@@ -136,7 +136,7 @@ export function PaymentForm({ parcela, onSair, onRegistrado }: PaymentFormProps)
             </View>
           ) : null}
           <InlineAlert
-            message={t(quitada ? 'fin.pagamento.quitada' : 'fin.pagamento.parcelaMudou')}
+            message={t(quitada ? 'fin.pagamento.quitada' : 'fin.pagamento.jaRegistrado')}
             tone={quitada ? 'info' : 'warning'}
             flush
           />

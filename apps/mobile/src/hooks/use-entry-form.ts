@@ -1,6 +1,12 @@
+import { useState } from 'react';
+
 import { lerDecimal } from '@/formatters/decimal-input';
 import { diaDigitadoParaIso } from '@/formatters/order-date';
-import { ErroDeValidacaoError } from '@/services/api-errors';
+import {
+  CHAVE_IDEMPOTENCIA_REUTILIZADA,
+  ErroDeValidacaoError,
+  RegraDeNegocioError,
+} from '@/services/api-errors';
 import { criarLancamento } from '@/services/financeiro-service';
 import {
   type LancamentoCriado,
@@ -10,6 +16,7 @@ import {
 import { DESCRICAO_MAXIMA, type LancamentoValores, validarLancamento } from '@/validators/entry-form';
 
 import { type FormSubmit, useFormSubmit } from './use-form-submit';
+import { useIdempotencyKey } from './use-idempotency-key';
 
 export { DESCRICAO_MAXIMA, type LancamentoValores, type TipoLancamento, TIPOS_DE_LANCAMENTO };
 
@@ -33,11 +40,16 @@ function comChaves(erro: unknown): unknown {
   return new ErroDeValidacaoError(erro.status, campos, erro.conflito, erro.codigo);
 }
 
-export type EntryForm = FormSubmit<LancamentoValores, LancamentoCriado>;
+export interface EntryForm extends FormSubmit<LancamentoValores, LancamentoCriado> {
+  /** Uma tentativa anterior já gravou o lançamento, com outros dados. */
+  readonly jaRegistrado: boolean;
+}
 
-/** Lançamento manual: um envio por vez, sem reenvio automático. */
+/** Lançamento manual: um envio por vez; toda tentativa repete a chave de idempotência. */
 export function useEntryForm(): EntryForm {
-  return useFormSubmit<LancamentoValores, LancamentoCriado>({
+  const [jaRegistrado, setJaRegistrado] = useState(false);
+  const chave = useIdempotencyKey();
+  const form = useFormSubmit<LancamentoValores, LancamentoCriado>({
     iniciais: { tipo: '', valor: '', descricao: '', data: '' },
     validar: validarLancamento,
     salvar: async ({ tipo, valor, descricao, data }, token, signal) => {
@@ -52,10 +64,15 @@ export function useEntryForm(): EntryForm {
           },
           token,
           signal,
+          chave,
         );
       } catch (erro) {
+        if (erro instanceof RegraDeNegocioError && erro.codigo === CHAVE_IDEMPOTENCIA_REUTILIZADA) {
+          setJaRegistrado(true);
+        }
         throw comChaves(erro);
       }
     },
   });
+  return { ...form, jaRegistrado };
 }

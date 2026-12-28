@@ -11,6 +11,8 @@ import {
 import type { Pagina } from './pagination';
 
 export const LANCAMENTOS_POR_PAGINA = 20;
+/** Prazo do envio do lançamento manual. */
+export const TEMPO_LIMITE_DO_LANCAMENTO_MS = 20_000;
 
 export type BuscaDeLancamentos = {
   /** `AAAA-MM-DD`. Sem período a API devolve tudo. */
@@ -69,6 +71,7 @@ export async function criarLancamento(
   { tipo, valor, descricao, data }: LancamentoEntrada,
   token: string,
   signal: AbortSignal,
+  chaveDeIdempotencia?: string,
 ): Promise<LancamentoCriado> {
   const { id } = await chamarApi({
     caminho: '/financeiro',
@@ -77,6 +80,8 @@ export async function criarLancamento(
     token,
     signal,
     guarda: isLancamentoCriado,
+    tempoLimiteMs: TEMPO_LIMITE_DO_LANCAMENTO_MS,
+    chaveDeIdempotencia,
   });
   return { id };
 }

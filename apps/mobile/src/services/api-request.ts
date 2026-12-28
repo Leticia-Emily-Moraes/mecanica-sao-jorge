@@ -22,6 +22,8 @@ export interface PedidoApi<T> {
   readonly corpo?: unknown;
   /** Sem resposta neste prazo a chamada é abortada e vira falha de conexão. */
   readonly tempoLimiteMs?: number;
+  /** Vai no cabeçalho `Idempotency-Key`: reenviar não grava de novo. */
+  readonly chaveDeIdempotencia?: string;
 }
 
 type Parametros = Readonly<Record<string, string | number | undefined>>;
@@ -124,13 +126,18 @@ export async function chamarApi<T>(pedido: PedidoApi<T>): Promise<T> {
 async function executarPedido<T>(pedido: PedidoApi<T>): Promise<T> {
   const { caminho, token, signal, guarda, metodo = 'GET', corpo } = pedido;
   const temCorpo = corpo !== undefined;
+  const { chaveDeIdempotencia } = pedido;
+  const cabecalhos = {
+    ...(temCorpo ? { 'Content-Type': 'application/json' } : {}),
+    ...(chaveDeIdempotencia === undefined ? {} : { 'Idempotency-Key': chaveDeIdempotencia }),
+  };
 
   let resposta: Response;
   try {
     resposta = await fetchAutenticado(caminho, token, {
       method: metodo,
       signal,
-      headers: temCorpo ? { 'Content-Type': 'application/json' } : undefined,
+      headers: cabecalhos,
       body: temCorpo ? JSON.stringify(corpo) : undefined,
     });
   } catch (erro) {

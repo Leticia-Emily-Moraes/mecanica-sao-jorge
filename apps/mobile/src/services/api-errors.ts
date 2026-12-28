@@ -109,3 +109,6 @@ export type ErroDeApi =
   | RecursoNaoEncontradoError
   | ErroDeValidacaoError
   | RegraDeNegocioError;
+
+/** 422: a chave de idempotência já gravou outro conteúdo. */
+export const CHAVE_IDEMPOTENCIA_REUTILIZADA = 'CHAVE_IDEMPOTENCIA_REUTILIZADA';
