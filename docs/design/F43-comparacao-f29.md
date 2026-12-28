@@ -9,6 +9,7 @@ ESQUADRO, 2026-12-27, sobre o commit `3f54c6e`; capturas do app e situação atu
 - Conferência da ORLA por leitura visual dos pares; sem sobreposição nem medição de pixel.
 - Android, VoiceOver, teclado externo, fonte ampliada e largura de 360: não verificados.
 - O F29 segue sem aprovação registrada no repositório.
+- 2026-12-28 (ESQUADRO): 19 frames ajustados no Figma e reexportados em `f43-capturas/` (FP1–FP6, FR1, FR4–FR6, FR8, FL1–FL7, FM6). As imagens abaixo são as novas; a coluna "Já registradas" cita divergências de antes do ajuste. Situação vigente: [F43-divergencias-atual.md](F43-divergencias-atual.md).
 
 Destino: **C** corrigir (ORLA) · **A** manter e registrar o aceite (quem decide) · **B** bloqueado por contrato. Nenhum item A está aceito.
 
@@ -73,7 +74,7 @@ Capturas do QA anteriores à correção; a correção não foi reconferida em si
 
 | Frame | F29 | App | Já registradas | Novas e notas |
 |---|---|---|---|---|
-| FL1 preenchido | <img src="f43-capturas/fl1.png" width="260"> | <img src="F43-capturas-app/lancamentos-periodo.png" width="260"> | L6 | N4, N8, N9; chips de tipo sem frame (E1) |
+| FL1 preenchido | <img src="f43-capturas/fl1.png" width="260"> | <img src="F43-capturas-app/lancamentos-periodo.png" width="260"> | L6 | N4, N8, N9; chips de tipo desenhados no frame em 2026-12-28 (E1) |
 | FL2 vazio | <img src="f43-capturas/fl2.png" width="260"> | <img src="F43-capturas-app/lancamentos-vazio.png" width="260"> | L6, L7, L8 | captura sem período aplicado; N10; N1 corrigido |
 | FL3 carregando | <img src="f43-capturas/fl3.png" width="260"> | <img src="F43-capturas-app/lancamentos-carregando.png" width="260"> | L9, G5 | sem divergência nova |
 | FL4 erro | <img src="f43-capturas/fl4.png" width="260"> | <img src="F43-capturas-app/lancamentos-erro.png" width="260"> | G3, G4 | N1 corrigido |
@@ -90,7 +91,7 @@ Capturas do QA anteriores à correção; a correção não foi reconferida em si
 | FM3 validação | <img src="f43-capturas/fm3.png" width="260"> | <img src="F43-capturas-app/manual-validacao.png" width="260"> | E6, E7 | E6: borda vermelha no seletor, frame neutra |
 | FM4 enviando | <img src="f43-capturas/fm4.png" width="260"> | <img src="F43-capturas-app/manual-carregando.png" width="260"> | E8, G5 | N7 |
 | FM5 falha no envio | <img src="f43-capturas/fm5.png" width="260"> | <img src="F43-capturas-app/manual-erro.png" width="260"> | E3 | E3 corrigido |
-| FM6 descrição longa | <img src="f43-capturas/fm6.png" width="260"> | <img src="F43-capturas-app/manual-descricao-longa.png" width="260"> | E5 | 255 no app e na API, 200 no frame; o campo limita a digitação a 255, o estado foi provocado por valor injetado |
+| FM6 descrição longa | <img src="f43-capturas/fm6.png" width="260"> | <img src="F43-capturas-app/manual-descricao-longa.png" width="260"> | E5 | 255 no app, na API e no frame (ajustado em 2026-12-28); o campo limita a digitação a 255, o estado foi provocado por valor injetado |
 
 ### Detalhe do lançamento
 
