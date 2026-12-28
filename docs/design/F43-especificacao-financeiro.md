@@ -7,7 +7,7 @@ Autoria: ESQUADRO, 2026-12-26. Base: branch `feat/f43-front-mobile-de-financeiro
 - O F29 não está aprovado no repositório: `F29-prototipo-financeiro.md` diz "AGUARDANDO APROVAÇÃO" e `F29-qa.md` diz "não aprovar". O pedido da F43 o trata como aprovado. Falta o registro da aprovação (ADR-007); a tarefa 1 fica aberta.
 - `POST /api/v1/financeiro` não existe nesta branch: só há os DTOs `LancamentoManualRequest` e `LancamentoResponse`. O lançamento manual (critério 15, tarefa 12) não pode ser ligado à API.
 - A API não filtra lançamentos por tipo (critério 12).
-- O F54 não está nesta branch nem na `main` (`origin/feat/f54-inicio-secao-pagamentos-pendentes`, `1cdb109`).
+- O F54 não está nesta branch nem na `main` (`origin/feat/f54-inicio-secao-pagamentos-pendentes`, `1cdb109`). Superado: o código do F54 já está na branch; o destino dele segue por decidir.
 
 ### 0.1 Conferência com a implementação (`774ee44`)
 
@@ -43,7 +43,11 @@ Substitui o estado da comparação visual descrito em 0.1. Os estados do app for
 
 ### 0.6 Frames ajustados e contraste do campo com erro (2026-12-28)
 
-O F29 foi ajustado para os critérios 3, 4, 5, 7, 9, 12 e 14 e para o limite de 255 da descrição (`figma.md`); onde a tabela da seção 9 compara com o frame antigo, vale `F43-divergencias-atual.md`. O exemplo em campo com erro passa a usar `color/text/placeholderError` `#66625E` (5,0:1); o `#6E6A66` continua fora do erro. Falta aplicar no app.
+O F29 foi ajustado para os critérios 3, 4, 5, 7, 9, 12 e 14 e para o limite de 255 da descrição (`figma.md`); onde a tabela da seção 9 compara com o frame antigo, vale `F43-divergencias-atual.md`. O exemplo em campo com erro passa a usar `color/text/placeholderError` `#66625E` (5,0:1); o `#6E6A66` continua fora do erro. Aplicado no app em `TextField` e `SelectField`.
+
+### 0.7 Tamanho do texto trocado com o app aberto (QA-12)
+
+`ScreenHeader` e `TextField` remontam o texto quando `fontScale` muda, como a barra de abas. O valor digitado é mantido (controlado); o foco do campo, se houver, se perde na troca. Visto no simulador iPhone 17e, iOS 26.5, no título do Início: antes `F43-capturas-app/qa12-antes.png`, depois `F43-capturas-app/qa12-depois.png` (o alerta do iOS na frente é do atalho que abriu o app). O título do Financeiro usa o mesmo componente e não foi aberto; o campo de texto só tem teste automatizado.
 
 ## 1. O que foi lido
 

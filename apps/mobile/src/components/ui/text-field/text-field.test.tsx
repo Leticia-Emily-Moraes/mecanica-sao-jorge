@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { createRef } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, type TextInput, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text, TextInput, type ViewStyle } from 'react-native';
 
 import { findFixedWidths } from '@/test-utils/find-fixed-widths';
 import type { TestStyle } from '@/test-utils/flat-style';
@@ -198,6 +198,21 @@ describe('TextField', () => {
     );
 
     expect(screen.getByPlaceholderText('0,00').props.placeholderTextColor).toBe(expected);
+  });
+
+  it('should remeasure the input and keep its value when the text size changes', () => {
+    const dimensions = jest
+      .spyOn(jest.requireActual('react-native/Libraries/Utilities/useWindowDimensions'), 'default')
+      .mockReturnValue({ width: 360, height: 740, scale: 1, fontScale: 1 });
+    const view = render(<TextField label="Valor" value="10,00" onChangeText={jest.fn()} />);
+    const before = screen.UNSAFE_getByType(TextInput).instance as unknown;
+
+    dimensions.mockReturnValue({ width: 360, height: 740, scale: 1, fontScale: 2 });
+    view.rerender(<TextField label="Valor" value="10,00" onChangeText={jest.fn()} />);
+
+    expect(screen.UNSAFE_getByType(TextInput).instance).not.toBe(before);
+    expect(screen.getByDisplayValue('10,00')).toBeTruthy();
+    dimensions.mockRestore();
   });
 
   it('should give the visible box 46 of height and a touch area of at least 48 by hitSlop', () => {

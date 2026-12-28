@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { forwardRef, type ReactElement, type ReactNode, useEffect } from 'react';
 import type { KeyboardTypeOptions, TextInputProps } from 'react-native';
-import { AccessibilityInfo, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { useFocusRing } from '@/theme/use-focus-ring';
 
@@ -76,6 +76,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
   ref,
 ): ReactElement {
   const { focusRingStyle, focused, onFocus, onBlur } = useFocusRing();
+  const { fontScale } = useWindowDimensions();
   useEffect(() => {
     if (errorMessage !== undefined) {
       AccessibilityInfo.announceForAccessibility(errorMessage);
@@ -113,6 +114,8 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
             <Text style={styles.prefix}>{prefix}</Text>
           ) : null}
           <TextInput
+            // Refaz a medida quando o tamanho do texto muda com o app aberto.
+            key={fontScale}
             ref={ref}
             value={value}
             onChangeText={onChangeText}

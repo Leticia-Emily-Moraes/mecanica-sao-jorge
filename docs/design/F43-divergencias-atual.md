@@ -4,7 +4,7 @@ ESQUADRO, 2026-12-28. Lista vigente. Código em `62633ea` (telas sem mudança de
 
 ## O que falta fazer
 
-1. ORLA: N12 (contraste do exemplo em campo com erro). É a única correção de código.
+1. Código: nada pendente desta lista. N12 foi aplicado em `TextField` e `SelectField` e não foi recapturado.
 2. Pessoa responsável: aceitar ou recusar as linhas A, decidir os estados sem frame e registrar a aprovação do F29, que mudou em 2026-12-28.
 
 Destino: **C** corrigir (ORLA) · **A** manter, falta o aceite · **F** resolvida no frame · **V** corrigida no código. Nenhum A está aceito e não há dúvida (D) aberta.
@@ -18,16 +18,9 @@ Destino: **C** corrigir (ORLA) · **A** manter, falta o aceite · **F** resolvid
 
 ## Decisão de contraste (N12)
 
-O exemplo (placeholder) dentro de campo com erro usa o token `color/text/placeholderError`, `#66625E`, sobre `color/surface/errorTint`, `#F6E7E5` (5,0:1, passa em AA). Hoje o app usa `color.text.placeholder`, `#6E6A66` (4,46:1, reprova). Fora do campo com erro, `#6E6A66` continua. Os frames já usam o token; falta o aceite da pessoa responsável.
+O exemplo (placeholder) dentro de campo com erro usa o token `color/text/placeholderError`, `#66625E`, sobre `color/surface/errorTint`, `#F6E7E5` (5,0:1, passa em AA). Antes o app usava `color.text.placeholder`, `#6E6A66` (4,46:1, reprovava). Fora do campo com erro, `#6E6A66` continua. Os frames já usam o token; falta o aceite da pessoa responsável.
 
-Como aplicar (ORLA):
-
-    theme/tokens.ts                         primitivo flintDark '#66625E'; semântico color.text.placeholderError
-    components/ui/text-field (styles)       visual.placeholderError: color.text.placeholderError
-    components/ui/text-field/text-field.tsx placeholderTextColor={detailedError && hasError ? visual.placeholderError : visual.placeholder}
-    theme/tokens.test.ts                    trocar it.failing por it e medir placeholderError
-
-`select-field` (formulários de OS, fora do Financeiro) tem o mesmo defeito em `boxError`: recomendo o mesmo token.
+Aplicado em `TextField` (campo tingido com erro) e em `SelectField` (formulários de OS, mesmo defeito).
 
 ## Frames
 
@@ -46,7 +39,7 @@ Como aplicar (ORLA):
 | G1 | [FP1](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=356-7932) | token | aba ativa `#EE8279` | branco com destaque (decisão da F47) | manter | A |
 | G4 | [FP5](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=356-8667) | ícone | wi-fi cortado | `cloud-offline-outline` (Ionicons não tem o do frame) | manter | A |
 | G5 | [FP4](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=356-8512) | estado | arco de carregamento | indicador nativo | manter | A |
-| N12 | [FM3](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=358-9536) [FR5](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=357-8441) | token, contraste | exemplo em campo com erro: `color/text/placeholderError` `#66625E` | `color.text.placeholder` `#6E6A66` | usar `#66625E` (ver "Decisão de contraste") | C |
+| N12 | [FM3](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=358-9536) [FR5](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=357-8441) | token, contraste | exemplo em campo com erro: `color/text/placeholderError` `#66625E` | igual, `color.text.placeholderError` | nenhuma (ver "Decisão de contraste") | V |
 | N13 | [FM6](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=364-9611) [FR8](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=364-9651) | token | valor digitado em campo com erro em `#66625E` | cor do texto principal | manter: mais contraste e o valor não se confunde com exemplo | A |
 
 Cores e tipografia vêm de `theme/tokens.ts`; as diferenças de token encontradas são as linhas com aspecto "token".
