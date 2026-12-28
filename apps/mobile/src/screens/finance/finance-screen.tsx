@@ -27,15 +27,24 @@ export default function FinanceiroScreen(): ReactElement {
     router.push(`/financeiro/parcelas/${parcela.id}/pagamento`);
   }
 
-  const aviso =
-    notice.aviso === 'pagamentoRegistrado' ? (
+  function montarAviso(mensagem: string): ReactElement {
+    return (
       <InlineNotice
         tone="successOutline"
-        message={t('fin.parcelas.pagamentoRegistrado')}
+        message={mensagem}
         onDismiss={notice.dispensar}
         dismissLabel={t('comum.aviso.dispensar')}
       />
-    ) : null;
+    );
+  }
+
+  // Cada aba desenha o aviso dentro da própria lista, com o mesmo respiro do resto.
+  const avisoDeLancamento =
+    notice.aviso === 'lancamentoRegistrado' ? montarAviso(t('fin.lancamentos.registrado')) : null;
+  const avisoDeParcela =
+    notice.aviso === 'pagamentoRegistrado'
+      ? montarAviso(t('fin.parcelas.pagamentoRegistrado'))
+      : avisoDeLancamento;
 
   return (
     <>
@@ -54,18 +63,11 @@ export default function FinanceiroScreen(): ReactElement {
           value={aba}
           onChange={setAba}
         />
-        {notice.aviso === 'lancamentoRegistrado' ? (
-          <InlineNotice
-            tone="successOutline"
-            message={t('fin.lancamentos.registrado')}
-            onDismiss={notice.dispensar}
-            dismissLabel={t('comum.aviso.dispensar')}
-          />
-        ) : null}
         {aba === 'parcelas' ? (
-          <ParcelsSection onRegistrar={registrar} aviso={aviso} />
+          <ParcelsSection onRegistrar={registrar} aviso={avisoDeParcela} />
         ) : (
           <EntriesSection
+            aviso={avisoDeLancamento}
             onNovo={() => router.push('/financeiro/lancamentos/novo')}
             onAbrir={(lancamento) => router.push(`/financeiro/lancamentos/${lancamento.id}`)}
           />
