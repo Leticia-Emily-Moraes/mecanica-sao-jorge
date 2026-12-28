@@ -42,10 +42,10 @@ op-002-app-mecanica-sao-jorge/
 > - O app já tem a lista e a criação de Ordens de Serviço (F42). Os endpoints de
 >   OS que elas usam estão no `main` (F06/F18), não neste histórico. A F42 não
 >   vai a release sozinha: depende da feature de detalhe da OS.
-> - A aba Financeiro do app (F43) lista parcelas com filtro, registra pagamento e
->   mostra lançamentos por período com detalhe. Lançamento manual e filtro por
->   tipo não existem: a API ainda não oferece o `POST /api/v1/financeiro` nem o
->   parâmetro de tipo.
+> - A aba Financeiro do app (F43) lista parcelas com filtro, registra pagamento,
+>   mostra lançamentos por período e tipo com detalhe e cria lançamento manual
+>   (`POST /api/v1/financeiro`). Pagamento e lançamento aceitam
+>   `Idempotency-Key`. Sem edição nem estorno.
 
 ## Requisitos
 
