@@ -24,6 +24,19 @@ A lista atual de divergências, tela a tela, está em `F43-divergencias-f29.md` 
 
 Implementados: ícone na forma escolhida; reenvio que relê a parcela e tempo limite de 20 s no envio; `ConflitoError` para 409; título e origem do lançamento automático; "Atrasada" também no Início. Onde as seções abaixo falam em "Sem descrição" ou em 409 como falha genérica, vale esta seção e as tabelas de textos.
 
+### 0.4 Ampliação de escopo no backend (revisão humana de 27/12)
+
+Exceção à premissa 2 da F43 (a feature cobria só telas), pedida pela revisão humana. Onde as seções 0 a 0.3 e a tabela da seção 9 (V3, V4, V10) dizem que a API não tem, vale esta seção.
+
+| Item | Contrato | Critério |
+|---|---|---|
+| Lançamento manual | `POST /api/v1/financeiro`, sem pagamento nem OS, seguindo a F23 e a F32; `Idempotency-Key` opcional; migration V21 | 15, 16 |
+| Filtro por tipo | `GET /api/v1/financeiro?tipo=ENTRADA\|SAIDA`, aplicado antes de paginar | 12 |
+| Parcela de origem | o lançamento automático traz `parcela { numero, total }` na origem | 13 |
+| Reenvio de pagamento | `Idempotency-Key` opcional em `POST /api/v1/parcelas/{id}/pagamentos`; migration V22 | 19 |
+
+Seguem fora: edição, estorno e `GET /parcelas/{id}`. A base legal e a retenção de `financeiro.descricao` continuam "assumido, confirmar".
+
 ## 1. O que foi lido
 
 - Figma `FPdB8RymAnN81pbKfizdzE`, página `20:2132`, seção `356:7911`: 32 frames, 5 anotações e o componente de status `356:7931`. Somente leitura, nada alterado.
@@ -277,7 +290,7 @@ Data (V1): o critério 5 pede o campo e o F29 não o desenha. Proposta: `TextFie
 | `fin.pagamento.valorExemplo` | R$ 0,00 |
 | `fin.pagamento.resumoQuitada` | Parcela {parcela} de {parcelas} · {valor} · {status} |
 | `fin.pagamento.conflito` | Houve outra gravação nesta parcela ao mesmo tempo. Confira o saldo antes de tentar de novo. |
-| `fin.pagamento.parcelaMudou` | Esta parcela mudou desde a tentativa sem resposta. Nada foi enviado de novo. Confira a lista. |
+| `fin.pagamento.jaRegistrado` | Uma tentativa anterior já registrou um pagamento. Nada foi gravado de novo. Confira a lista. |
 | `fin.pagamento.naoEncontradaTitulo` | Parcela não encontrada |
 | `fin.pagamento.naoEncontradaTexto` | Volte para a lista de parcelas e escolha outra. |
 
@@ -316,15 +329,15 @@ Cabeçalho; abas; "De" e "Até" (158 × 48 cada); "Aplicar período" (secundári
 
 Item: descrição; "Entrada · 18/11/2026"; "Origem: pagamento da OS #0205" ou "Origem: Manual"; valor com sinal. O item abre o detalhe; não há editar.
 
-Filtro por tipo (V3): chips "Todos", "Entradas", "Saídas" abaixo do período. Só entra quando a API aceitar `tipo`; filtrar no app uma lista paginada daria resultado errado.
+Filtro por tipo (V3): chips "Todos", "Entrada", "Saída" abaixo de "Novo lançamento", combinados com o período. A API filtra por `tipo` antes de paginar.
 
 ### API
 
-`GET /api/v1/financeiro?dataInicio=&dataFim=&page=&size=20`, do mais novo ao mais antigo. Sem período preenchido, lista tudo. Automático vem sem `descricao`: a lista e o detalhe mostram "Pagamento da OS #{numero}" como título, e a linha de origem não repete o número (V10).
+`GET /api/v1/financeiro?dataInicio=&dataFim=&tipo=&page=&size=20`, do mais novo ao mais antigo. Sem período preenchido, lista tudo. Automático vem sem `descricao`: a lista e o detalhe mostram "Pagamento da OS #{numero}" como título, e a linha de origem não repete o número (V10).
 
 ### Componentes
 
-`ScreenHeader`, `SegmentedControl`, `TextField` (`mascararDia`), `Button`, `ListCard` com `onPress`, `FilterChips` (quando houver `tipo`), `StateView`, `InlineNotice`, `usePaginatedList`, `ListFooter`, `useRouteNotice`. O campo de período são dois `TextField` com uma validação; não é componente base novo.
+`ScreenHeader`, `SegmentedControl`, `TextField` (`mascararDia`), `Button`, `ListCard` com `onPress`, `FilterChips`, `StateView`, `InlineNotice`, `usePaginatedList`, `ListFooter`, `useRouteNotice`. O campo de período são dois `TextField` com uma validação; não é componente base novo.
 
 ### Textos
 
@@ -345,9 +358,8 @@ Filtro por tipo (V3): chips "Todos", "Entradas", "Saídas" abaixo do período. S
 | `fin.lancamentos.origemPagamentoSemNumero` | Origem: pagamento da OS |
 | `fin.lancamentos.falado` | {tipo}, {sinal} {valor}, {descricao}, {data}, {origem}. |
 | `fin.lancamentos.filtroRotulo` | Filtrar por tipo |
-| `fin.lancamentos.filtroTodos` | Todos |
-| `fin.lancamentos.filtroEntradas` | Entradas |
-| `fin.lancamentos.filtroSaidas` | Saídas |
+| `fin.lancamentos.vazioEntradas` | Não há entradas para os filtros escolhidos. |
+| `fin.lancamentos.vazioSaidas` | Não há saídas para os filtros escolhidos. |
 | `fin.lancamentos.carregando` | Carregando lançamentos… |
 | `fin.lancamentos.erroAtualizar` | Não foi possível atualizar. Os dados abaixo podem estar antigos. |
 | `fin.lancamentos.vazioTitulo` | Nenhum lançamento no período |
@@ -359,6 +371,7 @@ Filtro por tipo (V3): chips "Todos", "Entradas", "Saídas" abaixo do período. S
 | `fin.lancamentos.erroPeriodo` | Data final não pode ser anterior à inicial |
 | `fin.lancamentos.erroData` | Informe uma data válida no formato dd/mm/aaaa. |
 | `fin.lancamentos.registrado` | Lançamento registrado. |
+| `fin.tipo.todos` | Todos |
 | `fin.tipo.entrada` | Entrada |
 | `fin.tipo.saida` | Saída |
 | `fin.sinal.mais` | mais |
@@ -395,11 +408,11 @@ Vale a `F23-conferencia-detalhe-lancamento.md`, com chaves `fin.detalhe.*` (V7).
 
 ### Hierarquia
 
-Cabeçalho "Lançamento"; cartões Tipo, Valor, Data, Descrição (328 × 65); só no automático: Origem, Ordem de serviço e o botão. Os cartões "Pagamento" e "Parcela" do FD1 saem: a API não traz os dados.
+Cabeçalho "Lançamento"; cartões Tipo, Valor, Data, Descrição (328 × 65); só no automático: Origem, Ordem de serviço e o botão. No automático, o cartão "Parcela" mostra número e total.
 
 ### API e componentes
 
-`GET /api/v1/financeiro/{id}`: `tipo`, `valor`, `descricao`, `data`, `origem {pagamentoId, ordemServicoId}` ou nulo. `ScreenHeader`, `InfoCard` (variante empilhada, sem componente novo), `Button`, `StateView`, `ErrorState`, `NotFoundState` (`icon="document-text-outline"`), `useResource`.
+`GET /api/v1/financeiro/{id}`: `tipo`, `valor`, `descricao`, `data`, `origem {pagamentoId, ordemServicoId, parcela {numero, total}}` ou nulo. `ScreenHeader`, `InfoCard` (variante empilhada, sem componente novo), `Button`, `StateView`, `ErrorState`, `NotFoundState` (`icon="document-text-outline"`), `useResource`.
 
 ### Textos
 
@@ -415,6 +428,9 @@ Cabeçalho "Lançamento"; cartões Tipo, Valor, Data, Descrição (328 × 65); s
 | `fin.detalhe.data` | Data |
 | `fin.detalhe.origem` | Origem |
 | `fin.detalhe.origemPagamento` | Pagamento da OS |
+| `fin.detalhe.parcela` | Parcela |
+| `fin.detalhe.parcelaDe` | {parcela} de {parcelas} |
+| `fin.detalhe.descricaoPagamento` | Pagamento da parcela {parcela} de {parcelas} da OS #{numero} |
 | `fin.detalhe.ordem` | Ordem de serviço |
 | `fin.detalhe.abrirOs` | Abrir ordem de serviço {numero} |
 | `fin.detalhe.numeroOs` | OS #{numero} |
@@ -441,7 +457,7 @@ Ordem de foco: voltar, "Abrir ordem de serviço". Cada cartão é lido como par 
 
 ## 8. Novo lançamento
 
-Não implementado: depende do `POST` (V4). Esta seção é o alvo para quando ele existir.
+Implementado sobre o `POST /api/v1/financeiro` (seção 0.4).
 
 ### Frames
 
@@ -460,7 +476,7 @@ Cabeçalho; "Tipo" (Entrada/Saída, 160 × 44, nenhum marcado); Valor; Descriç�
 
 ### API e componentes
 
-Contrato esperado pelo DTO: `{tipo, valor, descricao, data}`, `descricao` obrigatória até 255 caracteres, data não futura. O endpoint ainda não existe: a tela não deve ser entregue chamando um caminho inexistente. `ScreenHeader`, `SegmentedControl` (`radio`), `TextField` (`decimal-pad`; `multiline` e `maxLength={255}` na descrição), `Button`, `InlineAlert`, `useFormSubmit`, `useDiscardChangesGuard`, `useRouteNotice`.
+Contrato: `{tipo, valor, descricao, data}`, `descricao` obrigatória até 255 caracteres, data não futura. `Idempotency-Key` opcional no cabeçalho. `ScreenHeader`, `SegmentedControl` (`radio`), `TextField` (`decimal-pad`; uma linha e `maxLength={255}` na descrição), `Button`, `InlineAlert`, `useFormSubmit`, `useDiscardChangesGuard`, `useRouteNotice`.
 
 ### Textos
 
@@ -473,6 +489,7 @@ Contrato esperado pelo DTO: `{tipo, valor, descricao, data}`, `descricao` obriga
 | `fin.manual.descricao` | Descrição |
 | `fin.manual.descricaoExemplo` | Ex.: conta de energia |
 | `fin.manual.data` | Data |
+| `fin.manual.dataExemplo` | dd/mm/aaaa |
 | `fin.manual.salvar` | Salvar lançamento |
 | `fin.manual.salvando` | Salvando… |
 | `fin.manual.cancelar` | Cancelar |
@@ -483,6 +500,7 @@ Contrato esperado pelo DTO: `{tipo, valor, descricao, data}`, `descricao` obriga
 | `fin.manual.erroData` | Informe uma data válida. |
 | `fin.manual.erroDataFutura` | A data não pode ser futura. |
 | `fin.manual.falha` | Não foi possível salvar o lançamento. Seus dados foram mantidos. Tente de novo. |
+| `fin.manual.jaRegistrado` | Uma tentativa anterior já salvou este lançamento. Nada foi gravado de novo. Confira a lista. |
 
 ### Estados
 
