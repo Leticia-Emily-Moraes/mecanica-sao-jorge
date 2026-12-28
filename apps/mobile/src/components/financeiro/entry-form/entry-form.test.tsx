@@ -121,4 +121,13 @@ describe('EntryForm', () => {
     expect(onSair).toHaveBeenCalledTimes(1);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it('should show the currency prefix once there is a value', () => {
+    renderizar();
+    expect(screen.queryByText('R$')).toBeNull();
+
+    fireEvent.changeText(screen.getByLabelText(/^Valor/), '10');
+
+    expect(screen.getByText('R$')).toBeTruthy();
+  });
 });

@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactElement } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { useFocusRing } from '@/theme/use-focus-ring';
 
-import { SEGMENT_SLOP, styles, visual } from './segmented-control.styles';
+import { SEGMENT_SLOP, STACK_FONT_SCALE, styles, visual } from './segmented-control.styles';
 
 export interface SegmentedOption<Value extends string> {
   readonly value: Value;
@@ -36,11 +36,19 @@ export function SegmentedControl<Value extends string>({
   invalid = false,
   showCheck = false,
 }: SegmentedControlProps<Value>): ReactElement {
+  // Lado a lado, a fonte ampliada quebra as palavras no meio.
+  const empilhado = useWindowDimensions().fontScale > STACK_FONT_SCALE;
+
   return (
     <View
       accessibilityRole={kind === 'tab' ? 'tablist' : 'radiogroup'}
       accessibilityLabel={label}
-      style={[styles.group, kind === 'tab' && styles.tabs, invalid && styles.invalid]}
+      style={[
+        styles.group,
+        empilhado && styles.groupStacked,
+        kind === 'tab' && styles.tabs,
+        invalid && styles.invalid,
+      ]}
     >
       {options.map((option) => (
         <Segment
@@ -50,6 +58,7 @@ export function SegmentedControl<Value extends string>({
           selected={option.value === value}
           checkMark={showCheck && option.value === value}
           disabled={disabled}
+          stacked={empilhado}
           onPress={() => onChange(option.value)}
         />
       ))}
@@ -63,6 +72,7 @@ function Segment({
   selected,
   checkMark,
   disabled,
+  stacked,
   onPress,
 }: {
   readonly label: string;
@@ -70,13 +80,14 @@ function Segment({
   readonly selected: boolean;
   readonly checkMark: boolean;
   readonly disabled: boolean;
+  readonly stacked: boolean;
   readonly onPress: () => void;
 }): ReactElement {
   const { focusRingStyle, onFocus, onBlur } = useFocusRing();
 
   return (
     // O anel fica por fora: no mesmo nó, ele apagaria o fundo do segmento escolhido.
-    <View style={[styles.ring, focusRingStyle]}>
+    <View style={[styles.ring, stacked && styles.ringStacked, focusRingStyle]}>
       <Pressable
         accessibilityRole={kind}
         accessibilityLabel={label}

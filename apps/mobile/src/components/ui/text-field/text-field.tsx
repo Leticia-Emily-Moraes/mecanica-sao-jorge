@@ -37,6 +37,8 @@ export interface TextFieldProps {
   readonly detailedError?: boolean;
   /** Texto fixo antes do valor digitado (ex.: "R$"); some com o campo vazio. */
   readonly prefix?: string;
+  /** Sem margem embaixo: o espaço vem do `gap` do formulário. */
+  readonly flush?: boolean;
 }
 
 /**
@@ -69,10 +71,11 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
     onSubmitEditing,
     detailedError = false,
     prefix,
+    flush = false,
   },
   ref,
 ): ReactElement {
-  const { focused, onFocus, onBlur } = useFocusRing();
+  const { focusRingStyle, focused, onFocus, onBlur } = useFocusRing();
   useEffect(() => {
     if (errorMessage !== undefined) {
       AccessibilityInfo.announceForAccessibility(errorMessage);
@@ -87,45 +90,55 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
   const inputAccessibilityLabel = accessibilityLabel ?? (detail ? `${label}, ${detail}` : label);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, flush && styles.flush]}>
       <Text style={styles.label}>{label}</Text>
+      {/* Foco e erro têm a mesma borda: o anel diz qual campo com erro está focado. O nó
+          existe sempre, para o campo não ser remontado ao ganhar o anel. */}
       <View
-        testID="text-field-box"
-        style={[
-          styles.inputRow,
-          multiline && styles.inputRowMultiline,
-          highlighted ? styles.inputRowHighlighted : styles.inputRowIdle,
-          !editable && styles.inputRowDisabled,
-          detailedError && hasError && styles.inputRowTinted,
-        ]}
+        testID="text-field-ring"
+        collapsable={false}
+        style={focused && hasError ? [styles.ring, focusRingStyle] : undefined}
       >
-        {prefix !== undefined && value !== '' ? <Text style={styles.prefix}>{prefix}</Text> : null}
-        <TextInput
-          ref={ref}
-          value={value}
-          onChangeText={onChangeText}
-          onFocus={onFocus}
-          onBlur={onBlur}
-          editable={editable}
-          placeholder={placeholder}
-          placeholderTextColor={visual.placeholder}
-          secureTextEntry={secureTextEntry}
-          keyboardType={keyboardType}
-          autoCapitalize={autoCapitalize}
-          textContentType={textContentType}
-          autoComplete={autoComplete}
-          importantForAutofill={importantForAutofill}
-          autoCorrect={autoCorrect}
-          maxLength={maxLength}
-          multiline={multiline}
-          returnKeyType={returnKeyType}
-          onSubmitEditing={onSubmitEditing}
-          accessibilityLabel={inputAccessibilityLabel}
-          accessibilityState={{ disabled: !editable }}
-          hitSlop={TOUCH_SLOP}
-          style={[styles.input, multiline && styles.inputMultiline]}
-        />
-        {rightAccessory}
+        <View
+          testID="text-field-box"
+          style={[
+            styles.inputRow,
+            multiline && styles.inputRowMultiline,
+            highlighted ? styles.inputRowHighlighted : styles.inputRowIdle,
+            !editable && styles.inputRowDisabled,
+            detailedError && hasError && styles.inputRowTinted,
+          ]}
+        >
+          {prefix !== undefined && value !== '' ? (
+            <Text style={styles.prefix}>{prefix}</Text>
+          ) : null}
+          <TextInput
+            ref={ref}
+            value={value}
+            onChangeText={onChangeText}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            editable={editable}
+            placeholder={placeholder}
+            placeholderTextColor={visual.placeholder}
+            secureTextEntry={secureTextEntry}
+            keyboardType={keyboardType}
+            autoCapitalize={autoCapitalize}
+            textContentType={textContentType}
+            autoComplete={autoComplete}
+            importantForAutofill={importantForAutofill}
+            autoCorrect={autoCorrect}
+            maxLength={maxLength}
+            multiline={multiline}
+            returnKeyType={returnKeyType}
+            onSubmitEditing={onSubmitEditing}
+            accessibilityLabel={inputAccessibilityLabel}
+            accessibilityState={{ disabled: !editable }}
+            hitSlop={TOUCH_SLOP}
+            style={[styles.input, multiline && styles.inputMultiline]}
+          />
+          {rightAccessory}
+        </View>
       </View>
       {errorMessage ? (
         <View style={styles.errorRow}>

@@ -14,9 +14,20 @@ export const styles = StyleSheet.create({
     fontSize: typography.fieldLabel.fontSize,
     color: color.text.secondary,
   },
+  errorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
   error: {
-    fontFamily: typography.subtitle.fontFamily,
-    fontSize: typography.subtitle.fontSize,
+    flexShrink: 1,
+    fontFamily: typography.caption.fontFamily,
+    fontSize: typography.caption.fontSize,
     color: color.text.error,
   },
 });
+
+export const visual = {
+  errorIconSize: typography.badge.fontSize,
+  errorColor: color.text.error,
+} as const;

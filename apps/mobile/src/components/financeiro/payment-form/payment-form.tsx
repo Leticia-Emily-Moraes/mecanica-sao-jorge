@@ -206,6 +206,7 @@ export function PaymentForm({ parcela, onSair, onRegistrado }: PaymentFormProps)
           editable={!enviando}
           errorMessage={excedeSaldo ? regra.mensagem : textoDoErro(errosDeCampo.valor)}
           detailedError
+          flush
         />
         <PaymentMethodSelector
           ref={formaRef}
@@ -224,6 +225,7 @@ export function PaymentForm({ parcela, onSair, onRegistrado }: PaymentFormProps)
           editable={!enviando}
           errorMessage={textoDoErro(errosDeCampo.data)}
           detailedError
+          flush
         />
         <Button
           label={t(
