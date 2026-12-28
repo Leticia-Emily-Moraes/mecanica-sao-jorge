@@ -120,7 +120,9 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
             onBlur={onBlur}
             editable={editable}
             placeholder={placeholder}
-            placeholderTextColor={visual.placeholder}
+            placeholderTextColor={
+              detailedError && hasError ? visual.placeholderError : visual.placeholder
+            }
             secureTextEntry={secureTextEntry}
             keyboardType={keyboardType}
             autoCapitalize={autoCapitalize}

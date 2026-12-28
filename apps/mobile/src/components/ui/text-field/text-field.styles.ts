@@ -108,6 +108,7 @@ export const styles = StyleSheet.create({
 
 export const visual = {
   placeholder: color.text.placeholder,
+  placeholderError: color.text.placeholderError,
   error: color.text.error,
   errorIconSize: typography.badge.fontSize,
 } as const;

@@ -54,6 +54,9 @@ export const styles = StyleSheet.create({
   placeholder: {
     color: color.text.placeholder,
   },
+  placeholderError: {
+    color: color.text.placeholderError,
+  },
   errorRow: {
     flexDirection: 'row',
     alignItems: 'center',
