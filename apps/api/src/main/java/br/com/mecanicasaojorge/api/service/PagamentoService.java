@@ -8,6 +8,7 @@ import br.com.mecanicasaojorge.api.entity.Pagamento;
 import br.com.mecanicasaojorge.api.entity.Parcela;
 import br.com.mecanicasaojorge.api.entity.StatusParcela;
 import br.com.mecanicasaojorge.api.exception.AppError;
+import br.com.mecanicasaojorge.api.exception.ChaveIdempotenciaReutilizadaException;
 import br.com.mecanicasaojorge.api.exception.DataPagamentoFuturaException;
 import br.com.mecanicasaojorge.api.exception.PagamentoExcedeSaldoException;
 import br.com.mecanicasaojorge.api.exception.ParcelaNaoEncontradaException;
@@ -20,8 +21,10 @@ import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +37,7 @@ public class PagamentoService {
 
   private static final Logger LOG = LoggerFactory.getLogger(PagamentoService.class);
   private static final ZoneId FUSO_DA_OFICINA = ZoneId.of("America/Sao_Paulo");
+  private static final String INDICE_CHAVE = "uk_pagamentos_chave_idempotencia";
 
   private final ParcelaRepository parcelaRepository;
   private final PagamentoRepository pagamentoRepository;
@@ -56,6 +60,8 @@ public class PagamentoService {
 
   /**
    * @param request entrada ja validada pelo Bean Validation (valor positivo com ate 2 casas)
+   * @param chaveIdempotencia cabecalho {@code Idempotency-Key}, opcional; a mesma chave com o mesmo
+   *     conteudo devolve a resposta original sem gravar
    * @param usuarioId identificador de quem registrou, so para rastreio no log
    * @throws DataPagamentoFuturaException data depois de hoje em Sao Paulo (400)
    * @throws ParcelaNaoEncontradaException parcela inexistente (404)
@@ -64,9 +70,16 @@ public class PagamentoService {
    */
   @Transactional
   public PagamentoResponse registrar(
-      Long parcelaId, PagamentoCreateRequest request, String usuarioId) {
+      Long parcelaId,
+      PagamentoCreateRequest request,
+      String chaveIdempotencia,
+      String usuarioId) {
     LocalDate hoje = LocalDate.now(clock.withZone(FUSO_DA_OFICINA));
     LocalDate data = request.data() == null ? hoje : request.data();
+    BigDecimal valor = emReais(request.valor());
+    Idempotencia envio =
+        Idempotencia.de(
+            chaveIdempotencia, parcelaId, valor, request.formaPagamento(), request.data());
     if (data.isAfter(hoje)) {
       throw new DataPagamentoFuturaException();
     }
@@ -76,12 +89,30 @@ public class PagamentoService {
             .buscarParaAtualizar(parcelaId)
             .orElseThrow(() -> recusar(parcelaId, usuarioId, new ParcelaNaoEncontradaException()));
     BigDecimal previsto = emReais(parcela.getValorPrevisto());
+    // Antes do saldo: o reenvio de um recebimento que quitou a parcela nao pode virar 422.
+    if (envio != null) {
+      Optional<Pagamento> anterior =
+          pagamentoRepository.findByChaveIdempotencia(envio.chave());
+      if (anterior.isPresent()) {
+        return repetir(anterior.get(), envio, parcela, previsto, usuarioId);
+      }
+    }
     BigDecimal pagoAntes = emReais(pagamentoRepository.somarPorParcela(parcelaId));
-    BigDecimal valor = emReais(request.valor());
     conferirSaldo(parcela, previsto, pagoAntes, valor, hoje, usuarioId);
+    ParcelaEstadoResponse estado =
+        estado(
+            parcela,
+            previsto,
+            pagoAntes.add(valor),
+            status(parcela, previsto, pagoAntes.add(valor), hoje));
 
-    Pagamento pagamento =
-        pagamentoRepository.save(pagamentoMapper.toEntity(request, parcela, valor, data));
+    Pagamento novo = pagamentoMapper.toEntity(request, parcela, valor, data);
+    if (envio != null) {
+      novo.setChaveIdempotencia(envio.chave());
+      novo.setHashConteudo(envio.hash());
+      novo.setStatusResposta(estado.status());
+    }
+    Pagamento pagamento = gravar(novo);
     Financeiro lancamento = financeiroService.registrarEntrada(pagamento);
 
     LOG.info(
@@ -91,8 +122,41 @@ public class PagamentoService {
         pagamento.getId(),
         lancamento.getId(),
         usuarioId);
+    return pagamentoMapper.toResponse(pagamento, lancamento.getId(), estado);
+  }
+
+  private PagamentoResponse repetir(
+      Pagamento original,
+      Idempotencia envio,
+      Parcela parcela,
+      BigDecimal previsto,
+      String usuarioId) {
+    // O resumo inclui a parcela: chave usada em outra parcela tambem e outro conteudo.
+    envio.conferir(original.getHashConteudo());
+    BigDecimal pago =
+        emReais(pagamentoRepository.somarPorParcelaAte(parcela.getId(), original.getId()));
+    Long lancamentoId = financeiroService.lancamentoDoPagamento(original.getId());
+    LOG.info(
+        "pagamentos.registrar resultado=repetido parcelaId={} pagamentoId={} usuarioId={}",
+        parcela.getId(),
+        original.getId(),
+        usuarioId);
     return pagamentoMapper.toResponse(
-        pagamento, lancamento.getId(), estado(parcela, previsto, pagoAntes.add(valor), hoje));
+        original,
+        lancamentoId,
+        estado(parcela, previsto, pago, original.getStatusResposta()));
+  }
+
+  /** Mesma chave gravada ao mesmo tempo em outra parcela: o lock nao cobre, o indice sim. */
+  private Pagamento gravar(Pagamento pagamento) {
+    try {
+      return pagamentoRepository.save(pagamento);
+    } catch (DataIntegrityViolationException ex) {
+      if (String.valueOf(ex.getMostSpecificCause().getMessage()).contains(INDICE_CHAVE)) {
+        throw new ChaveIdempotenciaReutilizadaException();
+      }
+      throw ex;
+    }
   }
 
   private void conferirSaldo(
@@ -111,13 +175,13 @@ public class PagamentoService {
   }
 
   private static ParcelaEstadoResponse estado(
-      Parcela parcela, BigDecimal previsto, BigDecimal pago, LocalDate hoje) {
+      Parcela parcela, BigDecimal previsto, BigDecimal pago, StatusParcela status) {
     return new ParcelaEstadoResponse(
         parcela.getId(),
         previsto,
         pago,
         emReais(CalculoStatusParcela.saldo(previsto, pago)),
-        status(parcela, previsto, pago, hoje));
+        status);
   }
 
   private static StatusParcela status(

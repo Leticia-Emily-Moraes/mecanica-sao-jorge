@@ -17,6 +17,7 @@ import br.com.mecanicasaojorge.api.entity.OrdemServico;
 import br.com.mecanicasaojorge.api.entity.Pagamento;
 import br.com.mecanicasaojorge.api.entity.Parcela;
 import br.com.mecanicasaojorge.api.entity.StatusParcela;
+import br.com.mecanicasaojorge.api.exception.ChaveIdempotenciaReutilizadaException;
 import br.com.mecanicasaojorge.api.exception.DataPagamentoFuturaException;
 import br.com.mecanicasaojorge.api.exception.PagamentoExcedeSaldoException;
 import br.com.mecanicasaojorge.api.exception.ParcelaNaoEncontradaException;
@@ -47,6 +48,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class PagamentoServiceTest {
 
   private static final long PARCELA = 3L;
+  private static final String CHAVE = "0e8d2c3e-5b1a-4c2f-9d3e-1a2b3c4d5e6f";
 
   /** 01:00 UTC do dia 13 ainda e dia 12 em Sao Paulo. */
   private static final Clock RELOGIO =
@@ -203,7 +205,7 @@ class PagamentoServiceTest {
 
     PagamentoResponse resposta =
         service.registrar(
-            PARCELA, new PagamentoCreateRequest(valor("10.00"), forma.name(), null), "3");
+            PARCELA, new PagamentoCreateRequest(valor("10.00"), forma.name(), null), null, "3");
 
     assertThat(resposta.formaPagamento()).isEqualTo(forma);
   }
@@ -219,7 +221,62 @@ class PagamentoServiceTest {
 
   private PagamentoResponse registrar(String valor, LocalDate data) {
     return service.registrar(
-        PARCELA, new PagamentoCreateRequest(new BigDecimal(valor), "PIX", data), "3");
+        PARCELA, new PagamentoCreateRequest(new BigDecimal(valor), "PIX", data), null, "3");
+  }
+
+  @Test
+  void shouldSaveKeyHashAndRespondedStatusWhenHeaderIsSent() {
+    existeParcela("2026-12-20", "0");
+    salvar();
+
+    registrarComChave("40.00");
+
+    Pagamento salvo = pagamentoSalvo();
+    assertThat(salvo.getChaveIdempotencia()).isEqualTo(CHAVE);
+    assertThat(salvo.getHashConteudo()).hasSize(64);
+    assertThat(salvo.getStatusResposta()).isEqualTo(StatusParcela.PARCIAL);
+  }
+
+  @Test
+  void shouldRepeatOriginalResponseWithoutSavingWhenKeyWasAlreadyUsed() {
+    existeParcela("2026-12-20", "0");
+    salvar();
+    PagamentoResponse primeira = registrarComChave("100.00");
+    Pagamento original = pagamentoSalvo();
+    when(pagamentoRepository.findByChaveIdempotencia(CHAVE)).thenReturn(Optional.of(original));
+    when(pagamentoRepository.somarPorParcelaAte(PARCELA, 7L)).thenReturn(valor("100.00"));
+    when(financeiroService.lancamentoDoPagamento(7L)).thenReturn(12L);
+
+    PagamentoResponse segunda = registrarComChave("100");
+
+    assertThat(segunda).isEqualTo(primeira);
+    verify(pagamentoRepository).save(any(Pagamento.class));
+    verify(financeiroService).registrarEntrada(any(Pagamento.class));
+  }
+
+  @Test
+  void shouldRefuseWhenKeyIsReusedWithAnotherAmount() {
+    existeParcela("2026-12-20", "0");
+    salvar();
+    registrarComChave("40.00");
+    Pagamento original = pagamentoSalvo();
+    when(pagamentoRepository.findByChaveIdempotencia(CHAVE)).thenReturn(Optional.of(original));
+
+    assertThatThrownBy(() -> registrarComChave("41.00"))
+        .isInstanceOf(ChaveIdempotenciaReutilizadaException.class);
+
+    verify(pagamentoRepository).save(any(Pagamento.class));
+  }
+
+  private PagamentoResponse registrarComChave(String valor) {
+    return service.registrar(
+        PARCELA, new PagamentoCreateRequest(new BigDecimal(valor), "PIX", null), CHAVE, "3");
+  }
+
+  private Pagamento pagamentoSalvo() {
+    ArgumentCaptor<Pagamento> salvo = ArgumentCaptor.forClass(Pagamento.class);
+    verify(pagamentoRepository).save(salvo.capture());
+    return salvo.getValue();
   }
 
   private Parcela existeParcela(String vencimento, String pago) {
