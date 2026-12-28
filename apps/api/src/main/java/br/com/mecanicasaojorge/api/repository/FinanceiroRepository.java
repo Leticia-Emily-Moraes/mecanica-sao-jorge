@@ -1,6 +1,7 @@
 package br.com.mecanicasaojorge.api.repository;
 
 import br.com.mecanicasaojorge.api.entity.Financeiro;
+import br.com.mecanicasaojorge.api.entity.TipoLancamento;
 import java.time.LocalDate;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -39,6 +40,7 @@ public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
           left join o.cliente c
           where (:dataInicio is null or f.dataMovimento >= :dataInicio)
             and (:dataFim is null or f.dataMovimento <= :dataFim)
+            and (:tipo is null or f.tipo = :tipo)
           order by f.dataMovimento desc, f.id desc
           """,
       countQuery =
@@ -46,9 +48,11 @@ public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
           select count(f) from Financeiro f
           where (:dataInicio is null or f.dataMovimento >= :dataInicio)
             and (:dataFim is null or f.dataMovimento <= :dataFim)
+            and (:tipo is null or f.tipo = :tipo)
           """)
   Page<LancamentoComOrigem> buscarPorPeriodo(
       @Param("dataInicio") LocalDate dataInicio,
       @Param("dataFim") LocalDate dataFim,
+      @Param("tipo") TipoLancamento tipo,
       Pageable pageable);
 }

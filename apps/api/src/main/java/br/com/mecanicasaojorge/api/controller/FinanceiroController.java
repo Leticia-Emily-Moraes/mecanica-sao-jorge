@@ -4,6 +4,7 @@ import br.com.mecanicasaojorge.api.config.OpenApiConfig;
 import br.com.mecanicasaojorge.api.dto.FinanceiroDetalheResponse;
 import br.com.mecanicasaojorge.api.dto.FinanceiroResponse;
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
+import br.com.mecanicasaojorge.api.entity.TipoLancamento;
 import br.com.mecanicasaojorge.api.exception.ErrorResponse;
 import br.com.mecanicasaojorge.api.service.FinanceiroService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -50,8 +51,8 @@ public class FinanceiroController {
   @ApiResponse(
       responseCode = "400",
       description =
-          "Data fora de yyyy-MM-dd, dataInicio posterior a dataFim, page negativa ou size fora de "
-              + "1 a 100",
+          "Data fora de yyyy-MM-dd, dataInicio posterior a dataFim, tipo diferente de ENTRADA e "
+              + "SAIDA, page negativa ou size fora de 1 a 100",
       content = @Content(mediaType = JSON, schema = @Schema(implementation = ErrorResponse.class)))
   @ApiResponse(
       responseCode = "401",
@@ -66,12 +67,15 @@ public class FinanceiroController {
           @RequestParam(required = false)
           @DateTimeFormat(pattern = FORMATO_DATA)
           LocalDate dataFim,
+      @Parameter(description = "ENTRADA ou SAIDA; ausente traz os dois", example = "SAIDA")
+          @RequestParam(required = false)
+          TipoLancamento tipo,
       @Parameter(description = "Pagina, base 0", example = "0") @RequestParam(defaultValue = "0")
           int page,
       @Parameter(description = "Itens por pagina, de 1 a 100", example = "20")
           @RequestParam(defaultValue = "20")
           int size) {
-    return ResponseEntity.ok(financeiroService.listar(dataInicio, dataFim, page, size));
+    return ResponseEntity.ok(financeiroService.listar(dataInicio, dataFim, tipo, page, size));
   }
 
   @GetMapping("/{id}")
