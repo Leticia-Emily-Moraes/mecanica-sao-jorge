@@ -11,7 +11,7 @@ ESQUADRO, 2026-12-27. Lista vigente. [F43-divergencias-f29.md](F43-divergencias-
 
 Destino: **C** corrigir (ORLA) · **A** manter, falta o aceite · **D** dúvida: frame contra critério de aceitação ou contra o contrato. Nenhum A está aceito.
 
-E3 e E4 foram corrigidos pela ORLA depois desta lista; falta conferir os dois em captura.
+E3 e E4 foram corrigidos pela ORLA depois desta lista e conferidos em captura no commit `754bea5` (iPhone 17, iOS 26.5). A posição do aviso de E2 foi corrigida no mesmo commit. Lado a lado: [F43-comparacao-f29.md](F43-comparacao-f29.md).
 
 ## Frames
 

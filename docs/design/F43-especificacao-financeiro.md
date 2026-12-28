@@ -37,6 +37,10 @@ Exceção à premissa 2 da F43 (a feature cobria só telas), pedida pela revisã
 
 Seguem fora: edição, estorno e `GET /parcelas/{id}`. A base legal e a retenção de `financeiro.descricao` continuam "assumido, confirmar".
 
+### 0.5 Comparação em captura (`754bea5`)
+
+Substitui o estado da comparação visual descrito em 0.1. Os estados do app foram capturados no simulador iPhone 17 (iOS 26.5) e postos ao lado dos frames em `F43-comparacao-f29.md`; FR3 e FR7 não existem no app. As divergências mantidas aguardam aceite e o F29 segue sem aprovação registrada, então o critério 28 continua aberto. Android não foi verificado.
+
 ## 1. O que foi lido
 
 - Figma `FPdB8RymAnN81pbKfizdzE`, página `20:2132`, seção `356:7911`: 32 frames, 5 anotações e o componente de status `356:7931`. Somente leitura, nada alterado.
