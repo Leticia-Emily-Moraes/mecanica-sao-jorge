@@ -1,5 +1,7 @@
 # F43 · Divergências entre o F29 e as telas de Financeiro
 
+Histórico. A lista vigente é [F43-divergencias-atual.md](F43-divergencias-atual.md) (commit `3b39761`); o que está abaixo sobre telas e contrato pode ter mudado.
+
 Autoria: ESQUADRO, 2026-12-26 (comparação no commit `0cf1114`). Atualizado pela ORLA em 2026-12-26 com as correções até `568ab05`.
 
 Comparação lado a lado e divergências novas (N1 a N11, 2026-12-27): [F43-comparacao-f29.md](F43-comparacao-f29.md).
