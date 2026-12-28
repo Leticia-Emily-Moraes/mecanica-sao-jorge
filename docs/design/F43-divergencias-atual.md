@@ -11,6 +11,8 @@ ESQUADRO, 2026-12-27. Lista vigente. [F43-divergencias-f29.md](F43-divergencias-
 
 Destino: **C** corrigir (ORLA) · **A** manter, falta o aceite · **D** dúvida: frame contra critério de aceitação ou contra o contrato. Nenhum A está aceito.
 
+E3 e E4 foram corrigidos pela ORLA depois desta lista; falta conferir os dois em captura.
+
 ## Frames
 
 | Tela | Frames |
