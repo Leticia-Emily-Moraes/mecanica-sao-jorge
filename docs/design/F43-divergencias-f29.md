@@ -2,6 +2,8 @@
 
 Autoria: ESQUADRO, 2026-12-26 (comparação no commit `0cf1114`). Atualizado pela ORLA em 2026-12-26 com as correções até `568ab05`.
 
+Comparação lado a lado e divergências novas (N1 a N11, 2026-12-27): [F43-comparacao-f29.md](F43-comparacao-f29.md).
+
 ## Evidências e limites
 
 - Figma `FPdB8RymAnN81pbKfizdzE`, seção `356:7911`: estrutura e medidas por `get_metadata`; cores e fontes por `get_variable_defs`. Frames em `f43-capturas/`.
