@@ -15,7 +15,8 @@ import java.util.stream.Stream;
 record Idempotencia(String chave, String hash) {
 
   private static final Pattern UUID =
-      Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
+      Pattern.compile(
+          "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
 
   /**
    * @param cabecalho valor recebido; {@code null} quando o cliente nao enviou
@@ -50,8 +51,7 @@ record Idempotencia(String chave, String hash) {
     try {
       return HexFormat.of()
           .formatHex(
-              MessageDigest.getInstance("SHA-256")
-                  .digest(texto.getBytes(StandardCharsets.UTF_8)));
+              MessageDigest.getInstance("SHA-256").digest(texto.getBytes(StandardCharsets.UTF_8)));
     } catch (NoSuchAlgorithmException impossivel) {
       throw new IllegalStateException(impossivel);
     }

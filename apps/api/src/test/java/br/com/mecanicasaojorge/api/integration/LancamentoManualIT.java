@@ -140,8 +140,7 @@ class LancamentoManualIT extends OrdemServicoItemSuporte {
 
     assertThat(resposta.getStatus()).isEqualTo(400);
     assertThat(texto(resposta))
-        .contains(
-            "\"campo\":\"Idempotency-Key\"", "O cabeçalho Idempotency-Key deve ser um UUID");
+        .contains("\"campo\":\"Idempotency-Key\"", "O cabeçalho Idempotency-Key deve ser um UUID");
     assertThat(contar("financeiro")).isZero();
   }
 

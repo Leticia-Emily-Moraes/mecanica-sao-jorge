@@ -91,8 +91,8 @@ public class FinanceiroController {
   @Operation(
       summary = "Cria um lancamento manual, sem ordem de servico",
       description =
-          "Idempotency-Key opcional (UUID): a mesma chave com o mesmo conteudo devolve o lancamento "
-              + "original sem gravar de novo; com outro conteudo, 422.")
+          "Idempotency-Key opcional (UUID): a mesma chave com o mesmo conteudo devolve o "
+              + "lancamento original sem gravar de novo; com outro conteudo, 422.")
   @ApiResponse(
       responseCode = "201",
       description = "Lancamento criado, ou o original em envio repetido",
