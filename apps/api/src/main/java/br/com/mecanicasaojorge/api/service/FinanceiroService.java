@@ -38,12 +38,12 @@ public class FinanceiroService {
   }
 
   /**
-   * Lancamentos do periodo, com limites inclusivos e opcionais. O log leva so o periodo e a
+   * Lancamentos do periodo, com limites inclusivos e tipo opcionais. O log leva so os filtros e a
    * quantidade, nunca nome, descricao ou valor.
    */
   @Transactional(readOnly = true)
   public PaginaResponse<FinanceiroResponse> listar(
-      LocalDate dataInicio, LocalDate dataFim, int page, int size) {
+      LocalDate dataInicio, LocalDate dataFim, TipoLancamento tipo, int page, int size) {
     validarPagina(page, size);
     validarPeriodo(dataInicio, dataFim);
     Page<LancamentoComOrigem> resultado =
@@ -51,11 +51,13 @@ public class FinanceiroService {
             page,
             size,
             Sort.unsorted(),
-            pageable -> financeiroRepository.buscarPorPeriodo(dataInicio, dataFim, pageable));
+            pageable ->
+                financeiroRepository.buscarPorPeriodo(dataInicio, dataFim, tipo, pageable));
     LOG.info(
-        "financeiro.listar dataInicio={} dataFim={} itens={}",
+        "financeiro.listar dataInicio={} dataFim={} tipo={} itens={}",
         dataInicio,
         dataFim,
+        tipo,
         resultado.getNumberOfElements());
     return PaginaResponse.de(resultado.map(financeiroMapper::toResponse));
   }
