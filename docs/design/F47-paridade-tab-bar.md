@@ -61,11 +61,11 @@ Não comparado: foco de teclado, leitor de tela, pressionado, 320 pt e fonte em 
 
 ## Revisão de 2026-12-25 (ESQUADRO, segunda passagem)
 
-**Não houve captura nova do app.** O simulador com este projeto estava no Login, e subir API e Metro próprios para entrar não foi autorizado na sessão. As capturas do app acima são as de `03245d8`. Desde então, `git diff 03245d8 HEAD -- apps/mobile` só mostra três arquivos de teste e a remoção de um texto sem uso em `strings.ts`; nenhum componente, estilo ou token da barra mudou. O Figma foi relido nesta passagem (sessão `ccfcb1ed-4be3-4ea7-99e1-e9d0fc12511e`, só leitura).
+**Não houve captura nova do app.** O simulador com este projeto estava no Login, e subir API e Metro próprios para entrar não foi autorizado na sessão. As capturas do app acima são as de `d454510`. Desde então, `git diff d454510 HEAD -- apps/mobile` só mostra três arquivos de teste e a remoção de um texto sem uso em `strings.ts`; nenhum componente, estilo ou token da barra mudou. O Figma foi relido nesta passagem (sessão `ccfcb1ed-4be3-4ea7-99e1-e9d0fc12511e`, só leitura).
 
 Tela inteira:
 
-| Figma `276:4987` | App (`03245d8` ou anterior) |
+| Figma `276:4987` | App (`d454510` ou anterior) |
 |---|---|
 | ![frame](F47-capturas/paridade/figma-frame-276-4987.png) | ![início](F47-capturas/01-inicio.png) |
 

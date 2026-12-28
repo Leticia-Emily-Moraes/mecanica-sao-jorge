@@ -1,6 +1,6 @@
 # F28: QA do CRIVO
 
-## Rodada 3 (2026-12-24, commit avaliado 156ece4)
+## Rodada 3 (2026-12-24, commit avaliado 2ca6dbf)
 
 **A aprovação é da pessoa.** Resultado: 10 critérios passam, 10 parciais, 3 falham.
 
@@ -114,7 +114,7 @@ $ node --test "docs/**/*.test.mjs"
 ✖ should have an interface text when installments are weekly                        (todo, aguarda a D4)
 ```
 
-## Rodada 2 (2026-12-24, commit avaliado 3b6cf20)
+## Rodada 2 (2026-12-24, commit avaliado c0d5ade)
 
 **Veredito: não apresentar para aprovação.** Sem ferramentas do Figma na sessão: **0 de 64 frames abertos ou capturados**, modo Present e leitor de tela não testados. O que segue vem de documentos, migrations e testes. O que é "documentado" é relato do ESQUADRO, não conferência.
 
@@ -239,6 +239,6 @@ Fora da F28: 2 suítes src/qa/f36-*real-api falham (fetch failed) quando existe 
 | P17 | registrar R$ 100,00 na parcela 2 | https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=310-6339 | não conferido |
 | P18 | resultado PAGO, saldo R$ 0,00 | https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=310-6465 | não conferido |
 
-## Rodada 1 (commit 8a7df68)
+## Rodada 1 (commit 935876e)
 
 Não apresentar. Achados A1, A2, M1 a M5, B1 e B2 daquela rodada; o ESQUADRO respondeu na seção 0 do documento de design. Detalhe no histórico do git.

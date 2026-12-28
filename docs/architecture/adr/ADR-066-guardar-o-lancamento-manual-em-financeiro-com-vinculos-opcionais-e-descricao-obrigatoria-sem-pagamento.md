@@ -18,7 +18,7 @@ Vínculos: F32; vale também para F22, F23, F31 e F43. Complementa o ADR-064 (F2
 
 A oficina precisa registrar dinheiro que entra ou sai sem ordem de serviço, como aluguel ou venda de sucata. O card pede uma entidade `Lancamento` e uma migration com valor, data, descrição e vínculos nuláveis. Parte disso já existe, e parte contradiz um ADR aceito. Qual é o modelo do lançamento, e o que sobra para a migration da F32?
 
-Conferido no repositório em 2026-12-24 (HEAD `8709a4f` e ramo da F22 em `505a7fa`):
+Conferido no repositório em 2026-12-24 (HEAD `b7ad9ae` e ramo da F22 em `bdec1d7`):
 
 * A tabela `financeiro` existe desde a V2, com `tipo VARCHAR(10)`, `ordem_id` e `pagamento_id`, os dois já `NULL`. Não existe coluna `os_id`.
 * A entidade `Financeiro` e o enum `TipoLancamento` (`ENTRADA`, `SAIDA`, `EnumType.STRING`) existem desde a F02. Não há classe `Lancamento` em nenhum ramo.

@@ -40,7 +40,7 @@ As capturas são imagens estáticas dos frames, exportadas pelo ESQUADRO. Elas p
 | QA-06 | Baixa, decisão do PO | "Cancelar" desativado no envio | Abrir O4 ou R2 | "Qualquer passo" / não cancela |
 | QA-07 | Baixa | Erro de salvar sempre culpa a internet | Abrir O6 ou R4 | Mensagem para 401 e 500 / não desenhada |
 | QA-08 | Baixa | `276:4987` mantém a barra antiga | Abrir a captura de origem | Usar A1 como referência |
-| QA-09 | Baixa | Commits em dois padrões e idiomas | `git log 8709a4f..HEAD` | Padrão da casa / tarefa 10 pede Conventional Commits |
+| QA-09 | Baixa | Commits em dois padrões e idiomas | `git log b7ad9ae..HEAD` | Padrão da casa / tarefa 10 pede Conventional Commits |
 | QA-13 | Baixa | "Adicionar veículo" sai do fluxo | No O2s, tocar no botão | Volta à F46 / frame F26 `106:2334`, outro cliente, seção não aprovada |
 | QA-15 | Baixa | Foco visível só desenhado na tab bar | Procurar frame de foco de vaga ou botão | Foco definido / não há frame |
 

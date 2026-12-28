@@ -19,7 +19,7 @@ Vínculos: F20 (US-OS-24, US-OS-25, US-OS-STS-11 a 15). Par do ADR-061 (matriz e
 
 A F19 baixa o estoque quando a peça entra na OS. Cancelar a OS sem devolver deixa o saldo menor que a prateleira. A pessoa dona do produto já decidiu que cancelar **devolve** as peças por `AJUSTE`, em vez de ser bloqueado. Falta decidir como gravar status, saldos e movimentações juntos, e como impedir que dois toques em "cancelar" devolvam as mesmas peças duas vezes.
 
-### Premissas do card, conferidas no código (HEAD `00375b1`)
+### Premissas do card, conferidas no código (HEAD `987164b`)
 
 | Premissa | Resultado |
 |---|---|

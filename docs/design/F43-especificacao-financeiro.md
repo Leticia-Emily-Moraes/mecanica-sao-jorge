@@ -1,26 +1,26 @@
 # F43 · Financeiro no app: especificação das telas
 
-Autoria: ESQUADRO, 2026-12-26. Base: branch `feat/f43-front-mobile-de-financeiro`, commit `2e7123a`. Conferida contra o código implementado em `774ee44` (mesmo dia); o que mudou está na seção 0.1.
+Autoria: ESQUADRO, 2026-12-26. Base: branch `feat/f43-front-mobile-de-financeiro`, commit `21e6020`. Conferida contra o código implementado em `3a3bb10` (mesmo dia); o que mudou está na seção 0.1.
 
 ## 0. Situação de partida
 
 - O F29 não está aprovado no repositório: `F29-prototipo-financeiro.md` diz "AGUARDANDO APROVAÇÃO" e `F29-qa.md` diz "não aprovar". O pedido da F43 o trata como aprovado. Falta o registro da aprovação (ADR-007); a tarefa 1 fica aberta.
 - `POST /api/v1/financeiro` não existe nesta branch: só há os DTOs `LancamentoManualRequest` e `LancamentoResponse`. O lançamento manual (critério 15, tarefa 12) não pode ser ligado à API.
 - A API não filtra lançamentos por tipo (critério 12).
-- O F54 não está nesta branch nem na `main` (`origin/feat/f54-inicio-secao-pagamentos-pendentes`, `1cdb109`). Superado: o código do F54 já está na branch; o destino dele segue por decidir.
+- O F54 não está nesta branch nem na `main` (`origin/feat/f54-inicio-secao-pagamentos-pendentes`, `fd04c2c`). Superado: o código do F54 já está na branch; o destino dele segue por decidir.
 
-### 0.1 Conferência com a implementação (`774ee44`)
+### 0.1 Conferência com a implementação (`3a3bb10`)
 
 - Feito no app: aba Financeiro, Parcelas, Registrar pagamento, Lançamentos por período, detalhe, os quatro tokens e tons de selo.
 - Não feito: rota `lancamentos/novo`, botão "Novo lançamento", textos `fin.manual.*` e `fin.lancamentos.registrado` (V4); filtro por tipo e seus textos (V3).
 - Comparação visual: só os estados preenchidos de FR1 e FL1 contra `F43-capturas-app/`, além de FP1. Os demais estados não foram comparados lado a lado, e Android não foi verificado. A paridade (critério 28) segue aberta.
 - A seção 4 em diante continua sendo o alvo; onde o app difere, vale a tabela da seção 9 (V19 a V24).
 
-### 0.2 Comparação com o F29 (`0cf1114`)
+### 0.2 Comparação com o F29 (`63fd3c3`)
 
 A lista atual de divergências, tela a tela, está em `F43-divergencias-f29.md` e prevalece sobre 0.1. Mudou desde então: a barra de abas com cinco itens já está na branch (V13 superada) e o `POST`, o filtro `tipo` e a parcela no detalhe seguem bloqueados no contrato. A revisão humana pede ícone de marcação na forma de pagamento (complementa V22).
 
-### 0.3 Ajustes da revisão humana (`568ab05`)
+### 0.3 Ajustes da revisão humana (`fc1b52f`)
 
 Implementados: ícone na forma escolhida; reenvio que relê a parcela e tempo limite de 20 s no envio; `ConflitoError` para 409; título e origem do lançamento automático; "Atrasada" também no Início. Onde as seções abaixo falam em "Sem descrição" ou em 409 como falha genérica, vale esta seção e as tabelas de textos.
 
@@ -37,7 +37,7 @@ Exceção à premissa 2 da F43 (a feature cobria só telas), pedida pela revisã
 
 Seguem fora: edição, estorno e `GET /parcelas/{id}`. A base legal e a retenção de `financeiro.descricao` continuam "assumido, confirmar".
 
-### 0.5 Comparação em captura (`754bea5`)
+### 0.5 Comparação em captura (`6110f14`)
 
 Substitui o estado da comparação visual descrito em 0.1. Os estados do app foram capturados no simulador iPhone 17 (iOS 26.5) e postos ao lado dos frames em `F43-comparacao-f29.md`; FR3 e FR7 não existem no app. As divergências mantidas aguardam aceite e o F29 segue sem aprovação registrada, então o critério 28 continua aberto. Android não foi verificado.
 
@@ -556,7 +556,7 @@ Ordem de foco: voltar, Entrada, Saída, Valor, Descrição, Data, Salvar, Cancel
 | V23 | Quadro da parcela | parcela e status em destaque, saldo em apoio | | `InfoCard`: parcela em apoio, saldo em destaque | manter o componente base | PO |
 | V24 | Foco no erro do detalhe | | 23 | falha e não encontrado não movem o foco | mover o foco para a mensagem | ORLA |
 
-Riscos de integração com o F54: ele cria `services/parcelas-types.ts` e `parcelas-service.ts`, e altera `tokens.ts`, `strings.ts`, `menu-tab-bar.tsx`, `use-menu-tabs.ts` e `button.styles.ts`. Fazer a F43 antes dele gera arquivo duplicado e conflito. No tipo do F54 faltam `valorPrevisto` e `valorPago`, e `PAGO` é recusado: a F43 precisa ampliar, não copiar. O ajuste E1 (botão secundário com fundo branco), pedido na revisão do F54, não está no `1cdb109`.
+Riscos de integração com o F54: ele cria `services/parcelas-types.ts` e `parcelas-service.ts`, e altera `tokens.ts`, `strings.ts`, `menu-tab-bar.tsx`, `use-menu-tabs.ts` e `button.styles.ts`. Fazer a F43 antes dele gera arquivo duplicado e conflito. No tipo do F54 faltam `valorPrevisto` e `valorPago`, e `PAGO` é recusado: a F43 precisa ampliar, não copiar. O ajuste E1 (botão secundário com fundo branco), pedido na revisão do F54, não está no `fd04c2c`.
 
 ## 10. Dúvidas da F43
 

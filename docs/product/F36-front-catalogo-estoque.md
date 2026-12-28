@@ -557,7 +557,7 @@ Termo de busca e token seguem F30 e F35. Testes usam só dado fictício.
 
 ## 9. Notas para as próximas etapas
 
-- A branch já tem tipos, serviços, validadores e hooks de catálogo e estoque (commits e84860d a 6d69919), feitos apesar de B1. Faltam telas, componentes novos, chaves de texto, navegação e o hook de edição de peça (B2).
+- A branch já tem tipos, serviços, validadores e hooks de catálogo e estoque (commits b2989a8 a b95d9ee), feitos apesar de B1. Faltam telas, componentes novos, chaves de texto, navegação e o hook de edição de peça (B2).
 - Reusar os componentes de `components/ui` da F40; a aba `catalogo` existe desabilitada e a chave `menu.tabbar.catalogo.indisponivel` sai.
 - `apps/mobile/src/qa/f36-real-api.test.tsx` (não versionado) cobre hooks contra a API real, não telas.
 - `apps/mobile/src/qa/qa-f36.local.json` não está no `.gitignore`: não versionar (pode conter senha).

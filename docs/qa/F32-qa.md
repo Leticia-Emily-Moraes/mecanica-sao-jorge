@@ -1,6 +1,6 @@
 # QA da F32: lançamento financeiro manual sem OS
 
-Data: 2026-12-24. Base: commit `21f7000`.
+Data: 2026-12-24. Base: commit `345dad8`.
 
 Veredito: REPROVADA. O `POST /api/v1/financeiro` não existe.
 

@@ -15,7 +15,7 @@ Limite da leitura: usei `get_metadata`, `get_screenshot` e `get_variable_defs`. 
 | Versão nomeada no Figma | Link pendente, a cargo da pessoa |
 | Quadro | `quadro-sprint-03.md` dá a F36 como liberada (conflito registrado no PRD, B1) |
 
-Conclusão: B1 aberto. Esta especificação não libera implementação de tela. A pessoa precisa salvar a versão nomeada e confirmar a aprovação em `figma.md`. A branch já tem tipos, serviços, validação e hooks (commits `e84860d` a `6d69919`).
+Conclusão: B1 aberto. Esta especificação não libera implementação de tela. A pessoa precisa salvar a versão nomeada e confirmar a aprovação em `figma.md`. A branch já tem tipos, serviços, validação e hooks (commits `b2989a8` a `b95d9ee`).
 
 Posição da aba: Catálogo é a 3ª de 4 (`Ordens · Clientes · Catálogo · Financeiro`), confirmada.
 

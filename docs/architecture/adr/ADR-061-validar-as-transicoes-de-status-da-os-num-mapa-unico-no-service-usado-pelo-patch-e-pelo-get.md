@@ -19,7 +19,7 @@ Vínculos: F20 (F06d; US-OS-21 a 26, US-OS-STS-01 a 10). Par do ADR-062 (efeito 
 
 A F19 deixou o enum `StatusOS` com os sete valores, mas nenhuma rota muda o status: toda OS fica em `ABERTA`. A F20 cria a mudança de status e a consulta "para onde esta OS pode ir". Se as duas rotas tiverem regras próprias, a tela oferece opção que a API recusa. Além disso, os documentos do repositório discordam sobre cancelar uma OS `FINALIZADA`. Onde fica a regra, qual é a matriz completa e o que os critérios não definem?
 
-Conferido no código em 2026-12-24 (HEAD `00375b1`):
+Conferido no código em 2026-12-24 (HEAD `987164b`):
 
 * `entity.StatusOS` tem os sete valores e `permiteAlteracao()`. Não há mapa de transições.
 * `ordens_servico.status` é `VARCHAR(20) NOT NULL`, sem `ENUM` nem `CHECK` (V2). O maior nome, `AGUARDANDO_PECA`, tem 15 caracteres. **A F20 não precisa de migration.**

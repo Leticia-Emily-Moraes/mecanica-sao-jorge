@@ -10,7 +10,7 @@ precisa dizer isso e apontar a PR do detalhe, que ainda não existe.
 
 ## Ambiente
 
-API de `origin/main` (`cdfe2f2`; a branch da F42 não tem o `POST /ordens-servico`) em contêiner
+API de `origin/main` (`ef108a3`; a branch da F42 não tem o `POST /ordens-servico`) em contêiner
 JDK 21, MySQL 8.4 descartável, dados fictícios. Telas renderizadas no Jest, sem dispositivo.
 `git merge-tree` contra `origin/main`: sem conflito.
 
@@ -56,7 +56,7 @@ JDK 21, MySQL 8.4 descartável, dados fictícios. Telas renderizadas no Jest, se
 - Esperado: hora e bateria legíveis. Obtido: branco sobre `#F7F5F2`, 1,09:1.
 
 **A3. Paridade não resolvida (35).** Nenhum commit de código depois da conferência do ESQUADRO
-(`d2b6968`). D1 e D15 aguardam decisão; os demais aguardam a ORLA.
+(`6425c8b`). D1 e D15 aguardam decisão; os demais aguardam a ORLA.
 
 ### Média
 
