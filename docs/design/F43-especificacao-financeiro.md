@@ -41,6 +41,10 @@ Seguem fora: edição, estorno e `GET /parcelas/{id}`. A base legal e a retenç�
 
 Substitui o estado da comparação visual descrito em 0.1. Os estados do app foram capturados no simulador iPhone 17 (iOS 26.5) e postos ao lado dos frames em `F43-comparacao-f29.md`; FR3 e FR7 não existem no app. As divergências mantidas aguardam aceite e o F29 segue sem aprovação registrada, então o critério 28 continua aberto. Android não foi verificado.
 
+### 0.6 Frames ajustados e contraste do campo com erro (2026-12-28)
+
+O F29 foi ajustado para os critérios 3, 4, 5, 7, 9, 12 e 14 e para o limite de 255 da descrição (`figma.md`); onde a tabela da seção 9 compara com o frame antigo, vale `F43-divergencias-atual.md`. O exemplo em campo com erro passa a usar `color/text/placeholderError` `#66625E` (5,0:1); o `#6E6A66` continua fora do erro. Falta aplicar no app.
+
 ## 1. O que foi lido
 
 - Figma `FPdB8RymAnN81pbKfizdzE`, página `20:2132`, seção `356:7911`: 32 frames, 5 anotações e o componente de status `356:7931`. Somente leitura, nada alterado.

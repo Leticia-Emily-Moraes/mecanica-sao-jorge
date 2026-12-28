@@ -1038,3 +1038,22 @@ A revisão perguntou: "Se a aprovação da barra 277:5053 for sua, qual é a dec
 | Frame de referência | `276:4987` | F46-A1 `373:9124`, não aprovado | `276:4987` | **Pendente** |
 
 Quem aprova, data e versão nomeada: em branco até a resposta.
+
+### F43 · Ajustes nos frames do F29 (2026-12-28, ESQUADRO)
+
+Seção [`356:7911`](https://www.figma.com/design/FPdB8RymAnN81pbKfizdzE?node-id=356-7911), sessão `c3e823aa-7ca9-4764-a43b-62c263a95426`. Sem tela nova e sem mudança de fluxo: os frames passaram a seguir os critérios de aceitação da F43 e o limite da API.
+
+| Ajuste | Nós |
+|---|---|
+| Selos "Pendente", "Parcial", "Paga", "Atrasada" (antes em maiúsculas) | componente `356:7931`: `356:7916`, `356:7921`, `356:7925`, `356:7930` |
+| Filtros "Atrasadas", "Pendentes", "Parciais" (`405:2329`–`405:2363`) | linhas `356:8043`, `356:8247`, `356:8462`, `356:8623`, `356:8778`, `356:8944` (FP1–FP6); `356:8247` alinhada à direita para mostrar "Pagas" |
+| Filtro por tipo "Todos", "Entrada", "Saída" | FL1–FL7: `405:2365`, `405:2382`, `405:2399`, `405:2416`, `405:2433`, `405:2450`, `405:2467` |
+| "Data final não pode ser anterior à inicial" | `358:9165` (FL5) |
+| "A descrição pode ter no máximo 255 caracteres." | `I364:9622;174:3058` (FM6) |
+| "Valor do pagamento excede o saldo da parcela" | `I364:9660;184:3839;174:3058` (FR8) |
+| Campo "Data do pagamento" visível (camada já existente em `184:3835`) | `357:8294`, `357:8404`, `357:8449`, `357:8500`, `364:9660`, `329:8698`, `329:8757`, `329:8826`, `329:8888` |
+| Marca de seleção na forma escolhida: camada "Ícone selecionado", oculta no componente `184:3832` | visível em `357:8294`, `357:8404`, `357:8500`, `364:9660`, `329:8698`, `329:8826`, `329:8888` |
+| Anotações (foco, chaves de texto, "atrasada") | `358:10147`, `358:10149`, `358:10153`, `358:10161`, `358:10175` |
+| Descrição da variável `color/text/placeholderError` `#66625E` | `VariableID:209:2039` |
+
+`184:3832`, `184:3835` e a seção `329:8689` são também usados ou vizinhos do F28; as instâncias do F28 não mudam. Frames reexportados em `docs/design/f43-capturas/`. O F29 segue **aguardando aprovação**, agora com estes ajustes. Divergências e decisão de contraste: `docs/design/F43-divergencias-atual.md`.

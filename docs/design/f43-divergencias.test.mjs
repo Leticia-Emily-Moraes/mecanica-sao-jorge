@@ -64,6 +64,23 @@ test('a lista vigente liga os 32 frames e dá destino a cada linha', () => {
   const linhas = atual.split('\n').filter((linha) => /^\| [GPRLDNE]\d+ \|/.test(linha));
   assert.ok(linhas.length >= 30);
   for (const linha of linhas) {
-    assert.match(linha.split('|').at(-2).trim(), /^[ACD]$/, linha);
+    assert.match(linha.split('|').at(-2).trim(), /^[ACDFV]$/, linha);
   }
+});
+
+test('a decisão de contraste do exemplo em campo com erro passa em AA', () => {
+  const atual = ler('./F43-divergencias-atual.md');
+  for (const trecho of ['color/text/placeholderError', '#66625E', '#F6E7E5', '#6E6A66']) {
+    assert.ok(atual.includes(trecho), trecho);
+  }
+  const luminancia = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((inicio) => {
+      const canal = parseInt(hex.slice(inicio, inicio + 2), 16) / 255;
+      return canal <= 0.03928 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const razao = (texto) => (luminancia('#F6E7E5') + 0.05) / (luminancia(texto) + 0.05);
+  assert.ok(razao('#66625E') >= 4.5);
+  assert.ok(razao('#6E6A66') < 4.5);
 });
