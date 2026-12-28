@@ -1,6 +1,7 @@
 package br.com.mecanicasaojorge.api.repository;
 
 import br.com.mecanicasaojorge.api.entity.Financeiro;
+import br.com.mecanicasaojorge.api.entity.TipoLancamento;
 import java.time.LocalDate;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -11,6 +12,12 @@ import org.springframework.data.repository.query.Param;
 
 /** Lancamentos financeiros. A escrita passa so pelo {@code FinanceiroService} (ADR-064). */
 public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
+
+  /** Lancamento ja gravado com a chave do cabecalho {@code Idempotency-Key}. */
+  Optional<Financeiro> findByChaveIdempotencia(String chaveIdempotencia);
+
+  @Query("select f.id from Financeiro f where f.pagamento.id = :pagamentoId")
+  Optional<Long> buscarIdPorPagamento(@Param("pagamentoId") Long pagamentoId);
 
   /** Lancamento com o caminho ate a OS de origem numa consulta so; manual vem sem pagamento. */
   @Query(
@@ -31,7 +38,8 @@ public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
       value =
           """
           select new br.com.mecanicasaojorge.api.repository.LancamentoComOrigem(
-            f.id, f.tipo, f.valor, f.dataMovimento, f.descricao, p.id, o.id, c.id, c.nome)
+            f.id, f.tipo, f.valor, f.dataMovimento, f.descricao, p.id, o.id, c.id, c.nome,
+            pa.numero, pa.totalParcelas)
           from Financeiro f
           left join f.pagamento p
           left join p.parcela pa
@@ -39,6 +47,7 @@ public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
           left join o.cliente c
           where (:dataInicio is null or f.dataMovimento >= :dataInicio)
             and (:dataFim is null or f.dataMovimento <= :dataFim)
+            and (:tipo is null or f.tipo = :tipo)
           order by f.dataMovimento desc, f.id desc
           """,
       countQuery =
@@ -46,9 +55,11 @@ public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
           select count(f) from Financeiro f
           where (:dataInicio is null or f.dataMovimento >= :dataInicio)
             and (:dataFim is null or f.dataMovimento <= :dataFim)
+            and (:tipo is null or f.tipo = :tipo)
           """)
   Page<LancamentoComOrigem> buscarPorPeriodo(
       @Param("dataInicio") LocalDate dataInicio,
       @Param("dataFim") LocalDate dataFim,
+      @Param("tipo") TipoLancamento tipo,
       Pageable pageable);
 }

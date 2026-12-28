@@ -1,5 +1,5 @@
-import type { ReactElement } from 'react';
-import { View } from 'react-native';
+import type { ReactElement, Ref } from 'react';
+import { type Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { StateIllustration, type StateIconName } from '@/components/ui/state-illustration';
@@ -12,6 +12,8 @@ export interface NotFoundStateProps {
   readonly actionLabel: string;
   readonly onAction: () => void;
   readonly icon?: StateIconName;
+  /** Para a tela levar o foco do leitor ao título. */
+  readonly titleRef?: Ref<Text>;
 }
 
 /**
@@ -24,6 +26,7 @@ export function NotFoundState({
   actionLabel,
   onAction,
   icon = 'search-outline',
+  titleRef,
 }: NotFoundStateProps): ReactElement {
   return (
     <View testID="not-found-state" style={styles.container}>
@@ -35,6 +38,7 @@ export function NotFoundState({
           titleGap={visual.titleGap}
           messageGap={visual.messageGap}
           titleIsHeader
+          titleRef={titleRef}
         />
       </View>
       <View style={styles.actions}>

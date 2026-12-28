@@ -18,7 +18,7 @@ public record FinanceiroDetalheResponse(
     @Schema(nullable = true, description = "Nula em lancamento manual") Origem origem) {
 
   /** Pagamento que gerou o lancamento e a OS da parcela paga. */
-  public record Origem(Long pagamentoId, Long ordemServicoId) {}
+  public record Origem(Long pagamentoId, Long ordemServicoId, ParcelaOrigemResponse parcela) {}
 
   @Override
   public String toString() {

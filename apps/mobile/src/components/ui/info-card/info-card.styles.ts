@@ -73,6 +73,14 @@ export const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'left',
   },
+  rowStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: spacing.xs,
+  },
+  valueStacked: {
+    textAlign: 'left',
+  },
   valueMuted: {
     fontFamily: typography.rowLabel.fontFamily,
     color: color.text.secondary,

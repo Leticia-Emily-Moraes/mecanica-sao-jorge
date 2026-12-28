@@ -20,9 +20,10 @@ export interface InfoCardProps {
   readonly elevation?: InfoCardElevation;
   /**
    * `spread` empurra o valor para a direita; `aligned` alinha os valores numa
-   * coluna ao lado do rótulo (resumo da OS, F28 D1), para textos que quebram linha.
+   * coluna ao lado do rótulo (resumo da OS, F28 D1), para textos que quebram linha;
+   * `stacked` põe o valor sob o rótulo (detalhe do lançamento, F43 FD1).
    */
-  readonly layout?: 'spread' | 'aligned';
+  readonly layout?: 'spread' | 'aligned' | 'stacked';
   /** Cabeçalho do cartão: avatar ou ícone à esquerda e o nome em destaque. */
   readonly header?: {
     readonly leading: ReactNode;
@@ -44,6 +45,7 @@ export function InfoCard({
   layout = 'spread',
 }: InfoCardProps): ReactElement {
   const aligned = layout === 'aligned';
+  const stacked = layout === 'stacked';
   return (
     <View
       testID="info-card"
@@ -67,11 +69,16 @@ export function InfoCard({
           key={row.label}
           accessible
           accessibilityLabel={row.accessibilityLabel ?? `${row.label}: ${row.value}`}
-          style={[styles.row, aligned && styles.rowAligned]}
+          style={[styles.row, aligned && styles.rowAligned, stacked && styles.rowStacked]}
         >
           <Text style={[styles.label, aligned && styles.labelAligned]}>{row.label}</Text>
           <Text
-            style={[styles.value, aligned && styles.valueAligned, row.muted && styles.valueMuted]}
+            style={[
+              styles.value,
+              aligned && styles.valueAligned,
+              stacked && styles.valueStacked,
+              row.muted && styles.valueMuted,
+            ]}
           >
             {row.value}
           </Text>

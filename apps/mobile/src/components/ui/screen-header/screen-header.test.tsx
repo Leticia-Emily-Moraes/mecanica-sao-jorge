@@ -22,6 +22,29 @@ function renderHeader(props: ScreenHeaderProps): ReturnType<typeof render> {
 }
 
 describe('ScreenHeader', () => {
+  it('should remeasure the title when the text size changes with the app open', () => {
+    const dimensions = jest
+      .spyOn(jest.requireActual('react-native/Libraries/Utilities/useWindowDimensions'), 'default')
+      .mockReturnValue({ width: 360, height: 740, scale: 1, fontScale: 1 });
+    const element = (
+      <SafeAreaProvider initialMetrics={METRICAS_DE_TESTE}>
+        <ScreenHeader title="Financeiro" />
+      </SafeAreaProvider>
+    );
+    const view = render(element);
+    const before = screen.UNSAFE_getByType(Text).instance as unknown;
+
+    dimensions.mockReturnValue({ width: 360, height: 740, scale: 1, fontScale: 2 });
+    view.rerender(
+      <SafeAreaProvider initialMetrics={METRICAS_DE_TESTE}>
+        <ScreenHeader title="Financeiro" />
+      </SafeAreaProvider>,
+    );
+
+    expect(screen.UNSAFE_getByType(Text).instance).not.toBe(before);
+    dimensions.mockRestore();
+  });
+
   it('should expose the title with the header role', () => {
     renderHeader({ title: 'Perfil' });
 
@@ -119,11 +142,19 @@ describe('ScreenHeader', () => {
     expect(tree.indexOf('"OS #0207"')).toBeLessThan(tree.indexOf('"EM ANDAMENTO"'));
   });
 
-  it('should keep the bar 56 high', () => {
+  it('should keep the bar at least 56 high without fixing its height', () => {
     renderHeader({ title: 'Perfil' });
 
-    expect(
-      StyleSheet.flatten(screen.getByTestId('screen-header-bar').props.style as TestStyle).height,
-    ).toBe(size.appBar);
+    const barra = StyleSheet.flatten(
+      screen.getByTestId('screen-header-bar').props.style as TestStyle,
+    );
+    expect(barra.minHeight).toBe(size.appBar);
+    expect(barra.height).toBeUndefined();
+  });
+
+  it('should let a long title take a second line', () => {
+    renderHeader({ title: 'Registrar pagamento' });
+
+    expect(screen.getByRole('header').props.numberOfLines).toBe(2);
   });
 });

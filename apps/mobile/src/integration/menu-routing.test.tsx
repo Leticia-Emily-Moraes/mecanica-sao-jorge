@@ -5,6 +5,7 @@ import * as SecureStore from 'expo-secure-store';
 import { AccessibilityInfo } from 'react-native';
 
 import { t } from '@/i18n/strings';
+import { fakePageOfParcels, fakeParcel } from '@/test-utils/fake-parcel';
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 
 import RootLayout from '../../app/_layout';
@@ -26,6 +27,10 @@ import OrdemDetalheRoute from '../../app/(menu)/ordens-servico/[ordemId]/index';
 import OrdensLayout from '../../app/(menu)/ordens-servico/_layout';
 import OrdensRoute from '../../app/(menu)/ordens-servico/index';
 import NovaOrdemRoute from '../../app/(menu)/ordens-servico/nova';
+import FinanceiroLayout from '../../app/(menu)/financeiro/_layout';
+import FinanceiroRoute from '../../app/(menu)/financeiro/index';
+import LancamentoRoute from '../../app/(menu)/financeiro/lancamentos/[lancamentoId]';
+import NovoLancamentoRoute from '../../app/(menu)/financeiro/lancamentos/novo';
 
 /**
  * Integração real do Expo Router (sem mockar `expo-router`): confirma que a
@@ -55,6 +60,10 @@ const CONTEXTO_APP = {
   '(menu)/clientes/[clienteId]/index': ClienteDetalheRoute,
   '(menu)/clientes/veiculos/[veiculoId]/index': VeiculoDetalheRoute,
   '(menu)/ordens-servico/[ordemId]/index': OrdemDetalheRoute,
+  '(menu)/financeiro/_layout': FinanceiroLayout,
+  '(menu)/financeiro/index': FinanceiroRoute,
+  '(menu)/financeiro/lancamentos/[lancamentoId]': LancamentoRoute,
+  '(menu)/financeiro/lancamentos/novo': NovoLancamentoRoute,
 };
 
 const secureStoreMock = SecureStore as unknown as { __limparArmazenamentoDeTeste: () => void };
@@ -120,13 +129,7 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
 
     await waitFor(() => expect(screen.getByRole('header', { name: 'Início' })).toBeTruthy());
     const names = screen.getAllByRole('tab').map((tab) => tab.props.accessibilityLabel as string);
-    expect(names).toEqual([
-      'Início',
-      'Ordens',
-      'Clientes',
-      'Catálogo',
-      'Financeiro, indisponível nesta versão',
-    ]);
+    expect(names).toEqual(['Início', 'Ordens', 'Clientes', 'Catálogo', 'Financeiro']);
     expectOnlySelected('Início');
     expect(screen.getByRole('button', { name: 'Perfil' })).toBeTruthy();
   });
@@ -166,6 +169,17 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
     expect(screen.queryByText('Ana Beatriz Souza')).toBeNull();
   });
 
+  it('should serve the manual entry form, without tab bar, at /financeiro/lancamentos/novo', async () => {
+    await guardarSessao();
+
+    renderApp('/financeiro/lancamentos/novo');
+
+    await waitFor(() =>
+      expect(screen.getByRole('header', { name: 'Novo lançamento' })).toBeTruthy(),
+    );
+    expect(screen.queryByTestId('menu-tab-bar')).toBeNull();
+  });
+
   it('should go from the client list back to Início (US-INI-NAV-02)', async () => {
     await openWithSession('/clientes');
     expectOnlySelected('Clientes');
@@ -180,6 +194,7 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
     ['Ordens', '/ordens-servico', 'Ordens de Serviço'],
     ['Clientes', '/clientes', 'Clientes'],
     ['Catálogo', '/catalogo', 'Catálogo'],
+    ['Financeiro', '/financeiro', 'Financeiro'],
   ])(
     'should open %s from Início and select only it (US-INI-NAV-11/12)',
     async (tab, path, title) => {
@@ -192,19 +207,6 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
       expectOnlySelected(tab);
     },
   );
-
-  it('should not navigate nor change the selection on Financeiro (US-INI-NAV-03)', async () => {
-    await openWithSession();
-
-    pressTab('Financeiro, indisponível nesta versão');
-
-    expect(app.getPathname()).toBe('/inicio');
-    expectOnlySelected('Início');
-    expect(
-      tabBar().getByRole('tab', { name: 'Financeiro, indisponível nesta versão' }).props
-        .accessibilityState,
-    ).toMatchObject({ disabled: true });
-  });
 
   it.each(['/ordens-servico/nova', '/catalogo/servicos/novo', '/clientes/novo'])(
     'should hide the tab bar on the internal screen %s (US-INI-NAV-04)',
@@ -300,6 +302,22 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
       expect(await SecureStore.getItemAsync('mecanicaSaoJorge.auth.token')).toBeNull();
     },
   );
+
+  it('should erase the token and hide financial data on a 401 in Financeiro (F43)', async () => {
+    await openWithSession();
+    fetchMock.mockResolvedValue(fakeResponse(200, fakePageOfParcels([fakeParcel()])));
+    pressTab('Financeiro');
+    expect(await screen.findByRole('button', { name: /^Registrar pagamento/ })).toBeTruthy();
+    fetchMock.mockResolvedValue(fakeResponse(401, {}));
+
+    fireEvent.press(screen.getByText('Pagas'));
+
+    await waitFor(() => expect(app.getPathname()).toBe('/login'));
+    expect(screen.getByText('Sua sessão expirou. Faça login novamente.')).toBeTruthy();
+    expect(await SecureStore.getItemAsync('mecanicaSaoJorge.auth.token')).toBeNull();
+    expect(screen.queryByText(/R\$/)).toBeNull();
+    expect(screen.queryByText(fakeParcel().clienteNome, { exact: false })).toBeNull();
+  });
 
   it('should keep only Início behind the current tab after switching tabs', async () => {
     await openWithSession();
@@ -552,17 +570,5 @@ describe('Roteamento real do menu principal (F33 + F41 + F47)', () => {
     await waitFor(() => expect(app.getPathname()).toBe('/inicio'));
     expectOnlySelected('Início');
     expect(await SecureStore.getItemAsync('mecanicaSaoJorge.auth.token')).toBe(VALID_TOKEN);
-  });
-
-  it('should expose Financeiro as a disabled tab when a screen reader reads it (US-INI-NAV-03)', async () => {
-    await openWithSession();
-
-    const item = tabBar().getByRole('tab', { name: 'Financeiro, indisponível nesta versão' });
-
-    expect(item.props.accessible).toBe(true);
-    expect(item.props.focusable).toBe(true);
-    expect(item.props.accessibilityState).toEqual(
-      expect.objectContaining({ disabled: true, selected: false }),
-    );
   });
 });

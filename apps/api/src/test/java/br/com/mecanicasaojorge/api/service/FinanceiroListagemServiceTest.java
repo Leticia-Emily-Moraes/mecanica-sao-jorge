@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import br.com.mecanicasaojorge.api.dto.FinanceiroResponse;
 import br.com.mecanicasaojorge.api.dto.PaginaResponse;
+import br.com.mecanicasaojorge.api.dto.ParcelaOrigemResponse;
 import br.com.mecanicasaojorge.api.entity.TipoLancamento;
 import br.com.mecanicasaojorge.api.exception.CodigoErro;
 import br.com.mecanicasaojorge.api.exception.FiltroInvalidoException;
@@ -18,6 +19,7 @@ import br.com.mecanicasaojorge.api.mapper.FinanceiroMapperImpl;
 import br.com.mecanicasaojorge.api.repository.FinanceiroRepository;
 import br.com.mecanicasaojorge.api.repository.LancamentoComOrigem;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,7 +45,8 @@ class FinanceiroListagemServiceTest {
 
   @BeforeEach
   void preparar() {
-    service = new FinanceiroService(financeiroRepository, new FinanceiroMapperImpl());
+    service =
+        new FinanceiroService(financeiroRepository, new FinanceiroMapperImpl(), Clock.systemUTC());
   }
 
   @Test
@@ -58,11 +61,13 @@ class FinanceiroListagemServiceTest {
             7L,
             12L,
             3L,
-            "Maria Souza");
-    when(financeiroRepository.buscarPorPeriodo(isNull(), isNull(), any()))
+            "Maria Souza",
+            2,
+            3);
+    when(financeiroRepository.buscarPorPeriodo(isNull(), isNull(), isNull(), any()))
         .thenReturn(new PageImpl<>(List.of(lancamento), PageRequest.of(0, 20), 1));
 
-    PaginaResponse<FinanceiroResponse> pagina = service.listar(null, null, 0, 20);
+    PaginaResponse<FinanceiroResponse> pagina = service.listar(null, null, null, 0, 20);
 
     assertThat(pagina.itens())
         .containsExactly(
@@ -75,7 +80,8 @@ class FinanceiroListagemServiceTest {
                 7L,
                 12L,
                 3L,
-                "Maria Souza"));
+                "Maria Souza",
+                new ParcelaOrigemResponse(2, 3)));
     assertThat(pagina.totalItens()).isEqualTo(1);
     assertThat(pagina.totalPaginas()).isEqualTo(1);
   }
@@ -83,18 +89,26 @@ class FinanceiroListagemServiceTest {
   @Test
   void shouldPassPeriodAndPageWhenBothLimitsAreTheSameDay() {
     var paginacao = ArgumentCaptor.forClass(Pageable.class);
-    when(financeiroRepository.buscarPorPeriodo(eq(DIA), eq(DIA), any()))
+    when(financeiroRepository.buscarPorPeriodo(eq(DIA), eq(DIA), isNull(), any()))
         .thenReturn(new PageImpl<>(List.of(), PageRequest.of(2, 100), 0));
 
-    service.listar(DIA, DIA, 2, 100);
+    service.listar(DIA, DIA, null, 2, 100);
 
-    verify(financeiroRepository).buscarPorPeriodo(eq(DIA), eq(DIA), paginacao.capture());
+    verify(financeiroRepository).buscarPorPeriodo(eq(DIA), eq(DIA), isNull(), paginacao.capture());
     assertThat(paginacao.getValue()).isEqualTo(PageRequest.of(2, 100));
   }
 
   @Test
+  void shouldPassTypeToTheQueryWhenItIsInformed() {
+    when(financeiroRepository.buscarPorPeriodo(isNull(), isNull(), eq(TipoLancamento.SAIDA), any()))
+        .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
+
+    assertThat(service.listar(null, null, TipoLancamento.SAIDA, 0, 20).itens()).isEmpty();
+  }
+
+  @Test
   void shouldRejectPeriodWhenStartIsAfterEnd() {
-    assertThatThrownBy(() -> service.listar(DIA.plusDays(1), DIA, 0, 20))
+    assertThatThrownBy(() -> service.listar(DIA.plusDays(1), DIA, null, 0, 20))
         .isInstanceOfSatisfying(
             FiltroInvalidoException.class,
             erro -> {
@@ -109,7 +123,7 @@ class FinanceiroListagemServiceTest {
   @ParameterizedTest
   @CsvSource({"-1, 20, page", "0, 0, size", "0, 101, size", "0, -5, size"})
   void shouldRejectPaginationWhenOutOfRange(int page, int size, String parametro) {
-    assertThatThrownBy(() -> service.listar(null, null, page, size))
+    assertThatThrownBy(() -> service.listar(null, null, null, page, size))
         .isInstanceOfSatisfying(
             FiltroInvalidoException.class,
             erro -> assertThat(erro.getErro().campo()).isEqualTo(parametro));
@@ -119,7 +133,7 @@ class FinanceiroListagemServiceTest {
   @ParameterizedTest
   @CsvSource({"+10000-01-01", "0000-01-01", "-2026-01-01"})
   void shouldRejectDateWhenYearIsOutOfColumnRange(LocalDate data) {
-    assertThatThrownBy(() -> service.listar(null, data, 0, 20))
+    assertThatThrownBy(() -> service.listar(null, data, null, 0, 20))
         .isInstanceOf(FiltroInvalidoException.class)
         .hasMessage("Parâmetro dataFim inválido: use o formato yyyy-MM-dd");
     verifyNoInteractions(financeiroRepository);

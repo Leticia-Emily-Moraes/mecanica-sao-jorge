@@ -212,7 +212,11 @@ export function usePaginatedList<T extends ItemDeLista>(listar: ListarPagina<T>)
     }
   }, [buscarPrimeiraPagina, tentarNovamente]);
 
-  useRefreshOnFocus(atualizar);
+  // Identidade estável no foco: `atualizar` muda junto com o filtro e, como dependência,
+  // dispararia outra busca, que aborta a do filtro novo e mantém os dados antigos.
+  const atualizarRef = useRef(atualizar);
+  atualizarRef.current = atualizar;
+  useRefreshOnFocus(useCallback(() => atualizarRef.current(), []));
 
   const alterarTermo = useCallback((texto: string): void => setTermo(texto), []);
 

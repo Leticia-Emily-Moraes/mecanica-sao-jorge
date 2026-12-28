@@ -19,8 +19,8 @@ O que existe hoje:
   "Entrar novamente" quando a sessão salva não pode ser lida;
 - **Início** (`app/(menu)/inicio.tsx`, F41 e F53): destino pós-login, com o
   cabeçalho, o botão de usuário, a seção **Garagem** e a tab bar de 5 itens
-  (F47: Início, Ordens, Clientes, Catálogo, Financeiro; só Financeiro segue
-  desabilitado). Com fonte ampliada em tela estreita a barra quebra em duas
+  (F47: Início, Ordens, Clientes, Catálogo, Financeiro; Financeiro habilitado
+  pela F43). Com fonte ampliada em tela estreita a barra quebra em duas
   linhas. A Garagem lista as vagas que a API devolve, ocupa (cliente, veículo,
   confirmação) e libera (confirmação); relê ao voltar à tela e ao puxar a
   lista, sem tempo real. **Depende da API de vagas (F48, `/api/v1/vagas`)**:
@@ -41,6 +41,11 @@ O que existe hoje:
   Volume (45 parcelas, quitação e token recusado): `npm test -- f54-real-api-volume`,
   com `QA_F54_VOLUME_API`, `QA_F54_VOLUME_EMAIL` e `QA_F54_VOLUME_SENHA`; rode
   sozinho, porque confere a quantidade exata;
+- **Financeiro** (`app/(menu)/financeiro`, F43): parcelas com filtro por status
+  e registro de pagamento; lançamentos por período com detalhe e lançamento
+  manual. Sem filtro por tipo (a API não o oferece). Capturas em
+  [`docs/design/F43-capturas-app/`](../../docs/design/F43-capturas-app/). O teste
+  `src/qa/f43-real-api.test.tsx` só roda com `src/qa/qa-f43.local.json`;
 - **Ordens de Serviço** (`app/(menu)/ordens-servico`, F42): lista com filtro por
   status, busca por cliente ou placa e paginação, e criação de OS. Sem detalhe
   ainda: o cartão não tem toque. Paridade com a F28 e capturas em

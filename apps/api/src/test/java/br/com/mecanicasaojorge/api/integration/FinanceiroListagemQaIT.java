@@ -196,7 +196,7 @@ class FinanceiroListagemQaIT extends OrdemServicoItemSuporte {
   void shouldNotChangeDataWhenWriteMethodIsUsedOnTheList() throws Exception {
     manual("2026-11-05");
 
-    for (var requisicao : List.of(post(ROTA), put(ROTA), patch(ROTA), delete(ROTA))) {
+    for (var requisicao : List.of(put(ROTA), patch(ROTA), delete(ROTA))) {
       var resposta = mockMvc.perform(requisicao.with(usuario())).andReturn().getResponse();
 
       assertThat(resposta.getStatus()).isEqualTo(405);

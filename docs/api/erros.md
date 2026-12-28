@@ -60,6 +60,7 @@ Fonte: `apps/api/src/main/java/br/com/mecanicasaojorge/api/exception/CodigoErro.
 | `VAGA_NAO_ENCONTRADA` (novo, F48) | 404 | `PUT` e `DELETE /vagas/{id}/ocupacao` | — | não (coberto por `VagaIT`) |
 | `VAGA_OCUPADA` (novo, F48) | 409 | `PUT /vagas/{id}/ocupacao` | — | não (idem) |
 | `VEICULO_EM_OUTRA_VAGA` (novo, F48) | 409 | `PUT /vagas/{id}/ocupacao` | — | não (idem) |
+| `CHAVE_IDEMPOTENCIA_REUTILIZADA` (novo, F43) | 422 | `POST /financeiro` e `POST /parcelas/{id}/pagamentos` | — | não (coberto por `LancamentoManualIT` e `PagamentoIdempotenciaIT`) |
 
 No `POST /parcelas/{id}/pagamentos` (F22), o `VALIDACAO_CAMPO` usa os campos `valor`, `formaPagamento` e `data`, com `chave` nula: o texto para o usuário vem em `mensagem`.
 

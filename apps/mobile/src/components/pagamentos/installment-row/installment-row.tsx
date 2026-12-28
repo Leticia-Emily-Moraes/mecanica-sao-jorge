@@ -5,7 +5,7 @@ import { formatarMoeda } from '@/formatters/currency';
 import { formatarDia, formatarDiaPorExtenso } from '@/formatters/order-date';
 import { formatarNumeroDaOs } from '@/formatters/order-number';
 import { type ChaveTexto, t } from '@/i18n/strings';
-import type { Parcela, StatusParcelaEmAberto } from '@/services/parcelas-types';
+import type { ParcelaEmAberto, StatusParcelaEmAberto } from '@/services/parcelas-types';
 
 import { statusStyles, styles } from './installment-row.styles';
 
@@ -16,7 +16,7 @@ const TEXTO_DO_STATUS: Readonly<Record<StatusParcelaEmAberto, ChaveTexto>> = {
 };
 
 export interface InstallmentRowProps {
-  readonly parcela: Parcela;
+  readonly parcela: ParcelaEmAberto;
   /** A primeira e a última linha fecham os cantos do cartão da lista. */
   readonly first: boolean;
   readonly last: boolean;

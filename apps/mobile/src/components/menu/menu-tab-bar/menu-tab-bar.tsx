@@ -14,44 +14,38 @@ interface TabBarEntry {
   readonly key: MenuTabKey;
   readonly label: string;
   readonly accessibilityLabel: string;
-  /** Módulo já programado: o item navega. Os demais seguem indisponíveis. */
-  readonly available: boolean;
 }
 
 /**
- * Os 5 itens do frame `276:4987`, na ordem dele (F47). Financeiro segue
- * desabilitado e sem navegação até a F43.
+ * Os 5 itens do frame `276:4987`, na ordem dele (F47). Financeiro é habilitado pela F43.
+ * Os ícones são Ionicons parecidos com os do arquivo (P-10 da planilha F41: a
+ * diferença de desenho segue aberta).
  */
 const ENTRIES: readonly TabBarEntry[] = [
   {
     key: 'inicio',
     label: t('menu.tabbar.inicio.rotulo'),
     accessibilityLabel: t('menu.tabbar.inicio.acessivel'),
-    available: true,
   },
   {
     key: 'ordens',
     label: t('menu.tabbar.ordens.rotulo'),
     accessibilityLabel: t('menu.tabbar.ordens.acessivel'),
-    available: true,
   },
   {
     key: 'clientes',
     label: t('menu.tabbar.clientes.rotulo'),
     accessibilityLabel: t('menu.tabbar.clientes.acessivel'),
-    available: true,
   },
   {
     key: 'catalogo',
     label: t('menu.tabbar.catalogo.rotulo'),
     accessibilityLabel: t('menu.tabbar.catalogo.acessivel'),
-    available: true,
   },
   {
     key: 'financeiro',
     label: t('menu.tabbar.financeiro.rotulo'),
-    accessibilityLabel: t('menu.tabbar.financeiro.indisponivel'),
-    available: false,
+    accessibilityLabel: t('menu.tabbar.financeiro.rotulo'),
   },
 ];
 
@@ -92,10 +86,9 @@ export function MenuTabBar({ selectedKey = null, onSelect }: MenuTabBarProps): R
             icon={entry.key}
             label={entry.label}
             accessibilityLabel={entry.accessibilityLabel}
-            selected={entry.available && entry.key === selectedKey}
-            unavailable={!entry.available}
+            selected={entry.key === selectedKey}
             wrapped={wrapped}
-            onPress={entry.available ? () => onSelect?.(entry.key) : undefined}
+            onPress={() => onSelect?.(entry.key)}
           />
         ))}
       </View>

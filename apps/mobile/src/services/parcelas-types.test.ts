@@ -1,6 +1,6 @@
 import { parcelaDaApi } from '@/test-utils/fake-parcelas';
 
-import { isPaginaDeParcelas, isResumoDasParcelas } from './parcelas-types';
+import { isPaginaDeParcelasEmAberto, isResumoDasParcelas } from './parcelas-types';
 
 function pagina(item: unknown): unknown {
   return { itens: [item], pagina: 0, tamanho: 20, totalItens: 1, totalPaginas: 1 };
@@ -8,9 +8,9 @@ function pagina(item: unknown): unknown {
 
 const RESUMO = { totalAReceber: 10, totalEmAtraso: 0, quantidadeEmAberto: 1 };
 
-describe('isPaginaDeParcelas', () => {
+describe('isPaginaDeParcelasEmAberto', () => {
   it('should accept a page of open installments', () => {
-    expect(isPaginaDeParcelas(pagina(parcelaDaApi(1)))).toBe(true);
+    expect(isPaginaDeParcelasEmAberto(pagina(parcelaDaApi(1)))).toBe(true);
   });
 
   it.each([
@@ -23,7 +23,7 @@ describe('isPaginaDeParcelas', () => {
     ['cliente ausente', { clienteNome: null }],
     ['parcela zero', { numeroParcela: 0 }],
   ])('should reject the page when the item has %s', (_caso, defeito) => {
-    expect(isPaginaDeParcelas(pagina({ ...parcelaDaApi(1), ...defeito }))).toBe(false);
+    expect(isPaginaDeParcelasEmAberto(pagina({ ...parcelaDaApi(1), ...defeito }))).toBe(false);
   });
 });
 

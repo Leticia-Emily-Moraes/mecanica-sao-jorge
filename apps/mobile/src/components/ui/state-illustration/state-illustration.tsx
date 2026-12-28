@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import type { ComponentProps, ReactElement } from 'react';
+import type { ComponentProps, ReactElement, Ref } from 'react';
 import { Text, View } from 'react-native';
 
 import { gapAbove, styles, visual } from './state-illustration.styles';
@@ -16,6 +16,8 @@ export interface StateIllustrationProps {
   readonly messageGap: number;
   /** Só o erro P2 expõe o título como cabeçalho; o do estado vazio é texto simples. */
   readonly titleIsHeader?: boolean;
+  /** Para levar o foco do leitor de tela ao título. */
+  readonly titleRef?: Ref<Text>;
 }
 
 /**
@@ -30,6 +32,7 @@ export function StateIllustration({
   titleGap,
   messageGap,
   titleIsHeader = false,
+  titleRef,
 }: StateIllustrationProps): ReactElement {
   return (
     <>
@@ -42,6 +45,7 @@ export function StateIllustration({
         <Ionicons name={icon} size={visual.iconSize} color={visual.iconColor} />
       </View>
       <Text
+        ref={titleRef}
         accessibilityRole={titleIsHeader ? 'header' : undefined}
         style={[styles.title, gapAbove(titleGap)]}
       >

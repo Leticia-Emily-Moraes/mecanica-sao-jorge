@@ -37,12 +37,15 @@ op-002-app-mecanica-sao-jorge/
 >   oficina commitados (F02, recuperados pela F37) — login testado de ponta
 >   a ponta nesta revisão, ver seção "Login" abaixo.
 > - Clientes (F03a a F03c) e Veículos (F04) já têm endpoints na API (só API;
->   telas na F35). Catálogo, Ordens de Serviço e Financeiro seguem sem
->   endpoint: as tabelas existem no schema, mas não há regra de negócio sobre
->   elas ainda.
+>   telas na F35). Parcelas, pagamentos e a consulta de lançamentos também já
+>   têm endpoints (usados pela F43).
 > - O app já tem a lista e a criação de Ordens de Serviço (F42). Os endpoints de
 >   OS que elas usam estão no `main` (F06/F18), não neste histórico. A F42 não
 >   vai a release sozinha: depende da feature de detalhe da OS.
+> - A aba Financeiro do app (F43) lista parcelas com filtro, registra pagamento,
+>   mostra lançamentos por período e tipo com detalhe e cria lançamento manual
+>   (`POST /api/v1/financeiro`). Pagamento e lançamento aceitam
+>   `Idempotency-Key`. Sem edição nem estorno.
 
 ## Requisitos
 
@@ -394,9 +397,9 @@ npm run typecheck      # tsc --noEmit
       usuário do cabeçalho. Dependência nova: fontes `@expo-google-fonts/*`
       (`npm install` basta). Pendências da F41 em
       `docs/design/F41-planilha-fpdb8.md`. Desde a F47 a barra tem 5 abas
-      (Início, Ordens, Clientes, Catálogo, Financeiro); só Financeiro segue
-      indisponível. Desde a F54 o Início mostra os Pagamentos pendentes
-      (depende da API de resumo da F52).
+      (Início, Ordens, Clientes, Catálogo, Financeiro), todas habilitadas desde
+      a F43. Desde a F54 o Início mostra os Pagamentos pendentes (depende da API
+      de resumo da F52).
 - [x] `docs/design/`: wireframe de baixa fidelidade das 24 telas (F24) e
       protótipo de alta fidelidade de Login/Perfil (F25) e da tab bar (F34)
       no Figma — **gate de "Aprovado" da F25 ainda aberto** (ver

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { SelectField } from './select-field';
 
@@ -25,6 +26,24 @@ describe('SelectField', () => {
       screen.getByRole('button', { name: 'Cliente, Selecione, Escolha o cliente.' }),
     ).toBeTruthy();
     expect(screen.getByRole('alert')).toHaveTextContent('Escolha o cliente.');
+  });
+
+  it.each([
+    ['without error', undefined, '#6E6A66'],
+    ['with error', 'Escolha o cliente.', '#66625E'],
+  ])('should draw the placeholder %s in a color that keeps AA', (_case, errorMessage, expected) => {
+    render(
+      <SelectField
+        label="Cliente"
+        placeholder="Selecione"
+        errorMessage={errorMessage}
+        onPress={jest.fn()}
+      />,
+    );
+
+    expect(StyleSheet.flatten(screen.getByText('Selecione').props.style)).toMatchObject({
+      color: expected,
+    });
   });
 
   it('should not open when disabled', () => {

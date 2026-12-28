@@ -1,5 +1,6 @@
 import {
   type CampoComErro,
+  ConflitoError,
   ErroDeValidacaoError,
   FalhaDeConexaoError,
   RecursoNaoEncontradoError,
@@ -19,6 +20,10 @@ export interface PedidoApi<T> {
   readonly guarda: (valor: unknown) => valor is T;
   readonly metodo?: MetodoHttp;
   readonly corpo?: unknown;
+  /** Sem resposta neste prazo a chamada é abortada e vira falha de conexão. */
+  readonly tempoLimiteMs?: number;
+  /** Vai no cabeçalho `Idempotency-Key`: reenviar não grava de novo. */
+  readonly chaveDeIdempotencia?: string;
 }
 
 type Parametros = Readonly<Record<string, string | number | undefined>>;
@@ -65,6 +70,10 @@ async function traduzirErro(resposta: Response): Promise<Error> {
   }
   if (resposta.status === 400 || resposta.status === 409) {
     const corpo = await lerJson(resposta);
+    // O 409 é conflito mesmo sem a lista `erros` no corpo.
+    if (resposta.status === 409 && !(isRecord(corpo) && Array.isArray(corpo.erros))) {
+      return new ConflitoError([], null, textoDoContrato(corpo, 'codigo'));
+    }
     if (isRecord(corpo) && Array.isArray(corpo.erros)) {
       const campos = corpo.erros.filter(isCampoComErro).map((item) => ({
         campo: item.campo,
@@ -75,9 +84,11 @@ async function traduzirErro(resposta: Response): Promise<Error> {
           ? corpo.mensagem
           : null;
       const codigo = textoDoContrato(corpo, 'codigo');
-      return new ErroDeValidacaoError(resposta.status, campos, conflito, codigo);
+      return resposta.status === 409
+        ? new ConflitoError(campos, conflito, codigo)
+        : new ErroDeValidacaoError(400, campos, conflito, codigo);
     }
-    return new FalhaDeConexaoError(resposta.status === 400 ? 'respostaInesperada' : 'servidor');
+    return new FalhaDeConexaoError('respostaInesperada');
   }
   return new FalhaDeConexaoError('servidor');
 }
@@ -88,15 +99,45 @@ async function traduzirErro(resposta: Response): Promise<Error> {
  * Não registra nada: nem URL, nem corpo, nem token.
  */
 export async function chamarApi<T>(pedido: PedidoApi<T>): Promise<T> {
+  const { tempoLimiteMs, signal } = pedido;
+  if (tempoLimiteMs === undefined) {
+    return executarPedido(pedido);
+  }
+
+  const controlador = new AbortController();
+  const cancelar = (): void => controlador.abort();
+  signal.addEventListener('abort', cancelar);
+  let temporizador: ReturnType<typeof setTimeout> | undefined;
+  // A corrida cobre o `fetch` que ignora o aborto e a leitura do corpo que não termina.
+  const limite = new Promise<never>((_, rejeitar) => {
+    temporizador = setTimeout(() => {
+      rejeitar(new FalhaDeConexaoError('semResposta'));
+      controlador.abort();
+    }, tempoLimiteMs);
+  });
+  try {
+    return await Promise.race([executarPedido({ ...pedido, signal: controlador.signal }), limite]);
+  } finally {
+    clearTimeout(temporizador);
+    signal.removeEventListener('abort', cancelar);
+  }
+}
+
+async function executarPedido<T>(pedido: PedidoApi<T>): Promise<T> {
   const { caminho, token, signal, guarda, metodo = 'GET', corpo } = pedido;
   const temCorpo = corpo !== undefined;
+  const { chaveDeIdempotencia } = pedido;
+  const cabecalhos = {
+    ...(temCorpo ? { 'Content-Type': 'application/json' } : {}),
+    ...(chaveDeIdempotencia === undefined ? {} : { 'Idempotency-Key': chaveDeIdempotencia }),
+  };
 
   let resposta: Response;
   try {
     resposta = await fetchAutenticado(caminho, token, {
       method: metodo,
       signal,
-      headers: temCorpo ? { 'Content-Type': 'application/json' } : undefined,
+      headers: cabecalhos,
       body: temCorpo ? JSON.stringify(corpo) : undefined,
     });
   } catch (erro) {

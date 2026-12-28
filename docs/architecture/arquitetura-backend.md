@@ -282,6 +282,8 @@ Resposta 201 (exemplo ilustrativo):
 
 `parcela` traz o estado depois do pagamento. Os nomes seguem o `GET /api/v1/parcelas`: o `total_pago` do card é `valorPago`, e o `saldo_restante` é `saldo`.
 
+Cabeçalho opcional `Idempotency-Key` (F43): UUID no formato `8-4-4-4-12`. Mesma chave com o mesmo conteúdo (parcela, `valor`, `formaPagamento` e `data` como enviada) devolve 201 com o corpo original, sem gravar, mesmo com a parcela já quitada. Outro conteúdo ou outra parcela devolve 422 `CHAVE_IDEMPOTENCIA_REUTILIZADA`; chave fora do formato, 400 `VALIDACAO_CAMPO` no campo `Idempotency-Key`. A chave fica em `pagamentos` com índice único (V22) e só é gravada quando o envio dá certo.
+
 | Status | Código | Quando | Mensagem |
 |---|---|---|---|
 | 400 | `VALIDACAO_CAMPO` | `valor` zero ou negativo | Valor do pagamento deve ser maior que zero |
@@ -326,6 +328,7 @@ Exige JWT. Somente leitura, paginado.
 | Parâmetro | Regra |
 |---|---|
 | `dataInicio`, `dataFim` | opcionais, `yyyy-MM-dd`, inclusivos, ano de 1 a 9999 |
+| `tipo` | opcional, `ENTRADA` ou `SAIDA`, aplicado no banco antes de paginar (F43); vazio não filtra |
 | `page` | padrão 0, a partir de 0 |
 | `size` | padrão 20, de 1 a 100 |
 
@@ -333,11 +336,11 @@ Ordem fixa: `data` decrescente, depois `id` decrescente.
 
 ```json
 {"itens":[{"id":12,"tipo":"ENTRADA","valor":60.00,"data":"2026-11-12","descricao":null,
- "pagamentoId":7,"ordemServicoId":12,"clienteId":3,"clienteNome":"Maria Souza"}],
+ "pagamentoId":7,"ordemServicoId":12,"clienteId":3,"clienteNome":"Maria Souza","parcela":{"numero":1,"total":3}}],
  "pagina":0,"tamanho":20,"totalItens":1,"totalPaginas":1}
 ```
 
-`pagamentoId`, `ordemServicoId`, `clienteId` e `clienteNome` são `null` em lançamento manual. A origem sai do caminho pagamento, parcela, OS e cliente, numa única consulta, mais a de contagem. Erros: 400 `PARAMETRO_INVALIDO` (data fora do formato, período invertido, `page` ou `size` fora do limite) e 401. O log leva só o período e a quantidade de itens.
+`pagamentoId`, `ordemServicoId`, `clienteId`, `clienteNome` e `parcela` são `null` em lançamento manual. A origem sai do caminho pagamento, parcela, OS e cliente, numa única consulta, mais a de contagem. Erros: 400 `PARAMETRO_INVALIDO` (data ou `tipo` fora do formato, período invertido, `page` ou `size` fora do limite) e 401. O log leva só o período, o tipo e a quantidade de itens.
 
 Diferenças em relação ao card: o envelope é o do ADR-040 (`itens`, `pagina`, `tamanho`, `totalItens`, `totalPaginas`, no lugar de `content`, `page`, `size`, `totalElements`, `totalPages`) e a OS sai como `ordemServicoId` (ADR-067), não `osId`.
 
@@ -347,16 +350,16 @@ Exige JWT. Somente leitura: `PUT`, `PATCH` e `DELETE` respondem 405.
 
 ```json
 {"id":12,"tipo":"ENTRADA","valor":60.00,"descricao":null,"data":"2026-11-05",
- "origem":{"pagamentoId":7,"ordemServicoId":12}}
+ "origem":{"pagamentoId":7,"ordemServicoId":12,"parcela":{"numero":1,"total":3}}}
 ```
 
 `tipo` é `ENTRADA` ou `SAIDA`. `origem` é `null` em lançamento manual; no gerado por pagamento, vem do caminho pagamento, parcela e OS. `descricao` pode ser `null`. Erros: 400 `PARAMETRO_INVALIDO` (id não numérico ou não positivo), 401, 404 `LANCAMENTO_NAO_ENCONTRADO`. O log leva só o id e o status (200 ou 404).
 
 Os nomes dos campos seguem o ADR-067 (proposto, na branch da F32). Diferença: aqui `pagamentoId` e `ordemServicoId` ficam dentro de `origem`, como pede o card da F23, e não soltos como no `LancamentoResponse` da F32.
 
-#### Contrato: `POST /api/v1/financeiro` (F32, ADR-066 e ADR-067, propostos)
+#### Contrato: `POST /api/v1/financeiro` (F32, ADR-066 e ADR-067, propostos; implementado na F43)
 
-Especificação; ainda não implementado. Depende da V17 e do `FinanceiroService` da F22. Exige JWT.
+Exige JWT. Aceita o cabeçalho opcional `Idempotency-Key` (UUID no formato `8-4-4-4-12`): mesma chave com o mesmo `tipo`, `valor`, `data` e `descricao` devolve 201 com o lançamento original, sem gravar; outro conteúdo devolve 422 `CHAVE_IDEMPOTENCIA_REUTILIZADA`; chave fora do formato, 400 `VALIDACAO_CAMPO` no campo `Idempotency-Key`. A chave fica em `financeiro` com índice único (V21).
 
 | Campo de entrada | Regra | Leitura |
 |---|---|---|
@@ -369,7 +372,7 @@ O `DataIsoEstritaDeserializer` da F22 não serve: ele lança erro e o 400 sai co
 
 Qualquer outro campo no corpo, inclusive `ordemServicoId` e `pagamentoId`, é ignorado.
 
-Resposta 201, com `Location: /api/v1/financeiro/{id}` (a rota de leitura chega com a F23; até lá esse endereço não responde). Exemplo ilustrativo:
+Resposta 201, com `Location: /api/v1/financeiro/{id}`. Exemplo ilustrativo:
 
 ```json
 {
@@ -401,12 +404,14 @@ Data futura só é reportada quando os outros campos estão certos, porque o ser
 
 | Pacote | Classe | Mudança |
 |---|---|---|
-| `controller` | `FinanceiroController` | nova |
-| `dto` | `LancamentoManualRequest`, `LancamentoResponse`, desserializadores de tipo e de data | novas |
-| `mapper` | `LancamentoMapper`: `dataMovimento` para `data`, `ordem.id` para `ordemServicoId`, `pagamento.id` para `pagamentoId` | nova |
-| `service` | `FinanceiroService.criarManual` | método novo; o construtor ganha `Clock` e o mapper |
-| `entity` | `Financeiro.descricao` | campo novo |
-| `exception` | subclasse de `CampoInvalidoException` para data futura | nova |
+| `controller` | `FinanceiroController.criar` | método novo |
+| `dto` | `LancamentoManualRequest`, `LancamentoResponse` | já existiam |
+| `mapper` | `FinanceiroMapper.toLancamentoManual` | método novo |
+| `service` | `FinanceiroService.criarManual` e `Idempotencia` | sem `@Transactional`: um único insert, e a corrida da chave é resolvida pelo índice único; o construtor ganha `Clock` |
+| `entity` | `Financeiro.chaveIdempotencia` e `hashConteudo` | campos novos |
+| `exception` | `DataLancamentoFuturaException`, `ChaveIdempotenciaInvalidaException`, `ChaveIdempotenciaReutilizadaException` | novas |
+
+Os `CHECK`s do ADR-066 (`ck_financeiro_tipo_exato` e `ck_financeiro_manual_com_descricao`) não foram criados.
 
 ### Vagas da garagem (F48)
 `VagaController`, `VagaService`, `VagaRepository`, `Vaga`, `VagaMapper`, `OcupacaoVagaRequest`, `VagaResponse`, `VeiculoVagaResponse`. 3 linhas fixas criadas na migration; a ocupação bloqueia a linha da vaga e `uk_vagas_veiculo` impede o mesmo veículo em duas (ADR-068).

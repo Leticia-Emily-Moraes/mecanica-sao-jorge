@@ -20,6 +20,9 @@ public interface PagamentoMapper {
   @Mapping(target = "valor", source = "valor")
   @Mapping(target = "formaPagamento", source = "request.formaPagamento")
   @Mapping(target = "data", source = "data")
+  @Mapping(target = "chaveIdempotencia", ignore = true)
+  @Mapping(target = "hashConteudo", ignore = true)
+  @Mapping(target = "statusResposta", ignore = true)
   Pagamento toEntity(
       PagamentoCreateRequest request, Parcela parcela, BigDecimal valor, LocalDate data);
 

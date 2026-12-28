@@ -10,15 +10,16 @@ export interface MenuTabs {
   readonly selectTab: (key: MenuTabKey) => void;
 }
 
-/** Rota raiz de cada aba habilitada; Financeiro fica de fora até a F43. */
+/** Rota raiz de cada aba habilitada. */
 const ROTAS = {
   inicio: '/inicio',
   ordens: '/ordens-servico',
   clientes: '/clientes',
   catalogo: '/catalogo',
-} as const satisfies Partial<Record<MenuTabKey, string>>;
+  financeiro: '/financeiro',
+} as const satisfies Record<MenuTabKey, string>;
 
-const ABAS = Object.keys(ROTAS) as (keyof typeof ROTAS)[];
+const ABAS = Object.keys(ROTAS) as MenuTabKey[];
 
 /** Aba escolhida a partir do caminho, incluindo as telas internas do módulo. */
 export function tabDoCaminho(caminho: string): MenuTabKey | null {
@@ -48,7 +49,7 @@ export function useMenuTabs(): MenuTabs {
     // O histórico fica no máximo em [Início, aba atual]: o voltar do Android
     // leva ao Início em vez de percorrer as abas já visitadas.
     selectTab: (key) => {
-      if (navigating.current || key === 'financeiro' || pathname === ROTAS[key]) {
+      if (navigating.current || pathname === ROTAS[key]) {
         return;
       }
       navigating.current = true;

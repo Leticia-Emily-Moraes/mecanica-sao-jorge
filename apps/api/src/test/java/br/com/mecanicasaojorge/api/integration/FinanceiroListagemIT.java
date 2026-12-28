@@ -137,6 +137,48 @@ class FinanceiroListagemIT extends OrdemServicoItemSuporte {
   }
 
   @Test
+  void shouldFilterByTypeBeforePaginatingWhenTypeSpansSeveralPages() throws Exception {
+    for (int i = 0; i < 25; i++) {
+      manual("2026-11-05");
+      entrada("2026-11-05");
+    }
+
+    String primeira = corpo("?tipo=SAIDA", 200);
+    String segunda = corpo("?tipo=SAIDA&page=1", 200);
+
+    assertThat(tipos(primeira)).hasSize(20).containsOnly("SAIDA");
+    assertThat(tipos(segunda)).hasSize(5).containsOnly("SAIDA");
+    assertThat(numero(segunda, "$.totalItens")).isEqualTo(25);
+    assertThat(numero(segunda, "$.totalPaginas")).isEqualTo(2);
+    assertThat(ids(primeira)).doesNotContainAnyElementsOf(ids(segunda));
+    assertThat(numero(corpo("?tipo=ENTRADA", 200), "$.totalItens")).isEqualTo(25);
+    assertThat(numero(corpo("?tipo=", 200), "$.totalItens")).isEqualTo(50);
+  }
+
+  @Test
+  void shouldCombineTypeWithPeriodWhenBothAreSent() throws Exception {
+    manual("2026-10-31");
+    long saida = manual("2026-11-01");
+    entrada("2026-11-02");
+
+    String corpo = corpo("?dataInicio=2026-11-01&dataFim=2026-11-30&tipo=SAIDA", 200);
+
+    assertThat(ids(corpo)).containsExactly(saida);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"saida", "TRANSFERENCIA", "' OR 1=1--"})
+  void shouldReturn400WhenTypeIsInvalid(String tipo) throws Exception {
+    var resposta =
+        mockMvc.perform(get(ROTA).param("tipo", tipo).with(usuario())).andReturn().getResponse();
+
+    assertThat(resposta.getStatus()).isEqualTo(400);
+    assertThat(resposta.getContentAsString(StandardCharsets.UTF_8))
+        .contains("\"codigo\":\"PARAMETRO_INVALIDO\"", "Parametro invalido: tipo")
+        .doesNotContain(tipo, "Exception");
+  }
+
+  @Test
   void shouldPaginateWithDefaultSizeOfTwenty() throws Exception {
     for (int i = 0; i < 45; i++) {
       manual("2026-11-05");
@@ -184,7 +226,9 @@ class FinanceiroListagemIT extends OrdemServicoItemSuporte {
             "pagamentoId",
             "ordemServicoId",
             "clienteId",
-            "clienteNome")
+            "clienteNome",
+            "parcela")
+        .containsEntry("parcela", Map.of("numero", 1, "total", 21))
         .containsEntry("tipo", "ENTRADA")
         .containsEntry("data", "2026-11-05")
         .containsEntry("pagamentoId", (int) ultimoId("pagamentos"))
@@ -205,7 +249,8 @@ class FinanceiroListagemIT extends OrdemServicoItemSuporte {
             "\"pagamentoId\":null",
             "\"ordemServicoId\":null",
             "\"clienteId\":null",
-            "\"clienteNome\":null");
+            "\"clienteNome\":null",
+            "\"parcela\":null");
   }
 
   @Test
@@ -258,7 +303,7 @@ class FinanceiroListagemIT extends OrdemServicoItemSuporte {
     Map<String, Object> respostas = JsonPath.read(contrato, operacao + ".responses");
     Map<String, Map<String, Object>> campos =
         JsonPath.read(contrato, "$.components.schemas.FinanceiroResponse.properties");
-    assertThat(parametros).containsExactly("dataInicio", "dataFim", "page", "size");
+    assertThat(parametros).containsExactly("dataInicio", "dataFim", "tipo", "page", "size");
     assertThat(respostas).containsKeys("200", "400", "401");
     assertThat(campos)
         .containsOnlyKeys(
@@ -270,8 +315,14 @@ class FinanceiroListagemIT extends OrdemServicoItemSuporte {
             "pagamentoId",
             "ordemServicoId",
             "clienteId",
-            "clienteNome")
-        .allSatisfy((nome, campo) -> assertThat(campo).containsKey("example"));
+            "clienteNome",
+            "parcela")
+        .allSatisfy(
+            (nome, campo) -> {
+              if (!nome.equals("parcela")) {
+                assertThat(campo).containsKey("example");
+              }
+            });
   }
 
   @Test
@@ -282,7 +333,7 @@ class FinanceiroListagemIT extends OrdemServicoItemSuporte {
     corpo("?dataInicio=2026-11-01&dataFim=2026-11-30", 200);
 
     assertThat(saida.getAll().substring(antes))
-        .contains("financeiro.listar dataInicio=2026-11-01 dataFim=2026-11-30 itens=1")
+        .contains("financeiro.listar dataInicio=2026-11-01 dataFim=2026-11-30 tipo=null itens=1")
         .doesNotContain(NOME_CLIENTE, "clienteNome");
   }
 
@@ -342,6 +393,15 @@ class FinanceiroListagemIT extends OrdemServicoItemSuporte {
             + "VALUES ('SAIDA', 1500.00, ?, 'Aluguel ficticio')",
         data);
     return ultimoId("financeiro");
+  }
+
+  private void entrada(String data) {
+    jdbcTemplate.update(
+        "INSERT INTO financeiro (tipo, valor, data_movimento) VALUES ('ENTRADA', 10.00, ?)", data);
+  }
+
+  private static List<String> tipos(String corpo) {
+    return JsonPath.read(corpo, "$.itens[*].tipo");
   }
 
   private long parcela(int numero) {

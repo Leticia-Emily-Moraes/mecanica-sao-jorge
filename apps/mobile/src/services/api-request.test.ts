@@ -1,6 +1,7 @@
 import { fakeResponse, mockFetch } from '@/test-utils/fake-response';
 
 import {
+  ConflitoError,
   ErroDeValidacaoError,
   FalhaDeConexaoError,
   RecursoNaoEncontradoError,
@@ -103,6 +104,28 @@ describe('chamarApi', () => {
     expect(erro).toBeInstanceOf(ErroDeValidacaoError);
     expect((erro as ErroDeValidacaoError).status).toBe(409);
     expect((erro as ErroDeValidacaoError).conflito).toBe('CPF ja cadastrado');
+  });
+
+  it.each([
+    ['with an erros list', { erros: [], mensagem: 'x' }],
+    ['without a body list', { mensagem: 'x' }],
+  ])('should throw ConflitoError on a 409 %s', async (_caso, corpo) => {
+    fetchMock.mockResolvedValue(fakeResponse(409, corpo));
+
+    await expect(chamar()).rejects.toBeInstanceOf(ConflitoError);
+  });
+
+  it('should give up and abort the request when the time limit passes', async () => {
+    jest.useFakeTimers();
+    fetchMock.mockReturnValue(new Promise(() => undefined));
+    const falha = chamar({ tempoLimiteMs: 1_000 }).catch((e: unknown) => e);
+
+    await jest.advanceTimersByTimeAsync(1_000);
+
+    await expect(falha).resolves.toMatchObject({ motivo: 'semResposta' });
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(init.signal?.aborted).toBe(true);
+    jest.useRealTimers();
   });
 
   it('should not keep the server message on a 409 that has field errors', async () => {

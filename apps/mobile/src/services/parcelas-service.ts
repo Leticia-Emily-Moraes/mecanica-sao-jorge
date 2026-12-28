@@ -1,25 +1,52 @@
 import { chamarApi, comParametros } from './api-request';
 import type { Pagina } from './pagination';
 import {
+  isPagamento,
   isPaginaDeParcelas,
+  isPaginaDeParcelasEmAberto,
   isResumoDasParcelas,
+  type Pagamento,
+  type PagamentoEntrada,
   type Parcela,
+  type ParcelaEmAberto,
   type ResumoDasParcelas,
+  type StatusParcela,
 } from './parcelas-types';
 
 export const PARCELAS_POR_PAGINA = 20;
+/** Prazo do envio do pagamento. */
+export const TEMPO_LIMITE_DO_PAGAMENTO_MS = 20_000;
+
+export type BuscaDeParcelas = {
+  /** Sem status a API devolve só as parcelas em aberto. */
+  readonly status?: StatusParcela;
+  readonly page: number;
+};
+
+export function listarParcelas(
+  { status, page }: BuscaDeParcelas,
+  token: string,
+  signal: AbortSignal,
+): Promise<Pagina<Parcela>> {
+  return chamarApi({
+    caminho: comParametros('/parcelas', { status, page, size: PARCELAS_POR_PAGINA }),
+    token,
+    signal,
+    guarda: isPaginaDeParcelas,
+  });
+}
 
 /** `GET /parcelas` sem status: só as em aberto, do vencimento mais antigo ao mais novo. */
 export function listarParcelasEmAberto(
   page: number,
   token: string,
   signal: AbortSignal,
-): Promise<Pagina<Parcela>> {
+): Promise<Pagina<ParcelaEmAberto>> {
   return chamarApi({
     caminho: comParametros('/parcelas', { page, size: PARCELAS_POR_PAGINA }),
     token,
     signal,
-    guarda: isPaginaDeParcelas,
+    guarda: isPaginaDeParcelasEmAberto,
   });
 }
 
@@ -29,4 +56,23 @@ export function obterResumoDasParcelas(
   signal: AbortSignal,
 ): Promise<ResumoDasParcelas> {
   return chamarApi({ caminho: '/parcelas/resumo', token, signal, guarda: isResumoDasParcelas });
+}
+
+export function registrarPagamento(
+  parcelaId: number,
+  entrada: PagamentoEntrada,
+  token: string,
+  signal: AbortSignal,
+  chaveDeIdempotencia?: string,
+): Promise<Pagamento> {
+  return chamarApi({
+    caminho: `/parcelas/${parcelaId}/pagamentos`,
+    token,
+    signal,
+    guarda: isPagamento,
+    metodo: 'POST',
+    corpo: entrada,
+    tempoLimiteMs: TEMPO_LIMITE_DO_PAGAMENTO_MS,
+    chaveDeIdempotencia,
+  });
 }

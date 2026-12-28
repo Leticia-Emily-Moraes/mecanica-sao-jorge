@@ -1,5 +1,5 @@
-import { type ReactElement, useEffect } from 'react';
-import { AccessibilityInfo, View } from 'react-native';
+import { type ReactElement, type Ref, useEffect } from 'react';
+import { AccessibilityInfo, type Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { StateIllustration } from '@/components/ui/state-illustration';
@@ -13,6 +13,8 @@ export interface ErrorStateProps {
   readonly onRetry: () => void;
   readonly secondaryLabel?: string;
   readonly onSecondaryPress?: () => void;
+  /** Para a tela levar o foco do leitor ao título. */
+  readonly titleRef?: Ref<Text>;
 }
 
 /**
@@ -28,6 +30,7 @@ export function ErrorState({
   onRetry,
   secondaryLabel,
   onSecondaryPress,
+  titleRef,
 }: ErrorStateProps): ReactElement {
   // A região viva abaixo só vale no Android; o iOS precisa do anúncio explícito.
   useEffect(() => {
@@ -49,6 +52,7 @@ export function ErrorState({
           titleGap={visual.titleGap}
           messageGap={visual.messageGap}
           titleIsHeader
+          titleRef={titleRef}
         />
       </View>
       <View testID="error-state-actions" style={styles.actions}>

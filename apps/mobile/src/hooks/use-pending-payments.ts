@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import { listarParcelasEmAberto, obterResumoDasParcelas } from '@/services/parcelas-service';
-import type { Parcela, ResumoDasParcelas } from '@/services/parcelas-types';
+import type { ParcelaEmAberto, ResumoDasParcelas } from '@/services/parcelas-types';
 
 import { type EstadoDeLista, type ListarPagina, usePaginatedList } from './use-paginated-list';
 import { useRefreshOnFocus } from './use-refresh-on-focus';
@@ -10,7 +10,7 @@ import { type EstadoCarga, useResource } from './use-resource';
 /** O resumo é um só: a chave existe apenas para o `useResource` carregar. */
 const CHAVE_DO_RESUMO = 1;
 
-const listar: ListarPagina<Parcela> = ({ page }, token, signal) =>
+const listar: ListarPagina<ParcelaEmAberto> = ({ page }, token, signal) =>
   listarParcelasEmAberto(page, token, signal);
 
 const carregarResumo = (
@@ -20,7 +20,7 @@ const carregarResumo = (
 ): Promise<ResumoDasParcelas> => obterResumoDasParcelas(token, signal);
 
 export interface PendingPayments {
-  readonly lista: EstadoDeLista<Parcela>;
+  readonly lista: EstadoDeLista<ParcelaEmAberto>;
   readonly resumo: EstadoCarga<ResumoDasParcelas>;
   /** Ainda não houve resposta das duas chamadas: a seção inteira mostra carregando. */
   readonly primeiraCarga: boolean;

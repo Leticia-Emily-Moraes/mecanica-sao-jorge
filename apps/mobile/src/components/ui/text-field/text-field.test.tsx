@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { createRef } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, type TextInput } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text, TextInput, type ViewStyle } from 'react-native';
 
 import { findFixedWidths } from '@/test-utils/find-fixed-widths';
 import type { TestStyle } from '@/test-utils/flat-style';
@@ -25,6 +25,15 @@ function fieldBorder(node: TestNode): { width?: number; color?: string } {
 }
 
 describe('TextField', () => {
+  it.each([
+    ['', 0],
+    ['10,00', 1],
+  ])('should show the prefix only when there is a value ("%s")', (value, quantidade) => {
+    render(<TextField label="Valor" value={value} onChangeText={jest.fn()} prefix="R$" />);
+
+    expect(screen.queryAllByText('R$')).toHaveLength(quantidade);
+  });
+
   it('should show the visible label and use it as the accessible name when there is no error', () => {
     render(<TextField label="Usuário" value="" onChangeText={jest.fn()} />);
 
@@ -173,6 +182,39 @@ describe('TextField', () => {
     expect(input.props.placeholderTextColor).toBe(color.text.placeholder);
   });
 
+  it.each([
+    ['a tinted field with error', true, '#66625E'],
+    ['a field with error and no tint', false, '#6E6A66'],
+  ])('should pick the placeholder color for %s', (_case, detailedError, expected) => {
+    render(
+      <TextField
+        label="Valor"
+        value=""
+        placeholder="0,00"
+        errorMessage="Informe o valor."
+        detailedError={detailedError}
+        onChangeText={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByPlaceholderText('0,00').props.placeholderTextColor).toBe(expected);
+  });
+
+  it('should remeasure the input and keep its value when the text size changes', () => {
+    const dimensions = jest
+      .spyOn(jest.requireActual('react-native/Libraries/Utilities/useWindowDimensions'), 'default')
+      .mockReturnValue({ width: 360, height: 740, scale: 1, fontScale: 1 });
+    const view = render(<TextField label="Valor" value="10,00" onChangeText={jest.fn()} />);
+    const before = screen.UNSAFE_getByType(TextInput).instance as unknown;
+
+    dimensions.mockReturnValue({ width: 360, height: 740, scale: 1, fontScale: 2 });
+    view.rerender(<TextField label="Valor" value="10,00" onChangeText={jest.fn()} />);
+
+    expect(screen.UNSAFE_getByType(TextInput).instance).not.toBe(before);
+    expect(screen.getByDisplayValue('10,00')).toBeTruthy();
+    dimensions.mockRestore();
+  });
+
   it('should give the visible box 46 of height and a touch area of at least 48 by hitSlop', () => {
     render(<TextField label="Usuário" value="" onChangeText={jest.fn()} />);
 
@@ -180,7 +222,7 @@ describe('TextField', () => {
 
     expect(
       StyleSheet.flatten(screen.getByTestId('text-field-box').props.style as TestStyle),
-    ).toMatchObject({ height: 46 });
+    ).toMatchObject({ minHeight: 46 });
     expect(input.props.hitSlop).toEqual({ top: 1, bottom: 1 });
   });
 
@@ -283,7 +325,7 @@ describe('TextField', () => {
     expect(input.props.multiline).toBe(true);
     expect(input.props.maxLength).toBe(200);
     const box = StyleSheet.flatten(screen.getByTestId('text-field-box').props.style as TestStyle);
-    expect(box).toMatchObject({ height: 76 });
+    expect(box).toMatchObject({ minHeight: 76 });
   });
 
   it('should call onSubmitEditing when the keyboard action is pressed', () => {
@@ -311,5 +353,18 @@ describe('TextField', () => {
       color: color.border.error,
     });
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('should ring the invalid field only while it is focused', () => {
+    render(<TextField label="Valor" value="" invalid onChangeText={jest.fn()} />);
+    const anel = (): ViewStyle | undefined =>
+      StyleSheet.flatten<ViewStyle>(screen.getByTestId('text-field-ring').props.style);
+    expect(anel()).toBeUndefined();
+
+    fireEvent(screen.getByLabelText('Valor'), 'focus');
+
+    expect(anel()).toMatchObject({ borderColor: color.focus.ring });
+    fireEvent(screen.getByLabelText('Valor'), 'blur');
+    expect(anel()).toBeUndefined();
   });
 });

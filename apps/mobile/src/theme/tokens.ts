@@ -18,6 +18,8 @@ const primitiveColor = {
   white: '#FFFFFF',
   pampas: '#F7F5F2',
   flint: '#6E6A66',
+  /** Exemplo em campo com erro (F43, N12), 5,0:1 sobre Pot Pourri. */
+  flintDark: '#66625E',
   westar: '#E2DEDA',
   tide: '#B7B2AC',
   /** Borda de campo em repouso (aprovada em 16/11), 3,56:1 sobre branco. */
@@ -76,6 +78,8 @@ export const color = {
     errorOnBanner: primitiveColor.elSalva,
     /** Placeholder do campo (Flint), 5,36:1 sobre branco. */
     placeholder: primitiveColor.flint,
+    /** Placeholder sobre o fundo de erro; Flint daria 4,46:1. */
+    placeholderError: primitiveColor.flintDark,
     /** Item inativo da tab bar (Tide), 5,76:1 sobre petro. */
     onBrandMuted: primitiveColor.tide,
     /** Parcela em atraso (F54), 6,61:1 sobre branco. */
@@ -112,6 +116,10 @@ export const color = {
     inProgress: primitiveColor.deepTeal,
     finished: primitiveColor.fern,
     canceled: primitiveColor.primary600,
+    overdue: primitiveColor.primary600,
+    partial: primitiveColor.bronze,
+    pending: primitiveColor.flint,
+    paid: primitiveColor.fern,
   },
   focus: {
     ring: primitiveColor.petro900,

@@ -23,6 +23,18 @@ describe('InfoCard', () => {
     expect(label).toMatchObject({ minWidth: 84, fontSize: 12 });
   });
 
+  it('should put the value under the label when the layout is stacked', () => {
+    render(<InfoCard rows={LINHAS} layout="stacked" />);
+
+    const row = StyleSheet.flatten(
+      screen.getByLabelText('Usuário: joao.silva').props.style as TestStyle,
+    );
+    const value = StyleSheet.flatten(screen.getByText('joao.silva').props.style as TestStyle);
+
+    expect(row).toMatchObject({ flexDirection: 'column' });
+    expect(value).toMatchObject({ textAlign: 'left' });
+  });
+
   it('should show each label with its value', () => {
     render(<InfoCard rows={LINHAS} />);
 

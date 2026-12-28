@@ -22,13 +22,7 @@ function renderMenuTabBar(props: MenuTabBarProps = {}): ReturnType<typeof render
   );
 }
 
-const ROTULOS = [
-  'Início',
-  'Ordens',
-  'Clientes',
-  'Catálogo',
-  'Financeiro, indisponível nesta versão',
-];
+const ROTULOS = ['Início', 'Ordens', 'Clientes', 'Catálogo', 'Financeiro'];
 
 // O Jest do React Native parte de 750 de largura e fonte 200%: cada caso fixa a janela.
 const mockWindowDimensions = jest.fn();
@@ -92,18 +86,13 @@ describe('MenuTabBar', () => {
     expect(screen.queryByText('Clientes e Veículos')).toBeNull();
   });
 
-  it('should enable every module except Financeiro', () => {
+  it('should enable the five items', () => {
     renderMenuTabBar();
 
-    const habilitados = ['Início', 'Ordens', 'Clientes', 'Catálogo'];
-    for (const rotulo of habilitados) {
+    for (const rotulo of ROTULOS) {
       expect(screen.getByRole('tab', { name: rotulo }).props.accessibilityState).toMatchObject({
         disabled: false,
       });
-    }
-    for (const rotulo of ROTULOS.filter((nome) => !habilitados.includes(nome))) {
-      const item = screen.getByRole('tab', { name: rotulo });
-      expect(item.props.accessibilityState).toMatchObject({ selected: false, disabled: true });
     }
   });
 
@@ -134,10 +123,10 @@ describe('MenuTabBar', () => {
     expect(onSelect).toHaveBeenCalledWith('inicio');
   });
 
-  it('should never mark a disabled tab as selected', () => {
+  it('should mark Financeiro as selected when it is the current tab', () => {
     renderMenuTabBar({ selectedKey: 'financeiro' });
 
-    expect(screen.queryByRole('tab', { selected: true })).toBeNull();
+    expect(screen.getByRole('tab', { selected: true, name: 'Financeiro' })).toBeTruthy();
   });
 
   it('should call onSelect with clientes when Clientes is pressed', () => {
@@ -167,13 +156,13 @@ describe('MenuTabBar', () => {
     expect(onSelect).toHaveBeenCalledWith('ordens');
   });
 
-  it('should not call onSelect when a disabled item is pressed', () => {
+  it('should call onSelect with financeiro when Financeiro is pressed', () => {
     const onSelect = jest.fn();
     renderMenuTabBar({ onSelect });
 
-    fireEvent.press(screen.getByRole('tab', { name: 'Financeiro, indisponível nesta versão' }));
+    fireEvent.press(screen.getByRole('tab', { name: 'Financeiro' }));
 
-    expect(onSelect).not.toHaveBeenCalled();
+    expect(onSelect).toHaveBeenCalledWith('financeiro');
   });
 
   it('should keep one row of at least 62 at 360 wide with the default font (277:5053)', () => {

@@ -21,18 +21,24 @@ function caminhosDasTelas(dir: string = APP, base = ''): string[] {
 }
 
 describe('mostrarTabBar em todas as telas do app', () => {
-  it('should show the tab bar only on the 4 tab roots when every route file is checked', () => {
+  it('should show the tab bar only on the 5 tab roots when every route file is checked', () => {
     const comBarra = caminhosDasTelas()
       .map((caminho) => caminho.replace(/\[\w+\]/g, '1'))
       .filter(mostrarTabBar)
       .sort();
 
-    expect(comBarra).toEqual(['/catalogo', '/clientes', '/inicio', '/ordens-servico']);
+    expect(comBarra).toEqual([
+      '/catalogo',
+      '/clientes',
+      '/financeiro',
+      '/inicio',
+      '/ordens-servico',
+    ]);
   });
 });
 
 describe('mostrarTabBar', () => {
-  it.each(['/inicio', '/ordens-servico', '/clientes', '/catalogo'])(
+  it.each(['/inicio', '/ordens-servico', '/clientes', '/catalogo', '/financeiro'])(
     'should show the tab bar on the root screen %s',
     (caminho) => {
       expect(mostrarTabBar(caminho)).toBe(true);
@@ -66,6 +72,13 @@ describe('tabDoCaminho', () => {
     'should select Catálogo when the path is %s',
     (caminho) => {
       expect(tabDoCaminho(caminho)).toBe('catalogo');
+    },
+  );
+
+  it.each(['/financeiro', '/financeiro/parcelas/7/pagamento'])(
+    'should select Financeiro when the path is %s',
+    (caminho) => {
+      expect(tabDoCaminho(caminho)).toBe('financeiro');
     },
   );
 

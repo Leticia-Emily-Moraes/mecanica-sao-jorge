@@ -1,9 +1,9 @@
-import type { Parcela } from '@/services/parcelas-types';
+import type { Parcela, ParcelaEmAberto } from '@/services/parcelas-types';
 
 import { fakeResponse } from './fake-response';
 
 /** Dados fictícios de parcelas em aberto, no formato de `GET /parcelas`. */
-export function parcelaDaApi(id: number, parcial: Partial<Parcela> = {}): Parcela {
+export function parcelaDaApi(id: number, parcial: Partial<ParcelaEmAberto> = {}): ParcelaEmAberto {
   return {
     id,
     ordemServicoId: 100 + id,
@@ -11,6 +11,8 @@ export function parcelaDaApi(id: number, parcial: Partial<Parcela> = {}): Parcel
     numeroParcela: 1,
     totalParcelas: 1,
     vencimento: '2026-11-05',
+    valorPrevisto: 350,
+    valorPago: 0,
     saldo: 350,
     status: 'PENDENTE',
     ...parcial,
