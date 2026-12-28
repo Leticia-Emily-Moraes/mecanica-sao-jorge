@@ -1,12 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { createRef } from 'react';
-import {
-  AccessibilityInfo,
-  StyleSheet,
-  Text,
-  type TextInput,
-  type ViewStyle,
-} from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text, type TextInput, type ViewStyle } from 'react-native';
 
 import { findFixedWidths } from '@/test-utils/find-fixed-widths';
 import type { TestStyle } from '@/test-utils/flat-style';

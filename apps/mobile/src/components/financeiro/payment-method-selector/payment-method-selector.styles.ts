@@ -2,7 +2,10 @@ import { StyleSheet } from 'react-native';
 
 import { color, spacing, typography } from '@/theme/tokens';
 
-export const visual = { errorIconSize: typography.badge.fontSize, errorColor: color.text.error } as const;
+export const visual = {
+  errorIconSize: typography.badge.fontSize,
+  errorColor: color.text.error,
+} as const;
 
 export const styles = StyleSheet.create({
   container: {
