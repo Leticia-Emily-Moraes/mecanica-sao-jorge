@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import br.com.mecanicasaojorge.api.dto.FinanceiroDetalheResponse;
+import br.com.mecanicasaojorge.api.dto.ParcelaOrigemResponse;
 import br.com.mecanicasaojorge.api.entity.Financeiro;
 import br.com.mecanicasaojorge.api.entity.OrdemServico;
 import br.com.mecanicasaojorge.api.entity.Pagamento;
@@ -59,7 +60,12 @@ class FinanceiroServiceTest {
 
   @Test
   void shouldDeriveOriginFromInstallmentWhenEntryComesFromPayment() {
-    Parcela parcela = Parcela.builder().ordem(OrdemServico.builder().id(12L).build()).build();
+    Parcela parcela =
+        Parcela.builder()
+            .numero(2)
+            .totalParcelas(3)
+            .ordem(OrdemServico.builder().id(12L).build())
+            .build();
     Pagamento pagamento = Pagamento.builder().id(7L).parcela(parcela).build();
     // A OS gravada no lancamento difere de proposito: a origem vem do caminho do pagamento.
     Financeiro lancamento = lancamento(TipoLancamento.ENTRADA, null);
@@ -69,7 +75,9 @@ class FinanceiroServiceTest {
 
     FinanceiroDetalheResponse resposta = service.detalhar(1L);
 
-    assertThat(resposta.origem()).isEqualTo(new FinanceiroDetalheResponse.Origem(7L, 12L));
+    assertThat(resposta.origem())
+        .isEqualTo(
+            new FinanceiroDetalheResponse.Origem(7L, 12L, new ParcelaOrigemResponse(2, 3)));
     assertThat(resposta.tipo()).isEqualTo(TipoLancamento.ENTRADA);
     assertThat(resposta.valor()).isEqualByComparingTo("1500.50");
     assertThat(resposta.data()).isEqualTo(LocalDate.of(2026, 11, 5));

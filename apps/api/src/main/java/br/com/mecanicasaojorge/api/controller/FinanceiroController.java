@@ -82,8 +82,8 @@ public class FinanceiroController {
   @Operation(
       summary = "Detalha um lancamento financeiro e a sua origem",
       description =
-          "origem traz pagamentoId e ordemServicoId quando o lancamento veio de um pagamento; "
-              + "e nula no lancamento manual.")
+          "origem traz pagamentoId, ordemServicoId e parcela (numero e total) quando o "
+              + "lancamento veio de um pagamento; e nula no lancamento manual.")
   @ApiResponse(
       responseCode = "200",
       description = "Lancamento encontrado",

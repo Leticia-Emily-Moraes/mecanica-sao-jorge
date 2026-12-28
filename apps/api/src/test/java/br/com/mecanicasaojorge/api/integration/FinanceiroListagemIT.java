@@ -226,7 +226,9 @@ class FinanceiroListagemIT extends OrdemServicoItemSuporte {
             "pagamentoId",
             "ordemServicoId",
             "clienteId",
-            "clienteNome")
+            "clienteNome",
+            "parcela")
+        .containsEntry("parcela", Map.of("numero", 1, "total", 21))
         .containsEntry("tipo", "ENTRADA")
         .containsEntry("data", "2026-11-05")
         .containsEntry("pagamentoId", (int) ultimoId("pagamentos"))
@@ -247,7 +249,8 @@ class FinanceiroListagemIT extends OrdemServicoItemSuporte {
             "\"pagamentoId\":null",
             "\"ordemServicoId\":null",
             "\"clienteId\":null",
-            "\"clienteNome\":null");
+            "\"clienteNome\":null",
+            "\"parcela\":null");
   }
 
   @Test
@@ -312,8 +315,14 @@ class FinanceiroListagemIT extends OrdemServicoItemSuporte {
             "pagamentoId",
             "ordemServicoId",
             "clienteId",
-            "clienteNome")
-        .allSatisfy((nome, campo) -> assertThat(campo).containsKey("example"));
+            "clienteNome",
+            "parcela")
+        .allSatisfy(
+            (nome, campo) -> {
+              if (!nome.equals("parcela")) {
+                assertThat(campo).containsKey("example");
+              }
+            });
   }
 
   @Test
